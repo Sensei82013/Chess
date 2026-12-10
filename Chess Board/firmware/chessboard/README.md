@@ -1,0 +1,96 @@
+# Chess board firmware (ESP32-S3, master tile A1-D4)
+
+ESP-IDF 5.5. One ESP32-S3-WROOM-1-N16R8 drives the 64 NFC readers, the LEDs and
+the speaker over the shared SPI bus. **Not yet run on a board** (no tile has
+been built).
+
+## What it does now
+
+- Finds the tiles (MCP23S17 at addresses 0, 1, 6, 7), tests and starts every
+  reader, and polls the squares: one field per tile at a time.
+- Turns reads into a steady picture of the board and names each piece by its
+  tag's UID (`learn` records all 32 from the starting position).
+- Follows a game with full chess rules: moves, captures in either order,
+  castling (king or rook first), en passant, promotion, take-back, correcting a
+  slide that paused on the way, check, mate, stalemate, 50-move draw, restart by
+  setting the pieces up again.
+- LEDs: legal moves of a lifted piece, pieces in danger, check, wrong or missing
+  pieces, a suggested move (`hint`), within a current budget per tile.
+- Speaker: tones for move, capture, check, mate, take-back and illegal move.
+  Volume is capped for the 0.7 W speaker.
+- A text console on the master's USB-C.
+
+Not done yet: Wi-Fi and the web app, remote play, an engine opponent, voice
+clips, over-the-air updates (the partitions for them are there), threefold
+repetition and insufficient-material draws.
+
+## Build, flash, test
+
+```powershell
+.\build.ps1                    # build
+.\build.ps1 -Flash -Monitor    # program over USB-C and open the console
+python tests\run.py            # chess, move detection, tracker, LED bytes on the PC
+```
+
+ESP-IDF is looked for in `%USERPROFILE%\esp\esp-idf` (or `IDF_PATH`). The script
+builds through a junction `%USERPROFILE%\esp\chessboard` because ESP-IDF does not
+handle the space in `Chess Board`. The tests need gcc, clang or
+`pip install ziglang`.
+
+If a firmware ever stops the USB port: bridge JP1 (GPIO0 to GND) while plugging
+in. Never burn the eFuses that disable USB-Serial/JTAG or USB download.
+
+## First tile bring-up (type `help` for all commands)
+
+1. `status`: tile A1-D4 present? If not, check +5V, +3V3 at U3 and the link lines.
+2. `selftest`: all 16 readers `ok`. `NO ANSWER` = chip select, power or MISO;
+   `d_res` above 0 = that reader resets at full drive (as B2 on the test board).
+3. `scan off`, then `poll a1 20` with a tag on a1. Repeat per square; this also
+   proves the decoder table. `field a1 on` leaves a field up for measurements.
+4. `scan on`: squares print as tags come and go. `board`, `stats`.
+5. `led walk`: lights one LED at a time and names it; check square and corner.
+   `led fill 40 40 40` for all; `budget` sets the current limit per tile.
+6. `volume 30`, `beep 4`. Raise the volume cap (`FULL_SCALE_MAX`, `main/audio.c`)
+   only after checking by ear and with the amp's supply current.
+7. With the full board: set up the pieces, `learn`, and play.
+
+## Unproven until there is hardware
+
+- Waking readers from power-down for each poll (the 2x2 test board never powered
+  them down). `stats` counts `lost-settings`.
+- Timing: guard time, quiet wait while a reader listens, scan speed.
+- Four fields at once, one per tile (`fields 1` to turn that off).
+- 3.2 MHz LED data on the long bus; the LED idle current assumed in `ledfx.h`.
+- Settle times and the 3-miss removal rule (`game.h`, `tracker.h`) with real play.
+
+## Hardware facts the code depends on
+
+| | |
+|---|---|
+| ESP32 pins | SCLK 12, MOSI 11, MISO 13, expander CS 10, reader CS 9, I2S BCLK/LRCLK/DIN 4/5/6, amp on 7 |
+| Expander (SPI **mode 0**) | GPA0-3 decoder code, GPA4 TILE_EN_N, GPB0 RD_RESET, GPB1 LED_EN |
+| Readers (SPI **mode 1**) | framed by RD_CS_N; the expander is only written while it is high |
+| Expander start-up | IOCON.HAEN is written to addresses 0 **and 4**: with HAEN off, a chip with A2 high only answers with A2 = 1 (Microchip errata DS80311A) |
+| MISO | only the enabled tile drives it, so an expander can only be read while its tile is enabled |
+| LEDs | data = MOSI AND LED_EN AND EXP_CS; SK6812 as 4 SPI bits per bit at 3.2 MHz, GRB |
+
+`components/core/tile_map_gen.c` (decoder outputs, expander addresses, LED chain)
+is **generated from the tile schematics**:
+
+```powershell
+python tools\gen_tile_map.py
+```
+
+Rerun it after the LED chain changes and when the other three tiles get LEDs
+(today only A1-D4 has them).
+
+## Layout
+
+| Path | What |
+|---|---|
+| `components/core/` | Hardware-independent C: chess rules, move detection, tag tracker, LED effects and encoding, tile map. Tested on the PC |
+| `main/bus.c` | SPI bus, expanders, reader selection, LED gate |
+| `main/st25r100.c`, `scanner.c` | Reader driver and the scan |
+| `main/app.c` | The board task: scan, follow the game, draw |
+| `main/audio.c`, `store.c`, `console.c` | Sound, saved settings and pieces (NVS), USB console |
+| `tests/`, `tools/` | Host tests, tile map generator |

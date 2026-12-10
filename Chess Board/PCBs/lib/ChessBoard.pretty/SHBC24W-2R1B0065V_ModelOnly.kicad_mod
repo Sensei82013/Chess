@@ -1,0 +1,66 @@
+(footprint "SHBC24W-2R1B0065V_ModelOnly"
+	(version 20241229)
+	(generator "pcbnew")
+	(generator_version "9.0")
+	(layer "F.Cu")
+	(descr "PLACEHOLDER for SHBC24W-2R1B0065V: 3D model only, no pads. Replace with the real footprint before any layout.")
+	(property "Reference" "REF**"
+		(at 0 0 0)
+		(layer "F.SilkS")
+		(uuid "a27b0c2a-eb6d-4c3a-bd88-52a6a65b284c")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "SHBC24W-2R1B0065V"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(uuid "d4f8e2bd-dacd-45c6-8f78-ee745b64dc3e")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "41f32520-f0aa-4143-adca-146f5d636e0e")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "77aba4dd-1b05-43a2-a8e8-67289c6ebb8c")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr exclude_from_pos_files exclude_from_bom)
+	(embedded_fonts no)
+	(model "${KIPRJMOD}/../../lib/ChessBoard.3dshapes/SHBC24W-2R1B0065V.step"
+		(offset
+			(xyz 0 0 28.8)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz -90 0 0)
+		)
+	)
+)

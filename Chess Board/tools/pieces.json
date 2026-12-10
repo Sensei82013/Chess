@@ -1,0 +1,23 @@
+{
+  "_help": "Per-part tweaks for make_pieces.py. model_offset is mm (x, y, z up), model_rotate is degrees (x, y, z) in KiCad's convention, which turns the opposite way to the right-hand rule. These override the footprint's own 3D model alignment. note is shown on the piece board and in pieces/STATUS.md.",
+  "7447060": {
+    "model_rotate": [0, 0, 90],
+    "model_offset": [4.5, 0, 9.72],
+    "note": "Wurth STEP is centred on the toroid with leads along Y: rotated and lifted to stand on the board"
+  },
+  "7447070": {
+    "model_rotate": [0, 0, 90],
+    "model_offset": [4.0, 0, 11.23],
+    "note": "Wurth STEP is centred on the toroid with leads along Y: rotated and lifted to stand on the board"
+  },
+  "7447075": {
+    "model_rotate": [0, 0, 90],
+    "model_offset": [7.0, 0, 12.37],
+    "note": "Wurth STEP is centred on the toroid with leads along Y: rotated and lifted to stand on the board"
+  },
+  "SHBC24W-2R1B0065V": {
+    "model_rotate": [-90, 0, 0],
+    "model_offset": [0, 0, 28.8],
+    "note": "No footprint yet. STEP lies on its side: rotated upright. Body is about 58 x 31 x 58 mm"
+  }
+}

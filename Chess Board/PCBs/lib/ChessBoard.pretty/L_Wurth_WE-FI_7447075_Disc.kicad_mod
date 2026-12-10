@@ -1,0 +1,132 @@
+(footprint "L_Wurth_WE-FI_7447075_Disc"
+	(version 20241229)
+	(generator "pcbnew")
+	(generator_version "9.0")
+	(layer "F.Cu")
+	(descr "7447075 on the 12.7 mm piece disc: pads 10 mm apart (stock 14 mm), leads bent in")
+	(tags "THT")
+	(property "Reference" "REF**"
+		(at 7 -15.5 0)
+		(unlocked yes)
+		(layer "F.SilkS")
+		(uuid "ad7fa232-18c6-43fb-811b-8620b7191522")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "L_Wurth_WE-FI_7447075"
+		(at 7 15.5 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "1dab78b1-824c-4994-9c8b-d98c8c6224ef")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "0480ad88-a088-4107-a39f-cdb8c1c90af2")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "7001a8ee-86be-48cc-bc64-ad61fbcb4c7b")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr through_hole)
+	(fp_rect
+		(start -1.31 -14.36)
+		(end 15.31 14.36)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.SilkS")
+		(uuid "175db441-a1e5-465f-91ed-eda7b02d7d11")
+	)
+	(fp_rect
+		(start -1.45 -14.5)
+		(end 15.45 14.5)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.CrtYd")
+		(uuid "ff8f563d-27f5-4495-9844-57c8b06f0631")
+	)
+	(fp_rect
+		(start -1.2 -14.25)
+		(end 15.2 14.25)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.Fab")
+		(uuid "d1af4736-a941-4cc4-b11c-27a9bbf81998")
+	)
+	(fp_text user "${REFERENCE}"
+		(at 7 0 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(uuid "0c6964be-bd1c-4a19-851b-a10638605b84")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(pad "1" thru_hole circle
+		(at 2 0)
+		(size 1.5 1.5)
+		(drill 1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(thermal_bridge_angle 90)
+		(uuid "14cb3df5-e8f8-42b3-acc1-e7dc4cabb42a")
+	)
+	(pad "2" thru_hole circle
+		(at 12 0)
+		(size 1.5 1.5)
+		(drill 1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "c7265dd8-6eae-405b-b40f-723aeca176e4")
+	)
+	(embedded_fonts no)
+	(model "${KIPRJMOD}/../../lib/ChessBoard.3dshapes/7447075.step"
+		(offset
+			(xyz 7 0 12.37)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 90)
+		)
+	)
+)

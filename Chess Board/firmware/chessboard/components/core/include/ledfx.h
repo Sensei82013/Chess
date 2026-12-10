@@ -1,0 +1,35 @@
+/* LED pictures: from the game view to colours, and from colours to the SPI bytes
+ * a tile's SK6812 chain takes, within the tile's current budget.
+ * Pure C, no ESP-IDF. */
+#ifndef LEDFX_H
+#define LEDFX_H
+#include <stddef.h>
+#include <stdint.h>
+#include "game.h"
+#include "tile_map.h"
+
+typedef struct { uint8_t r, g, b; } rgb_t;
+typedef struct { rgb_t px[SQUARE_COUNT][CORNERS_PER_SQUARE]; } led_frame_t;
+
+/* SPI at 3.2 MHz, 4 SPI bits per LED bit. Zero bytes before and after hold the
+ * data line low for 100 us, longer than the 80 us latch. */
+#define SK6812_SPI_HZ        3200000
+#define SK6812_LATCH_BYTES   40
+#define SK6812_BYTES_PER_LED 12
+#define SK6812_BUF_BYTES     (2 * SK6812_LATCH_BYTES + LEDS_PER_TILE_MAX * SK6812_BYTES_PER_LED)
+
+/* Current model (SK6812SIDE-A: 12 mA per colour at 255) */
+#define LED_CHANNEL_UA   12000
+#define LED_IDLE_UA      1000     /* per LED, dark. Assumed, not measured */
+#define LED_SUM_MAX      535      /* r+g+b per LED: 70 % of full white (datasheet) */
+
+void ledfx_render(const board_view_t *v, const uint8_t seen[64], uint32_t now_ms,
+                  int show_danger, led_frame_t *out);
+
+/* Encodes one tile's chain, scaling it down if it would draw more than
+ * budget_ma. Returns the byte count (0 if the tile has no LEDs); *est_ma gets
+ * the estimated draw after scaling. out must hold SK6812_BUF_BYTES. */
+size_t ledfx_encode(const tile_info_t *tile, const led_frame_t *frame, int budget_ma,
+                    uint8_t brightness_pct, uint8_t *out, int *est_ma);
+
+#endif

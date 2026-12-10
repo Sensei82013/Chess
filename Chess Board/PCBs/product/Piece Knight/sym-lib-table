@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "ChessBoard")(type "KiCad")(uri "${KIPRJMOD}/../../lib/ChessBoard.kicad_sym")(options "")(descr "Chess board project symbols"))
+)

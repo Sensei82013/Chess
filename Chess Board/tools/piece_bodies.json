@@ -1,0 +1,12 @@
+{
+  "_help": "Inputs for make_piece_bodies.py. fide_height is FIDE C.02's standard total height (foot to top of the component). foot is the base diameter in mm (about 45% of fide_height, pawn kept at 23 so four fit on a 50 mm square). component_height is the ASSUMED height of the part above the top of its 12.7 mm PCB; nothing is chosen yet, so change these once a part is picked and rerun. heights scales the whole piece to FIDE's -10% / standard / +10%.",
+  "heights": {"short": 0.9, "standard": 1.0, "tall": 1.1},
+  "pieces": {
+    "king":   {"letter": "K", "fide_height": 95, "foot": 42, "component": "STM32 (LQFP64) with a heatsink", "component_height": 12.0},
+    "queen":  {"letter": "Q", "fide_height": 85, "foot": 38, "component": "STM32 (LQFP64), bare", "component_height": 1.6},
+    "bishop": {"letter": "B", "fide_height": 70, "foot": 32, "component": "IRFP260N (TO-247) + heatsink (choice pending: Wurth WE-HTO simple keeps the 25.3 top)", "component_height": 25.3},
+    "knight": {"letter": "N", "fide_height": 60, "foot": 28, "component": "Wurth 7447070 toroid, largest case per datasheet (OD 25 +/-2 -> 27, 11.5 max thick, 1.0 standoff)", "component_height": 28.0},
+    "rook":   {"letter": "R", "fide_height": 55, "foot": 25, "component": "Rubycon 16PX10000MEFC16X31.5", "component_height": 33.5},
+    "pawn":   {"letter": "P", "fide_height": 50, "foot": 23, "component": "small capacitor / shielded inductor", "component_height": 12.0}
+  }
+}

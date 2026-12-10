@@ -1,0 +1,23 @@
+/* Chess board firmware for the ESP32-S3 on the master tile (A1-D4). */
+#include <stdio.h>
+#include "app.h"
+#include "audio.h"
+#include "bus.h"
+#include "console.h"
+#include "scanner.h"
+#include "store.h"
+
+void app_main(void)
+{
+    printf("\nChess board firmware\n");
+    store_init();
+    store_load(&app.settings, &app.pieces);
+    ESP_ERROR_CHECK(bus_init());
+    audio_init();
+    audio_set_volume(app.settings.volume);
+    app_start();
+    audio_play(SND_READY);
+    printf("%d readers working, %u pieces known. Type 'help'.\n", scanner_working_readers(),
+           app.pieces.count);
+    console_start();
+}

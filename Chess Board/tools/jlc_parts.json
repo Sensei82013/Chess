@@ -1,0 +1,36 @@
+{
+  "_about": [
+    "LCSC / JLCPCB part numbers for parts whose footprints carry no LCSC field (the reader cell copied from the",
+    "2x2 test board, and a few root parts). Key: value + footprint name, exactly as on the board.",
+    "Read by jlc_parts.py, which fab_tiles.py and fab_nfc_test.py use to fill blank BOM lines; an LCSC field on",
+    "the footprint always wins. Looked up on jlcpcb.com's parts search on 2026-12-06 (stock and the 100+ price are",
+    "that day's). Rules used: JLC Basic part when one fits (no loading fee); C0G/NP0 50 V for every RF, matching",
+    "and crystal cap; MLCC voltage rating at least the rail with margin (25 V for 10 uF on 5 V); stock well over",
+    "two boards' worth (JLC assembles at least 2)."
+  ],
+  "checked": "2026-12-06",
+  "parts": [
+    {"value": "10u",  "footprint": "C_0603_1608Metric", "lcsc": "C96446",  "mpn": "Samsung CL10A106MA8NRNC", "desc": "10 uF 25 V X5R 0603", "type": "Basic", "stock": 5820946},
+    {"value": "1u",   "footprint": "C_0603_1608Metric", "lcsc": "C15849",  "mpn": "Samsung CL10A105KB8NNNC", "desc": "1 uF 50 V X5R 0603", "type": "Basic", "stock": 14146484},
+    {"value": "4.7u", "footprint": "C_0603_1608Metric", "lcsc": "C19666",  "mpn": "Samsung CL10A475KO8NNNC", "desc": "4.7 uF 16 V X5R 0603", "type": "Basic", "stock": 3556355},
+    {"value": "100n", "footprint": "C_0402_1005Metric", "lcsc": "C1525",   "mpn": "Samsung CL05B104KO5NNNC", "desc": "100 nF 16 V X7R 0402", "type": "Basic", "stock": 44259611},
+    {"value": "1u",   "footprint": "C_0402_1005Metric", "lcsc": "C52923",  "mpn": "Samsung CL05A105KA5NQNC", "desc": "1 uF 25 V X5R 0402", "type": "Basic", "stock": 9288693},
+    {"value": "2.2u", "footprint": "C_0402_1005Metric", "lcsc": "C12530",  "mpn": "Samsung CL05A225MQ5NSNC", "desc": "2.2 uF 6.3 V X5R 0402 (3.3 V rails only)", "type": "Basic", "stock": 3348859},
+    {"value": "10n",  "footprint": "C_0402_1005Metric", "lcsc": "C15195",  "mpn": "Samsung CL05B103KB5NNNC", "desc": "10 nF 50 V X7R 0402", "type": "Basic", "stock": 6848376},
+    {"value": "10p",  "footprint": "C_0402_1005Metric", "lcsc": "C32949",  "mpn": "Samsung CL05C100JB5NNNC", "desc": "10 pF 50 V C0G 5% 0402 (crystal load, antenna trim)", "type": "Basic", "stock": 1471322},
+    {"value": "12p",  "footprint": "C_0402_1005Metric", "lcsc": "C1547",   "mpn": "FH 0402CG120J500NT", "desc": "12 pF 50 V C0G 5% 0402 (receive divider)", "type": "Basic", "stock": 1656743},
+    {"value": "47p",  "footprint": "C_0402_1005Metric", "lcsc": "C1567",   "mpn": "FH 0402CG470J500NT", "desc": "47 pF 50 V C0G 5% 0402 (series match)", "type": "Basic", "stock": 924094},
+    {"value": "130p", "footprint": "C_0402_1005Metric", "lcsc": "C576705", "mpn": "Yageo CC0402JRNPO9BN131", "desc": "130 pF 50 V NP0 5% 0402 (receive divider)", "type": "Extended", "stock": 16521},
+    {"value": "150p", "footprint": "C_0402_1005Metric", "lcsc": "C106998", "mpn": "Yageo CC0402JRNPO9BN151", "desc": "150 pF 50 V NP0 5% 0402 (parallel match)", "type": "Extended", "stock": 92139},
+    {"value": "270p", "footprint": "C_0402_1005Metric", "lcsc": "C107003", "mpn": "Yageo CC0402JRNPO9BN271", "desc": "270 pF 50 V NP0 5% 0402 (EMC filter)", "type": "Extended", "stock": 72850},
+    {"value": "270n", "footprint": "L_0603_1608Metric", "lcsc": "C883487", "mpn": "Murata LQW18CNR27J0ZD", "desc": "270 nH 5% wire-wound 0603, 160 mOhm, 750 mA (EMC filter: carries the antenna drive)", "type": "Extended", "stock": 5285},
+    {"value": "2R2",  "footprint": "R_0402_1005Metric", "lcsc": "C25101",  "mpn": "UniOhm 0402WGF220KTCE", "desc": "2.2 Ohm 1% 62.5 mW 0402 (Q damping)", "type": "Extended", "stock": 3766407},
+    {"value": "5k1",  "footprint": "R_0402_1005Metric", "lcsc": "C25905",  "mpn": "UniOhm 0402WGF5101TCE", "desc": "5.1 kOhm 1% 0402", "type": "Basic", "stock": 5920224},
+    {"value": "10k",  "footprint": "R_0402_1005Metric", "lcsc": "C25744",  "mpn": "UniOhm 0402WGF1002TCE", "desc": "10 kOhm 1% 0402", "type": "Basic", "stock": 25990001},
+    {"value": "33R",  "footprint": "R_0402_1005Metric", "lcsc": "C25105",  "mpn": "UniOhm 0402WGF330JTCE", "desc": "33 Ohm 1% 0402", "type": "Basic", "stock": 4411825},
+    {"value": "100k", "footprint": "R_0402_1005Metric", "lcsc": "C25741",  "mpn": "UniOhm 0402WGF1003TCE", "desc": "100 kOhm 1% 0402", "type": "Basic", "stock": 9725922},
+    {"value": "AP7361C-33E", "footprint": "SOT-223-3_TabPin2", "lcsc": "C500795", "mpn": "Diodes AP7361C-33E-13", "desc": "3.3 V 1 A LDO, SOT-223", "type": "Extended", "stock": 216},
+    {"value": "ST25R100", "footprint": "QFN-24-1EP_4x4mm_P0.5mm_EP2.7x2.7mm", "lcsc": "C29603415", "mpn": "ST ST25R100-CMET", "desc": "NFC reader, UFQFPN-24 4x4", "type": "Extended", "stock": 1307},
+    {"value": "27.12MHz", "footprint": "Crystal_SMD_2016-4Pin_2.0x1.6mm", "lcsc": "C3008209", "mpn": "NDK NX2016SA-27.12MHZ-EXS00A-CS06346", "desc": "27.12 MHz crystal, CL 10 pF, 2016 4-pin, -40..125 C", "type": "Extended", "stock": 8965}
+  ]
+}

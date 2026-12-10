@@ -1,0 +1,148 @@
+#include "ledfx.h"
+#include <string.h>
+
+/* Colours (full scale; brightness and the current budget scale them down) */
+static const rgb_t C_PLACE  = { 90,  90,  90};   /* put a piece here */
+static const rgb_t C_WRONG  = {200,   0,   0};
+static const rgb_t C_SOURCE = {160, 160, 160};
+static const rgb_t C_TARGET = {  0, 200,  40};
+static const rgb_t C_TAKE   = {220,  70,   0};
+static const rgb_t C_CHECK  = {255,   0,   0};
+static const rgb_t C_DANGER = {180,  90,   0};
+static const rgb_t C_HINT   = {  0,  60, 255};
+static const rgb_t C_LAST   = { 18,  18,  24};
+
+/* 0..255..0 triangle, squared so it spends longer dim */
+static int wave(uint32_t now_ms, uint32_t period_ms, int offset_256)
+{
+    int ph = (int)((now_ms % period_ms) * 256u / period_ms);
+    ph = (ph - offset_256) & 255;
+    int tri = ph < 128 ? ph * 2 : (255 - ph) * 2;
+    return tri * tri / 254;
+}
+
+static void paint(led_frame_t *f, int sq, int corner, rgb_t c, int level)
+{
+    f->px[sq][corner] = (rgb_t){(uint8_t)(c.r * level / 255), (uint8_t)(c.g * level / 255),
+                                (uint8_t)(c.b * level / 255)};
+}
+
+static void solid(led_frame_t *f, int sq, rgb_t c, int level)
+{
+    for (int k = 0; k < CORNERS_PER_SQUARE; k++) paint(f, sq, k, c, level);
+}
+
+static void breathe(led_frame_t *f, int sq, rgb_t c, uint32_t now, uint32_t period)
+{
+    solid(f, sq, c, 40 + wave(now, period, 0) * 215 / 255);
+}
+
+/* Brightness running round the coil: NW -> NE -> SE -> SW */
+static void flow(led_frame_t *f, int sq, rgb_t c, uint32_t now, uint32_t period)
+{
+    for (int k = 0; k < CORNERS_PER_SQUARE; k++)
+        paint(f, sq, k, c, 20 + wave(now, period, k * 64) * 235 / 255);
+}
+
+#define FOR_EACH_SQUARE(mask, s) \
+    for (int s = 0; s < 64; s++) if ((mask) & (1ULL << s))
+
+void ledfx_render(const board_view_t *v, const uint8_t seen[64], uint32_t now,
+                  int show_danger, led_frame_t *f)
+{
+    memset(f, 0, sizeof *f);
+
+    if (v->phase == GAME_SETUP) {
+        /* Nothing on the board at all: stay dark rather than light 32 squares */
+        int any = 0;
+        for (int s = 0; s < 64; s++) any |= seen[s];
+        if (!any) return;
+        FOR_EACH_SQUARE(v->missing, s) breathe(f, s, C_PLACE, now, 2400);
+        FOR_EACH_SQUARE(v->wrong, s) breathe(f, s, C_WRONG, now, 800);
+        return;
+    }
+
+    /* later layers win */
+    if (v->last_from >= 0) {
+        solid(f, v->last_from, C_LAST, 255);
+        solid(f, v->last_to, C_LAST, 255);
+    }
+    if (show_danger) FOR_EACH_SQUARE(v->danger, s) breathe(f, s, C_DANGER, now, 3000);
+    if (v->hint_from >= 0) {
+        flow(f, v->hint_from, C_HINT, now, 1600);
+        flow(f, v->hint_to, C_HINT, now, 800);
+    }
+    if (v->check_square >= 0)
+        breathe(f, v->check_square, C_CHECK, now, v->status == CHESS_CHECKMATE ? 2000 : 700);
+
+    if (v->wrong) {
+        FOR_EACH_SQUARE(v->wrong, s) breathe(f, s, C_WRONG, now, 600);
+        FOR_EACH_SQUARE(v->missing, s) breathe(f, s, C_PLACE, now, 1200);
+    } else if (v->lifted >= 0) {
+        solid(f, v->lifted, C_SOURCE, 160);
+        FOR_EACH_SQUARE(v->targets, s)
+            flow(f, s, (v->captures & (1ULL << s)) ? C_TAKE : C_TARGET, now, 1200);
+    } else if (v->attackers) {
+        FOR_EACH_SQUARE(v->attackers, s) flow(f, s, C_TAKE, now, 1200);
+        FOR_EACH_SQUARE(v->missing, s) solid(f, s, C_TAKE, 100);
+    } else if (v->missing) {
+        FOR_EACH_SQUARE(v->missing, s) breathe(f, s, C_PLACE, now, 1200);
+    }
+}
+
+static void put_byte(uint8_t **p, uint8_t v)
+{
+    for (int bit = 7; bit > 0; bit -= 2) {
+        uint8_t hi = (v >> bit) & 1, lo = (v >> (bit - 1)) & 1;
+        *(*p)++ = (uint8_t)((hi ? 0xC0 : 0x80) | (lo ? 0x0C : 0x08));    /* 1100 = 1, 1000 = 0 */
+    }
+}
+
+size_t ledfx_encode(const tile_info_t *tile, const led_frame_t *frame, int budget_ma,
+                    uint8_t brightness_pct, uint8_t *out, int *est_ma)
+{
+    int n = tile->led_count;
+    if (est_ma) *est_ma = 0;
+    if (!n) return 0;
+    if (brightness_pct > 100) brightness_pct = 100;
+
+    rgb_t px[LEDS_PER_TILE_MAX];
+    uint32_t total = 0;                                /* sum of all channel values */
+    for (int i = 0; i < n; i++) {
+        rgb_t c = frame->px[tile->leds[i].square][tile->leds[i].corner];
+        int r = c.r * brightness_pct / 100, g = c.g * brightness_pct / 100,
+            b = c.b * brightness_pct / 100;
+        int sum = r + g + b;
+        if (sum > LED_SUM_MAX) {
+            r = r * LED_SUM_MAX / sum;
+            g = g * LED_SUM_MAX / sum;
+            b = b * LED_SUM_MAX / sum;
+        }
+        px[i] = (rgb_t){(uint8_t)r, (uint8_t)g, (uint8_t)b};
+        total += (uint32_t)(r + g + b);
+    }
+
+    uint64_t idle_ua = (uint64_t)n * LED_IDLE_UA;
+    uint64_t lit_ua = (uint64_t)total * LED_CHANNEL_UA / 255;
+    uint64_t room_ua = (uint64_t)(budget_ma > 0 ? budget_ma : 0) * 1000;
+    room_ua = room_ua > idle_ua ? room_ua - idle_ua : 0;
+    uint32_t scale = 65536;
+    if (lit_ua > room_ua) scale = (uint32_t)(room_ua * 65536 / lit_ua);
+
+    uint8_t *p = out;
+    memset(p, 0, SK6812_LATCH_BYTES);
+    p += SK6812_LATCH_BYTES;
+    uint32_t sent = 0;
+    for (int i = 0; i < n; i++) {
+        uint8_t r = (uint8_t)((px[i].r * scale) >> 16), g = (uint8_t)((px[i].g * scale) >> 16),
+                b = (uint8_t)((px[i].b * scale) >> 16);
+        put_byte(&p, g);                               /* SK6812: G, R, B, MSB first */
+        put_byte(&p, r);
+        put_byte(&p, b);
+        sent += (uint32_t)(r + g + b);
+    }
+    memset(p, 0, SK6812_LATCH_BYTES);
+    p += SK6812_LATCH_BYTES;
+    if (est_ma) *est_ma = (int)((idle_ua + (uint64_t)sent * LED_CHANNEL_UA / 255) / 1000);
+    return (size_t)(p - out);
+}

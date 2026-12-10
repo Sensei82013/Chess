@@ -1,0 +1,44 @@
+[
+ {
+  "edge": "N",
+  "centre": 124,
+  "width": 44,
+  "depth": 5.3
+ },
+ {
+  "edge": "N",
+  "centre": 324,
+  "width": 44,
+  "depth": 5.3
+ },
+ {
+  "edge": "E",
+  "centre": 124,
+  "width": 44,
+  "depth": 5.3
+ },
+ {
+  "edge": "E",
+  "centre": 324,
+  "width": 44,
+  "depth": 5.3
+ },
+ {
+  "edge": "S",
+  "centre": 124,
+  "width": 44,
+  "depth": 5.3
+ },
+ {
+  "edge": "S",
+  "centre": 324,
+  "width": 44,
+  "depth": 5.3
+ },
+ {
+  "edge": "W",
+  "centre": 124,
+  "width": 44,
+  "depth": 5.3
+ }
+]

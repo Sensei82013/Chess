@@ -1,0 +1,206 @@
+{
+    "$schema": "https://schemas.kicad.org/drc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-11-26T23:19:38-0600",
+    "kicad_version": "9.0.7",
+    "schematic_parity": [],
+    "source": "Link Post.before-pour-20261126-231929.kicad_pcb",
+    "unconnected_items": [],
+    "violations": [
+        {
+            "description": "Track has unconnected end",
+            "items": [
+                {
+                    "description": "Track [+5V] on B.Cu, length 0.0854 mm",
+                    "pos": {
+                        "x": 89.3412,
+                        "y": 100.6588
+                    },
+                    "uuid": "7638cd29-c6de-47df-9207-f8edc21833d3"
+                }
+            ],
+            "severity": "warning",
+            "type": "track_dangling"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'ChessBoard'.",
+            "items": [
+                {
+                    "description": "Footprint J2",
+                    "pos": {
+                        "x": 105.61,
+                        "y": 88.3
+                    },
+                    "uuid": "1f413ae2-321c-46ea-95de-2cf07bc1f646"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'ChessBoard'.",
+            "items": [
+                {
+                    "description": "Footprint J4",
+                    "pos": {
+                        "x": 105.61,
+                        "y": 97.9
+                    },
+                    "uuid": "325fd3b5-82d3-4e8c-9178-24d12c4b7ccc"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'ChessBoard'.",
+            "items": [
+                {
+                    "description": "Footprint J1",
+                    "pos": {
+                        "x": 94.39,
+                        "y": 88.3
+                    },
+                    "uuid": "541567c6-ba8a-4209-b4d9-4122ac5c6f61"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'ChessBoard'.",
+            "items": [
+                {
+                    "description": "Footprint J6",
+                    "pos": {
+                        "x": 105.61,
+                        "y": 102.1
+                    },
+                    "uuid": "774d0515-5a8c-419b-a85a-9b41d9bea257"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'ChessBoard'.",
+            "items": [
+                {
+                    "description": "Footprint H1",
+                    "pos": {
+                        "x": 86.4,
+                        "y": 85.0
+                    },
+                    "uuid": "94016d39-53be-4f8c-88ec-fdab04aec006"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'ChessBoard'.",
+            "items": [
+                {
+                    "description": "Footprint J8",
+                    "pos": {
+                        "x": 105.61,
+                        "y": 111.7
+                    },
+                    "uuid": "a161e6d6-608e-42f6-afc2-97c272c27730"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'ChessBoard'.",
+            "items": [
+                {
+                    "description": "Footprint J5",
+                    "pos": {
+                        "x": 94.39,
+                        "y": 102.1
+                    },
+                    "uuid": "a611d5e8-7495-4caf-9a6a-8459f7f85c96"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'ChessBoard'.",
+            "items": [
+                {
+                    "description": "Footprint J3",
+                    "pos": {
+                        "x": 94.39,
+                        "y": 97.9
+                    },
+                    "uuid": "b396faff-e740-4855-8a26-6280074493f8"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'ChessBoard'.",
+            "items": [
+                {
+                    "description": "Footprint J7",
+                    "pos": {
+                        "x": 94.39,
+                        "y": 111.7
+                    },
+                    "uuid": "b57194d8-fc2a-4502-b79a-e755375a4a82"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'ChessBoard'.",
+            "items": [
+                {
+                    "description": "Footprint H2",
+                    "pos": {
+                        "x": 86.4,
+                        "y": 115.0
+                    },
+                    "uuid": "d3486c72-62f6-44b6-ab3b-f88926eb67b1"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'ChessBoard'.",
+            "items": [
+                {
+                    "description": "Footprint H4",
+                    "pos": {
+                        "x": 113.6,
+                        "y": 115.0
+                    },
+                    "uuid": "e2cdbff3-18ac-47db-825b-bf3bb8f0dc4d"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'ChessBoard'.",
+            "items": [
+                {
+                    "description": "Footprint H3",
+                    "pos": {
+                        "x": 113.6,
+                        "y": 85.0
+                    },
+                    "uuid": "fff42d54-f74a-49ed-8bf1-7fc734c38601"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        }
+    ]
+}

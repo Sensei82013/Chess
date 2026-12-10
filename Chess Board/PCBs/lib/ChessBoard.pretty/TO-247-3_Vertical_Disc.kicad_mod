@@ -1,0 +1,234 @@
+(footprint "TO-247-3_Vertical_Disc"
+	(version 20241229)
+	(generator "pcbnew")
+	(generator_version "9.0")
+	(layer "F.Cu")
+	(descr "IRFP260N (TO-247-3) with the stock 5.45 mm pad pitch, centred, the middle pad moved 4.9 mm to -y (user: out of the way of the magnet inductor); model = MOSFET + Wurth WE-HTO 40902100191909 heatsink")
+	(tags "TO-247-3 Vertical RM 5.45mm")
+	(property "Reference" "REF**"
+		(at 5.45 -3.28 0)
+		(layer "F.SilkS")
+		(uuid "01b79ee3-2918-4c83-8fa6-adc7a58675ea")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "TO-247-3_Vertical"
+		(at 5.45 3.65 0)
+		(layer "F.Fab")
+		(uuid "f8417904-2dbc-4f9e-a9da-1f42ec647e10")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "8d2057cb-6412-4297-b02e-6fda68ba1404")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "afe98609-dd97-4d90-8952-e3ea66a7a488")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr through_hole)
+	(fp_line
+		(start -2.61 -2.44)
+		(end -1.51 -2.44)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "a99ae59e-54a4-4b46-a7e0-6a047dd808ec")
+	)
+	(fp_line
+		(start -2.61 2.81)
+		(end -2.61 -2.44)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "0c1478e0-86ad-48eb-b443-c182b93eca80")
+	)
+	(fp_line
+		(start 1.51 -2.44)
+		(end 3.94 -2.44)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "8e0c3510-bd09-4086-9960-e2d8046809fb")
+	)
+	(fp_line
+		(start 3.645 -2.44)
+		(end 3.645 -2.22)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "fbe8b7fb-a0fd-409c-8559-74329d845418")
+	)
+	(fp_line
+		(start 6.96 -2.44)
+		(end 9.39 -2.44)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "e27ef9b2-5b92-475c-bd6c-a2da022558bb")
+	)
+	(fp_line
+		(start 7.255 -2.44)
+		(end 7.255 -2.22)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "0eb228c2-e0db-4904-b6b5-47b7dec1fe4d")
+	)
+	(fp_line
+		(start 12.41 -2.44)
+		(end 13.51 -2.44)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "65ff0559-5224-4064-b1ed-77d70818b953")
+	)
+	(fp_line
+		(start 13.51 -2.44)
+		(end 13.51 2.81)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "9f573aef-4953-41be-9b41-cca1bf9beed9")
+	)
+	(fp_line
+		(start 13.51 2.81)
+		(end -2.61 2.81)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "4a2c69dd-304c-4ffb-87fa-c2912d6d76b4")
+	)
+	(fp_rect
+		(start -2.75 -2.58)
+		(end 13.65 2.95)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.CrtYd")
+		(uuid "fc1ae16f-ddbc-424b-8e8b-49419e741941")
+	)
+	(fp_line
+		(start 3.645 -2.33)
+		(end 3.645 2.7)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "9742b7af-e83e-4c22-89b2-ed2ac1e5447f")
+	)
+	(fp_line
+		(start 7.255 -2.33)
+		(end 7.255 2.7)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "124388d8-7242-44e1-9067-710782ea971b")
+	)
+	(fp_rect
+		(start -2.5 -2.33)
+		(end 13.4 2.7)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.Fab")
+		(uuid "250c5299-a6d0-4938-a7f9-075713108d5f")
+	)
+	(fp_text user "${REFERENCE}"
+		(at 5.45 0.19 0)
+		(layer "F.Fab")
+		(uuid "bbd80a0e-69f5-46e8-b541-f1a524c8d515")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(pad "1" thru_hole rect
+		(at -5.45 0)
+		(size 2.5 4.5)
+		(drill 1.5)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "8e9bfb58-74dc-4e5d-b285-9f15c8220436")
+	)
+	(pad "2" thru_hole oval
+		(at 0 -4.9)
+		(size 2.5 4.5)
+		(drill 1.5)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "69211a0e-409f-4dca-af14-c5023494b970")
+	)
+	(pad "3" thru_hole oval
+		(at 5.45 0)
+		(size 2.5 4.5)
+		(drill 1.5)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "c5f02c38-2fa5-4b65-8962-6b6b52814d3d")
+	)
+	(embedded_fonts no)
+	(model "${KIPRJMOD}/../../lib/ChessBoard.3dshapes/IRFP260N_WE-HTO_40902100191909_bent.step"
+		(offset
+			(xyz 0 0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 0)
+		)
+	)
+)

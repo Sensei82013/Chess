@@ -1,0 +1,131 @@
+(footprint "L_Wurth_WE-FI_7447070"
+	(version 20241229)
+	(generator "pcbnew")
+	(generator_version "9.0")
+	(layer "F.Cu")
+	(descr "Leaded Toroidal Line Choke, body 11.5x25x15mm, https://www.we-online.com/en/components/products/datasheet/7447070?ki")
+	(tags "THT")
+	(property "Reference" "REF**"
+		(at 4 -13.75 0)
+		(unlocked yes)
+		(layer "F.SilkS")
+		(uuid "26682624-b1c0-455b-8a7a-a9b9250b7a16")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "L_Wurth_WE-FI_7447070"
+		(at 4 13.75 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "6d63ec9f-2eca-4abe-a1b5-54185647606a")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "bc7de708-809d-44c5-bbeb-83d7b9761727")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "669de4cc-93c1-449b-b68b-63227753985e")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr through_hole)
+	(fp_rect
+		(start -1.86 -12.61)
+		(end 9.86 12.61)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.SilkS")
+		(uuid "2a09163e-e533-46a1-bfb1-b4fa169dcc0b")
+	)
+	(fp_rect
+		(start -2 -12.75)
+		(end 10 12.75)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.CrtYd")
+		(uuid "b8ebc1d8-f012-41c1-bec1-905dce4fa1f9")
+	)
+	(fp_rect
+		(start -1.75 -12.5)
+		(end 9.75 12.5)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.Fab")
+		(uuid "1fdb188b-b22b-46e6-9739-d19a2fb68d7e")
+	)
+	(fp_text user "${REFERENCE}"
+		(at 4 0 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(uuid "7f0c65d5-c021-49d4-929b-023bac7f811f")
+		(effects
+			(font
+				(size 0.5 0.5)
+				(thickness 0.075)
+			)
+		)
+	)
+	(pad "1" thru_hole rect
+		(at 0 0)
+		(size 1.8 1.8)
+		(drill 1.2)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "a764a270-a163-4714-ae01-75c09316a88c")
+	)
+	(pad "2" thru_hole circle
+		(at 8 0)
+		(size 1.8 1.8)
+		(drill 1.2)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "4adffd79-3ac0-447d-be0a-20f7caa33b4a")
+	)
+	(embedded_fonts no)
+	(model "${KIPRJMOD}/../../lib/ChessBoard.3dshapes/7447070.step"
+		(offset
+			(xyz 4 0 11.23)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 90)
+		)
+	)
+)

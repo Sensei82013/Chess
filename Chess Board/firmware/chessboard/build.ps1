@@ -1,0 +1,29 @@
+# Builds the chess board firmware (ESP32-S3) with ESP-IDF.
+#   .\build.ps1                 build
+#   .\build.ps1 -Flash          build, then program over the master tile's USB-C
+#   .\build.ps1 -Monitor        build, then open the console (Ctrl+] to leave)
+#   -Port COM7                  if the port isn't found by itself
+param([switch]$Flash, [switch]$Monitor, [string]$Port, [switch]$Clean)
+$ErrorActionPreference = "Stop"
+$here = Split-Path -Parent $MyInvocation.MyCommand.Path
+
+$idf = if ($env:IDF_PATH) { $env:IDF_PATH } else { Join-Path $env:USERPROFILE "esp\esp-idf" }
+if (-not (Test-Path (Join-Path $idf "export.ps1"))) { Write-Error "ESP-IDF not found at $idf (see README.md)"; exit 1 }
+
+# ESP-IDF cannot cope with the space in "Chess Board", so it is reached
+# through a junction, and the build output stays outside the project.
+$work = Join-Path $env:USERPROFILE "esp\chessboard"
+if (-not (Test-Path $work)) { New-Item -ItemType Junction -Path $work -Target $here | Out-Null }
+$build = Join-Path $env:USERPROFILE "esp\chessboard-build"
+if ($Clean -and (Test-Path $build)) { Remove-Item -Recurse -Force $build }
+
+$ErrorActionPreference = "Continue"
+. (Join-Path $idf "export.ps1") | Out-Null
+
+$idfArgs = @("-C", $work, "-B", $build, "-D", "SDKCONFIG=$build\sdkconfig")
+if ($Port) { $idfArgs += @("-p", $Port) }
+$actions = @("build")
+if ($Flash) { $actions += "flash" }
+if ($Monitor) { $actions += "monitor" }
+idf.py @idfArgs @actions
+exit $LASTEXITCODE

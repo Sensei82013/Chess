@@ -1,0 +1,734 @@
+{
+    "$schema": "https://schemas.kicad.org/erc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-11-22T19:00:41-0600",
+    "kicad_version": "9.0.7",
+    "sheets": [
+        {
+            "path": "/",
+            "uuid_path": "/5d29d762-a754-5deb-a5b0-7af55ab54015",
+            "violations": [
+                {
+                    "description": "Symbol 'AP7361C-33E' doesn't match copy in library 'Regulator_Linear'",
+                    "items": [
+                        {
+                            "description": "Symbol U2 [AP7361C-33E]",
+                            "pos": {
+                                "x": 0.6096,
+                                "y": 2.159
+                            },
+                            "uuid": "7bf84b10-e4cf-5cda-bf9b-cf65c4871239"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Global label not connected anywhere else in the schematic",
+                    "items": [
+                        {
+                            "description": "Global Label 'IRQ_E8'",
+                            "pos": {
+                                "x": 0.5588,
+                                "y": 1.0033
+                            },
+                            "uuid": "c0871625-8d96-5b0f-bd33-48cb6973c358"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "global_label_dangling"
+                },
+                {
+                    "description": "Global label not connected anywhere else in the schematic",
+                    "items": [
+                        {
+                            "description": "Global Label 'IRQ_E7'",
+                            "pos": {
+                                "x": 0.5588,
+                                "y": 1.0033
+                            },
+                            "uuid": "9fd708a6-324f-5cf0-8a90-337e2646a2fe"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "global_label_dangling"
+                },
+                {
+                    "description": "Global label not connected anywhere else in the schematic",
+                    "items": [
+                        {
+                            "description": "Global Label 'IRQ_E6'",
+                            "pos": {
+                                "x": 0.5588,
+                                "y": 1.0033
+                            },
+                            "uuid": "67cf1d38-984b-5333-8105-f1269e7f86ed"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "global_label_dangling"
+                },
+                {
+                    "description": "Global label not connected anywhere else in the schematic",
+                    "items": [
+                        {
+                            "description": "Global Label 'IRQ_E5'",
+                            "pos": {
+                                "x": 0.5588,
+                                "y": 1.0033
+                            },
+                            "uuid": "359e8bf2-ad2f-52c2-8414-97fe18d71d64"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "global_label_dangling"
+                },
+                {
+                    "description": "Global label not connected anywhere else in the schematic",
+                    "items": [
+                        {
+                            "description": "Global Label 'IRQ_F8'",
+                            "pos": {
+                                "x": 0.5588,
+                                "y": 1.0033
+                            },
+                            "uuid": "3071ad7d-57bc-5ecd-ad68-67325a24eb8d"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "global_label_dangling"
+                },
+                {
+                    "description": "Global label not connected anywhere else in the schematic",
+                    "items": [
+                        {
+                            "description": "Global Label 'IRQ_F7'",
+                            "pos": {
+                                "x": 0.5588,
+                                "y": 1.0033
+                            },
+                            "uuid": "19e90f25-81eb-5c5a-9223-ac57c1bcd890"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "global_label_dangling"
+                },
+                {
+                    "description": "Global label not connected anywhere else in the schematic",
+                    "items": [
+                        {
+                            "description": "Global Label 'IRQ_F6'",
+                            "pos": {
+                                "x": 0.5588,
+                                "y": 1.0033
+                            },
+                            "uuid": "275a141e-e4e7-53f9-94d2-38300a50439a"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "global_label_dangling"
+                },
+                {
+                    "description": "Global label not connected anywhere else in the schematic",
+                    "items": [
+                        {
+                            "description": "Global Label 'IRQ_F5'",
+                            "pos": {
+                                "x": 0.5588,
+                                "y": 1.0033
+                            },
+                            "uuid": "8701e25d-1c59-5570-a7ac-cda969a4cee0"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "global_label_dangling"
+                },
+                {
+                    "description": "Global label not connected anywhere else in the schematic",
+                    "items": [
+                        {
+                            "description": "Global Label 'IRQ_G8'",
+                            "pos": {
+                                "x": 0.5588,
+                                "y": 1.0033
+                            },
+                            "uuid": "1977b5fc-f368-5406-8666-657066313c4c"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "global_label_dangling"
+                },
+                {
+                    "description": "Global label not connected anywhere else in the schematic",
+                    "items": [
+                        {
+                            "description": "Global Label 'IRQ_G7'",
+                            "pos": {
+                                "x": 0.5588,
+                                "y": 1.0033
+                            },
+                            "uuid": "da394e02-d398-5dc4-80c8-375b6cb498da"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "global_label_dangling"
+                },
+                {
+                    "description": "Global label not connected anywhere else in the schematic",
+                    "items": [
+                        {
+                            "description": "Global Label 'IRQ_G6'",
+                            "pos": {
+                                "x": 0.5588,
+                                "y": 1.0033
+                            },
+                            "uuid": "2b50f280-fe39-510b-849e-38278ee65278"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "global_label_dangling"
+                },
+                {
+                    "description": "Global label not connected anywhere else in the schematic",
+                    "items": [
+                        {
+                            "description": "Global Label 'IRQ_G5'",
+                            "pos": {
+                                "x": 0.5588,
+                                "y": 1.0033
+                            },
+                            "uuid": "5e780033-cc1b-52d3-a5c6-2cbac8c3c6bb"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "global_label_dangling"
+                },
+                {
+                    "description": "Global label not connected anywhere else in the schematic",
+                    "items": [
+                        {
+                            "description": "Global Label 'IRQ_H8'",
+                            "pos": {
+                                "x": 0.5588,
+                                "y": 1.0033
+                            },
+                            "uuid": "8b4dea8f-19c8-540e-9ee7-5e2d2d7fc2ff"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "global_label_dangling"
+                },
+                {
+                    "description": "Global label not connected anywhere else in the schematic",
+                    "items": [
+                        {
+                            "description": "Global Label 'IRQ_H7'",
+                            "pos": {
+                                "x": 0.5588,
+                                "y": 1.0033
+                            },
+                            "uuid": "aff071bd-6558-5451-bab7-d7592e57c47f"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "global_label_dangling"
+                },
+                {
+                    "description": "Global label not connected anywhere else in the schematic",
+                    "items": [
+                        {
+                            "description": "Global Label 'IRQ_H6'",
+                            "pos": {
+                                "x": 0.5588,
+                                "y": 1.0033
+                            },
+                            "uuid": "6a6789b4-7b22-5cc2-8278-2e39575610a9"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "global_label_dangling"
+                },
+                {
+                    "description": "Global label not connected anywhere else in the schematic",
+                    "items": [
+                        {
+                            "description": "Global Label 'IRQ_H5'",
+                            "pos": {
+                                "x": 0.5588,
+                                "y": 1.0033
+                            },
+                            "uuid": "f3121a5c-1458-5850-8521-26a78bacd43d"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "global_label_dangling"
+                }
+            ]
+        },
+        {
+            "path": "/E8/",
+            "uuid_path": "/5d29d762-a754-5deb-a5b0-7af55ab54015/effc30a4-bd83-5476-9172-2cae6b6744e6",
+            "violations": [
+                {
+                    "description": "Pins of type Tri-state and Output are connected",
+                    "items": [
+                        {
+                            "description": "Symbol U101 Pin 2 [MISO, Tri-state, Line]",
+                            "pos": {
+                                "x": 0.5588,
+                                "y": 0.9525
+                            },
+                            "uuid": "9458e7d1-7b47-517f-a758-8d0d569ee933"
+                        },
+                        {
+                            "description": "Symbol U3 Pin 14 [SO, Output, Line]",
+                            "pos": {
+                                "x": 1.5748,
+                                "y": 0.6604
+                            },
+                            "uuid": "e7e9b08e-b27e-5c44-ba82-670e34c31603"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                }
+            ]
+        },
+        {
+            "path": "/F8/",
+            "uuid_path": "/5d29d762-a754-5deb-a5b0-7af55ab54015/bd78d557-36cf-525c-b3ac-588faf2ca340",
+            "violations": [
+                {
+                    "description": "Pins of type Tri-state and Output are connected",
+                    "items": [
+                        {
+                            "description": "Symbol U201 Pin 2 [MISO, Tri-state, Line]",
+                            "pos": {
+                                "x": 0.5588,
+                                "y": 0.9525
+                            },
+                            "uuid": "2216afc8-0074-5ce4-9e51-bfb996db0b52"
+                        },
+                        {
+                            "description": "Symbol U3 Pin 14 [SO, Output, Line]",
+                            "pos": {
+                                "x": 1.5748,
+                                "y": 0.6604
+                            },
+                            "uuid": "e7e9b08e-b27e-5c44-ba82-670e34c31603"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                }
+            ]
+        },
+        {
+            "path": "/G8/",
+            "uuid_path": "/5d29d762-a754-5deb-a5b0-7af55ab54015/2029e2cd-4d6d-5feb-a443-ecfcde978980",
+            "violations": [
+                {
+                    "description": "Pins of type Tri-state and Output are connected",
+                    "items": [
+                        {
+                            "description": "Symbol U301 Pin 2 [MISO, Tri-state, Line]",
+                            "pos": {
+                                "x": 0.5588,
+                                "y": 0.9525
+                            },
+                            "uuid": "a921c3b9-293e-59dd-8ae5-d75de7a1abb7"
+                        },
+                        {
+                            "description": "Symbol U3 Pin 14 [SO, Output, Line]",
+                            "pos": {
+                                "x": 1.5748,
+                                "y": 0.6604
+                            },
+                            "uuid": "e7e9b08e-b27e-5c44-ba82-670e34c31603"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                }
+            ]
+        },
+        {
+            "path": "/H8/",
+            "uuid_path": "/5d29d762-a754-5deb-a5b0-7af55ab54015/b5cef76a-c845-5138-af8e-45203fd95b87",
+            "violations": [
+                {
+                    "description": "Pins of type Tri-state and Output are connected",
+                    "items": [
+                        {
+                            "description": "Symbol U401 Pin 2 [MISO, Tri-state, Line]",
+                            "pos": {
+                                "x": 0.5588,
+                                "y": 0.9525
+                            },
+                            "uuid": "e98a9ad2-e9ed-5335-bd71-a32641173418"
+                        },
+                        {
+                            "description": "Symbol U3 Pin 14 [SO, Output, Line]",
+                            "pos": {
+                                "x": 1.5748,
+                                "y": 0.6604
+                            },
+                            "uuid": "e7e9b08e-b27e-5c44-ba82-670e34c31603"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                }
+            ]
+        },
+        {
+            "path": "/E7/",
+            "uuid_path": "/5d29d762-a754-5deb-a5b0-7af55ab54015/f35b9481-2577-543b-aab0-98197e87a868",
+            "violations": [
+                {
+                    "description": "Pins of type Tri-state and Output are connected",
+                    "items": [
+                        {
+                            "description": "Symbol U501 Pin 2 [MISO, Tri-state, Line]",
+                            "pos": {
+                                "x": 0.5588,
+                                "y": 0.9525
+                            },
+                            "uuid": "8e085a94-5ef6-53d7-ac0a-f5bd9481e761"
+                        },
+                        {
+                            "description": "Symbol U3 Pin 14 [SO, Output, Line]",
+                            "pos": {
+                                "x": 1.5748,
+                                "y": 0.6604
+                            },
+                            "uuid": "e7e9b08e-b27e-5c44-ba82-670e34c31603"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                }
+            ]
+        },
+        {
+            "path": "/F7/",
+            "uuid_path": "/5d29d762-a754-5deb-a5b0-7af55ab54015/b7cf2d58-f72c-5d35-8584-7648a407bd76",
+            "violations": [
+                {
+                    "description": "Pins of type Tri-state and Output are connected",
+                    "items": [
+                        {
+                            "description": "Symbol U601 Pin 2 [MISO, Tri-state, Line]",
+                            "pos": {
+                                "x": 0.5588,
+                                "y": 0.9525
+                            },
+                            "uuid": "8bafada6-4cba-5ba7-927a-f30b24390dc6"
+                        },
+                        {
+                            "description": "Symbol U3 Pin 14 [SO, Output, Line]",
+                            "pos": {
+                                "x": 1.5748,
+                                "y": 0.6604
+                            },
+                            "uuid": "e7e9b08e-b27e-5c44-ba82-670e34c31603"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                }
+            ]
+        },
+        {
+            "path": "/G7/",
+            "uuid_path": "/5d29d762-a754-5deb-a5b0-7af55ab54015/fabfdbfe-0c07-58a4-a85d-1eeebcdc28b0",
+            "violations": [
+                {
+                    "description": "Pins of type Tri-state and Output are connected",
+                    "items": [
+                        {
+                            "description": "Symbol U701 Pin 2 [MISO, Tri-state, Line]",
+                            "pos": {
+                                "x": 0.5588,
+                                "y": 0.9525
+                            },
+                            "uuid": "9d91431a-4636-511d-a8cb-7c65d622cf1c"
+                        },
+                        {
+                            "description": "Symbol U3 Pin 14 [SO, Output, Line]",
+                            "pos": {
+                                "x": 1.5748,
+                                "y": 0.6604
+                            },
+                            "uuid": "e7e9b08e-b27e-5c44-ba82-670e34c31603"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                }
+            ]
+        },
+        {
+            "path": "/H7/",
+            "uuid_path": "/5d29d762-a754-5deb-a5b0-7af55ab54015/515dfbab-1bf8-5474-81f9-b2c44287c0e6",
+            "violations": [
+                {
+                    "description": "Pins of type Tri-state and Output are connected",
+                    "items": [
+                        {
+                            "description": "Symbol U801 Pin 2 [MISO, Tri-state, Line]",
+                            "pos": {
+                                "x": 0.5588,
+                                "y": 0.9525
+                            },
+                            "uuid": "c68cf2c1-5e40-50be-a1af-63b7b2902cf0"
+                        },
+                        {
+                            "description": "Symbol U3 Pin 14 [SO, Output, Line]",
+                            "pos": {
+                                "x": 1.5748,
+                                "y": 0.6604
+                            },
+                            "uuid": "e7e9b08e-b27e-5c44-ba82-670e34c31603"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                }
+            ]
+        },
+        {
+            "path": "/E6/",
+            "uuid_path": "/5d29d762-a754-5deb-a5b0-7af55ab54015/6aa9d85b-831c-5ddd-ab9f-d88e5d4542d5",
+            "violations": [
+                {
+                    "description": "Pins of type Tri-state and Output are connected",
+                    "items": [
+                        {
+                            "description": "Symbol U901 Pin 2 [MISO, Tri-state, Line]",
+                            "pos": {
+                                "x": 0.5588,
+                                "y": 0.9525
+                            },
+                            "uuid": "8faec32c-e685-5f6f-ba82-45c144c23799"
+                        },
+                        {
+                            "description": "Symbol U3 Pin 14 [SO, Output, Line]",
+                            "pos": {
+                                "x": 1.5748,
+                                "y": 0.6604
+                            },
+                            "uuid": "e7e9b08e-b27e-5c44-ba82-670e34c31603"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                }
+            ]
+        },
+        {
+            "path": "/F6/",
+            "uuid_path": "/5d29d762-a754-5deb-a5b0-7af55ab54015/7fdd849e-a9c3-54a5-a34a-502fe8cb13e6",
+            "violations": [
+                {
+                    "description": "Pins of type Tri-state and Output are connected",
+                    "items": [
+                        {
+                            "description": "Symbol U1001 Pin 2 [MISO, Tri-state, Line]",
+                            "pos": {
+                                "x": 0.5588,
+                                "y": 0.9525
+                            },
+                            "uuid": "bf7c56be-a1c8-5075-a960-db26551e31a7"
+                        },
+                        {
+                            "description": "Symbol U3 Pin 14 [SO, Output, Line]",
+                            "pos": {
+                                "x": 1.5748,
+                                "y": 0.6604
+                            },
+                            "uuid": "e7e9b08e-b27e-5c44-ba82-670e34c31603"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                }
+            ]
+        },
+        {
+            "path": "/G6/",
+            "uuid_path": "/5d29d762-a754-5deb-a5b0-7af55ab54015/ca5e281e-8043-5a23-a2f0-4e56f78d345b",
+            "violations": [
+                {
+                    "description": "Pins of type Tri-state and Output are connected",
+                    "items": [
+                        {
+                            "description": "Symbol U1101 Pin 2 [MISO, Tri-state, Line]",
+                            "pos": {
+                                "x": 0.5588,
+                                "y": 0.9525
+                            },
+                            "uuid": "dcfff34f-6a9a-5627-a1f8-f14834baf6b0"
+                        },
+                        {
+                            "description": "Symbol U3 Pin 14 [SO, Output, Line]",
+                            "pos": {
+                                "x": 1.5748,
+                                "y": 0.6604
+                            },
+                            "uuid": "e7e9b08e-b27e-5c44-ba82-670e34c31603"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                }
+            ]
+        },
+        {
+            "path": "/H6/",
+            "uuid_path": "/5d29d762-a754-5deb-a5b0-7af55ab54015/8d95a5bf-268e-5c27-bd1d-f02625f2938a",
+            "violations": [
+                {
+                    "description": "Pins of type Tri-state and Output are connected",
+                    "items": [
+                        {
+                            "description": "Symbol U1201 Pin 2 [MISO, Tri-state, Line]",
+                            "pos": {
+                                "x": 0.5588,
+                                "y": 0.9525
+                            },
+                            "uuid": "f9c0cb7d-09c2-57dd-a61d-74bd04556ad5"
+                        },
+                        {
+                            "description": "Symbol U3 Pin 14 [SO, Output, Line]",
+                            "pos": {
+                                "x": 1.5748,
+                                "y": 0.6604
+                            },
+                            "uuid": "e7e9b08e-b27e-5c44-ba82-670e34c31603"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                }
+            ]
+        },
+        {
+            "path": "/E5/",
+            "uuid_path": "/5d29d762-a754-5deb-a5b0-7af55ab54015/d601246f-c9cd-58c1-a161-7f4dce7d25cc",
+            "violations": [
+                {
+                    "description": "Pins of type Tri-state and Output are connected",
+                    "items": [
+                        {
+                            "description": "Symbol U1301 Pin 2 [MISO, Tri-state, Line]",
+                            "pos": {
+                                "x": 0.5588,
+                                "y": 0.9525
+                            },
+                            "uuid": "a2975425-ff1b-5461-a1e0-3ccd18513af0"
+                        },
+                        {
+                            "description": "Symbol U3 Pin 14 [SO, Output, Line]",
+                            "pos": {
+                                "x": 1.5748,
+                                "y": 0.6604
+                            },
+                            "uuid": "e7e9b08e-b27e-5c44-ba82-670e34c31603"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                }
+            ]
+        },
+        {
+            "path": "/F5/",
+            "uuid_path": "/5d29d762-a754-5deb-a5b0-7af55ab54015/ce3f15e6-3eec-5f97-b19d-6589389b8d16",
+            "violations": [
+                {
+                    "description": "Pins of type Tri-state and Output are connected",
+                    "items": [
+                        {
+                            "description": "Symbol U1401 Pin 2 [MISO, Tri-state, Line]",
+                            "pos": {
+                                "x": 0.5588,
+                                "y": 0.9525
+                            },
+                            "uuid": "070ec90f-a91b-5ab0-9646-36e1b2624629"
+                        },
+                        {
+                            "description": "Symbol U3 Pin 14 [SO, Output, Line]",
+                            "pos": {
+                                "x": 1.5748,
+                                "y": 0.6604
+                            },
+                            "uuid": "e7e9b08e-b27e-5c44-ba82-670e34c31603"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                }
+            ]
+        },
+        {
+            "path": "/G5/",
+            "uuid_path": "/5d29d762-a754-5deb-a5b0-7af55ab54015/d8bccf6e-762f-58ba-8231-10d418e5b6f9",
+            "violations": [
+                {
+                    "description": "Pins of type Tri-state and Output are connected",
+                    "items": [
+                        {
+                            "description": "Symbol U1501 Pin 2 [MISO, Tri-state, Line]",
+                            "pos": {
+                                "x": 0.5588,
+                                "y": 0.9525
+                            },
+                            "uuid": "08740ed7-9881-51dd-b3eb-6715def9e8ca"
+                        },
+                        {
+                            "description": "Symbol U3 Pin 14 [SO, Output, Line]",
+                            "pos": {
+                                "x": 1.5748,
+                                "y": 0.6604
+                            },
+                            "uuid": "e7e9b08e-b27e-5c44-ba82-670e34c31603"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                }
+            ]
+        },
+        {
+            "path": "/H5/",
+            "uuid_path": "/5d29d762-a754-5deb-a5b0-7af55ab54015/7208d446-9ed1-5be5-b48b-1c94efd7f27e",
+            "violations": [
+                {
+                    "description": "Pins of type Tri-state and Output are connected",
+                    "items": [
+                        {
+                            "description": "Symbol U1601 Pin 2 [MISO, Tri-state, Line]",
+                            "pos": {
+                                "x": 0.5588,
+                                "y": 0.9525
+                            },
+                            "uuid": "0adafd8e-14c4-5940-ad31-7892fa64b9f2"
+                        },
+                        {
+                            "description": "Symbol U3 Pin 14 [SO, Output, Line]",
+                            "pos": {
+                                "x": 1.5748,
+                                "y": 0.6604
+                            },
+                            "uuid": "e7e9b08e-b27e-5c44-ba82-670e34c31603"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                }
+            ]
+        }
+    ],
+    "source": "Tile E5-H8.kicad_sch"
+}

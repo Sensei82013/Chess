@@ -1,0 +1,433 @@
+(kicad_sch (version 20250114) (generator "make_link_post") (generator_version "9.0")
+(uuid "b8ad07b6-3f20-57a8-8191-333d69d3c2e1") (paper "A4")
+(title_block (title "Link Post") (rev "A") (company "Chess Board"))
+(lib_symbols
+	(symbol "Connector_Generic:Conn_01x04"
+		(pin_names
+			(offset 1.016)
+			(hide yes)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(property "Reference" "J"
+			(at 0 5.08 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "Conn_01x04"
+			(at 0 -7.62 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Generic connector, single row, 01x04, script generated (kicad-library-utils/schlib/autogen/connector/)"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "ki_keywords" "connector"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "ki_fp_filters" "Connector*:*_1x??_*"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(symbol "Conn_01x04_1_1"
+			(rectangle
+				(start -1.27 3.81)
+				(end 1.27 -6.35)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(rectangle
+				(start -1.27 2.667)
+				(end 0 2.413)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start -1.27 0.127)
+				(end 0 -0.127)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start -1.27 -2.413)
+				(end 0 -2.667)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start -1.27 -4.953)
+				(end 0 -5.207)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at -5.08 2.54 0)
+				(length 3.81)
+				(name "Pin_1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 0 0)
+				(length 3.81)
+				(name "Pin_2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -2.54 0)
+				(length 3.81)
+				(name "Pin_3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -5.08 0)
+				(length 3.81)
+				(name "Pin_4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+	(symbol "power:PWR_FLAG"
+		(power)
+		(pin_numbers
+			(hide yes)
+		)
+		(pin_names
+			(offset 0)
+			(hide yes)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(property "Reference" "#FLG"
+			(at 0 1.905 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "PWR_FLAG"
+			(at 0 3.81 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Special symbol for telling ERC where power comes from"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "ki_keywords" "flag power"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(symbol "PWR_FLAG_0_0"
+			(pin power_out line
+				(at 0 0 90)
+				(length 0)
+				(name "~"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "PWR_FLAG_0_1"
+			(polyline
+				(pts
+					(xy 0 0) (xy 0 1.27) (xy -1.016 1.905) (xy 0 2.54) (xy 1.016 1.905) (xy 0 1.27)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+)
+(symbol (lib_id "Connector_Generic:Conn_01x04") (at 60.96 60.96 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "eb424744-b96b-528a-87bf-6d398fe30182")
+ (property "Reference" "J1" (at 60.96 53.34 0) (effects (font (size 1.27 1.27))))
+ (property "Value" "POGO A5-D8" (at 60.96 68.58 0) (effects (font (size 1.27 1.27))))
+ (property "Footprint" "ChessBoard:PogoPin_Xinyangze_YZ85915058P_1x04_P2.54mm" (at 60.96 60.96 0) (effects (font (size 1.27 1.27)) (hide yes)))
+ (property "Datasheet" "" (at 60.96 60.96 0) (effects (font (size 1.27 1.27)) (hide yes)))
+ (property "Description" "Xinyangze YZ85915058P-04025-02" (at 60.96 60.96 0) (effects (font (size 1.27 1.27)) (hide yes)))
+ (property "LCSC" "C55111298" (at 60.96 60.96 0) (effects (font (size 1.27 1.27)) (hide yes)))
+ (pin "1" (uuid "c8f26900-4fda-556a-afeb-edb8bbd18309")) (pin "2" (uuid "984bce38-d989-5788-8496-023bc2018aa5")) (pin "3" (uuid "a2249cc6-8245-514f-aeaa-2b6fac23ae34")) (pin "4" (uuid "bf606bfe-95d5-5657-bd4b-8d3b941503d1"))
+ (instances (project "Link Post" (path "/b8ad07b6-3f20-57a8-8191-333d69d3c2e1" (reference "J1") (unit 1)))))
+(global_label "GND" (shape passive) (at 55.88 58.42 0) (effects (font (size 1.27 1.27)) (justify right)) (uuid "21a0ff3c-c865-5e1d-81d1-f09a0df70507") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 55.88 58.42 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(global_label "GND" (shape passive) (at 55.88 60.96 0) (effects (font (size 1.27 1.27)) (justify right)) (uuid "d436cecd-1098-5f07-ac6b-648388ca2168") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 55.88 60.96 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(global_label "LINK_MISO" (shape passive) (at 55.88 63.5 0) (effects (font (size 1.27 1.27)) (justify right)) (uuid "b4d1f75d-351f-5408-b2eb-84f8e21d8597") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 55.88 63.5 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(global_label "LINK_RST" (shape passive) (at 55.88 66.04 0) (effects (font (size 1.27 1.27)) (justify right)) (uuid "268594a5-b41c-5c75-9956-029109a89596") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 55.88 66.04 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(symbol (lib_id "Connector_Generic:Conn_01x04") (at 111.75999999999999 60.96 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "d7c1885f-0267-5b50-8f3a-afa48b38ac5d")
+ (property "Reference" "J2" (at 111.75999999999999 53.34 0) (effects (font (size 1.27 1.27))))
+ (property "Value" "POGO E5-H8" (at 111.75999999999999 68.58 0) (effects (font (size 1.27 1.27))))
+ (property "Footprint" "ChessBoard:PogoPin_Xinyangze_YZ85915058P_1x04_P2.54mm" (at 111.75999999999999 60.96 0) (effects (font (size 1.27 1.27)) (hide yes)))
+ (property "Datasheet" "" (at 111.75999999999999 60.96 0) (effects (font (size 1.27 1.27)) (hide yes)))
+ (property "Description" "Xinyangze YZ85915058P-04025-02" (at 111.75999999999999 60.96 0) (effects (font (size 1.27 1.27)) (hide yes)))
+ (property "LCSC" "C55111298" (at 111.75999999999999 60.96 0) (effects (font (size 1.27 1.27)) (hide yes)))
+ (pin "1" (uuid "338b0fc4-ff85-596d-9573-5c079d4b1656")) (pin "2" (uuid "cf8454ee-6bd2-5386-8a7b-12c634aaa274")) (pin "3" (uuid "bcaa7af9-8250-514a-bad9-15e2ad80bcb7")) (pin "4" (uuid "4dd8ad40-af14-594a-9730-5aa26b656762"))
+ (instances (project "Link Post" (path "/b8ad07b6-3f20-57a8-8191-333d69d3c2e1" (reference "J2") (unit 1)))))
+(global_label "GND" (shape passive) (at 106.68 58.42 0) (effects (font (size 1.27 1.27)) (justify right)) (uuid "096ae1f9-cb95-5583-9317-e0acfdcc400a") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 106.68 58.42 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(global_label "GND" (shape passive) (at 106.68 60.96 0) (effects (font (size 1.27 1.27)) (justify right)) (uuid "01a28ecb-6b21-523f-a81d-577ad2d0c558") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 106.68 60.96 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(global_label "LINK_MISO" (shape passive) (at 106.68 63.5 0) (effects (font (size 1.27 1.27)) (justify right)) (uuid "1674125b-3a1b-552f-8c4a-ea3f444a2016") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 106.68 63.5 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(global_label "LINK_RST" (shape passive) (at 106.68 66.04 0) (effects (font (size 1.27 1.27)) (justify right)) (uuid "f8e97877-7cfe-55b0-8e53-574a2e06e2a0") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 106.68 66.04 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(symbol (lib_id "Connector_Generic:Conn_01x04") (at 162.56 60.96 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "5b35393b-1968-5593-aaa4-a9d563b16f8b")
+ (property "Reference" "J3" (at 162.56 53.34 0) (effects (font (size 1.27 1.27))))
+ (property "Value" "POGO A5-D8" (at 162.56 68.58 0) (effects (font (size 1.27 1.27))))
+ (property "Footprint" "ChessBoard:PogoPin_Xinyangze_YZ85915058P_1x04_P2.54mm" (at 162.56 60.96 0) (effects (font (size 1.27 1.27)) (hide yes)))
+ (property "Datasheet" "" (at 162.56 60.96 0) (effects (font (size 1.27 1.27)) (hide yes)))
+ (property "Description" "Xinyangze YZ85915058P-04025-02" (at 162.56 60.96 0) (effects (font (size 1.27 1.27)) (hide yes)))
+ (property "LCSC" "C55111298" (at 162.56 60.96 0) (effects (font (size 1.27 1.27)) (hide yes)))
+ (pin "1" (uuid "7b1fcd80-50bd-5826-aae3-791f0e6aaad9")) (pin "2" (uuid "b0e55046-cdac-589c-8216-40f4b180434f")) (pin "3" (uuid "7044732e-0efb-54e8-98e3-a90e635780e9")) (pin "4" (uuid "0b29f915-053c-55da-961f-f1f28988c35b"))
+ (instances (project "Link Post" (path "/b8ad07b6-3f20-57a8-8191-333d69d3c2e1" (reference "J3") (unit 1)))))
+(global_label "+5V" (shape passive) (at 157.48 58.42 0) (effects (font (size 1.27 1.27)) (justify right)) (uuid "bb6e3e57-6bc7-575b-9276-3f7d6e11f574") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 157.48 58.42 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(global_label "LINK_SCLK" (shape passive) (at 157.48 60.96 0) (effects (font (size 1.27 1.27)) (justify right)) (uuid "d77666f4-b348-563e-ba99-426f94b36f9e") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 157.48 60.96 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(global_label "LINK_MOSI" (shape passive) (at 157.48 63.5 0) (effects (font (size 1.27 1.27)) (justify right)) (uuid "bbdc60a8-8335-5d39-909f-a54e6a398a1a") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 157.48 63.5 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(global_label "LINK_CS" (shape passive) (at 157.48 66.04 0) (effects (font (size 1.27 1.27)) (justify right)) (uuid "e793de05-ff25-5115-9112-b82d33184271") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 157.48 66.04 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(symbol (lib_id "Connector_Generic:Conn_01x04") (at 213.35999999999999 60.96 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "203d3d99-f2c6-5b7f-b2dd-d2159458861c")
+ (property "Reference" "J4" (at 213.35999999999999 53.34 0) (effects (font (size 1.27 1.27))))
+ (property "Value" "POGO E5-H8" (at 213.35999999999999 68.58 0) (effects (font (size 1.27 1.27))))
+ (property "Footprint" "ChessBoard:PogoPin_Xinyangze_YZ85915058P_1x04_P2.54mm" (at 213.35999999999999 60.96 0) (effects (font (size 1.27 1.27)) (hide yes)))
+ (property "Datasheet" "" (at 213.35999999999999 60.96 0) (effects (font (size 1.27 1.27)) (hide yes)))
+ (property "Description" "Xinyangze YZ85915058P-04025-02" (at 213.35999999999999 60.96 0) (effects (font (size 1.27 1.27)) (hide yes)))
+ (property "LCSC" "C55111298" (at 213.35999999999999 60.96 0) (effects (font (size 1.27 1.27)) (hide yes)))
+ (pin "1" (uuid "0dda262a-8c61-50ab-8d40-8945572083cc")) (pin "2" (uuid "8d36f675-0e8d-5496-a35b-f2ccd24be05a")) (pin "3" (uuid "c02e0ca7-ca99-5b08-86cc-da921998d58f")) (pin "4" (uuid "b8e6be4b-f4c1-5b12-b2f7-f780c27a3ed0"))
+ (instances (project "Link Post" (path "/b8ad07b6-3f20-57a8-8191-333d69d3c2e1" (reference "J4") (unit 1)))))
+(global_label "+5V" (shape passive) (at 208.28 58.42 0) (effects (font (size 1.27 1.27)) (justify right)) (uuid "4c5875f3-9c5c-5482-9a44-23ae3cff34b6") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 208.28 58.42 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(global_label "LINK_SCLK" (shape passive) (at 208.28 60.96 0) (effects (font (size 1.27 1.27)) (justify right)) (uuid "a55e29be-d598-51b1-8cf6-3bf5d6cd202d") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 208.28 60.96 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(global_label "LINK_MOSI" (shape passive) (at 208.28 63.5 0) (effects (font (size 1.27 1.27)) (justify right)) (uuid "82dbe3f5-cc6b-5af3-b727-800dedd34ed0") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 208.28 63.5 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(global_label "LINK_CS" (shape passive) (at 208.28 66.04 0) (effects (font (size 1.27 1.27)) (justify right)) (uuid "fed868c5-5132-5a92-ab78-81f8c8f5f576") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 208.28 66.04 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(symbol (lib_id "Connector_Generic:Conn_01x04") (at 60.96 101.6 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "f43a8416-155a-59ba-ac3e-b17aed681e25")
+ (property "Reference" "J5" (at 60.96 93.97999999999999 0) (effects (font (size 1.27 1.27))))
+ (property "Value" "POGO A1-D4" (at 60.96 109.22 0) (effects (font (size 1.27 1.27))))
+ (property "Footprint" "ChessBoard:PogoPin_Xinyangze_YZ85915058P_1x04_P2.54mm" (at 60.96 101.6 0) (effects (font (size 1.27 1.27)) (hide yes)))
+ (property "Datasheet" "" (at 60.96 101.6 0) (effects (font (size 1.27 1.27)) (hide yes)))
+ (property "Description" "Xinyangze YZ85915058P-04025-02" (at 60.96 101.6 0) (effects (font (size 1.27 1.27)) (hide yes)))
+ (property "LCSC" "C55111298" (at 60.96 101.6 0) (effects (font (size 1.27 1.27)) (hide yes)))
+ (pin "1" (uuid "2426da22-c106-5ef8-83a9-cc2e91c8ee7a")) (pin "2" (uuid "4e28db96-8b76-57cf-8040-a2290617ef86")) (pin "3" (uuid "86081b3c-8300-5ddf-93fe-167a0d08f35b")) (pin "4" (uuid "1415d3cf-ad40-598f-a2c1-57bc63091fcb"))
+ (instances (project "Link Post" (path "/b8ad07b6-3f20-57a8-8191-333d69d3c2e1" (reference "J5") (unit 1)))))
+(global_label "GND" (shape passive) (at 55.88 99.06 0) (effects (font (size 1.27 1.27)) (justify right)) (uuid "5fea3d1a-876c-5a86-87f8-267e1412fc42") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 55.88 99.06 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(global_label "GND" (shape passive) (at 55.88 101.6 0) (effects (font (size 1.27 1.27)) (justify right)) (uuid "27e94d7d-2434-5583-804c-993d4c329c01") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 55.88 101.6 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(global_label "LINK_MISO" (shape passive) (at 55.88 104.14 0) (effects (font (size 1.27 1.27)) (justify right)) (uuid "3e6dd94d-0958-58fc-a45f-8dff187bfe36") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 55.88 104.14 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(global_label "LINK_RST" (shape passive) (at 55.88 106.68 0) (effects (font (size 1.27 1.27)) (justify right)) (uuid "f26fd436-6eb3-58f9-bcdf-30739dded6af") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 55.88 106.68 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(symbol (lib_id "Connector_Generic:Conn_01x04") (at 111.75999999999999 101.6 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "62a7dda0-e955-50df-a2cb-37e4675468e7")
+ (property "Reference" "J6" (at 111.75999999999999 93.97999999999999 0) (effects (font (size 1.27 1.27))))
+ (property "Value" "POGO E1-H4" (at 111.75999999999999 109.22 0) (effects (font (size 1.27 1.27))))
+ (property "Footprint" "ChessBoard:PogoPin_Xinyangze_YZ85915058P_1x04_P2.54mm" (at 111.75999999999999 101.6 0) (effects (font (size 1.27 1.27)) (hide yes)))
+ (property "Datasheet" "" (at 111.75999999999999 101.6 0) (effects (font (size 1.27 1.27)) (hide yes)))
+ (property "Description" "Xinyangze YZ85915058P-04025-02" (at 111.75999999999999 101.6 0) (effects (font (size 1.27 1.27)) (hide yes)))
+ (property "LCSC" "C55111298" (at 111.75999999999999 101.6 0) (effects (font (size 1.27 1.27)) (hide yes)))
+ (pin "1" (uuid "f3df009d-d72b-5b09-99c9-a75b2b15295a")) (pin "2" (uuid "8b0fcc85-2bde-516e-b79a-1fbf184bcf32")) (pin "3" (uuid "f0491b96-a6e3-52a5-b425-48b11fddd10e")) (pin "4" (uuid "89c8b18a-893c-5ae7-8507-b8876bb88b1c"))
+ (instances (project "Link Post" (path "/b8ad07b6-3f20-57a8-8191-333d69d3c2e1" (reference "J6") (unit 1)))))
+(global_label "GND" (shape passive) (at 106.68 99.06 0) (effects (font (size 1.27 1.27)) (justify right)) (uuid "1de16171-554e-52a7-8b57-38cf22b785b4") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 106.68 99.06 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(global_label "GND" (shape passive) (at 106.68 101.6 0) (effects (font (size 1.27 1.27)) (justify right)) (uuid "013c5a8c-9e1b-5e66-b8ce-2210a95c4d32") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 106.68 101.6 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(global_label "LINK_MISO" (shape passive) (at 106.68 104.14 0) (effects (font (size 1.27 1.27)) (justify right)) (uuid "c1838c39-13a0-5057-9a05-cd2a8225665c") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 106.68 104.14 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(global_label "LINK_RST" (shape passive) (at 106.68 106.68 0) (effects (font (size 1.27 1.27)) (justify right)) (uuid "06869014-0188-536d-adcb-8cc3b4548b2f") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 106.68 106.68 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(symbol (lib_id "Connector_Generic:Conn_01x04") (at 162.56 101.6 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "0c7c35fa-7c72-5daa-a6bd-7a591cd8bf39")
+ (property "Reference" "J7" (at 162.56 93.97999999999999 0) (effects (font (size 1.27 1.27))))
+ (property "Value" "POGO A1-D4" (at 162.56 109.22 0) (effects (font (size 1.27 1.27))))
+ (property "Footprint" "ChessBoard:PogoPin_Xinyangze_YZ85915058P_1x04_P2.54mm" (at 162.56 101.6 0) (effects (font (size 1.27 1.27)) (hide yes)))
+ (property "Datasheet" "" (at 162.56 101.6 0) (effects (font (size 1.27 1.27)) (hide yes)))
+ (property "Description" "Xinyangze YZ85915058P-04025-02" (at 162.56 101.6 0) (effects (font (size 1.27 1.27)) (hide yes)))
+ (property "LCSC" "C55111298" (at 162.56 101.6 0) (effects (font (size 1.27 1.27)) (hide yes)))
+ (pin "1" (uuid "967d885b-2226-5703-ab54-72ffd4d09c3b")) (pin "2" (uuid "eda89c21-6a79-56a3-8a12-c79ea3b398d4")) (pin "3" (uuid "adf977e8-978f-509d-a371-d98673da3640")) (pin "4" (uuid "2f10327e-a9e7-57bc-84c1-9a1806ce78c4"))
+ (instances (project "Link Post" (path "/b8ad07b6-3f20-57a8-8191-333d69d3c2e1" (reference "J7") (unit 1)))))
+(global_label "+5V" (shape passive) (at 157.48 99.06 0) (effects (font (size 1.27 1.27)) (justify right)) (uuid "73a4988f-7ccc-59db-a184-3f2802a09d83") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 157.48 99.06 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(global_label "LINK_SCLK" (shape passive) (at 157.48 101.6 0) (effects (font (size 1.27 1.27)) (justify right)) (uuid "7d93a0b9-bd0a-5dd3-ab7b-bf34978ac1fc") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 157.48 101.6 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(global_label "LINK_MOSI" (shape passive) (at 157.48 104.14 0) (effects (font (size 1.27 1.27)) (justify right)) (uuid "1467173e-123a-542a-b8cb-35d449ee4efa") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 157.48 104.14 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(global_label "LINK_CS" (shape passive) (at 157.48 106.68 0) (effects (font (size 1.27 1.27)) (justify right)) (uuid "0e14f0a2-43e5-5065-966a-8dac79d44e5c") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 157.48 106.68 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(symbol (lib_id "Connector_Generic:Conn_01x04") (at 213.35999999999999 101.6 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "fedc6298-393b-5690-903e-3231cb90c516")
+ (property "Reference" "J8" (at 213.35999999999999 93.97999999999999 0) (effects (font (size 1.27 1.27))))
+ (property "Value" "POGO E1-H4" (at 213.35999999999999 109.22 0) (effects (font (size 1.27 1.27))))
+ (property "Footprint" "ChessBoard:PogoPin_Xinyangze_YZ85915058P_1x04_P2.54mm" (at 213.35999999999999 101.6 0) (effects (font (size 1.27 1.27)) (hide yes)))
+ (property "Datasheet" "" (at 213.35999999999999 101.6 0) (effects (font (size 1.27 1.27)) (hide yes)))
+ (property "Description" "Xinyangze YZ85915058P-04025-02" (at 213.35999999999999 101.6 0) (effects (font (size 1.27 1.27)) (hide yes)))
+ (property "LCSC" "C55111298" (at 213.35999999999999 101.6 0) (effects (font (size 1.27 1.27)) (hide yes)))
+ (pin "1" (uuid "e446eed8-37e2-5926-8f71-ea06619afdb9")) (pin "2" (uuid "c7afa9a2-8931-5734-be8d-9053901d223f")) (pin "3" (uuid "14d070a2-e532-599f-bbd9-22a5f6d77a84")) (pin "4" (uuid "7849aba8-87a0-5587-804c-9d98f36ab9b7"))
+ (instances (project "Link Post" (path "/b8ad07b6-3f20-57a8-8191-333d69d3c2e1" (reference "J8") (unit 1)))))
+(global_label "+5V" (shape passive) (at 208.28 99.06 0) (effects (font (size 1.27 1.27)) (justify right)) (uuid "50f31263-3d83-5507-b799-4d022efc48b8") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 208.28 99.06 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(global_label "LINK_SCLK" (shape passive) (at 208.28 101.6 0) (effects (font (size 1.27 1.27)) (justify right)) (uuid "db045d25-7bc5-5712-83f3-67b09f531f7a") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 208.28 101.6 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(global_label "LINK_MOSI" (shape passive) (at 208.28 104.14 0) (effects (font (size 1.27 1.27)) (justify right)) (uuid "bafb4b23-46ff-5db2-bfb7-1022bd016c30") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 208.28 104.14 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(global_label "LINK_CS" (shape passive) (at 208.28 106.68 0) (effects (font (size 1.27 1.27)) (justify right)) (uuid "322b0ecd-2fdf-51fb-bdd4-72abc5603aca") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 208.28 106.68 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(symbol (lib_id "power:PWR_FLAG") (at 60.96 160.02 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "feeaac3f-9647-52f4-84c4-1811fd9c99a0")
+ (property "Reference" "#FLG01" (at 60.96 158.12 0) (effects (font (size 1.27 1.27)) (hide yes)))
+ (property "Value" "PWR_FLAG" (at 60.96 156.22 0) (effects (font (size 1.27 1.27))))
+ (property "Footprint" "" (at 60.96 160.02 0) (effects (font (size 1.27 1.27)) (hide yes)))
+ (property "Datasheet" "" (at 60.96 160.02 0) (effects (font (size 1.27 1.27)) (hide yes)))
+ (property "Description" "" (at 60.96 160.02 0) (effects (font (size 1.27 1.27)) (hide yes)))
+ (pin "1" (uuid "102b61a6-8124-5e4d-8f30-55e10cb46fe9"))
+ (instances (project "Link Post" (path "/b8ad07b6-3f20-57a8-8191-333d69d3c2e1" (reference "#FLG01") (unit 1)))))
+(global_label "+5V" (shape passive) (at 60.96 160.02 90) (effects (font (size 1.27 1.27)) (justify left)) (uuid "9fa9d928-94e8-5db5-854e-1e2d2d25989f") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 60.96 160.02 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(symbol (lib_id "power:PWR_FLAG") (at 86.36 160.02 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "fdc38617-1b80-58fe-8c56-f3bc1d07d729")
+ (property "Reference" "#FLG02" (at 86.36 158.12 0) (effects (font (size 1.27 1.27)) (hide yes)))
+ (property "Value" "PWR_FLAG" (at 86.36 156.22 0) (effects (font (size 1.27 1.27))))
+ (property "Footprint" "" (at 86.36 160.02 0) (effects (font (size 1.27 1.27)) (hide yes)))
+ (property "Datasheet" "" (at 86.36 160.02 0) (effects (font (size 1.27 1.27)) (hide yes)))
+ (property "Description" "" (at 86.36 160.02 0) (effects (font (size 1.27 1.27)) (hide yes)))
+ (pin "1" (uuid "807fcfb1-5aac-5cd5-931c-cd5469ff76d8"))
+ (instances (project "Link Post" (path "/b8ad07b6-3f20-57a8-8191-333d69d3c2e1" (reference "#FLG02") (unit 1)))))
+(global_label "GND" (shape passive) (at 86.36 160.02 90) (effects (font (size 1.27 1.27)) (justify left)) (uuid "8ea29ebb-340f-501f-9d54-0709a24bbb27") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 86.36 160.02 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(text "LINK POST  -  pogo pins under the four tiles' link pads" (exclude_from_sim no) (at 20 20 0) (effects (font (size 3 3)) (justify left bottom)) (uuid "20a26ebc-b8a6-5a3a-927a-3a598ad8cd61"))
+(text "Generated by tools/make_link_post.py from the tiles' J3 pads: each pin carries the net of the tile pad above it. Passive: every pin of a net is joined on this board." (exclude_from_sim no) (at 20 26 0) (effects (font (size 1.5 1.5)) (justify left bottom)) (uuid "ce4b3661-7830-5dbc-86ce-4d350bf9269e"))
+(text "The ESP32 on the master tile (A1-D4) drives LINK_*; +5V comes from the master's USB-C. Xinyangze YZ85915058P-04025-02 (LCSC C55111298): 5.8 mm free, 4.0 mm working height." (exclude_from_sim no) (at 20 30 0) (effects (font (size 1.5 1.5)) (justify left bottom)) (uuid "ab66f825-ee15-546b-8982-caf6f6d8fc25"))
+(sheet_instances (path "/" (page "1")))
+(embedded_fonts no))

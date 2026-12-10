@@ -1,0 +1,158 @@
+"""Writes components/core/tile_map_gen.c from the four tile schematics.
+
+The schematics are the source of truth for what the firmware can't discover:
+  * each tile's expander address (U3 pins 15/16/17 = A0/A1/A2),
+  * which square each decoder output Yk selects (U4),
+  * the LED chain order (walked from LED_DIN, LED refs D<n><kk>).
+
+Rerun after any schematic change that touches those (for example a new LED
+chain order, or LEDs reaching the other three tiles):
+
+    python tools/gen_tile_map.py
+
+It exports netlists from a temporary copy of each project; nothing under PCBs/
+is written.
+"""
+import glob
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.normpath(os.path.join(HERE, "..", "..", ".."))          # Chess Board/
+PRODUCT = os.path.join(ROOT, "PCBs", "product")
+OUT = os.path.normpath(os.path.join(HERE, "..", "components", "core", "tile_map_gen.c"))
+KICAD_CLI = os.environ.get("KICAD_CLI", r"C:\Program Files\KiCad\9.0\bin\kicad-cli.exe")
+
+TILES = ["A1-D4", "E1-H4", "A5-D8", "E5-H8"]        # order of TILE_MAP[]
+# U4 (74HC154) pin -> output number: pins 1..11 = Y0..Y10, pins 13..17 = Y11..Y15
+Y_OF_PIN = {**{str(p): p - 1 for p in range(1, 12)}, **{str(p): p - 2 for p in range(13, 18)}}
+CORNERS = {1: "CORNER_NW", 2: "CORNER_NE", 3: "CORNER_SE", 4: "CORNER_SW"}
+
+
+def parse_sexp(text):
+    stack = [[]]
+    for tok in re.findall(r'"(?:\\.|[^"\\])*"|\(|\)|[^\s()"]+', text):
+        if tok == "(":
+            stack.append([])
+        elif tok == ")":
+            node = stack.pop()
+            stack[-1].append(node)
+        else:
+            stack[-1].append(tok[1:-1] if tok.startswith('"') else tok)
+    return stack[0][0]
+
+
+def kids(node, name):
+    return [c for c in node if isinstance(c, list) and c and c[0] == name]
+
+
+def export_netlist(tile):
+    src = os.path.join(PRODUCT, f"Tile {tile}")
+    with tempfile.TemporaryDirectory() as tmp:
+        for pattern in ("*.kicad_sch", "*.kicad_pro", "sym-lib-table", "fp-lib-table"):
+            for path in glob.glob(os.path.join(src, pattern)):
+                if ".before-" not in os.path.basename(path):
+                    shutil.copy(path, tmp)
+        out = os.path.join(tmp, "tile.net")
+        subprocess.run([KICAD_CLI, "sch", "export", "netlist", "--format", "kicadsexpr", "-o", out,
+                        os.path.join(tmp, f"Tile {tile}.kicad_sch")], check=True, capture_output=True)
+        with open(out, encoding="utf-8") as f:
+            return parse_sexp(f.read())
+
+
+def square_index(name):
+    """'A1' -> 0, 'B1' -> 1, ... 'H8' -> 63"""
+    return (ord(name[0]) - ord("A")) + 8 * (int(name[1]) - 1)
+
+
+def tile_squares(tile):
+    """Reader number n (1..16, row-major from the tile's NW square) -> square name."""
+    f0 = ord(tile[0]) - ord("A")
+    top_rank = int(tile[4])
+    return {1 + i + 4 * j: f"{chr(ord('A') + f0 + i)}{top_rank - j}" for j in range(4) for i in range(4)}
+
+
+def read_tile(tile):
+    net_root = export_netlist(tile)
+    values = {kids(c, "ref")[0][1]: kids(c, "value")[0][1]
+              for c in kids(kids(net_root, "components")[0], "comp")}
+    pins, nets = {}, {}
+    for net in kids(kids(net_root, "nets")[0], "net"):
+        name = kids(net, "name")[0][1].lstrip("/")
+        for node in kids(net, "node"):
+            ref, pin = kids(node, "ref")[0][1], kids(node, "pin")[0][1]
+            pins.setdefault(ref, {})[pin] = name
+            nets.setdefault(name, []).append((ref, pin))
+
+    addr = 0
+    for bit, pin in enumerate(("15", "16", "17")):
+        level = pins["U3"][pin]
+        if level not in ("GND", "+3V3"):
+            sys.exit(f"{tile}: U3 address pin {pin} is on '{level}'")
+        addr |= (level == "+3V3") << bit
+
+    names = tile_squares(tile)
+    codes = [None] * 16
+    for pin, y in Y_OF_PIN.items():
+        m = re.fullmatch(r"BSS_([A-H][1-8])", pins["U4"][pin])
+        if not m or m.group(1) not in names.values():
+            sys.exit(f"{tile}: U4 pin {pin} is on '{pins['U4'][pin]}'")
+        codes[y] = m.group(1)
+    if len(set(codes)) != 16:
+        sys.exit(f"{tile}: decoder outputs do not cover 16 squares")
+
+    leds = {r for r, v in values.items() if v.startswith("SK6812")}
+    chain, net = [], "LED_DIN"
+    while net in nets:
+        nxt = [r for r, p in nets[net] if r in leds and p == "1" and r not in chain]
+        if not nxt:
+            break
+        if len(nxt) > 1:
+            sys.exit(f"{tile}: LED chain branches at {net}")
+        chain.append(nxt[0])
+        net = pins[nxt[0]].get("3", "")
+    if len(chain) != len(leds):
+        sys.exit(f"{tile}: LED chain reaches {len(chain)} of {len(leds)} LEDs")
+    entries = []
+    for ref in chain:
+        digits = ref[1:]
+        n, k = int(digits[:-2]), int(digits[-2:])
+        entries.append((square_index(names[n]), CORNERS[k], ref, names[n]))
+    return addr, codes, entries
+
+
+def main():
+    out = ["/* GENERATED by tools/gen_tile_map.py from the tile schematics. Do not edit. */",
+           '#include "tile_map.h"', "", "const tile_info_t TILE_MAP[TILE_COUNT] = {"]
+    summary, addrs = [], []
+    for tile in TILES:
+        addr, codes, chain = read_tile(tile)
+        addrs.append(addr)
+        out += ["    {", f'        .name = "{tile}",', f"        .exp_addr = {addr},",
+                "        .square_of_code = {"]
+        for i in range(0, 16, 4):
+            out.append("            " + " ".join(
+                f"{square_index(codes[y]):2d}, /* Y{y} {codes[y]} */" for y in range(i, i + 4)))
+        out += ["        },", f"        .led_count = {len(chain)},"]
+        if chain:
+            out.append("        .leds = {")
+            out += [f"            {{ {sq:2d}, {corner} }}, /* {i:2d} {ref} {name} */"
+                    for i, (sq, corner, ref, name) in enumerate(chain)]
+            out.append("        },")
+        out.append("    },")
+        summary.append(f"{tile}: expander address {addr}, {len(chain)} LEDs")
+    if len(set(addrs)) != len(addrs):
+        sys.exit(f"two tiles share an expander address: {addrs}")
+    out += ["};", ""]
+    with open(OUT, "w", encoding="utf-8", newline="\n") as f:
+        f.write("\n".join(out))
+    print("\n".join(summary))
+    print("wrote", OUT)
+
+
+if __name__ == "__main__":
+    main()

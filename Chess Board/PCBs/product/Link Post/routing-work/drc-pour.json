@@ -1,0 +1,72 @@
+{
+    "$schema": "https://schemas.kicad.org/drc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-11-26T23:19:37-0600",
+    "kicad_version": "9.0.7",
+    "schematic_parity": [],
+    "source": "Link Post.kicad_pcb",
+    "unconnected_items": [],
+    "violations": [
+        {
+            "description": "Thermal relief connection to zone incomplete (layer F.Cu; zone min spoke count 2; actual 1)",
+            "items": [
+                {
+                    "description": "Zone 'GND pour' [GND] on F.Cu, priority 0",
+                    "pos": {
+                        "x": 84.0,
+                        "y": 83.0
+                    },
+                    "uuid": "fcafa40f-544a-4707-ba70-12d7cc703f0c"
+                },
+                {
+                    "description": "PTH pad 2 [GND] of J6",
+                    "pos": {
+                        "x": 104.34,
+                        "y": 102.1
+                    },
+                    "uuid": "683609c9-5977-42bc-8554-0b51966d17f0"
+                }
+            ],
+            "severity": "error",
+            "type": "starved_thermal"
+        },
+        {
+            "description": "Thermal relief connection to zone incomplete (layer B.Cu; zone min spoke count 2; actual 1)",
+            "items": [
+                {
+                    "description": "Zone 'GND pour' [GND] on B.Cu, priority 0",
+                    "pos": {
+                        "x": 84.0,
+                        "y": 83.0
+                    },
+                    "uuid": "7164d736-413e-4dbb-9c72-e5a9285ce980"
+                },
+                {
+                    "description": "PTH pad 2 [GND] of J5",
+                    "pos": {
+                        "x": 93.12,
+                        "y": 102.1
+                    },
+                    "uuid": "53ee884d-a098-463c-9828-99097ba6190c"
+                }
+            ],
+            "severity": "error",
+            "type": "starved_thermal"
+        },
+        {
+            "description": "Track has unconnected end",
+            "items": [
+                {
+                    "description": "Track [+5V] on B.Cu, length 0.0854 mm",
+                    "pos": {
+                        "x": 89.3412,
+                        "y": 100.6588
+                    },
+                    "uuid": "7638cd29-c6de-47df-9207-f8edc21833d3"
+                }
+            ],
+            "severity": "warning",
+            "type": "track_dangling"
+        }
+    ]
+}

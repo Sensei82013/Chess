@@ -1,0 +1,13 @@
+{
+	"autodeskProduct":	"Fusion",
+	"type":	"addin",
+	"id":	"5d0f3c1e-8a4b-4f1e-9c62-c4e5b7a1d2f3",
+	"author":	"Chess Board project",
+	"description":	{
+		"":	"Keeps the chess piece designs in the Chess Board project in step with the generated STEP files (new version of the same design after every build)."
+	},
+	"version":	"1.0.0",
+	"runOnStartup":	true,
+	"supportedOS":	"windows|mac",
+	"editEnabled":	true
+}

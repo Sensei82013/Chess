@@ -1,0 +1,274 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="528mm" height="550mm" viewBox="0 0 528 550">
+<title>Standard 8x8 chessboard</title>
+<defs><style>@import url("https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@300;400;500&amp;display=swap");</style></defs>
+<rect width="528" height="550" fill="#fff"/>
+<rect x="44" y="44" width="55" height="55" fill="#fff"/>
+<rect x="48" y="48" width="47" height="47" fill="none" stroke="#000" stroke-width=".8"/>
+<text x="52" y="57" font-family="'Roboto Mono', 'Roboto', Consolas, monospace" font-size="6" font-weight="300" fill="#000" opacity=".6">a8</text>
+<rect x="99" y="44" width="55" height="55" fill="#000"/>
+<rect x="103" y="48" width="47" height="47" fill="none" stroke="#fff" stroke-width=".8"/>
+<text x="107" y="57" font-family="'Roboto Mono', 'Roboto', Consolas, monospace" font-size="6" font-weight="300" fill="#fff" opacity=".6">b8</text>
+<rect x="154" y="44" width="55" height="55" fill="#fff"/>
+<rect x="158" y="48" width="47" height="47" fill="none" stroke="#000" stroke-width=".8"/>
+<text x="162" y="57" font-family="'Roboto Mono', 'Roboto', Consolas, monospace" font-size="6" font-weight="300" fill="#000" opacity=".6">c8</text>
+<rect x="209" y="44" width="55" height="55" fill="#000"/>
+<rect x="213" y="48" width="47" height="47" fill="none" stroke="#fff" stroke-width=".8"/>
+<text x="217" y="57" font-family="'Roboto Mono', 'Roboto', Consolas, monospace" font-size="6" font-weight="300" fill="#fff" opacity=".6">d8</text>
+<rect x="264" y="44" width="55" height="55" fill="#fff"/>
+<rect x="268" y="48" width="47" height="47" fill="none" stroke="#000" stroke-width=".8"/>
+<text x="272" y="57" font-family="'Roboto Mono', 'Roboto', Consolas, monospace" font-size="6" font-weight="300" fill="#000" opacity=".6">e8</text>
+<rect x="319" y="44" width="55" height="55" fill="#000"/>
+<rect x="323" y="48" width="47" height="47" fill="none" stroke="#fff" stroke-width=".8"/>
+<text x="327" y="57" font-family="'Roboto Mono', 'Roboto', Consolas, monospace" font-size="6" font-weight="300" fill="#fff" opacity=".6">f8</text>
+<rect x="374" y="44" width="55" height="55" fill="#fff"/>
+<rect x="378" y="48" width="47" height="47" fill="none" stroke="#000" stroke-width=".8"/>
+<text x="382" y="57" font-family="'Roboto Mono', 'Roboto', Consolas, monospace" font-size="6" font-weight="300" fill="#000" opacity=".6">g8</text>
+<rect x="429" y="44" width="55" height="55" fill="#000"/>
+<rect x="433" y="48" width="47" height="47" fill="none" stroke="#fff" stroke-width=".8"/>
+<text x="437" y="57" font-family="'Roboto Mono', 'Roboto', Consolas, monospace" font-size="6" font-weight="300" fill="#fff" opacity=".6">h8</text>
+<rect x="44" y="99" width="55" height="55" fill="#000"/>
+<rect x="48" y="103" width="47" height="47" fill="none" stroke="#fff" stroke-width=".8"/>
+<text x="52" y="112" font-family="'Roboto Mono', 'Roboto', Consolas, monospace" font-size="6" font-weight="300" fill="#fff" opacity=".6">a7</text>
+<rect x="99" y="99" width="55" height="55" fill="#fff"/>
+<rect x="103" y="103" width="47" height="47" fill="none" stroke="#000" stroke-width=".8"/>
+<text x="107" y="112" font-family="'Roboto Mono', 'Roboto', Consolas, monospace" font-size="6" font-weight="300" fill="#000" opacity=".6">b7</text>
+<rect x="154" y="99" width="55" height="55" fill="#000"/>
+<rect x="158" y="103" width="47" height="47" fill="none" stroke="#fff" stroke-width=".8"/>
+<text x="162" y="112" font-family="'Roboto Mono', 'Roboto', Consolas, monospace" font-size="6" font-weight="300" fill="#fff" opacity=".6">c7</text>
+<rect x="209" y="99" width="55" height="55" fill="#fff"/>
+<rect x="213" y="103" width="47" height="47" fill="none" stroke="#000" stroke-width=".8"/>
+<text x="217" y="112" font-family="'Roboto Mono', 'Roboto', Consolas, monospace" font-size="6" font-weight="300" fill="#000" opacity=".6">d7</text>
+<rect x="264" y="99" width="55" height="55" fill="#000"/>
+<rect x="268" y="103" width="47" height="47" fill="none" stroke="#fff" stroke-width=".8"/>
+<text x="272" y="112" font-family="'Roboto Mono', 'Roboto', Consolas, monospace" font-size="6" font-weight="300" fill="#fff" opacity=".6">e7</text>
+<rect x="319" y="99" width="55" height="55" fill="#fff"/>
+<rect x="323" y="103" width="47" height="47" fill="none" stroke="#000" stroke-width=".8"/>
+<text x="327" y="112" font-family="'Roboto Mono', 'Roboto', Consolas, monospace" font-size="6" font-weight="300" fill="#000" opacity=".6">f7</text>
+<rect x="374" y="99" width="55" height="55" fill="#000"/>
+<rect x="378" y="103" width="47" height="47" fill="none" stroke="#fff" stroke-width=".8"/>
+<text x="382" y="112" font-family="'Roboto Mono', 'Roboto', Consolas, monospace" font-size="6" font-weight="300" fill="#fff" opacity=".6">g7</text>
+<rect x="429" y="99" width="55" height="55" fill="#fff"/>
+<rect x="433" y="103" width="47" height="47" fill="none" stroke="#000" stroke-width=".8"/>
+<text x="437" y="112" font-family="'Roboto Mono', 'Roboto', Consolas, monospace" font-size="6" font-weight="300" fill="#000" opacity=".6">h7</text>
+<rect x="44" y="154" width="55" height="55" fill="#fff"/>
+<rect x="48" y="158" width="47" height="47" fill="none" stroke="#000" stroke-width=".8"/>
+<text x="52" y="167" font-family="'Roboto Mono', 'Roboto', Consolas, monospace" font-size="6" font-weight="300" fill="#000" opacity=".6">a6</text>
+<rect x="99" y="154" width="55" height="55" fill="#000"/>
+<rect x="103" y="158" width="47" height="47" fill="none" stroke="#fff" stroke-width=".8"/>
+<text x="107" y="167" font-family="'Roboto Mono', 'Roboto', Consolas, monospace" font-size="6" font-weight="300" fill="#fff" opacity=".6">b6</text>
+<rect x="154" y="154" width="55" height="55" fill="#fff"/>
+<rect x="158" y="158" width="47" height="47" fill="none" stroke="#000" stroke-width=".8"/>
+<text x="162" y="167" font-family="'Roboto Mono', 'Roboto', Consolas, monospace" font-size="6" font-weight="300" fill="#000" opacity=".6">c6</text>
+<rect x="209" y="154" width="55" height="55" fill="#000"/>
+<rect x="213" y="158" width="47" height="47" fill="none" stroke="#fff" stroke-width=".8"/>
+<text x="217" y="167" font-family="'Roboto Mono', 'Roboto', Consolas, monospace" font-size="6" font-weight="300" fill="#fff" opacity=".6">d6</text>
+<rect x="264" y="154" width="55" height="55" fill="#fff"/>
+<rect x="268" y="158" width="47" height="47" fill="none" stroke="#000" stroke-width=".8"/>
+<text x="272" y="167" font-family="'Roboto Mono', 'Roboto', Consolas, monospace" font-size="6" font-weight="300" fill="#000" opacity=".6">e6</text>
+<rect x="319" y="154" width="55" height="55" fill="#000"/>
+<rect x="323" y="158" width="47" height="47" fill="none" stroke="#fff" stroke-width=".8"/>
+<text x="327" y="167" font-family="'Roboto Mono', 'Roboto', Consolas, monospace" font-size="6" font-weight="300" fill="#fff" opacity=".6">f6</text>
+<rect x="374" y="154" width="55" height="55" fill="#fff"/>
+<rect x="378" y="158" width="47" height="47" fill="none" stroke="#000" stroke-width=".8"/>
+<text x="382" y="167" font-family="'Roboto Mono', 'Roboto', Consolas, monospace" font-size="6" font-weight="300" fill="#000" opacity=".6">g6</text>
+<rect x="429" y="154" width="55" height="55" fill="#000"/>
+<rect x="433" y="158" width="47" height="47" fill="none" stroke="#fff" stroke-width=".8"/>
+<text x="437" y="167" font-family="'Roboto Mono', 'Roboto', Consolas, monospace" font-size="6" font-weight="300" fill="#fff" opacity=".6">h6</text>
+<rect x="44" y="209" width="55" height="55" fill="#000"/>
+<rect x="48" y="213" width="47" height="47" fill="none" stroke="#fff" stroke-width=".8"/>
+<text x="52" y="222" font-family="'Roboto Mono', 'Roboto', Consolas, monospace" font-size="6" font-weight="300" fill="#fff" opacity=".6">a5</text>
+<rect x="99" y="209" width="55" height="55" fill="#fff"/>
+<rect x="103" y="213" width="47" height="47" fill="none" stroke="#000" stroke-width=".8"/>
+<text x="107" y="222" font-family="'Roboto Mono', 'Roboto', Consolas, monospace" font-size="6" font-weight="300" fill="#000" opacity=".6">b5</text>
+<rect x="154" y="209" width="55" height="55" fill="#000"/>
+<rect x="158" y="213" width="47" height="47" fill="none" stroke="#fff" stroke-width=".8"/>
+<text x="162" y="222" font-family="'Roboto Mono', 'Roboto', Consolas, monospace" font-size="6" font-weight="300" fill="#fff" opacity=".6">c5</text>
+<rect x="209" y="209" width="55" height="55" fill="#fff"/>
+<rect x="213" y="213" width="47" height="47" fill="none" stroke="#000" stroke-width=".8"/>
+<text x="217" y="222" font-family="'Roboto Mono', 'Roboto', Consolas, monospace" font-size="6" font-weight="300" fill="#000" opacity=".6">d5</text>
+<rect x="264" y="209" width="55" height="55" fill="#000"/>
+<rect x="268" y="213" width="47" height="47" fill="none" stroke="#fff" stroke-width=".8"/>
+<text x="272" y="222" font-family="'Roboto Mono', 'Roboto', Consolas, monospace" font-size="6" font-weight="300" fill="#fff" opacity=".6">e5</text>
+<rect x="319" y="209" width="55" height="55" fill="#fff"/>
+<rect x="323" y="213" width="47" height="47" fill="none" stroke="#000" stroke-width=".8"/>
+<text x="327" y="222" font-family="'Roboto Mono', 'Roboto', Consolas, monospace" font-size="6" font-weight="300" fill="#000" opacity=".6">f5</text>
+<rect x="374" y="209" width="55" height="55" fill="#000"/>
+<rect x="378" y="213" width="47" height="47" fill="none" stroke="#fff" stroke-width=".8"/>
+<text x="382" y="222" font-family="'Roboto Mono', 'Roboto', Consolas, monospace" font-size="6" font-weight="300" fill="#fff" opacity=".6">g5</text>
+<rect x="429" y="209" width="55" height="55" fill="#fff"/>
+<rect x="433" y="213" width="47" height="47" fill="none" stroke="#000" stroke-width=".8"/>
+<text x="437" y="222" font-family="'Roboto Mono', 'Roboto', Consolas, monospace" font-size="6" font-weight="300" fill="#000" opacity=".6">h5</text>
+<rect x="44" y="264" width="55" height="55" fill="#fff"/>
+<rect x="48" y="268" width="47" height="47" fill="none" stroke="#000" stroke-width=".8"/>
+<text x="52" y="277" font-family="'Roboto Mono', 'Roboto', Consolas, monospace" font-size="6" font-weight="300" fill="#000" opacity=".6">a4</text>
+<rect x="99" y="264" width="55" height="55" fill="#000"/>
+<rect x="103" y="268" width="47" height="47" fill="none" stroke="#fff" stroke-width=".8"/>
+<text x="107" y="277" font-family="'Roboto Mono', 'Roboto', Consolas, monospace" font-size="6" font-weight="300" fill="#fff" opacity=".6">b4</text>
+<rect x="154" y="264" width="55" height="55" fill="#fff"/>
+<rect x="158" y="268" width="47" height="47" fill="none" stroke="#000" stroke-width=".8"/>
+<text x="162" y="277" font-family="'Roboto Mono', 'Roboto', Consolas, monospace" font-size="6" font-weight="300" fill="#000" opacity=".6">c4</text>
+<rect x="209" y="264" width="55" height="55" fill="#000"/>
+<rect x="213" y="268" width="47" height="47" fill="none" stroke="#fff" stroke-width=".8"/>
+<text x="217" y="277" font-family="'Roboto Mono', 'Roboto', Consolas, monospace" font-size="6" font-weight="300" fill="#fff" opacity=".6">d4</text>
+<rect x="264" y="264" width="55" height="55" fill="#fff"/>
+<rect x="268" y="268" width="47" height="47" fill="none" stroke="#000" stroke-width=".8"/>
+<text x="272" y="277" font-family="'Roboto Mono', 'Roboto', Consolas, monospace" font-size="6" font-weight="300" fill="#000" opacity=".6">e4</text>
+<rect x="319" y="264" width="55" height="55" fill="#000"/>
+<rect x="323" y="268" width="47" height="47" fill="none" stroke="#fff" stroke-width=".8"/>
+<text x="327" y="277" font-family="'Roboto Mono', 'Roboto', Consolas, monospace" font-size="6" font-weight="300" fill="#fff" opacity=".6">f4</text>
+<rect x="374" y="264" width="55" height="55" fill="#fff"/>
+<rect x="378" y="268" width="47" height="47" fill="none" stroke="#000" stroke-width=".8"/>
+<text x="382" y="277" font-family="'Roboto Mono', 'Roboto', Consolas, monospace" font-size="6" font-weight="300" fill="#000" opacity=".6">g4</text>
+<rect x="429" y="264" width="55" height="55" fill="#000"/>
+<rect x="433" y="268" width="47" height="47" fill="none" stroke="#fff" stroke-width=".8"/>
+<text x="437" y="277" font-family="'Roboto Mono', 'Roboto', Consolas, monospace" font-size="6" font-weight="300" fill="#fff" opacity=".6">h4</text>
+<rect x="44" y="319" width="55" height="55" fill="#000"/>
+<rect x="48" y="323" width="47" height="47" fill="none" stroke="#fff" stroke-width=".8"/>
+<text x="52" y="332" font-family="'Roboto Mono', 'Roboto', Consolas, monospace" font-size="6" font-weight="300" fill="#fff" opacity=".6">a3</text>
+<rect x="99" y="319" width="55" height="55" fill="#fff"/>
+<rect x="103" y="323" width="47" height="47" fill="none" stroke="#000" stroke-width=".8"/>
+<text x="107" y="332" font-family="'Roboto Mono', 'Roboto', Consolas, monospace" font-size="6" font-weight="300" fill="#000" opacity=".6">b3</text>
+<rect x="154" y="319" width="55" height="55" fill="#000"/>
+<rect x="158" y="323" width="47" height="47" fill="none" stroke="#fff" stroke-width=".8"/>
+<text x="162" y="332" font-family="'Roboto Mono', 'Roboto', Consolas, monospace" font-size="6" font-weight="300" fill="#fff" opacity=".6">c3</text>
+<rect x="209" y="319" width="55" height="55" fill="#fff"/>
+<rect x="213" y="323" width="47" height="47" fill="none" stroke="#000" stroke-width=".8"/>
+<text x="217" y="332" font-family="'Roboto Mono', 'Roboto', Consolas, monospace" font-size="6" font-weight="300" fill="#000" opacity=".6">d3</text>
+<rect x="264" y="319" width="55" height="55" fill="#000"/>
+<rect x="268" y="323" width="47" height="47" fill="none" stroke="#fff" stroke-width=".8"/>
+<text x="272" y="332" font-family="'Roboto Mono', 'Roboto', Consolas, monospace" font-size="6" font-weight="300" fill="#fff" opacity=".6">e3</text>
+<rect x="319" y="319" width="55" height="55" fill="#fff"/>
+<rect x="323" y="323" width="47" height="47" fill="none" stroke="#000" stroke-width=".8"/>
+<text x="327" y="332" font-family="'Roboto Mono', 'Roboto', Consolas, monospace" font-size="6" font-weight="300" fill="#000" opacity=".6">f3</text>
+<rect x="374" y="319" width="55" height="55" fill="#000"/>
+<rect x="378" y="323" width="47" height="47" fill="none" stroke="#fff" stroke-width=".8"/>
+<text x="382" y="332" font-family="'Roboto Mono', 'Roboto', Consolas, monospace" font-size="6" font-weight="300" fill="#fff" opacity=".6">g3</text>
+<rect x="429" y="319" width="55" height="55" fill="#fff"/>
+<rect x="433" y="323" width="47" height="47" fill="none" stroke="#000" stroke-width=".8"/>
+<text x="437" y="332" font-family="'Roboto Mono', 'Roboto', Consolas, monospace" font-size="6" font-weight="300" fill="#000" opacity=".6">h3</text>
+<rect x="44" y="374" width="55" height="55" fill="#fff"/>
+<rect x="48" y="378" width="47" height="47" fill="none" stroke="#000" stroke-width=".8"/>
+<text x="52" y="387" font-family="'Roboto Mono', 'Roboto', Consolas, monospace" font-size="6" font-weight="300" fill="#000" opacity=".6">a2</text>
+<rect x="99" y="374" width="55" height="55" fill="#000"/>
+<rect x="103" y="378" width="47" height="47" fill="none" stroke="#fff" stroke-width=".8"/>
+<text x="107" y="387" font-family="'Roboto Mono', 'Roboto', Consolas, monospace" font-size="6" font-weight="300" fill="#fff" opacity=".6">b2</text>
+<rect x="154" y="374" width="55" height="55" fill="#fff"/>
+<rect x="158" y="378" width="47" height="47" fill="none" stroke="#000" stroke-width=".8"/>
+<text x="162" y="387" font-family="'Roboto Mono', 'Roboto', Consolas, monospace" font-size="6" font-weight="300" fill="#000" opacity=".6">c2</text>
+<rect x="209" y="374" width="55" height="55" fill="#000"/>
+<rect x="213" y="378" width="47" height="47" fill="none" stroke="#fff" stroke-width=".8"/>
+<text x="217" y="387" font-family="'Roboto Mono', 'Roboto', Consolas, monospace" font-size="6" font-weight="300" fill="#fff" opacity=".6">d2</text>
+<rect x="264" y="374" width="55" height="55" fill="#fff"/>
+<rect x="268" y="378" width="47" height="47" fill="none" stroke="#000" stroke-width=".8"/>
+<text x="272" y="387" font-family="'Roboto Mono', 'Roboto', Consolas, monospace" font-size="6" font-weight="300" fill="#000" opacity=".6">e2</text>
+<rect x="319" y="374" width="55" height="55" fill="#000"/>
+<rect x="323" y="378" width="47" height="47" fill="none" stroke="#fff" stroke-width=".8"/>
+<text x="327" y="387" font-family="'Roboto Mono', 'Roboto', Consolas, monospace" font-size="6" font-weight="300" fill="#fff" opacity=".6">f2</text>
+<rect x="374" y="374" width="55" height="55" fill="#fff"/>
+<rect x="378" y="378" width="47" height="47" fill="none" stroke="#000" stroke-width=".8"/>
+<text x="382" y="387" font-family="'Roboto Mono', 'Roboto', Consolas, monospace" font-size="6" font-weight="300" fill="#000" opacity=".6">g2</text>
+<rect x="429" y="374" width="55" height="55" fill="#000"/>
+<rect x="433" y="378" width="47" height="47" fill="none" stroke="#fff" stroke-width=".8"/>
+<text x="437" y="387" font-family="'Roboto Mono', 'Roboto', Consolas, monospace" font-size="6" font-weight="300" fill="#fff" opacity=".6">h2</text>
+<rect x="44" y="429" width="55" height="55" fill="#000"/>
+<rect x="48" y="433" width="47" height="47" fill="none" stroke="#fff" stroke-width=".8"/>
+<text x="52" y="442" font-family="'Roboto Mono', 'Roboto', Consolas, monospace" font-size="6" font-weight="300" fill="#fff" opacity=".6">a1</text>
+<rect x="99" y="429" width="55" height="55" fill="#fff"/>
+<rect x="103" y="433" width="47" height="47" fill="none" stroke="#000" stroke-width=".8"/>
+<text x="107" y="442" font-family="'Roboto Mono', 'Roboto', Consolas, monospace" font-size="6" font-weight="300" fill="#000" opacity=".6">b1</text>
+<rect x="154" y="429" width="55" height="55" fill="#000"/>
+<rect x="158" y="433" width="47" height="47" fill="none" stroke="#fff" stroke-width=".8"/>
+<text x="162" y="442" font-family="'Roboto Mono', 'Roboto', Consolas, monospace" font-size="6" font-weight="300" fill="#fff" opacity=".6">c1</text>
+<rect x="209" y="429" width="55" height="55" fill="#fff"/>
+<rect x="213" y="433" width="47" height="47" fill="none" stroke="#000" stroke-width=".8"/>
+<text x="217" y="442" font-family="'Roboto Mono', 'Roboto', Consolas, monospace" font-size="6" font-weight="300" fill="#000" opacity=".6">d1</text>
+<rect x="264" y="429" width="55" height="55" fill="#000"/>
+<rect x="268" y="433" width="47" height="47" fill="none" stroke="#fff" stroke-width=".8"/>
+<text x="272" y="442" font-family="'Roboto Mono', 'Roboto', Consolas, monospace" font-size="6" font-weight="300" fill="#fff" opacity=".6">e1</text>
+<rect x="319" y="429" width="55" height="55" fill="#fff"/>
+<rect x="323" y="433" width="47" height="47" fill="none" stroke="#000" stroke-width=".8"/>
+<text x="327" y="442" font-family="'Roboto Mono', 'Roboto', Consolas, monospace" font-size="6" font-weight="300" fill="#000" opacity=".6">f1</text>
+<rect x="374" y="429" width="55" height="55" fill="#000"/>
+<rect x="378" y="433" width="47" height="47" fill="none" stroke="#fff" stroke-width=".8"/>
+<text x="382" y="442" font-family="'Roboto Mono', 'Roboto', Consolas, monospace" font-size="6" font-weight="300" fill="#fff" opacity=".6">g1</text>
+<rect x="429" y="429" width="55" height="55" fill="#fff"/>
+<rect x="433" y="433" width="47" height="47" fill="none" stroke="#000" stroke-width=".8"/>
+<text x="437" y="442" font-family="'Roboto Mono', 'Roboto', Consolas, monospace" font-size="6" font-weight="300" fill="#000" opacity=".6">h1</text>
+<rect x="44" y="44" width="440" height="440" fill="none" stroke="#000" stroke-width="1.5"/>
+<rect x="36" y="36" width="456" height="456" fill="none" stroke="#000" stroke-width=".4"/>
+<path d="M48 30 H30 V48" fill="none" stroke="#000" stroke-width="1.5"/>
+<path d="M480 30 H498 V48" fill="none" stroke="#000" stroke-width="1.5"/>
+<path d="M48 498 H30 V480" fill="none" stroke="#000" stroke-width="1.5"/>
+<path d="M480 498 H498 V480" fill="none" stroke="#000" stroke-width="1.5"/>
+<line x1="44" y1="36" x2="44" y2="32" stroke="#000" stroke-width=".6"/>
+<line x1="44" y1="492" x2="44" y2="496" stroke="#000" stroke-width=".6"/>
+<line x1="36" y1="44" x2="32" y2="44" stroke="#000" stroke-width=".6"/>
+<line x1="492" y1="44" x2="496" y2="44" stroke="#000" stroke-width=".6"/>
+<line x1="99" y1="36" x2="99" y2="32" stroke="#000" stroke-width=".6"/>
+<line x1="99" y1="492" x2="99" y2="496" stroke="#000" stroke-width=".6"/>
+<line x1="36" y1="99" x2="32" y2="99" stroke="#000" stroke-width=".6"/>
+<line x1="492" y1="99" x2="496" y2="99" stroke="#000" stroke-width=".6"/>
+<line x1="154" y1="36" x2="154" y2="32" stroke="#000" stroke-width=".6"/>
+<line x1="154" y1="492" x2="154" y2="496" stroke="#000" stroke-width=".6"/>
+<line x1="36" y1="154" x2="32" y2="154" stroke="#000" stroke-width=".6"/>
+<line x1="492" y1="154" x2="496" y2="154" stroke="#000" stroke-width=".6"/>
+<line x1="209" y1="36" x2="209" y2="32" stroke="#000" stroke-width=".6"/>
+<line x1="209" y1="492" x2="209" y2="496" stroke="#000" stroke-width=".6"/>
+<line x1="36" y1="209" x2="32" y2="209" stroke="#000" stroke-width=".6"/>
+<line x1="492" y1="209" x2="496" y2="209" stroke="#000" stroke-width=".6"/>
+<line x1="264" y1="36" x2="264" y2="32" stroke="#000" stroke-width=".6"/>
+<line x1="264" y1="492" x2="264" y2="496" stroke="#000" stroke-width=".6"/>
+<line x1="36" y1="264" x2="32" y2="264" stroke="#000" stroke-width=".6"/>
+<line x1="492" y1="264" x2="496" y2="264" stroke="#000" stroke-width=".6"/>
+<line x1="319" y1="36" x2="319" y2="32" stroke="#000" stroke-width=".6"/>
+<line x1="319" y1="492" x2="319" y2="496" stroke="#000" stroke-width=".6"/>
+<line x1="36" y1="319" x2="32" y2="319" stroke="#000" stroke-width=".6"/>
+<line x1="492" y1="319" x2="496" y2="319" stroke="#000" stroke-width=".6"/>
+<line x1="374" y1="36" x2="374" y2="32" stroke="#000" stroke-width=".6"/>
+<line x1="374" y1="492" x2="374" y2="496" stroke="#000" stroke-width=".6"/>
+<line x1="36" y1="374" x2="32" y2="374" stroke="#000" stroke-width=".6"/>
+<line x1="492" y1="374" x2="496" y2="374" stroke="#000" stroke-width=".6"/>
+<line x1="429" y1="36" x2="429" y2="32" stroke="#000" stroke-width=".6"/>
+<line x1="429" y1="492" x2="429" y2="496" stroke="#000" stroke-width=".6"/>
+<line x1="36" y1="429" x2="32" y2="429" stroke="#000" stroke-width=".6"/>
+<line x1="492" y1="429" x2="496" y2="429" stroke="#000" stroke-width=".6"/>
+<line x1="484" y1="36" x2="484" y2="32" stroke="#000" stroke-width=".6"/>
+<line x1="484" y1="492" x2="484" y2="496" stroke="#000" stroke-width=".6"/>
+<line x1="36" y1="484" x2="32" y2="484" stroke="#000" stroke-width=".6"/>
+<line x1="492" y1="484" x2="496" y2="484" stroke="#000" stroke-width=".6"/>
+<text x="71.5" y="24" font-family="'Roboto Mono', 'Roboto', Consolas, monospace" font-size="11" font-weight="500" text-anchor="middle" fill="#000">A</text>
+<text x="71.5" y="511" font-family="'Roboto Mono', 'Roboto', Consolas, monospace" font-size="11" font-weight="500" text-anchor="middle" fill="#000">A</text>
+<text x="22" y="75.5" font-family="'Roboto Mono', 'Roboto', Consolas, monospace" font-size="11" font-weight="500" text-anchor="middle" fill="#000">08</text>
+<text x="506" y="75.5" font-family="'Roboto Mono', 'Roboto', Consolas, monospace" font-size="11" font-weight="500" text-anchor="middle" fill="#000">08</text>
+<text x="126.5" y="24" font-family="'Roboto Mono', 'Roboto', Consolas, monospace" font-size="11" font-weight="500" text-anchor="middle" fill="#000">B</text>
+<text x="126.5" y="511" font-family="'Roboto Mono', 'Roboto', Consolas, monospace" font-size="11" font-weight="500" text-anchor="middle" fill="#000">B</text>
+<text x="22" y="130.5" font-family="'Roboto Mono', 'Roboto', Consolas, monospace" font-size="11" font-weight="500" text-anchor="middle" fill="#000">07</text>
+<text x="506" y="130.5" font-family="'Roboto Mono', 'Roboto', Consolas, monospace" font-size="11" font-weight="500" text-anchor="middle" fill="#000">07</text>
+<text x="181.5" y="24" font-family="'Roboto Mono', 'Roboto', Consolas, monospace" font-size="11" font-weight="500" text-anchor="middle" fill="#000">C</text>
+<text x="181.5" y="511" font-family="'Roboto Mono', 'Roboto', Consolas, monospace" font-size="11" font-weight="500" text-anchor="middle" fill="#000">C</text>
+<text x="22" y="185.5" font-family="'Roboto Mono', 'Roboto', Consolas, monospace" font-size="11" font-weight="500" text-anchor="middle" fill="#000">06</text>
+<text x="506" y="185.5" font-family="'Roboto Mono', 'Roboto', Consolas, monospace" font-size="11" font-weight="500" text-anchor="middle" fill="#000">06</text>
+<text x="236.5" y="24" font-family="'Roboto Mono', 'Roboto', Consolas, monospace" font-size="11" font-weight="500" text-anchor="middle" fill="#000">D</text>
+<text x="236.5" y="511" font-family="'Roboto Mono', 'Roboto', Consolas, monospace" font-size="11" font-weight="500" text-anchor="middle" fill="#000">D</text>
+<text x="22" y="240.5" font-family="'Roboto Mono', 'Roboto', Consolas, monospace" font-size="11" font-weight="500" text-anchor="middle" fill="#000">05</text>
+<text x="506" y="240.5" font-family="'Roboto Mono', 'Roboto', Consolas, monospace" font-size="11" font-weight="500" text-anchor="middle" fill="#000">05</text>
+<text x="291.5" y="24" font-family="'Roboto Mono', 'Roboto', Consolas, monospace" font-size="11" font-weight="500" text-anchor="middle" fill="#000">E</text>
+<text x="291.5" y="511" font-family="'Roboto Mono', 'Roboto', Consolas, monospace" font-size="11" font-weight="500" text-anchor="middle" fill="#000">E</text>
+<text x="22" y="295.5" font-family="'Roboto Mono', 'Roboto', Consolas, monospace" font-size="11" font-weight="500" text-anchor="middle" fill="#000">04</text>
+<text x="506" y="295.5" font-family="'Roboto Mono', 'Roboto', Consolas, monospace" font-size="11" font-weight="500" text-anchor="middle" fill="#000">04</text>
+<text x="346.5" y="24" font-family="'Roboto Mono', 'Roboto', Consolas, monospace" font-size="11" font-weight="500" text-anchor="middle" fill="#000">F</text>
+<text x="346.5" y="511" font-family="'Roboto Mono', 'Roboto', Consolas, monospace" font-size="11" font-weight="500" text-anchor="middle" fill="#000">F</text>
+<text x="22" y="350.5" font-family="'Roboto Mono', 'Roboto', Consolas, monospace" font-size="11" font-weight="500" text-anchor="middle" fill="#000">03</text>
+<text x="506" y="350.5" font-family="'Roboto Mono', 'Roboto', Consolas, monospace" font-size="11" font-weight="500" text-anchor="middle" fill="#000">03</text>
+<text x="401.5" y="24" font-family="'Roboto Mono', 'Roboto', Consolas, monospace" font-size="11" font-weight="500" text-anchor="middle" fill="#000">G</text>
+<text x="401.5" y="511" font-family="'Roboto Mono', 'Roboto', Consolas, monospace" font-size="11" font-weight="500" text-anchor="middle" fill="#000">G</text>
+<text x="22" y="405.5" font-family="'Roboto Mono', 'Roboto', Consolas, monospace" font-size="11" font-weight="500" text-anchor="middle" fill="#000">02</text>
+<text x="506" y="405.5" font-family="'Roboto Mono', 'Roboto', Consolas, monospace" font-size="11" font-weight="500" text-anchor="middle" fill="#000">02</text>
+<text x="456.5" y="24" font-family="'Roboto Mono', 'Roboto', Consolas, monospace" font-size="11" font-weight="500" text-anchor="middle" fill="#000">H</text>
+<text x="456.5" y="511" font-family="'Roboto Mono', 'Roboto', Consolas, monospace" font-size="11" font-weight="500" text-anchor="middle" fill="#000">H</text>
+<text x="22" y="460.5" font-family="'Roboto Mono', 'Roboto', Consolas, monospace" font-size="11" font-weight="500" text-anchor="middle" fill="#000">01</text>
+<text x="506" y="460.5" font-family="'Roboto Mono', 'Roboto', Consolas, monospace" font-size="11" font-weight="500" text-anchor="middle" fill="#000">01</text>
+<line x1="44" y1="534" x2="484" y2="534" stroke="#000" stroke-width=".4"/>
+<text x="44" y="545" font-family="'Roboto Mono', 'Roboto', Consolas, monospace" font-size="7.5" font-weight="400" letter-spacing="1.5" fill="#000">CHESSBOARD // 8×8 // 64 SQ</text>
+<text x="484" y="545" font-family="'Roboto Mono', 'Roboto', Consolas, monospace" font-size="7.5" font-weight="400" letter-spacing="1.5" text-anchor="end" fill="#000">SQ 55 MM // 440 × 440 MM</text>
+</svg>

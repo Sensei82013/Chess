@@ -1,0 +1,734 @@
+{
+ "note": "concept only; placeholders for the spring header, ferrous disc and hub size",
+ "tiles": {
+  "A5-D8": {
+   "pads": [
+    {
+     "net": "GND",
+     "board_xy": [
+      221.0,
+      227.5
+     ],
+     "kicad_xy": [
+      241.0,
+      240.5
+     ]
+    },
+    {
+     "net": "+5V",
+     "board_xy": [
+      218.46,
+      227.5
+     ],
+     "kicad_xy": [
+      238.46,
+      240.5
+     ]
+    },
+    {
+     "net": "TX",
+     "board_xy": [
+      215.92,
+      227.5
+     ],
+     "kicad_xy": [
+      235.92,
+      240.5
+     ]
+    },
+    {
+     "net": "RX",
+     "board_xy": [
+      213.38,
+      227.5
+     ],
+     "kicad_xy": [
+      233.38,
+      240.5
+     ]
+    }
+   ],
+   "disc": {
+    "board_xy": [
+     216.0,
+     233.5
+    ],
+    "kicad_xy": [
+     236.0,
+     234.5
+    ]
+   }
+  },
+  "E5-H8": {
+   "pads": [
+    {
+     "net": "GND",
+     "board_xy": [
+      227.0,
+      227.5
+     ],
+     "kicad_xy": [
+      23.0,
+      240.5
+     ]
+    },
+    {
+     "net": "+5V",
+     "board_xy": [
+      229.54,
+      227.5
+     ],
+     "kicad_xy": [
+      25.54,
+      240.5
+     ]
+    },
+    {
+     "net": "TX",
+     "board_xy": [
+      232.08,
+      227.5
+     ],
+     "kicad_xy": [
+      28.08,
+      240.5
+     ]
+    },
+    {
+     "net": "RX",
+     "board_xy": [
+      234.62,
+      227.5
+     ],
+     "kicad_xy": [
+      30.62,
+      240.5
+     ]
+    }
+   ],
+   "disc": {
+    "board_xy": [
+     232.0,
+     233.5
+    ],
+    "kicad_xy": [
+     28.0,
+     234.5
+    ]
+   }
+  },
+  "A1-D4": {
+   "pads": [
+    {
+     "net": "GND",
+     "board_xy": [
+      221.0,
+      220.5
+     ],
+     "kicad_xy": [
+      241.0,
+      23.5
+     ]
+    },
+    {
+     "net": "+5V",
+     "board_xy": [
+      218.46,
+      220.5
+     ],
+     "kicad_xy": [
+      238.46,
+      23.5
+     ]
+    },
+    {
+     "net": "TX",
+     "board_xy": [
+      215.92,
+      220.5
+     ],
+     "kicad_xy": [
+      235.92,
+      23.5
+     ]
+    },
+    {
+     "net": "RX",
+     "board_xy": [
+      213.38,
+      220.5
+     ],
+     "kicad_xy": [
+      233.38,
+      23.5
+     ]
+    }
+   ],
+   "disc": {
+    "board_xy": [
+     216.0,
+     214.5
+    ],
+    "kicad_xy": [
+     236.0,
+     29.5
+    ]
+   }
+  },
+  "E1-H4": {
+   "pads": [
+    {
+     "net": "GND",
+     "board_xy": [
+      227.0,
+      220.5
+     ],
+     "kicad_xy": [
+      23.0,
+      23.5
+     ]
+    },
+    {
+     "net": "+5V",
+     "board_xy": [
+      229.54,
+      220.5
+     ],
+     "kicad_xy": [
+      25.54,
+      23.5
+     ]
+    },
+    {
+     "net": "TX",
+     "board_xy": [
+      232.08,
+      220.5
+     ],
+     "kicad_xy": [
+      28.08,
+      23.5
+     ]
+    },
+    {
+     "net": "RX",
+     "board_xy": [
+      234.62,
+      220.5
+     ],
+     "kicad_xy": [
+      30.62,
+      23.5
+     ]
+    }
+   ],
+   "disc": {
+    "board_xy": [
+     232.0,
+     214.5
+    ],
+    "kicad_xy": [
+     28.0,
+     29.5
+    ]
+   }
+  }
+ },
+ "seam_posts": [
+  [
+   74.0,
+   224.0
+  ],
+  [
+   124.0,
+   224.0
+  ],
+  [
+   174.0,
+   224.0
+  ],
+  [
+   224.0,
+   74.0
+  ],
+  [
+   224.0,
+   124.0
+  ],
+  [
+   224.0,
+   174.0
+  ],
+  [
+   224.0,
+   274.0
+  ],
+  [
+   224.0,
+   324.0
+  ],
+  [
+   224.0,
+   374.0
+  ],
+  [
+   274.0,
+   224.0
+  ],
+  [
+   324.0,
+   224.0
+  ],
+  [
+   374.0,
+   224.0
+  ]
+ ],
+ "support_posts": [
+  [
+   74.0,
+   124.0
+  ],
+  [
+   74.0,
+   324.0
+  ],
+  [
+   124.0,
+   174.0
+  ],
+  [
+   124.0,
+   374.0
+  ],
+  [
+   174.0,
+   124.0
+  ],
+  [
+   174.0,
+   324.0
+  ],
+  [
+   274.0,
+   124.0
+  ],
+  [
+   274.0,
+   324.0
+  ],
+  [
+   324.0,
+   174.0
+  ],
+  [
+   324.0,
+   374.0
+  ],
+  [
+   374.0,
+   124.0
+  ],
+  [
+   374.0,
+   324.0
+  ]
+ ],
+ "checks": [
+  {
+   "what": "A5-D8 pad GND",
+   "coil_mm, parts_mm": [
+    14.76,
+    38.0
+   ]
+  },
+  {
+   "what": "A5-D8 pad +5V",
+   "coil_mm, parts_mm": [
+    13.0,
+    38.0
+   ]
+  },
+  {
+   "what": "A5-D8 pad TX",
+   "coil_mm, parts_mm": [
+    11.36,
+    38.0
+   ]
+  },
+  {
+   "what": "A5-D8 pad RX",
+   "coil_mm, parts_mm": [
+    9.87,
+    38.0
+   ]
+  },
+  {
+   "what": "A5-D8 corner disc",
+   "coil_mm, parts_mm": [
+    5.01,
+    30.0
+   ]
+  },
+  {
+   "what": "E5-H8 pad GND",
+   "coil_mm, parts_mm": [
+    14.76,
+    38.0
+   ]
+  },
+  {
+   "what": "E5-H8 pad +5V",
+   "coil_mm, parts_mm": [
+    13.0,
+    38.0
+   ]
+  },
+  {
+   "what": "E5-H8 pad TX",
+   "coil_mm, parts_mm": [
+    11.36,
+    38.0
+   ]
+  },
+  {
+   "what": "E5-H8 pad RX",
+   "coil_mm, parts_mm": [
+    9.87,
+    38.0
+   ]
+  },
+  {
+   "what": "E5-H8 corner disc",
+   "coil_mm, parts_mm": [
+    5.01,
+    30.0
+   ]
+  },
+  {
+   "what": "A1-D4 pad GND",
+   "coil_mm, parts_mm": [
+    14.76,
+    38.0
+   ]
+  },
+  {
+   "what": "A1-D4 pad +5V",
+   "coil_mm, parts_mm": [
+    13.0,
+    38.0
+   ]
+  },
+  {
+   "what": "A1-D4 pad TX",
+   "coil_mm, parts_mm": [
+    11.36,
+    38.0
+   ]
+  },
+  {
+   "what": "A1-D4 pad RX",
+   "coil_mm, parts_mm": [
+    9.87,
+    38.0
+   ]
+  },
+  {
+   "what": "A1-D4 corner disc",
+   "coil_mm, parts_mm": [
+    5.01,
+    30.0
+   ]
+  },
+  {
+   "what": "E1-H4 pad GND",
+   "coil_mm, parts_mm": [
+    14.76,
+    38.0
+   ]
+  },
+  {
+   "what": "E1-H4 pad +5V",
+   "coil_mm, parts_mm": [
+    13.0,
+    38.0
+   ]
+  },
+  {
+   "what": "E1-H4 pad TX",
+   "coil_mm, parts_mm": [
+    11.36,
+    38.0
+   ]
+  },
+  {
+   "what": "E1-H4 pad RX",
+   "coil_mm, parts_mm": [
+    9.87,
+    38.0
+   ]
+  },
+  {
+   "what": "E1-H4 corner disc",
+   "coil_mm, parts_mm": [
+    5.01,
+    30.0
+   ]
+  },
+  {
+   "what": "post (74, 124)",
+   "coil_mm, parts_mm": [
+    16.36,
+    13.0
+   ]
+  },
+  {
+   "what": "seam disc (74, 219.5)",
+   "coil_mm, parts_mm": [
+    14.33,
+    35.0
+   ]
+  },
+  {
+   "what": "seam disc (74, 228.5)",
+   "coil_mm, parts_mm": [
+    14.33,
+    35.0
+   ]
+  },
+  {
+   "what": "post (74, 324)",
+   "coil_mm, parts_mm": [
+    16.36,
+    13.0
+   ]
+  },
+  {
+   "what": "post (124, 174)",
+   "coil_mm, parts_mm": [
+    16.36,
+    13.0
+   ]
+  },
+  {
+   "what": "seam disc (124, 219.5)",
+   "coil_mm, parts_mm": [
+    14.33,
+    35.0
+   ]
+  },
+  {
+   "what": "seam disc (124, 228.5)",
+   "coil_mm, parts_mm": [
+    14.33,
+    35.0
+   ]
+  },
+  {
+   "what": "post (124, 374)",
+   "coil_mm, parts_mm": [
+    16.36,
+    13.0
+   ]
+  },
+  {
+   "what": "post (174, 124)",
+   "coil_mm, parts_mm": [
+    16.36,
+    13.0
+   ]
+  },
+  {
+   "what": "seam disc (174, 219.5)",
+   "coil_mm, parts_mm": [
+    14.33,
+    35.0
+   ]
+  },
+  {
+   "what": "seam disc (174, 228.5)",
+   "coil_mm, parts_mm": [
+    14.33,
+    35.0
+   ]
+  },
+  {
+   "what": "post (174, 324)",
+   "coil_mm, parts_mm": [
+    16.36,
+    13.0
+   ]
+  },
+  {
+   "what": "seam disc (219.5, 74)",
+   "coil_mm, parts_mm": [
+    14.33,
+    9.5
+   ]
+  },
+  {
+   "what": "seam disc (228.5, 74)",
+   "coil_mm, parts_mm": [
+    14.33,
+    9.5
+   ]
+  },
+  {
+   "what": "seam disc (219.5, 124)",
+   "coil_mm, parts_mm": [
+    14.33,
+    9.5
+   ]
+  },
+  {
+   "what": "seam disc (228.5, 124)",
+   "coil_mm, parts_mm": [
+    14.33,
+    9.5
+   ]
+  },
+  {
+   "what": "seam disc (219.5, 174)",
+   "coil_mm, parts_mm": [
+    14.33,
+    9.5
+   ]
+  },
+  {
+   "what": "seam disc (228.5, 174)",
+   "coil_mm, parts_mm": [
+    14.33,
+    9.5
+   ]
+  },
+  {
+   "what": "seam disc (219.5, 274)",
+   "coil_mm, parts_mm": [
+    14.33,
+    9.5
+   ]
+  },
+  {
+   "what": "seam disc (228.5, 274)",
+   "coil_mm, parts_mm": [
+    14.33,
+    9.5
+   ]
+  },
+  {
+   "what": "seam disc (219.5, 324)",
+   "coil_mm, parts_mm": [
+    14.33,
+    9.5
+   ]
+  },
+  {
+   "what": "seam disc (228.5, 324)",
+   "coil_mm, parts_mm": [
+    14.33,
+    9.5
+   ]
+  },
+  {
+   "what": "seam disc (219.5, 374)",
+   "coil_mm, parts_mm": [
+    14.33,
+    9.5
+   ]
+  },
+  {
+   "what": "seam disc (228.5, 374)",
+   "coil_mm, parts_mm": [
+    14.33,
+    9.5
+   ]
+  },
+  {
+   "what": "post (274, 124)",
+   "coil_mm, parts_mm": [
+    16.36,
+    13.0
+   ]
+  },
+  {
+   "what": "seam disc (274, 219.5)",
+   "coil_mm, parts_mm": [
+    14.33,
+    35.0
+   ]
+  },
+  {
+   "what": "seam disc (274, 228.5)",
+   "coil_mm, parts_mm": [
+    14.33,
+    35.0
+   ]
+  },
+  {
+   "what": "post (274, 324)",
+   "coil_mm, parts_mm": [
+    16.36,
+    13.0
+   ]
+  },
+  {
+   "what": "post (324, 174)",
+   "coil_mm, parts_mm": [
+    16.36,
+    13.0
+   ]
+  },
+  {
+   "what": "seam disc (324, 219.5)",
+   "coil_mm, parts_mm": [
+    14.33,
+    35.0
+   ]
+  },
+  {
+   "what": "seam disc (324, 228.5)",
+   "coil_mm, parts_mm": [
+    14.33,
+    35.0
+   ]
+  },
+  {
+   "what": "post (324, 374)",
+   "coil_mm, parts_mm": [
+    16.36,
+    13.0
+   ]
+  },
+  {
+   "what": "post (374, 124)",
+   "coil_mm, parts_mm": [
+    16.36,
+    13.0
+   ]
+  },
+  {
+   "what": "seam disc (374, 219.5)",
+   "coil_mm, parts_mm": [
+    14.33,
+    35.0
+   ]
+  },
+  {
+   "what": "seam disc (374, 228.5)",
+   "coil_mm, parts_mm": [
+    14.33,
+    35.0
+   ]
+  },
+  {
+   "what": "post (374, 324)",
+   "coil_mm, parts_mm": [
+    16.36,
+    13.0
+   ]
+  }
+ ],
+ "magnets": 28,
+ "support_solids": 1,
+ "checks_failing_1mm": []
+}

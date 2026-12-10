@@ -1,0 +1,18 @@
+
+# Local tooling and caches
+.claude/
+__pycache__/
+*.pyc
+*.lck
+*-backups/
+fp-info-cache
+_autosave-*
+~*
+.DS_Store
+Thumbs.db
+.env
+*.env
+tools/vendor/
+Chess Board/tools/vendor/
+*.jar
+Chess Board/_build/

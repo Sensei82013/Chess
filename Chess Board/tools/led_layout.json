@@ -1,0 +1,93 @@
+{
+ "_doc": "place_leds.py: per-tile LED nudges (du outward along the diagonal, dv along the slot line, mm; slots never move) and the LED gate parts' spots [x, y, angle] on the tile page. \"beads\": ferrite beads of tile_netlist.LED_BEADS, [x, y, angle] on the tile page (bottom side; pad 1 = the band above). \"slit_skip\": page points of LED slits place_slits.py leaves out per tile (any dash whose middle is within 1 mm), with why.",
+ "nudge": {
+  "A1-D4": {
+   "B2NE": [
+    0.0,
+    -0.5
+   ],
+   "B3SE": [
+    0.0,
+    1.8
+   ],
+   "D3NE": [
+    0.0,
+    0.3
+   ]
+  }
+ },
+ "root": {
+  "A1-D4": {
+   "U8": [
+    140.6,
+    103.8,
+    90
+   ],
+   "U7": [
+    146.6,
+    103.8,
+    90
+   ],
+   "C13": [
+    140.6,
+    100.6,
+    0
+   ],
+   "C12": [
+    146.6,
+    100.6,
+    0
+   ],
+   "R17": [
+    137.9,
+    104.2,
+    90
+   ],
+   "R16": [
+    149.4,
+    104.2,
+    90
+   ]
+  }
+ },
+ "beads": {
+  "A1-D4": {
+   "FB1": [
+    42.5,
+    45.0,
+    270
+   ],
+   "FB2": [
+    44.0,
+    145.0,
+    90
+   ],
+   "FB3": [
+    89.0,
+    145.0,
+    90
+   ],
+   "FB4": [
+    147.5,
+    95.0,
+    270
+   ],
+   "FB5": [
+    189.0,
+    145.0,
+    90
+   ],
+   "FB6": [
+    38.5,
+    41.0,
+    0
+   ]
+  }
+ },
+ "slit_skip": {
+  "A1-D4": {
+   "why": "none: d1's inner-rim E dashes were skipped until 2026-12-05 (they closed the ground neck between band 3 and the spine); the +3V3 vertical there moved from x 238.3 to 239.3 and they fit. The tile itself is the truth: it also carries the inner NW 4th dash on a4, c4, d3, a2, c2 that the label rule here leaves out",
+   "points": []
+  }
+ }
+}

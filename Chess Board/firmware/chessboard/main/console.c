@@ -1,0 +1,457 @@
+#include "console.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include "app.h"
+#include "audio.h"
+#include "bus.h"
+#include "esp_console.h"
+#include "esp_rom_sys.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
+#include "scanner.h"
+#include "st25r100.h"
+#include "store.h"
+
+static int arg_square(const char *s)
+{
+    int sq = square_parse(s);
+    if (sq < 0) printf("'%s' is not a square\n", s);
+    return sq;
+}
+
+static bool arg_onoff(int argc, char **argv, bool *on)
+{
+    if (argc == 2 && !strcmp(argv[1], "on")) *on = true;
+    else if (argc == 2 && !strcmp(argv[1], "off")) *on = false;
+    else {
+        printf("use: %s on|off\n", argv[0]);
+        return false;
+    }
+    return true;
+}
+
+/* Poking a reader while the scanner runs would be undone straight away. */
+static bool scan_must_be_off(void)
+{
+    if (app.scanning) printf("run 'scan off' first\n");
+    return !app.scanning;
+}
+
+static uint8_t present_mask_has(int sq)
+{
+    int tile, code;
+    tile_map_locate(sq, &tile, &code);
+    if (bus_present() & (1 << tile)) return 1;
+    printf("tile %s is not there\n", TILE_MAP[tile].name);
+    return 0;
+}
+
+/* ------------------------------------------------------------- bring-up */
+
+static int cmd_status(int argc, char **argv)
+{
+    static const char *const PHASE[] = {"waiting for the pieces to be set up", "playing", "over"};
+    for (int t = 0; t < TILE_COUNT; t++)
+        printf("tile %s (expander %u): %s, %u LEDs, ~%d mA\n", TILE_MAP[t].name, TILE_MAP[t].exp_addr,
+               bus_present() & (1 << t) ? "present" : "absent", TILE_MAP[t].led_count, app.led_ma[t]);
+    printf("readers working: %d   scan: %s, round %u, %u field(s)   bus errors: %u\n",
+           scanner_working_readers(), app.scanning ? "on" : "off", (unsigned)app.rounds,
+           app.settings.fields, (unsigned)bus_error_count());
+    printf("pieces known: %u   volume %u   LED brightness %u%%, budget %u mA/tile, danger %s\n",
+           app.pieces.count, app.settings.volume, app.settings.brightness,
+           app.settings.led_budget_ma, app.settings.show_danger ? "on" : "off");
+    char fen[96];
+    chess_to_fen(&app.game.pos, fen, sizeof fen);
+    printf("game: %s\nfen: %s\n", PHASE[app.game.phase], fen);
+    return 0;
+}
+
+static int cmd_selftest(int argc, char **argv)
+{
+    uint8_t mask = bus_probe_tiles();
+    if (!mask) {
+        printf("no tile expander answers: check +5V, the link pads and the SPI lines\n");
+        return 1;
+    }
+    for (int t = 0; t < TILE_COUNT; t++) {
+        if (!(mask & (1 << t))) continue;
+        int good = scanner_bring_up_tile(t);
+        printf("tile %s: %d/16\n", TILE_MAP[t].name, good);
+        for (int c = 0; c < READERS_PER_TILE; c++) {
+            int sq = TILE_MAP[t].square_of_code[c];
+            const reader_t *r = &readers[sq];
+            char name[3];
+            square_name(sq, name);
+            printf("  %s (Y%-2d) id %02X  %s  regc %u  d_res %u  brownouts %u\n", name, c, r->id,
+                   r->ok ? "ok  " : (r->id == 0 || r->id == 0xFF) ? "NO ANSWER" : "FAILED",
+                   r->regc, r->dres, (unsigned)r->brownouts);
+        }
+    }
+    return 0;
+}
+
+static int cmd_scan(int argc, char **argv)
+{
+    bool on;
+    if (!arg_onoff(argc, argv, &on)) return 1;
+    app_set_scanning(on);
+    return 0;
+}
+
+static int cmd_watch(int argc, char **argv)
+{
+    bool on;
+    if (!arg_onoff(argc, argv, &on)) return 1;
+    app.watching = on;
+    return 0;
+}
+
+static int cmd_board(int argc, char **argv)
+{
+    uint8_t board[SQUARE_COUNT];
+    tracker_board(&app.tracker, &app.pieces, board);
+    for (int r = 7; r >= 0; r--) {
+        printf("%d ", r + 1);
+        for (int f = 0; f < 8; f++) {
+            int s = SQ(f, r);
+            printf(" %c", app.tracker.sq[s].fault ? '!' : chess_piece_char(board[s]));
+        }
+        printf("\n");
+    }
+    printf("   a b c d e f g h      ('?' unknown tag, '!' reader not working)\n");
+    return 0;
+}
+
+static int cmd_stats(int argc, char **argv)
+{
+    printf("square  polls   tags errors brownouts lost-settings d_res\n");
+    for (int s = 0; s < SQUARE_COUNT; s++) {
+        if (!readers[s].polls) continue;
+        char name[3];
+        square_name(s, name);
+        printf("%s  %8u %6u %6u %9u %13u %5u\n", name, (unsigned)readers[s].polls,
+               (unsigned)readers[s].tags, (unsigned)readers[s].errors, (unsigned)readers[s].brownouts,
+               (unsigned)readers[s].resets, readers[s].dres);
+    }
+    return 0;
+}
+
+static int cmd_reg(int argc, char **argv)
+{
+    if (argc < 3) {
+        printf("use: reg <square> <reg hex> [value hex]\n");
+        return 1;
+    }
+    int sq = arg_square(argv[1]);
+    if (sq < 0 || !scan_must_be_off() || !present_mask_has(sq)) return 1;
+    uint8_t reg = (uint8_t)strtoul(argv[2], NULL, 16) & 0x7F;
+    if (argc > 3) st_write(sq, reg, (uint8_t)strtoul(argv[3], NULL, 16));
+    printf("reg %02X = %02X\n", reg, st_read(sq, reg));
+    bus_deselect();
+    return 0;
+}
+
+static int cmd_dump(int argc, char **argv)
+{
+    int sq = argc == 2 ? arg_square(argv[1]) : -1;
+    if (sq < 0 || !scan_must_be_off() || !present_mask_has(sq)) return 1;
+    for (int reg = 0; reg < 0x40; reg++)
+        printf("%s%02X%s", reg % 8 ? " " : "", st_read(sq, (uint8_t)reg), reg % 8 == 7 ? "\n" : "");
+    bus_deselect();
+    return 0;
+}
+
+static int cmd_field(int argc, char **argv)
+{
+    if (argc != 3) {
+        printf("use: field <square> on|off\n");
+        return 1;
+    }
+    int sq = arg_square(argv[1]);
+    if (sq < 0 || !scan_must_be_off() || !present_mask_has(sq)) return 1;
+    if (!strcmp(argv[2], "on")) {
+        st_wake(sq);
+        vTaskDelay(pdMS_TO_TICKS(2));
+        if (!st_ready(sq)) printf("reader not ready (run selftest)\n");
+        st_field(sq, true);
+    } else {
+        st_field(sq, false);
+        st_sleep(sq);
+    }
+    bus_deselect();
+    return 0;
+}
+
+static int cmd_poll(int argc, char **argv)
+{
+    if (argc < 2) {
+        printf("use: poll <square> [times]\n");
+        return 1;
+    }
+    int sq = arg_square(argv[1]), times = argc > 2 ? atoi(argv[2]) : 10, hits = 0;
+    if (sq < 0 || !scan_must_be_off() || !present_mask_has(sq)) return 1;
+    if (times < 1 || times > 500) times = 10;
+    tag_uid_t uid = {0}, last = {0};
+    for (int i = 0; i < times; i++) {
+        st_wake(sq);
+        vTaskDelay(pdMS_TO_TICKS(2));
+        if (!st_ready(sq)) break;
+        st_field(sq, true);
+        vTaskDelay(pdMS_TO_TICKS(6));
+        if (st_field_survived(sq) && st_poll_tag(sq, &uid) == READ_TAG) {
+            hits++;
+            last = uid;
+        }
+        st_field(sq, false);
+        st_sleep(sq);
+    }
+    bus_deselect();
+    printf("%d of %d read", hits, times);
+    if (hits) {
+        printf(", uid ");
+        for (int i = 0; i < last.len; i++) printf("%02X", last.b[i]);
+    }
+    printf("\n");
+    return 0;
+}
+
+static int cmd_fields(int argc, char **argv)
+{
+    int n = argc == 2 ? atoi(argv[1]) : 0;
+    if (n < 1 || n > TILE_COUNT) {
+        printf("use: fields 1..4   (reader fields on at once, one per tile)\n");
+        return 1;
+    }
+    app.settings.fields = (uint8_t)n;
+    scanner_set_fields(n);
+    store_save_settings(&app.settings);
+    return 0;
+}
+
+/* ------------------------------------------------------------- pieces */
+
+static int cmd_learn(int argc, char **argv)
+{
+    int bad = 0;
+    if (!app.scanning || app.rounds < 5) {
+        printf("scanning must have run for a few rounds\n");
+        return 1;
+    }
+    if (!piece_table_learn_start(&app.pieces, &app.tracker, &bad)) {
+        char name[3];
+        square_name(bad, name);
+        printf("set up the starting position first: %s is %s\n", name,
+               app.tracker.sq[bad].fault ? "a reader that does not work" :
+               !app.tracker.sq[bad].occupied ? "empty" :
+               !app.tracker.sq[bad].uid.len ? "occupied but unreadable" : "occupied but should be empty");
+        return 1;
+    }
+    store_save_pieces(&app.pieces);
+    printf("learned 32 pieces (%u known in total)\n", app.pieces.count);
+    return 0;
+}
+
+static int cmd_assign(int argc, char **argv)
+{
+    if (argc != 3) {
+        printf("use: assign <square> <P N B R Q K | p n b r q k>\n");
+        return 1;
+    }
+    int sq = arg_square(argv[1]);
+    uint8_t piece = chess_piece_from_char(argv[2][0]);
+    if (sq < 0 || !piece) return 1;
+    if (!app.tracker.sq[sq].uid.len) {
+        printf("no tag read on %s\n", argv[1]);
+        return 1;
+    }
+    if (!piece_table_set(&app.pieces, &app.tracker.sq[sq].uid, piece)) {
+        printf("piece table is full\n");
+        return 1;
+    }
+    store_save_pieces(&app.pieces);
+    return 0;
+}
+
+static int cmd_forget(int argc, char **argv)
+{
+    if (argc == 2 && !strcmp(argv[1], "all")) {
+        app.pieces.count = 0;
+    } else {
+        int sq = argc == 2 ? arg_square(argv[1]) : -1;
+        if (sq < 0 || !piece_table_remove(&app.pieces, &app.tracker.sq[sq].uid)) {
+            printf("use: forget <square with a known piece> | all\n");
+            return 1;
+        }
+    }
+    store_save_pieces(&app.pieces);
+    return 0;
+}
+
+static int cmd_pieces(int argc, char **argv)
+{
+    for (int i = 0; i < app.pieces.count; i++) {
+        printf("%c  ", chess_piece_char(app.pieces.entry[i].piece));
+        for (int k = 0; k < app.pieces.entry[i].uid.len; k++) printf("%02X", app.pieces.entry[i].uid.b[k]);
+        printf("\n");
+    }
+    printf("%u known\n", app.pieces.count);
+    return 0;
+}
+
+/* ------------------------------------------------------------- game */
+
+static int cmd_new(int argc, char **argv)
+{
+    game_init(&app.game);
+    printf("set up the starting position\n");
+    return 0;
+}
+
+static int cmd_fen(int argc, char **argv)
+{
+    char fen[100] = "";
+    for (int i = 1; i < argc; i++) {
+        if (i > 1) strlcat(fen, " ", sizeof fen);
+        strlcat(fen, argv[i], sizeof fen);
+    }
+    position_t p;
+    if (argc < 3 || !chess_from_fen(&p, fen)) {
+        printf("use: fen <board> <w|b> [castling] [ep] [halfmove] [move]\n");
+        return 1;
+    }
+    game_setup(&app.game, &p);
+    printf("set up that position\n");
+    return 0;
+}
+
+static int cmd_hint(int argc, char **argv)
+{
+    if (argc != 2 || !game_set_hint(&app.game, argv[1])) {
+        printf("use: hint <legal move, e.g. g1f3> during a game\n");
+        return 1;
+    }
+    return 0;
+}
+
+static int cmd_danger(int argc, char **argv)
+{
+    bool on;
+    if (!arg_onoff(argc, argv, &on)) return 1;
+    app.settings.show_danger = on;
+    store_save_settings(&app.settings);
+    return 0;
+}
+
+/* ------------------------------------------------------------- lights, sound */
+
+static int cmd_led(int argc, char **argv)
+{
+    if (argc == 2 && !strcmp(argv[1], "game")) app.led_mode = LEDS_GAME;
+    else if (argc == 2 && !strcmp(argv[1], "off")) app.led_mode = LEDS_OFF;
+    else if (argc == 2 && !strcmp(argv[1], "walk")) app.led_mode = LEDS_WALK;
+    else if (argc == 5 && !strcmp(argv[1], "fill")) {
+        app.fill = (rgb_t){(uint8_t)atoi(argv[2]), (uint8_t)atoi(argv[3]), (uint8_t)atoi(argv[4])};
+        app.led_mode = LEDS_FILL;
+    } else {
+        printf("use: led game | off | walk | fill <r> <g> <b>\n");
+        return 1;
+    }
+    return 0;
+}
+
+static int setting(int argc, char **argv, int max, const char *unit)
+{
+    int v = argc == 2 ? atoi(argv[1]) : -1;
+    if (v < 0 || v > max) {
+        printf("use: %s 0..%d %s\n", argv[0], max, unit);
+        return -1;
+    }
+    return v;
+}
+
+static int cmd_bright(int argc, char **argv)
+{
+    int v = setting(argc, argv, 100, "%");
+    if (v < 0) return 1;
+    app.settings.brightness = (uint8_t)v;
+    store_save_settings(&app.settings);
+    return 0;
+}
+
+static int cmd_budget(int argc, char **argv)
+{
+    /* the user's limit is 0.5 A per tile with the readers; ~0.2-0.35 A is theirs */
+    int v = setting(argc, argv, 300, "mA of LED current per tile");
+    if (v < 0) return 1;
+    app.settings.led_budget_ma = (uint16_t)v;
+    store_save_settings(&app.settings);
+    return 0;
+}
+
+static int cmd_volume(int argc, char **argv)
+{
+    int v = setting(argc, argv, 100, "");
+    if (v < 0) return 1;
+    app.settings.volume = (uint8_t)v;
+    audio_set_volume(v);
+    audio_play(SND_MOVE);
+    store_save_settings(&app.settings);
+    return 0;
+}
+
+static int cmd_beep(int argc, char **argv)
+{
+    int v = setting(argc, argv, SND_COUNT - 1, "(sound number)");
+    if (v < 0) return 1;
+    audio_play((sound_t)v);
+    return 0;
+}
+
+/* Every command runs with the board task held off. */
+#define COMMANDS(X) \
+    X(status,   "tiles, readers, settings, game") \
+    X(selftest, "restart and test every reader") \
+    X(scan,     "on|off") \
+    X(watch,    "on|off: print squares as they change") \
+    X(board,    "what is on each square") \
+    X(stats,    "per-reader poll counts") \
+    X(reg,      "<sq> <reg> [val]: read/write a reader register") \
+    X(dump,     "<sq>: all reader registers") \
+    X(field,    "<sq> on|off") \
+    X(poll,     "<sq> [n]: read the tag n times") \
+    X(fields,   "1..4: fields on at once") \
+    X(learn,    "learn all 32 pieces from the starting position") \
+    X(assign,   "<sq> <piece>: name the tag on a square") \
+    X(forget,   "<sq>|all") \
+    X(pieces,   "list known tags") \
+    X(new,      "new game") \
+    X(fen,      "<fen>: set up a position") \
+    X(hint,     "<move>: light a suggested move") \
+    X(danger,   "on|off: light pieces in danger") \
+    X(led,      "game|off|walk|fill r g b") \
+    X(bright,   "0..100: LED brightness") \
+    X(budget,   "LED mA per tile") \
+    X(volume,   "0..100") \
+    X(beep,     "<n>: play a sound")
+
+#define WRAP(name, help) \
+    static int locked_##name(int argc, char **argv) \
+    { app_lock(); int r = cmd_##name(argc, argv); app_unlock(); return r; }
+COMMANDS(WRAP)
+
+void console_start(void)
+{
+    esp_console_repl_t *repl = NULL;
+    esp_console_repl_config_t config = ESP_CONSOLE_REPL_CONFIG_DEFAULT();
+    config.prompt = "chess>";
+    config.task_stack_size = 8192;
+    esp_console_dev_usb_serial_jtag_config_t usb = ESP_CONSOLE_DEV_USB_SERIAL_JTAG_CONFIG_DEFAULT();
+    ESP_ERROR_CHECK(esp_console_new_repl_usb_serial_jtag(&usb, &config, &repl));
+    esp_console_register_help_command();
+#define REGISTER(name, text) { \
+        const esp_console_cmd_t c = {.command = #name, .help = text, .func = locked_##name}; \
+        ESP_ERROR_CHECK(esp_console_cmd_register(&c)); }
+    COMMANDS(REGISTER)
+    ESP_ERROR_CHECK(esp_console_start_repl(repl));
+}

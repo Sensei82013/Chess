@@ -1,0 +1,1087 @@
+2026-11-22 09:43:07  sync (build finished)
+  updated: saber-set-standard
+  updated: bishop-black-bottom
+  updated: bishop-black-middle
+  updated: bishop-black-top
+  updated: bishop-white-bottom
+  updated: bishop-white-middle
+  updated: bishop-white-top
+  updated: king-black-bottom
+  updated: king-black-crown
+  updated: king-black-middle
+  updated: king-black-top
+  updated: king-white-bottom
+  updated: king-white-crown
+  updated: king-white-middle
+  updated: king-white-top
+  updated: knight-black-bottom
+  updated: knight-black-middle
+  updated: knight-black-top
+  updated: knight-white-bottom
+  updated: knight-white-middle
+  updated: knight-white-top
+  updated: pawn-black-bottom
+  updated: pawn-black-middle
+  updated: pawn-black-top
+  updated: pawn-white-bottom
+  updated: pawn-white-middle
+  updated: pawn-white-top
+  updated: queen-black-bottom
+  updated: queen-black-crown
+  updated: queen-black-middle
+  updated: queen-black-top
+  updated: queen-white-bottom
+  updated: queen-white-crown
+  updated: queen-white-middle
+  updated: queen-white-top
+  updated: rook-black-bottom
+  updated: rook-black-middle
+  updated: rook-black-top
+  updated: rook-white-bottom
+  updated: rook-white-middle
+  updated: rook-white-top
+2026-11-22 09:46:27  sync (build finished)
+  nothing changed
+2026-11-22 10:17:38  sync (build finished)
+  moved bishop-black-bottom into Pieces/Bishop
+  moved bishop-black-middle into Pieces/Bishop
+  moved bishop-black-top into Pieces/Bishop
+  moved bishop-white-bottom into Pieces/Bishop
+  moved bishop-white-middle into Pieces/Bishop
+  moved bishop-white-top into Pieces/Bishop
+  moved king-black-bottom into Pieces/King
+  moved king-black-crown into Pieces/King
+  moved king-black-middle into Pieces/King
+  moved king-black-top into Pieces/King
+  moved king-white-bottom into Pieces/King
+  moved king-white-crown into Pieces/King
+  moved king-white-middle into Pieces/King
+  moved king-white-top into Pieces/King
+  moved knight-black-bottom into Pieces/Knight
+  moved knight-black-middle into Pieces/Knight
+  moved knight-black-top into Pieces/Knight
+  moved knight-white-bottom into Pieces/Knight
+  moved knight-white-middle into Pieces/Knight
+  moved knight-white-top into Pieces/Knight
+  moved pawn-black-bottom into Pieces/Pawn
+  moved pawn-black-middle into Pieces/Pawn
+  moved pawn-black-top into Pieces/Pawn
+  moved pawn-white-bottom into Pieces/Pawn
+  moved pawn-white-middle into Pieces/Pawn
+  moved pawn-white-top into Pieces/Pawn
+  moved queen-black-bottom into Pieces/Queen
+  moved queen-black-crown into Pieces/Queen
+  moved queen-black-middle into Pieces/Queen
+  moved queen-black-top into Pieces/Queen
+  moved queen-white-bottom into Pieces/Queen
+  moved queen-white-crown into Pieces/Queen
+  moved queen-white-middle into Pieces/Queen
+  moved queen-white-top into Pieces/Queen
+  moved rook-black-bottom into Pieces/Rook
+  moved rook-black-middle into Pieces/Rook
+  moved rook-black-top into Pieces/Rook
+  moved rook-white-bottom into Pieces/Rook
+  moved rook-white-middle into Pieces/Rook
+  moved rook-white-top into Pieces/Rook
+  uploaded (new): Board/base-carved-wood-PLA-assembly-with-pcb
+  uploaded (new): Board/base-carved-wood-PLA-assembly
+  uploaded (new): Board/quad_NE
+  uploaded (new): Board/quad_NW
+  uploaded (new): Board/quad_SE
+  uploaded (new): Board/quad_SW
+2026-11-22 14:41:15  sync STARTED (build finished)
+2026-11-22 14:41:16  sync FINISHED (build finished)
+  FAILED: Traceback (most recent call last):
+  File "C:\Users\15129\AppData\Roaming\Autodesk\Autodesk Fusion 360\API\AddIns\ChessPieceSync\sync_core.py", line 481, in run_sync
+    raise RuntimeError('No Fusion project named "%s"' % FUSION_PROJECT)
+RuntimeError: No Fusion project named "Chess Board"
+
+2026-11-22 14:41:51  sync STARTED (build finished)
+2026-11-22 14:48:55  sync FINISHED (build finished)
+  appearance "Metal" copied from bishop-black-middle (Stainless Steel - Satin)
+  appearance "Plastic White" copied from bishop-white-top (Plastic - Glossy (White))
+  appearance "Plastic Black" copied from bishop-black-top (Plastic - Glossy (Black))
+  created "Chess Appearances" in the project root (change a look there and every piece follows)
+  created folder Concepts
+  created folder Test Parts
+  created folder Concepts/Base 9-piece split (old)
+  created folder Concepts/Hub link
+  created folder Pieces/Bishop/Short
+  created folder Pieces/Bishop/Tall
+  created folder Pieces/King/Short
+  created folder Pieces/King/Tall
+  created folder Pieces/Knight/Short
+  created folder Pieces/Knight/Tall
+  created folder Pieces/Pawn/Short
+  created folder Pieces/Pawn/Tall
+  created folder Pieces/Queen/Short
+  created folder Pieces/Queen/Tall
+  created folder Pieces/Rook/Short
+  created folder Pieces/Rook/Tall
+  renamed Pieces/Bishop/bishop-black-middle to B-Middle
+  deleted Pieces/Bishop/bishop-white-middle (the middle is shared: B-Middle)
+  renamed Pieces/King/king-black-middle to K-Middle
+  deleted Pieces/King/king-white-middle (the middle is shared: K-Middle)
+  renamed Pieces/Knight/knight-black-middle to N-Middle
+  deleted Pieces/Knight/knight-white-middle (the middle is shared: N-Middle)
+  renamed Pieces/Pawn/pawn-black-middle to P-Middle
+  deleted Pieces/Pawn/pawn-white-middle (the middle is shared: P-Middle)
+  renamed Pieces/Queen/queen-black-middle to Q-Middle
+  deleted Pieces/Queen/queen-white-middle (the middle is shared: Q-Middle)
+  renamed Pieces/Rook/rook-black-middle to R-Middle
+  deleted Pieces/Rook/rook-white-middle (the middle is shared: R-Middle)
+  moved saber-set-standard to Pieces/saber-set-standard
+  created Pieces/Chess Set from references to the part designs
+  updated: Board/base-carved-wood-PLA-assembly
+  updated: Board/base-carved-wood-PLA-assembly-with-pcb
+  updated: Board/quad_NE
+  updated: Board/quad_NW
+  updated: Board/quad_SE
+  updated: Board/quad_SW
+  updated: Pieces/saber-set-standard
+  uploaded (new): Concepts/Base 9-piece split (old)/centre_cross
+  uploaded (new): Concepts/Base 9-piece split (old)/corner_NE
+  uploaded (new): Concepts/Base 9-piece split (old)/corner_NW
+  uploaded (new): Concepts/Base 9-piece split (old)/corner_SE
+  uploaded (new): Concepts/Base 9-piece split (old)/corner_SW
+  uploaded (new): Concepts/Base 9-piece split (old)/side_E
+  uploaded (new): Concepts/Base 9-piece split (old)/side_N
+  uploaded (new): Concepts/Base 9-piece split (old)/side_S
+  uploaded (new): Concepts/Base 9-piece split (old)/side_W
+  uploaded (new): Concepts/Hub link/hub-concept
+  uploaded (new): Concepts/Hub link/inner-support-concept
+  uploaded (new): Pieces/Bishop/Short/B-Middle
+  uploaded (new): Pieces/Bishop/Short/bishop-black-bottom
+  uploaded (new): Pieces/Bishop/Short/bishop-black-top
+  uploaded (new): Pieces/Bishop/Short/bishop-white-bottom
+  uploaded (new): Pieces/Bishop/Short/bishop-white-top
+  uploaded (new): Pieces/Bishop/Tall/B-Middle
+  uploaded (new): Pieces/Bishop/Tall/bishop-black-bottom
+  uploaded (new): Pieces/Bishop/Tall/bishop-black-top
+  uploaded (new): Pieces/Bishop/Tall/bishop-white-bottom
+  uploaded (new): Pieces/Bishop/Tall/bishop-white-top
+  uploaded (new): Pieces/King/Short/K-Middle
+  uploaded (new): Pieces/King/Short/king-black-bottom
+  uploaded (new): Pieces/King/Short/king-black-crown
+  uploaded (new): Pieces/King/Short/king-black-top
+  uploaded (new): Pieces/King/Short/king-white-bottom
+  uploaded (new): Pieces/King/Short/king-white-crown
+  uploaded (new): Pieces/King/Short/king-white-top
+  uploaded (new): Pieces/King/Tall/K-Middle
+  uploaded (new): Pieces/King/Tall/king-black-bottom
+  uploaded (new): Pieces/King/Tall/king-black-crown
+  uploaded (new): Pieces/King/Tall/king-black-top
+  uploaded (new): Pieces/King/Tall/king-white-bottom
+  uploaded (new): Pieces/King/Tall/king-white-crown
+  uploaded (new): Pieces/King/Tall/king-white-top
+  uploaded (new): Pieces/Knight/Short/N-Middle
+  uploaded (new): Pieces/Knight/Short/knight-black-bottom
+  uploaded (new): Pieces/Knight/Short/knight-black-top
+  uploaded (new): Pieces/Knight/Short/knight-white-bottom
+  uploaded (new): Pieces/Knight/Short/knight-white-top
+  uploaded (new): Pieces/Knight/Tall/N-Middle
+  uploaded (new): Pieces/Knight/Tall/knight-black-bottom
+  uploaded (new): Pieces/Knight/Tall/knight-black-top
+  uploaded (new): Pieces/Knight/Tall/knight-white-bottom
+  uploaded (new): Pieces/Knight/Tall/knight-white-top
+  uploaded (new): Pieces/Pawn/Short/P-Middle
+  uploaded (new): Pieces/Pawn/Short/pawn-black-bottom
+  uploaded (new): Pieces/Pawn/Short/pawn-black-top
+  uploaded (new): Pieces/Pawn/Short/pawn-white-bottom
+  uploaded (new): Pieces/Pawn/Short/pawn-white-top
+  uploaded (new): Pieces/Pawn/Tall/P-Middle
+  uploaded (new): Pieces/Pawn/Tall/pawn-black-bottom
+  uploaded (new): Pieces/Pawn/Tall/pawn-black-top
+  uploaded (new): Pieces/Pawn/Tall/pawn-white-bottom
+  uploaded (new): Pieces/Pawn/Tall/pawn-white-top
+  uploaded (new): Pieces/Queen/Short/Q-Middle
+  uploaded (new): Pieces/Queen/Short/queen-black-bottom
+  uploaded (new): Pieces/Queen/Short/queen-black-crown
+  uploaded (new): Pieces/Queen/Short/queen-black-top
+  uploaded (new): Pieces/Queen/Short/queen-white-bottom
+  uploaded (new): Pieces/Queen/Short/queen-white-crown
+  uploaded (new): Pieces/Queen/Short/queen-white-top
+  uploaded (new): Pieces/Queen/Tall/Q-Middle
+  uploaded (new): Pieces/Queen/Tall/queen-black-bottom
+  uploaded (new): Pieces/Queen/Tall/queen-black-crown
+  uploaded (new): Pieces/Queen/Tall/queen-black-top
+  uploaded (new): Pieces/Queen/Tall/queen-white-bottom
+  uploaded (new): Pieces/Queen/Tall/queen-white-crown
+  uploaded (new): Pieces/Queen/Tall/queen-white-top
+  uploaded (new): Pieces/Rook/Short/R-Middle
+  uploaded (new): Pieces/Rook/Short/rook-black-bottom
+  uploaded (new): Pieces/Rook/Short/rook-black-top
+  uploaded (new): Pieces/Rook/Short/rook-white-bottom
+  uploaded (new): Pieces/Rook/Short/rook-white-top
+  uploaded (new): Pieces/Rook/Tall/R-Middle
+  uploaded (new): Pieces/Rook/Tall/rook-black-bottom
+  uploaded (new): Pieces/Rook/Tall/rook-black-top
+  uploaded (new): Pieces/Rook/Tall/rook-white-bottom
+  uploaded (new): Pieces/Rook/Tall/rook-white-top
+  uploaded (new): Pieces/floor-disc
+  uploaded (new): Pieces/tag-cover
+  skipped: Pieces/Bishop/bishop-black-bottom (no appearances to re-apply; see FAILED)
+  skipped: Pieces/Bishop/B-Middle (no appearances to re-apply; see FAILED)
+  skipped: Pieces/Bishop/bishop-black-top (no appearances to re-apply; see FAILED)
+  skipped: Pieces/Bishop/bishop-white-bottom (no appearances to re-apply; see FAILED)
+  skipped: Pieces/Bishop/bishop-white-top (no appearances to re-apply; see FAILED)
+  skipped: Pieces/King/king-black-bottom (no appearances to re-apply; see FAILED)
+  skipped: Pieces/King/king-black-crown (no appearances to re-apply; see FAILED)
+  skipped: Pieces/King/K-Middle (no appearances to re-apply; see FAILED)
+  skipped: Pieces/King/king-black-top (no appearances to re-apply; see FAILED)
+  skipped: Pieces/King/king-white-bottom (no appearances to re-apply; see FAILED)
+  skipped: Pieces/King/king-white-crown (no appearances to re-apply; see FAILED)
+  skipped: Pieces/King/king-white-top (no appearances to re-apply; see FAILED)
+  skipped: Pieces/Knight/knight-black-bottom (no appearances to re-apply; see FAILED)
+  skipped: Pieces/Knight/N-Middle (no appearances to re-apply; see FAILED)
+  skipped: Pieces/Knight/knight-black-top (no appearances to re-apply; see FAILED)
+  skipped: Pieces/Knight/knight-white-bottom (no appearances to re-apply; see FAILED)
+  skipped: Pieces/Knight/knight-white-top (no appearances to re-apply; see FAILED)
+  skipped: Pieces/Pawn/pawn-black-bottom (no appearances to re-apply; see FAILED)
+  skipped: Pieces/Pawn/P-Middle (no appearances to re-apply; see FAILED)
+  skipped: Pieces/Pawn/pawn-black-top (no appearances to re-apply; see FAILED)
+  skipped: Pieces/Pawn/pawn-white-bottom (no appearances to re-apply; see FAILED)
+  skipped: Pieces/Pawn/pawn-white-top (no appearances to re-apply; see FAILED)
+  skipped: Pieces/Queen/queen-black-bottom (no appearances to re-apply; see FAILED)
+  skipped: Pieces/Queen/queen-black-crown (no appearances to re-apply; see FAILED)
+  skipped: Pieces/Queen/Q-Middle (no appearances to re-apply; see FAILED)
+  skipped: Pieces/Queen/queen-black-top (no appearances to re-apply; see FAILED)
+  skipped: Pieces/Queen/queen-white-bottom (no appearances to re-apply; see FAILED)
+  skipped: Pieces/Queen/queen-white-crown (no appearances to re-apply; see FAILED)
+  skipped: Pieces/Queen/queen-white-top (no appearances to re-apply; see FAILED)
+  skipped: Pieces/Rook/rook-black-bottom (no appearances to re-apply; see FAILED)
+  skipped: Pieces/Rook/R-Middle (no appearances to re-apply; see FAILED)
+  skipped: Pieces/Rook/rook-black-top (no appearances to re-apply; see FAILED)
+  skipped: Pieces/Rook/rook-white-bottom (no appearances to re-apply; see FAILED)
+  skipped: Pieces/Rook/rook-white-top (no appearances to re-apply; see FAILED)
+  FAILED: appearances: Traceback (most recent call last):
+  File "C:\Users\15129\AppData\Roaming\Autodesk\Autodesk Fusion 360\API\AddIns\ChessPieceSync\sync_core.py", line 499, in run_sync
+    looks = Looks(looks_df) if looks_df is not None else None
+            ~~~~~^^^^^^^^^^
+  File "C:\Users\15129\AppData\Roaming\Autodesk\Autodesk Fusion 360\API\AddIns\ChessPieceSync\sync_core.py", line 289, in __init__
+    self.doc = self.opened.__enter__()
+               ~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\15129\AppData\Roaming\Autodesk\Autodesk Fusion 360\API\AddIns\ChessPieceSync\sync_core.py", line 191, in __enter__
+    self.doc = app.documents.open(self.df, True)
+               ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "C:\Users/15129/AppData/Local/Autodesk/webdeploy/production/39e8a3d5e919c70b05ef3ebfe9c6bfc8d9ee001e/Api/Python/packages\adsk\core.py", line 13970, in open
+    return _core.Documents_open(self, dataFile, visible)
+           ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: 1 : Missing key for PIMOpenWorkflowTracker
+
+2026-11-22 15:16:32  sync STARTED (build finished)
+2026-11-22 15:23:26  sync FINISHED (build finished)
+  Chess Set: 19 parts moved to their latest version
+  updated: Pieces/Bishop/bishop-black-bottom
+  updated: Pieces/Bishop/B-Middle
+  updated: Pieces/Bishop/bishop-black-top
+  updated: Pieces/Bishop/bishop-white-bottom
+  updated: Pieces/Bishop/bishop-white-top
+  updated: Pieces/King/king-black-bottom
+  updated: Pieces/King/king-black-crown
+  updated: Pieces/King/K-Middle
+  updated: Pieces/King/king-black-top
+  updated: Pieces/King/king-white-bottom
+  updated: Pieces/King/king-white-crown
+  updated: Pieces/King/king-white-top
+  updated: Pieces/Knight/knight-black-bottom
+  updated: Pieces/Knight/N-Middle
+  updated: Pieces/Knight/knight-black-top
+  updated: Pieces/Knight/knight-white-bottom
+  updated: Pieces/Knight/knight-white-top
+  updated: Pieces/Pawn/pawn-black-bottom
+  updated: Pieces/Pawn/P-Middle
+  updated: Pieces/Pawn/pawn-black-top
+  updated: Pieces/Pawn/pawn-white-bottom
+  updated: Pieces/Pawn/pawn-white-top
+  updated: Pieces/Queen/queen-black-bottom
+  updated: Pieces/Queen/queen-black-crown
+  updated: Pieces/Queen/Q-Middle
+  updated: Pieces/Queen/queen-black-top
+  updated: Pieces/Queen/queen-white-bottom
+  updated: Pieces/Queen/queen-white-crown
+  updated: Pieces/Queen/queen-white-top
+  updated: Pieces/Rook/rook-black-bottom
+  updated: Pieces/Rook/R-Middle
+  updated: Pieces/Rook/rook-black-top
+  updated: Pieces/Rook/rook-white-bottom
+  updated: Pieces/Rook/rook-white-top
+2026-11-22 15:39:01  add-in loaded
+2026-11-22 15:57:41  add-in loaded
+2026-11-27 00:30:35  add-in loaded
+2026-11-27 00:30:42  sync STARTED (build finished)
+2026-11-27 00:33:59  sync FINISHED (build finished)
+  appearance "Metal Gold" added to Chess Appearances (Brass - Polished)
+  created folder Concepts/Crowns (old)
+  created folder Concepts/Pieces - classic-wood
+  created folder Concepts/Pieces - organic
+  created folder Concepts/Pieces - tech
+  created folder Concepts/Crowns (old)/King
+  created folder Concepts/Crowns (old)/Queen
+  created folder Concepts/Pieces - classic-wood/Short
+  created folder Concepts/Pieces - classic-wood/Standard
+  created folder Concepts/Pieces - classic-wood/Tall
+  created folder Concepts/Pieces - organic/Short
+  created folder Concepts/Pieces - organic/Standard
+  created folder Concepts/Pieces - organic/Tall
+  created folder Concepts/Pieces - tech/Short
+  created folder Concepts/Pieces - tech/Standard
+  created folder Concepts/Pieces - tech/Tall
+  created folder Concepts/Crowns (old)/King/Short
+  created folder Concepts/Crowns (old)/King/Tall
+  created folder Concepts/Crowns (old)/Queen/Short
+  created folder Concepts/Crowns (old)/Queen/Tall
+  FAILED: organizing folders: Traceback (most recent call last):
+  File "C:\Users\15129\AppData\Roaming\Autodesk\Autodesk Fusion 360\API\AddIns\ChessPieceSync\sync_core.py", line 670, in run_sync
+    organize(proj, folders, local, notes, failed)
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\15129\AppData\Roaming\Autodesk\Autodesk Fusion 360\API\AddIns\ChessPieceSync\sync_core.py", line 493, in organize
+    for path, folder, df in list(walk(root)):
+                            ~~~~^^^^^^^^^^^^
+  File "C:\Users\15129\AppData\Roaming\Autodesk\Autodesk Fusion 360\API\AddIns\ChessPieceSync\sync_core.py", line 126, in walk
+    yield from walk(sub, path + (sub.name,))
+  File "C:\Users\15129\AppData\Roaming\Autodesk\Autodesk Fusion 360\API\AddIns\ChessPieceSync\sync_core.py", line 126, in walk
+    yield from walk(sub, path + (sub.name,))
+  File "C:\Users\15129\AppData\Roaming\Autodesk\Autodesk Fusion 360\API\AddIns\ChessPieceSync\sync_core.py", line 123, in walk
+    yield path, folder, folder.dataFiles.item(i)
+                        ~~~~~~~~~~~~~~~~~~~~~^^^
+  File "C:\Users/15129/AppData/Local/Autodesk/webdeploy/production/39e8a3d5e919c70b05ef3ebfe9c6bfc8d9ee001e/Api/Python/packages\adsk\core.py", line 12325, in item
+    return _core.DataFiles_item(self, index)
+           ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+RuntimeError: 2 : InternalValidationError : status.isOk() && files
+
+  FAILED: Traceback (most recent call last):
+  File "C:\Users\15129\AppData\Roaming\Autodesk\Autodesk Fusion 360\API\AddIns\ChessPieceSync\sync_core.py", line 684, in run_sync
+    for path, _, df in walk(proj.rootFolder):
+                       ~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\15129\AppData\Roaming\Autodesk\Autodesk Fusion 360\API\AddIns\ChessPieceSync\sync_core.py", line 123, in walk
+    yield path, folder, folder.dataFiles.item(i)
+                        ~~~~~~~~~~~~~~~~~~~~~^^^
+  File "C:\Users/15129/AppData/Local/Autodesk/webdeploy/production/39e8a3d5e919c70b05ef3ebfe9c6bfc8d9ee001e/Api/Python/packages\adsk\core.py", line 12325, in item
+    return _core.DataFiles_item(self, index)
+           ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+RuntimeError: 2 : InternalValidationError : status.isOk() && files
+
+2026-11-28 07:46:45  add-in loaded
+2026-11-28 07:56:50  sync STARTED (build finished)
+2026-11-28 08:58:22  sync FINISHED (build finished)
+  created folder Board/Inner Support
+  renamed Pieces/Bishop/bishop-black-bottom to B-Bottom-Black
+  renamed Pieces/Bishop/bishop-black-top to B-Top-Black
+  renamed Pieces/Bishop/bishop-white-bottom to B-Bottom-White
+  renamed Pieces/Bishop/bishop-white-top to B-Top-White
+  renamed Pieces/Bishop/Short/bishop-black-bottom to B-Bottom-Black
+  renamed Pieces/Bishop/Short/bishop-white-bottom to B-Bottom-White
+  renamed Pieces/Bishop/Short/bishop-black-top to B-Top-Black
+  renamed Pieces/Bishop/Short/bishop-white-top to B-Top-White
+  renamed Pieces/Bishop/Tall/bishop-black-top to B-Top-Black
+  renamed Pieces/Bishop/Tall/bishop-black-bottom to B-Bottom-Black
+  renamed Pieces/Bishop/Tall/bishop-white-bottom to B-Bottom-White
+  renamed Pieces/Bishop/Tall/bishop-white-top to B-Top-White
+  renamed Pieces/King/king-black-bottom to K-Bottom-Black
+  renamed Pieces/King/king-black-crown to K-Crown-Black
+  renamed Pieces/King/king-black-top to K-Top-Black
+  renamed Pieces/King/king-white-bottom to K-Bottom-White
+  renamed Pieces/King/king-white-crown to K-Crown-White
+  renamed Pieces/King/king-white-top to K-Top-White
+  renamed Pieces/King/Short/king-white-top to K-Top-White
+  renamed Pieces/King/Short/king-white-bottom to K-Bottom-White
+  renamed Pieces/King/Short/king-black-bottom to K-Bottom-Black
+  renamed Pieces/King/Short/king-white-crown to K-Crown-White
+  renamed Pieces/King/Short/king-black-top to K-Top-Black
+  renamed Pieces/King/Short/king-black-crown to K-Crown-Black
+  renamed Pieces/King/Tall/king-black-bottom to K-Bottom-Black
+  renamed Pieces/King/Tall/king-black-top to K-Top-Black
+  renamed Pieces/King/Tall/king-white-top to K-Top-White
+  renamed Pieces/King/Tall/king-white-bottom to K-Bottom-White
+  renamed Pieces/King/Tall/king-black-crown to K-Crown-Black
+  renamed Pieces/King/Tall/king-white-crown to K-Crown-White
+  renamed Pieces/Knight/knight-black-bottom to N-Bottom-Black
+  renamed Pieces/Knight/knight-black-top to N-Top-Black
+  renamed Pieces/Knight/knight-white-bottom to N-Bottom-White
+  renamed Pieces/Knight/knight-white-top to N-Top-White
+  renamed Pieces/Knight/Short/knight-black-top to N-Top-Black
+  renamed Pieces/Knight/Short/knight-black-bottom to N-Bottom-Black
+  renamed Pieces/Knight/Short/knight-white-bottom to N-Bottom-White
+  renamed Pieces/Knight/Short/knight-white-top to N-Top-White
+  renamed Pieces/Knight/Tall/knight-black-bottom to N-Bottom-Black
+  renamed Pieces/Knight/Tall/knight-black-top to N-Top-Black
+  renamed Pieces/Knight/Tall/knight-white-top to N-Top-White
+  renamed Pieces/Knight/Tall/knight-white-bottom to N-Bottom-White
+  renamed Pieces/Pawn/pawn-black-bottom to P-Bottom-Black
+  renamed Pieces/Pawn/pawn-black-top to P-Top-Black
+  renamed Pieces/Pawn/pawn-white-bottom to P-Bottom-White
+  renamed Pieces/Pawn/pawn-white-top to P-Top-White
+  renamed Pieces/Pawn/Short/pawn-black-top to P-Top-Black
+  renamed Pieces/Pawn/Short/pawn-white-top to P-Top-White
+  renamed Pieces/Pawn/Short/pawn-white-bottom to P-Bottom-White
+  renamed Pieces/Pawn/Short/pawn-black-bottom to P-Bottom-Black
+  renamed Pieces/Pawn/Tall/pawn-black-top to P-Top-Black
+  renamed Pieces/Pawn/Tall/pawn-black-bottom to P-Bottom-Black
+  renamed Pieces/Pawn/Tall/pawn-white-bottom to P-Bottom-White
+  renamed Pieces/Pawn/Tall/pawn-white-top to P-Top-White
+  renamed Pieces/Queen/queen-black-bottom to Q-Bottom-Black
+  renamed Pieces/Queen/queen-black-crown to Q-Crown-Black
+  renamed Pieces/Queen/queen-black-top to Q-Top-Black
+  renamed Pieces/Queen/queen-white-bottom to Q-Bottom-White
+  renamed Pieces/Queen/queen-white-crown to Q-Crown-White
+  renamed Pieces/Queen/queen-white-top to Q-Top-White
+  renamed Pieces/Queen/Short/queen-black-top to Q-Top-Black
+  renamed Pieces/Queen/Short/queen-white-crown to Q-Crown-White
+  renamed Pieces/Queen/Short/queen-white-top to Q-Top-White
+  renamed Pieces/Queen/Short/queen-black-bottom to Q-Bottom-Black
+  renamed Pieces/Queen/Short/queen-black-crown to Q-Crown-Black
+  renamed Pieces/Queen/Short/queen-white-bottom to Q-Bottom-White
+  renamed Pieces/Queen/Tall/queen-black-top to Q-Top-Black
+  renamed Pieces/Queen/Tall/queen-black-crown to Q-Crown-Black
+  renamed Pieces/Queen/Tall/queen-black-bottom to Q-Bottom-Black
+  renamed Pieces/Queen/Tall/queen-white-top to Q-Top-White
+  renamed Pieces/Queen/Tall/queen-white-bottom to Q-Bottom-White
+  renamed Pieces/Queen/Tall/queen-white-crown to Q-Crown-White
+  renamed Pieces/Rook/rook-black-bottom to R-Bottom-Black
+  renamed Pieces/Rook/rook-black-top to R-Top-Black
+  renamed Pieces/Rook/rook-white-bottom to R-Bottom-White
+  renamed Pieces/Rook/rook-white-top to R-Top-White
+  renamed Pieces/Rook/Short/rook-black-top to R-Top-Black
+  renamed Pieces/Rook/Short/rook-white-bottom to R-Bottom-White
+  renamed Pieces/Rook/Short/rook-white-top to R-Top-White
+  renamed Pieces/Rook/Short/rook-black-bottom to R-Bottom-Black
+  renamed Pieces/Rook/Tall/rook-black-top to R-Top-Black
+  renamed Pieces/Rook/Tall/rook-white-bottom to R-Bottom-White
+  renamed Pieces/Rook/Tall/rook-black-bottom to R-Bottom-Black
+  renamed Pieces/Rook/Tall/rook-white-top to R-Top-White
+  moved Pieces/King/K-Crown-Black to Concepts/Crowns (old)/King/K-Crown-Black
+  moved Pieces/King/K-Crown-White to Concepts/Crowns (old)/King/K-Crown-White
+  moved Pieces/King/Short/K-Crown-White to Concepts/Crowns (old)/King/Short/K-Crown-White
+  moved Pieces/King/Short/K-Crown-Black to Concepts/Crowns (old)/King/Short/K-Crown-Black
+  moved Pieces/King/Tall/K-Crown-Black to Concepts/Crowns (old)/King/Tall/K-Crown-Black
+  moved Pieces/King/Tall/K-Crown-White to Concepts/Crowns (old)/King/Tall/K-Crown-White
+  moved Pieces/Queen/Q-Crown-Black to Concepts/Crowns (old)/Queen/Q-Crown-Black
+  moved Pieces/Queen/Q-Crown-White to Concepts/Crowns (old)/Queen/Q-Crown-White
+  moved Pieces/Queen/Short/Q-Crown-White to Concepts/Crowns (old)/Queen/Short/Q-Crown-White
+  moved Pieces/Queen/Short/Q-Crown-Black to Concepts/Crowns (old)/Queen/Short/Q-Crown-Black
+  moved Pieces/Queen/Tall/Q-Crown-Black to Concepts/Crowns (old)/Queen/Tall/Q-Crown-Black
+  moved Pieces/Queen/Tall/Q-Crown-White to Concepts/Crowns (old)/Queen/Tall/Q-Crown-White
+  Chess Set: 6 white middles shown in brass
+  Chess Set: removed 4 crown parts
+  Chess Set: 10 parts moved to their latest version
+  updated: Concepts/Base 9-piece split (old)/side_S
+  updated: Concepts/Base 9-piece split (old)/side_N
+  updated: Concepts/Base 9-piece split (old)/corner_SE
+  updated: Concepts/Base 9-piece split (old)/corner_SW
+  updated: Concepts/Base 9-piece split (old)/corner_NW
+  updated: Concepts/Base 9-piece split (old)/corner_NE
+  updated: Concepts/Base 9-piece split (old)/side_E
+  updated: Concepts/Base 9-piece split (old)/centre_cross
+  updated: Concepts/Base 9-piece split (old)/side_W
+  updated: Concepts/Hub link/hub-concept
+  updated: Concepts/Hub link/inner-support-concept
+  updated: Concepts/Crowns (old)/King/K-Crown-Black
+  updated: Concepts/Crowns (old)/King/K-Crown-White
+  updated: Concepts/Crowns (old)/King/Short/K-Crown-White
+  updated: Concepts/Crowns (old)/King/Short/K-Crown-Black
+  updated: Concepts/Crowns (old)/King/Tall/K-Crown-Black
+  updated: Concepts/Crowns (old)/King/Tall/K-Crown-White
+  updated: Concepts/Crowns (old)/Queen/Q-Crown-Black
+  updated: Concepts/Crowns (old)/Queen/Q-Crown-White
+  updated: Concepts/Crowns (old)/Queen/Short/Q-Crown-White
+  updated: Concepts/Crowns (old)/Queen/Short/Q-Crown-Black
+  updated: Concepts/Crowns (old)/Queen/Tall/Q-Crown-Black
+  updated: Concepts/Crowns (old)/Queen/Tall/Q-Crown-White
+  updated: Pieces/floor-disc
+  updated: Pieces/saber-set-standard
+  updated: Pieces/tag-cover
+  updated: Pieces/Bishop/B-Middle
+  updated: Pieces/Bishop/B-Bottom-Black
+  updated: Pieces/Bishop/B-Top-Black
+  updated: Pieces/Bishop/B-Bottom-White
+  updated: Pieces/Bishop/B-Top-White
+  updated: Pieces/Bishop/Short/B-Bottom-Black
+  updated: Pieces/Bishop/Short/B-Bottom-White
+  updated: Pieces/Bishop/Short/B-Middle
+  updated: Pieces/Bishop/Short/B-Top-Black
+  updated: Pieces/Bishop/Short/B-Top-White
+  updated: Pieces/Bishop/Tall/B-Top-Black
+  updated: Pieces/Bishop/Tall/B-Bottom-Black
+  updated: Pieces/Bishop/Tall/B-Bottom-White
+  updated: Pieces/Bishop/Tall/B-Top-White
+  updated: Pieces/Bishop/Tall/B-Middle
+  updated: Pieces/King/K-Middle
+  updated: Pieces/King/K-Bottom-Black
+  updated: Pieces/King/K-Top-Black
+  updated: Pieces/King/K-Bottom-White
+  updated: Pieces/King/K-Top-White
+  updated: Pieces/King/Short/K-Top-White
+  updated: Pieces/King/Short/K-Bottom-White
+  updated: Pieces/King/Short/K-Bottom-Black
+  updated: Pieces/King/Short/K-Top-Black
+  updated: Pieces/King/Short/K-Middle
+  updated: Pieces/King/Tall/K-Bottom-Black
+  updated: Pieces/King/Tall/K-Top-Black
+  updated: Pieces/King/Tall/K-Top-White
+  updated: Pieces/King/Tall/K-Bottom-White
+  updated: Pieces/King/Tall/K-Middle
+  updated: Pieces/Knight/N-Bottom-Black
+  updated: Pieces/Knight/N-Top-Black
+  updated: Pieces/Knight/N-Bottom-White
+  updated: Pieces/Knight/N-Top-White
+  updated: Pieces/Knight/N-Middle
+  updated: Pieces/Knight/Short/N-Top-Black
+  updated: Pieces/Knight/Short/N-Bottom-Black
+  updated: Pieces/Knight/Short/N-Bottom-White
+  updated: Pieces/Knight/Short/N-Top-White
+  updated: Pieces/Knight/Short/N-Middle
+  updated: Pieces/Knight/Tall/N-Bottom-Black
+  updated: Pieces/Knight/Tall/N-Middle
+  updated: Pieces/Knight/Tall/N-Top-Black
+  updated: Pieces/Knight/Tall/N-Top-White
+  updated: Pieces/Knight/Tall/N-Bottom-White
+  updated: Pieces/Pawn/P-Middle
+  updated: Pieces/Pawn/P-Bottom-Black
+  updated: Pieces/Pawn/P-Top-Black
+  updated: Pieces/Pawn/P-Bottom-White
+  updated: Pieces/Pawn/P-Top-White
+  updated: Pieces/Pawn/Short/P-Top-Black
+  updated: Pieces/Pawn/Short/P-Top-White
+  updated: Pieces/Pawn/Short/P-Middle
+  updated: Pieces/Pawn/Short/P-Bottom-White
+  updated: Pieces/Pawn/Short/P-Bottom-Black
+  updated: Pieces/Pawn/Tall/P-Top-Black
+  updated: Pieces/Pawn/Tall/P-Middle
+  updated: Pieces/Pawn/Tall/P-Bottom-Black
+  updated: Pieces/Pawn/Tall/P-Bottom-White
+  updated: Pieces/Pawn/Tall/P-Top-White
+  updated: Pieces/Queen/Q-Middle
+  updated: Pieces/Queen/Q-Bottom-Black
+  updated: Pieces/Queen/Q-Top-Black
+  updated: Pieces/Queen/Q-Bottom-White
+  updated: Pieces/Queen/Q-Top-White
+  updated: Pieces/Queen/Short/Q-Top-Black
+  updated: Pieces/Queen/Short/Q-Top-White
+  updated: Pieces/Queen/Short/Q-Bottom-Black
+  updated: Pieces/Queen/Short/Q-Bottom-White
+  updated: Pieces/Queen/Short/Q-Middle
+  updated: Pieces/Queen/Tall/Q-Top-Black
+  updated: Pieces/Queen/Tall/Q-Bottom-Black
+  updated: Pieces/Queen/Tall/Q-Top-White
+  updated: Pieces/Queen/Tall/Q-Bottom-White
+  updated: Pieces/Queen/Tall/Q-Middle
+  updated: Pieces/Rook/R-Middle
+  updated: Pieces/Rook/R-Bottom-Black
+  updated: Pieces/Rook/R-Top-Black
+  updated: Pieces/Rook/R-Bottom-White
+  updated: Pieces/Rook/R-Top-White
+  updated: Pieces/Rook/Short/R-Top-Black
+  updated: Pieces/Rook/Short/R-Bottom-White
+  updated: Pieces/Rook/Short/R-Top-White
+  updated: Pieces/Rook/Short/R-Middle
+  updated: Pieces/Rook/Short/R-Bottom-Black
+  updated: Pieces/Rook/Tall/R-Top-Black
+  updated: Pieces/Rook/Tall/R-Bottom-White
+  updated: Pieces/Rook/Tall/R-Bottom-Black
+  updated: Pieces/Rook/Tall/R-Top-White
+  updated: Pieces/Rook/Tall/R-Middle
+  uploaded (new): Board/Inner Support/inner-support-assembly
+  uploaded (new): Board/Inner Support/inner-support-in-base
+  uploaded (new): Board/Inner Support/support_NE
+  uploaded (new): Board/Inner Support/support_NW
+  uploaded (new): Board/Inner Support/support_SE
+  uploaded (new): Board/Inner Support/support_SW
+  uploaded (new): Board/Inner Support/support_centre
+  uploaded (new): Concepts/Pieces - classic-wood/Short/bishop-black
+  uploaded (new): Concepts/Pieces - classic-wood/Short/bishop-white
+  uploaded (new): Concepts/Pieces - classic-wood/Short/king-black
+  uploaded (new): Concepts/Pieces - classic-wood/Short/king-white
+  uploaded (new): Concepts/Pieces - classic-wood/Short/knight-black
+  uploaded (new): Concepts/Pieces - classic-wood/Short/knight-white
+  uploaded (new): Concepts/Pieces - classic-wood/Short/pawn-black
+  uploaded (new): Concepts/Pieces - classic-wood/Short/pawn-white
+  uploaded (new): Concepts/Pieces - classic-wood/Short/queen-black
+  uploaded (new): Concepts/Pieces - classic-wood/Short/queen-white
+  uploaded (new): Concepts/Pieces - classic-wood/Short/rook-black
+  uploaded (new): Concepts/Pieces - classic-wood/Short/rook-white
+  uploaded (new): Concepts/Pieces - classic-wood/Standard/bishop-black
+  uploaded (new): Concepts/Pieces - classic-wood/Standard/bishop-white
+  uploaded (new): Concepts/Pieces - classic-wood/Standard/king-black
+  uploaded (new): Concepts/Pieces - classic-wood/Standard/king-white
+  uploaded (new): Concepts/Pieces - classic-wood/Standard/knight-black
+  uploaded (new): Concepts/Pieces - classic-wood/Standard/knight-white
+  uploaded (new): Concepts/Pieces - classic-wood/Standard/pawn-black
+  uploaded (new): Concepts/Pieces - classic-wood/Standard/pawn-white
+  uploaded (new): Concepts/Pieces - classic-wood/Standard/queen-black
+  uploaded (new): Concepts/Pieces - classic-wood/Standard/queen-white
+  uploaded (new): Concepts/Pieces - classic-wood/Standard/rook-black
+  uploaded (new): Concepts/Pieces - classic-wood/Standard/rook-white
+  uploaded (new): Concepts/Pieces - classic-wood/Tall/bishop-black
+  uploaded (new): Concepts/Pieces - classic-wood/Tall/bishop-white
+  uploaded (new): Concepts/Pieces - classic-wood/Tall/king-black
+  uploaded (new): Concepts/Pieces - classic-wood/Tall/king-white
+  uploaded (new): Concepts/Pieces - classic-wood/Tall/knight-black
+  uploaded (new): Concepts/Pieces - classic-wood/Tall/knight-white
+  uploaded (new): Concepts/Pieces - classic-wood/Tall/pawn-black
+  uploaded (new): Concepts/Pieces - classic-wood/Tall/pawn-white
+  uploaded (new): Concepts/Pieces - classic-wood/Tall/queen-black
+  uploaded (new): Concepts/Pieces - classic-wood/Tall/queen-white
+  uploaded (new): Concepts/Pieces - classic-wood/Tall/rook-black
+  uploaded (new): Concepts/Pieces - classic-wood/Tall/rook-white
+  uploaded (new): Concepts/Pieces - organic/Short/bishop-black
+  uploaded (new): Concepts/Pieces - organic/Short/bishop-white
+  uploaded (new): Concepts/Pieces - organic/Short/king-black
+  uploaded (new): Concepts/Pieces - organic/Short/king-white
+  uploaded (new): Concepts/Pieces - organic/Short/knight-black
+  uploaded (new): Concepts/Pieces - organic/Short/knight-white
+  uploaded (new): Concepts/Pieces - organic/Short/pawn-black
+  uploaded (new): Concepts/Pieces - organic/Short/pawn-white
+  uploaded (new): Concepts/Pieces - organic/Short/queen-black
+  uploaded (new): Concepts/Pieces - organic/Short/queen-white
+  uploaded (new): Concepts/Pieces - organic/Short/rook-black
+  uploaded (new): Concepts/Pieces - organic/Short/rook-white
+  uploaded (new): Concepts/Pieces - organic/Standard/bishop-black
+  uploaded (new): Concepts/Pieces - organic/Standard/bishop-white
+  uploaded (new): Concepts/Pieces - organic/Standard/king-black
+  uploaded (new): Concepts/Pieces - organic/Standard/king-white
+  uploaded (new): Concepts/Pieces - organic/Standard/knight-black
+  uploaded (new): Concepts/Pieces - organic/Standard/knight-white
+  uploaded (new): Concepts/Pieces - organic/Standard/pawn-black
+  uploaded (new): Concepts/Pieces - organic/Standard/pawn-white
+  uploaded (new): Concepts/Pieces - organic/Standard/queen-black
+  uploaded (new): Concepts/Pieces - organic/Standard/queen-white
+  uploaded (new): Concepts/Pieces - organic/Standard/rook-black
+  uploaded (new): Concepts/Pieces - organic/Standard/rook-white
+  uploaded (new): Concepts/Pieces - organic/Tall/bishop-black
+  uploaded (new): Concepts/Pieces - organic/Tall/bishop-white
+  uploaded (new): Concepts/Pieces - organic/Tall/king-black
+  uploaded (new): Concepts/Pieces - organic/Tall/king-white
+  uploaded (new): Concepts/Pieces - organic/Tall/knight-black
+  uploaded (new): Concepts/Pieces - organic/Tall/knight-white
+  uploaded (new): Concepts/Pieces - organic/Tall/pawn-black
+  uploaded (new): Concepts/Pieces - organic/Tall/pawn-white
+  uploaded (new): Concepts/Pieces - organic/Tall/queen-black
+  uploaded (new): Concepts/Pieces - organic/Tall/queen-white
+  uploaded (new): Concepts/Pieces - organic/Tall/rook-black
+  uploaded (new): Concepts/Pieces - organic/Tall/rook-white
+  uploaded (new): Concepts/Pieces - tech/Short/bishop-black
+  uploaded (new): Concepts/Pieces - tech/Short/bishop-white
+  uploaded (new): Concepts/Pieces - tech/Short/king-black
+  uploaded (new): Concepts/Pieces - tech/Short/king-white
+  uploaded (new): Concepts/Pieces - tech/Short/knight-black
+  uploaded (new): Concepts/Pieces - tech/Short/knight-white
+  uploaded (new): Concepts/Pieces - tech/Short/pawn-black
+  uploaded (new): Concepts/Pieces - tech/Short/pawn-white
+  uploaded (new): Concepts/Pieces - tech/Short/queen-black
+  uploaded (new): Concepts/Pieces - tech/Short/queen-white
+  uploaded (new): Concepts/Pieces - tech/Short/rook-black
+  uploaded (new): Concepts/Pieces - tech/Short/rook-white
+  uploaded (new): Concepts/Pieces - tech/Standard/bishop-black
+  uploaded (new): Concepts/Pieces - tech/Standard/bishop-white
+  uploaded (new): Concepts/Pieces - tech/Standard/king-black
+  uploaded (new): Concepts/Pieces - tech/Standard/king-white
+  uploaded (new): Concepts/Pieces - tech/Standard/knight-black
+  uploaded (new): Concepts/Pieces - tech/Standard/knight-white
+  uploaded (new): Concepts/Pieces - tech/Standard/pawn-black
+  uploaded (new): Concepts/Pieces - tech/Standard/pawn-white
+  uploaded (new): Concepts/Pieces - tech/Standard/queen-black
+  uploaded (new): Concepts/Pieces - tech/Standard/queen-white
+  uploaded (new): Concepts/Pieces - tech/Standard/rook-black
+  uploaded (new): Concepts/Pieces - tech/Standard/rook-white
+  uploaded (new): Concepts/Pieces - tech/Tall/bishop-black
+  uploaded (new): Concepts/Pieces - tech/Tall/bishop-white
+  uploaded (new): Concepts/Pieces - tech/Tall/king-black
+  uploaded (new): Concepts/Pieces - tech/Tall/king-white
+  uploaded (new): Concepts/Pieces - tech/Tall/knight-black
+  uploaded (new): Concepts/Pieces - tech/Tall/knight-white
+  uploaded (new): Concepts/Pieces - tech/Tall/pawn-black
+  uploaded (new): Concepts/Pieces - tech/Tall/pawn-white
+  uploaded (new): Concepts/Pieces - tech/Tall/queen-black
+  uploaded (new): Concepts/Pieces - tech/Tall/queen-white
+  uploaded (new): Concepts/Pieces - tech/Tall/rook-black
+  uploaded (new): Concepts/Pieces - tech/Tall/rook-white
+  in Fusion, not in CAD/ (left alone): Board/Tile A1-D4
+2026-11-28 09:07:32  sync STARTED (build finished)
+2026-11-28 09:15:53  sync FINISHED (build finished)
+  personal use: 9 designs editable (the sync stops at 9)
+  skipped: Board/Inner Support/inner-support-assembly (read-only, and 9 designs are already editable (the sync stops at 9 of Fusion's 10): set one read-only in the Data Panel, make this one editable, sync again)
+  skipped: Board/Inner Support/inner-support-in-base (read-only, and 9 designs are already editable (the sync stops at 9 of Fusion's 10): set one read-only in the Data Panel, make this one editable, sync again)
+  skipped: Board/Inner Support/support_centre (open with unsaved changes)
+  skipped: Board/Inner Support/support_NE (read-only, and 9 designs are already editable (the sync stops at 9 of Fusion's 10): set one read-only in the Data Panel, make this one editable, sync again)
+  skipped: Board/Inner Support/support_NW (read-only, and 9 designs are already editable (the sync stops at 9 of Fusion's 10): set one read-only in the Data Panel, make this one editable, sync again)
+  skipped: Board/Inner Support/support_SE (read-only, and 9 designs are already editable (the sync stops at 9 of Fusion's 10): set one read-only in the Data Panel, make this one editable, sync again)
+  skipped: Board/Inner Support/support_SW (read-only, and 9 designs are already editable (the sync stops at 9 of Fusion's 10): set one read-only in the Data Panel, make this one editable, sync again)
+  skipped: Concepts/Pieces - tech/Tall/bishop-black (read-only, and 9 designs are already editable (the sync stops at 9 of Fusion's 10): set one read-only in the Data Panel, make this one editable, sync again)
+  skipped: Concepts/Pieces - tech/Tall/bishop-white (read-only, and 9 designs are already editable (the sync stops at 9 of Fusion's 10): set one read-only in the Data Panel, make this one editable, sync again)
+  skipped: Concepts/Pieces - tech/Tall/pawn-white (read-only, and 9 designs are already editable (the sync stops at 9 of Fusion's 10): set one read-only in the Data Panel, make this one editable, sync again)
+  skipped: Concepts/Pieces - tech/Tall/king-white (read-only, and 9 designs are already editable (the sync stops at 9 of Fusion's 10): set one read-only in the Data Panel, make this one editable, sync again)
+  skipped: Concepts/Pieces - tech/Tall/knight-white (read-only, and 9 designs are already editable (the sync stops at 9 of Fusion's 10): set one read-only in the Data Panel, make this one editable, sync again)
+  skipped: Concepts/Pieces - tech/Tall/knight-black (read-only, and 9 designs are already editable (the sync stops at 9 of Fusion's 10): set one read-only in the Data Panel, make this one editable, sync again)
+  skipped: Concepts/Pieces - tech/Tall/rook-black (read-only, and 9 designs are already editable (the sync stops at 9 of Fusion's 10): set one read-only in the Data Panel, make this one editable, sync again)
+  skipped: Concepts/Pieces - tech/Tall/rook-white (read-only, and 9 designs are already editable (the sync stops at 9 of Fusion's 10): set one read-only in the Data Panel, make this one editable, sync again)
+  skipped: Concepts/Pieces - tech/Tall/pawn-black (read-only, and 9 designs are already editable (the sync stops at 9 of Fusion's 10): set one read-only in the Data Panel, make this one editable, sync again)
+  skipped: Concepts/Pieces - tech/Tall/king-black (read-only, and 9 designs are already editable (the sync stops at 9 of Fusion's 10): set one read-only in the Data Panel, make this one editable, sync again)
+  skipped: Concepts/Pieces - tech/Tall/queen-black (read-only, and 9 designs are already editable (the sync stops at 9 of Fusion's 10): set one read-only in the Data Panel, make this one editable, sync again)
+  skipped: Concepts/Pieces - tech/Tall/queen-white (read-only, and 9 designs are already editable (the sync stops at 9 of Fusion's 10): set one read-only in the Data Panel, make this one editable, sync again)
+  FAILED: gold look: Traceback (most recent call last):
+  File "C:\Users\15129\AppData\Roaming\Autodesk\Autodesk Fusion 360\API\AddIns\ChessPieceSync\sync_core.py", line 725, in run_sync
+    ensure_gold(looks_df, notes, failed)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\15129\AppData\Roaming\Autodesk\Autodesk Fusion 360\API\AddIns\ChessPieceSync\sync_core.py", line 386, in ensure_gold
+    with Opened(df) as doc:
+         ~~~~~~^^^^
+  File "C:\Users\15129\AppData\Roaming\Autodesk\Autodesk Fusion 360\API\AddIns\ChessPieceSync\sync_core.py", line 266, in __enter__
+    check_edit_room(self.df)
+    ~~~~~~~~~~~~~~~^^^^^^^^^
+  File "C:\Users\15129\AppData\Roaming\Autodesk\Autodesk Fusion 360\API\AddIns\ChessPieceSync\sync_core.py", line 192, in check_edit_room
+    raise EditLimit("read-only, and %d designs are already editable (the sync stops at %d of "
+                    "Fusion's %d): set one read-only in the Data Panel, make this one editable, "
+                    "sync again" % (n, MAX_EDITABLE, MAX_EDITABLE + 1))
+sync_core.EditLimit: read-only, and 9 designs are already editable (the sync stops at 9 of Fusion's 10): set one read-only in the Data Panel, make this one editable, sync again
+
+  in Fusion, not in CAD/ (left alone): Board/Tile A1-D4
+2026-11-28 09:15:56  sync STARTED (build finished)
+2026-11-28 09:24:11  sync FINISHED (build finished)
+  personal use: 9 designs editable (the sync stops at 9)
+  skipped: Board/Inner Support/inner-support-assembly (read-only, and 9 designs are already editable (the sync stops at 9 of Fusion's 10): set one read-only in the Data Panel, make this one editable, sync again)
+  skipped: Board/Inner Support/inner-support-in-base (read-only, and 9 designs are already editable (the sync stops at 9 of Fusion's 10): set one read-only in the Data Panel, make this one editable, sync again)
+  skipped: Board/Inner Support/support_centre (open with unsaved changes)
+  skipped: Board/Inner Support/support_NE (read-only, and 9 designs are already editable (the sync stops at 9 of Fusion's 10): set one read-only in the Data Panel, make this one editable, sync again)
+  skipped: Board/Inner Support/support_NW (read-only, and 9 designs are already editable (the sync stops at 9 of Fusion's 10): set one read-only in the Data Panel, make this one editable, sync again)
+  skipped: Board/Inner Support/support_SE (read-only, and 9 designs are already editable (the sync stops at 9 of Fusion's 10): set one read-only in the Data Panel, make this one editable, sync again)
+  skipped: Board/Inner Support/support_SW (read-only, and 9 designs are already editable (the sync stops at 9 of Fusion's 10): set one read-only in the Data Panel, make this one editable, sync again)
+  skipped: Concepts/Pieces - tech/Tall/bishop-black (read-only, and 9 designs are already editable (the sync stops at 9 of Fusion's 10): set one read-only in the Data Panel, make this one editable, sync again)
+  skipped: Concepts/Pieces - tech/Tall/bishop-white (read-only, and 9 designs are already editable (the sync stops at 9 of Fusion's 10): set one read-only in the Data Panel, make this one editable, sync again)
+  skipped: Concepts/Pieces - tech/Tall/pawn-white (read-only, and 9 designs are already editable (the sync stops at 9 of Fusion's 10): set one read-only in the Data Panel, make this one editable, sync again)
+  skipped: Concepts/Pieces - tech/Tall/king-white (read-only, and 9 designs are already editable (the sync stops at 9 of Fusion's 10): set one read-only in the Data Panel, make this one editable, sync again)
+  skipped: Concepts/Pieces - tech/Tall/knight-white (read-only, and 9 designs are already editable (the sync stops at 9 of Fusion's 10): set one read-only in the Data Panel, make this one editable, sync again)
+  skipped: Concepts/Pieces - tech/Tall/knight-black (read-only, and 9 designs are already editable (the sync stops at 9 of Fusion's 10): set one read-only in the Data Panel, make this one editable, sync again)
+  skipped: Concepts/Pieces - tech/Tall/rook-black (read-only, and 9 designs are already editable (the sync stops at 9 of Fusion's 10): set one read-only in the Data Panel, make this one editable, sync again)
+  skipped: Concepts/Pieces - tech/Tall/rook-white (read-only, and 9 designs are already editable (the sync stops at 9 of Fusion's 10): set one read-only in the Data Panel, make this one editable, sync again)
+  skipped: Concepts/Pieces - tech/Tall/pawn-black (read-only, and 9 designs are already editable (the sync stops at 9 of Fusion's 10): set one read-only in the Data Panel, make this one editable, sync again)
+  skipped: Concepts/Pieces - tech/Tall/king-black (read-only, and 9 designs are already editable (the sync stops at 9 of Fusion's 10): set one read-only in the Data Panel, make this one editable, sync again)
+  skipped: Concepts/Pieces - tech/Tall/queen-black (read-only, and 9 designs are already editable (the sync stops at 9 of Fusion's 10): set one read-only in the Data Panel, make this one editable, sync again)
+  skipped: Concepts/Pieces - tech/Tall/queen-white (read-only, and 9 designs are already editable (the sync stops at 9 of Fusion's 10): set one read-only in the Data Panel, make this one editable, sync again)
+  FAILED: gold look: Traceback (most recent call last):
+  File "C:\Users\15129\AppData\Roaming\Autodesk\Autodesk Fusion 360\API\AddIns\ChessPieceSync\sync_core.py", line 725, in run_sync
+    ensure_gold(looks_df, notes, failed)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\15129\AppData\Roaming\Autodesk\Autodesk Fusion 360\API\AddIns\ChessPieceSync\sync_core.py", line 386, in ensure_gold
+    with Opened(df) as doc:
+         ~~~~~~^^^^
+  File "C:\Users\15129\AppData\Roaming\Autodesk\Autodesk Fusion 360\API\AddIns\ChessPieceSync\sync_core.py", line 266, in __enter__
+    check_edit_room(self.df)
+    ~~~~~~~~~~~~~~~^^^^^^^^^
+  File "C:\Users\15129\AppData\Roaming\Autodesk\Autodesk Fusion 360\API\AddIns\ChessPieceSync\sync_core.py", line 192, in check_edit_room
+    raise EditLimit("read-only, and %d designs are already editable (the sync stops at %d of "
+                    "Fusion's %d): set one read-only in the Data Panel, make this one editable, "
+                    "sync again" % (n, MAX_EDITABLE, MAX_EDITABLE + 1))
+sync_core.EditLimit: read-only, and 9 designs are already editable (the sync stops at 9 of Fusion's 10): set one read-only in the Data Panel, make this one editable, sync again
+
+  in Fusion, not in CAD/ (left alone): Board/Tile A1-D4
+2026-11-28 09:59:09  sync STARTED (build finished)
+2026-11-28 10:07:35  sync FINISHED (build finished)
+  personal use: 9 designs editable (the sync stops at 9)
+  updated: Board/quad_SW
+  skipped: Board/base-carved-wood-PLA-assembly (read-only, and 9 designs are already editable (the sync stops at 9 of Fusion's 10): set one read-only in the Data Panel, make this one editable, sync again)
+  skipped: Board/base-carved-wood-PLA-assembly-with-pcb (read-only, and 9 designs are already editable (the sync stops at 9 of Fusion's 10): set one read-only in the Data Panel, make this one editable, sync again)
+  skipped: Board/quad_NW (read-only, and 9 designs are already editable (the sync stops at 9 of Fusion's 10): set one read-only in the Data Panel, make this one editable, sync again)
+  skipped: Board/Inner Support/inner-support-assembly (read-only, and 9 designs are already editable (the sync stops at 9 of Fusion's 10): set one read-only in the Data Panel, make this one editable, sync again)
+  skipped: Board/Inner Support/inner-support-in-base (read-only, and 9 designs are already editable (the sync stops at 9 of Fusion's 10): set one read-only in the Data Panel, make this one editable, sync again)
+  skipped: Board/Inner Support/support_centre (open with unsaved changes)
+  skipped: Board/Inner Support/support_NE (read-only, and 9 designs are already editable (the sync stops at 9 of Fusion's 10): set one read-only in the Data Panel, make this one editable, sync again)
+  skipped: Board/Inner Support/support_NW (read-only, and 9 designs are already editable (the sync stops at 9 of Fusion's 10): set one read-only in the Data Panel, make this one editable, sync again)
+  skipped: Board/Inner Support/support_SE (read-only, and 9 designs are already editable (the sync stops at 9 of Fusion's 10): set one read-only in the Data Panel, make this one editable, sync again)
+  skipped: Board/Inner Support/support_SW (read-only, and 9 designs are already editable (the sync stops at 9 of Fusion's 10): set one read-only in the Data Panel, make this one editable, sync again)
+  skipped: Concepts/Pieces - tech/Tall/bishop-black (read-only, and 9 designs are already editable (the sync stops at 9 of Fusion's 10): set one read-only in the Data Panel, make this one editable, sync again)
+  skipped: Concepts/Pieces - tech/Tall/bishop-white (read-only, and 9 designs are already editable (the sync stops at 9 of Fusion's 10): set one read-only in the Data Panel, make this one editable, sync again)
+  skipped: Concepts/Pieces - tech/Tall/pawn-white (read-only, and 9 designs are already editable (the sync stops at 9 of Fusion's 10): set one read-only in the Data Panel, make this one editable, sync again)
+  skipped: Concepts/Pieces - tech/Tall/king-white (read-only, and 9 designs are already editable (the sync stops at 9 of Fusion's 10): set one read-only in the Data Panel, make this one editable, sync again)
+  skipped: Concepts/Pieces - tech/Tall/knight-white (read-only, and 9 designs are already editable (the sync stops at 9 of Fusion's 10): set one read-only in the Data Panel, make this one editable, sync again)
+  skipped: Concepts/Pieces - tech/Tall/knight-black (read-only, and 9 designs are already editable (the sync stops at 9 of Fusion's 10): set one read-only in the Data Panel, make this one editable, sync again)
+  skipped: Concepts/Pieces - tech/Tall/rook-black (read-only, and 9 designs are already editable (the sync stops at 9 of Fusion's 10): set one read-only in the Data Panel, make this one editable, sync again)
+  skipped: Concepts/Pieces - tech/Tall/rook-white (read-only, and 9 designs are already editable (the sync stops at 9 of Fusion's 10): set one read-only in the Data Panel, make this one editable, sync again)
+  skipped: Concepts/Pieces - tech/Tall/pawn-black (read-only, and 9 designs are already editable (the sync stops at 9 of Fusion's 10): set one read-only in the Data Panel, make this one editable, sync again)
+  skipped: Concepts/Pieces - tech/Tall/king-black (read-only, and 9 designs are already editable (the sync stops at 9 of Fusion's 10): set one read-only in the Data Panel, make this one editable, sync again)
+  skipped: Concepts/Pieces - tech/Tall/queen-black (read-only, and 9 designs are already editable (the sync stops at 9 of Fusion's 10): set one read-only in the Data Panel, make this one editable, sync again)
+  skipped: Concepts/Pieces - tech/Tall/queen-white (read-only, and 9 designs are already editable (the sync stops at 9 of Fusion's 10): set one read-only in the Data Panel, make this one editable, sync again)
+  skipped: Concepts/Pieces - classic-wood/Short/bishop-black upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - classic-wood/Short/bishop-white upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - classic-wood/Short/king-black upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - classic-wood/Short/king-white upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - classic-wood/Short/knight-black upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - classic-wood/Short/knight-white upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - classic-wood/Short/pawn-black upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - classic-wood/Short/pawn-white upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - classic-wood/Short/queen-black upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - classic-wood/Short/queen-white upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - classic-wood/Short/rook-black upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - classic-wood/Short/rook-white upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - classic-wood/Standard/bishop-black upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - classic-wood/Standard/bishop-white upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - classic-wood/Standard/king-black upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - classic-wood/Standard/king-white upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - classic-wood/Standard/knight-black upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - classic-wood/Standard/knight-white upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - classic-wood/Standard/pawn-black upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - classic-wood/Standard/pawn-white upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - classic-wood/Standard/queen-black upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - classic-wood/Standard/queen-white upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - classic-wood/Standard/rook-black upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - classic-wood/Standard/rook-white upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - classic-wood/Tall/bishop-black upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - classic-wood/Tall/bishop-white upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - classic-wood/Tall/king-black upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - classic-wood/Tall/king-white upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - classic-wood/Tall/knight-black upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - classic-wood/Tall/knight-white upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - classic-wood/Tall/pawn-black upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - classic-wood/Tall/pawn-white upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - classic-wood/Tall/queen-black upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - classic-wood/Tall/queen-white upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - classic-wood/Tall/rook-black upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - classic-wood/Tall/rook-white upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - organic/Short/bishop-black upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - organic/Short/bishop-white upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - organic/Short/king-black upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - organic/Short/king-white upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - organic/Short/knight-black upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - organic/Short/knight-white upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - organic/Short/pawn-black upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - organic/Short/pawn-white upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - organic/Short/queen-black upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - organic/Short/queen-white upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - organic/Short/rook-black upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - organic/Short/rook-white upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - organic/Standard/bishop-black upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - organic/Standard/bishop-white upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - organic/Standard/king-black upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - organic/Standard/king-white upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - organic/Standard/knight-black upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - organic/Standard/knight-white upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - organic/Standard/pawn-black upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - organic/Standard/pawn-white upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - organic/Standard/queen-black upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - organic/Standard/queen-white upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - organic/Standard/rook-black upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - organic/Standard/rook-white upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - organic/Tall/bishop-black upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - organic/Tall/bishop-white upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - organic/Tall/king-black upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - organic/Tall/king-white upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - organic/Tall/knight-black upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - organic/Tall/knight-white upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - organic/Tall/pawn-black upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - organic/Tall/pawn-white upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - organic/Tall/queen-black upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - organic/Tall/queen-white upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - organic/Tall/rook-black upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - organic/Tall/rook-white upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - tech/Short/bishop-black upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - tech/Short/bishop-white upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - tech/Short/king-black upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - tech/Short/king-white upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - tech/Short/knight-black upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - tech/Short/knight-white upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - tech/Short/pawn-black upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - tech/Short/pawn-white upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - tech/Short/queen-black upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - tech/Short/queen-white upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - tech/Short/rook-black upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - tech/Short/rook-white upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - tech/Standard/bishop-black upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - tech/Standard/bishop-white upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - tech/Standard/king-black upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - tech/Standard/king-white upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - tech/Standard/knight-black upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - tech/Standard/knight-white upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - tech/Standard/pawn-black upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - tech/Standard/pawn-white upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - tech/Standard/queen-black upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - tech/Standard/queen-white upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - tech/Standard/rook-black upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - tech/Standard/rook-white upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  FAILED: gold look: Traceback (most recent call last):
+  File "C:\Users\15129\AppData\Roaming\Autodesk\Autodesk Fusion 360\API\AddIns\ChessPieceSync\sync_core.py", line 725, in run_sync
+    ensure_gold(looks_df, notes, failed)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\15129\AppData\Roaming\Autodesk\Autodesk Fusion 360\API\AddIns\ChessPieceSync\sync_core.py", line 386, in ensure_gold
+    with Opened(df) as doc:
+         ~~~~~~^^^^
+  File "C:\Users\15129\AppData\Roaming\Autodesk\Autodesk Fusion 360\API\AddIns\ChessPieceSync\sync_core.py", line 266, in __enter__
+    check_edit_room(self.df)
+    ~~~~~~~~~~~~~~~^^^^^^^^^
+  File "C:\Users\15129\AppData\Roaming\Autodesk\Autodesk Fusion 360\API\AddIns\ChessPieceSync\sync_core.py", line 192, in check_edit_room
+    raise EditLimit("read-only, and %d designs are already editable (the sync stops at %d of "
+                    "Fusion's %d): set one read-only in the Data Panel, make this one editable, "
+                    "sync again" % (n, MAX_EDITABLE, MAX_EDITABLE + 1))
+sync_core.EditLimit: read-only, and 9 designs are already editable (the sync stops at 9 of Fusion's 10): set one read-only in the Data Panel, make this one editable, sync again
+
+  FAILED: assembly: Traceback (most recent call last):
+  File "C:\Users\15129\AppData\Roaming\Autodesk\Autodesk Fusion 360\API\AddIns\ChessPieceSync\sync_core.py", line 851, in run_sync
+    ensure_assembly(proj, folders, by_key, bool(updated), notes, failed, looks)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\15129\AppData\Roaming\Autodesk\Autodesk Fusion 360\API\AddIns\ChessPieceSync\sync_core.py", line 629, in ensure_assembly
+    with Opened(df) as doc:
+         ~~~~~~^^^^
+  File "C:\Users\15129\AppData\Roaming\Autodesk\Autodesk Fusion 360\API\AddIns\ChessPieceSync\sync_core.py", line 266, in __enter__
+    check_edit_room(self.df)
+    ~~~~~~~~~~~~~~~^^^^^^^^^
+  File "C:\Users\15129\AppData\Roaming\Autodesk\Autodesk Fusion 360\API\AddIns\ChessPieceSync\sync_core.py", line 192, in check_edit_room
+    raise EditLimit("read-only, and %d designs are already editable (the sync stops at %d of "
+                    "Fusion's %d): set one read-only in the Data Panel, make this one editable, "
+                    "sync again" % (n, MAX_EDITABLE, MAX_EDITABLE + 1))
+sync_core.EditLimit: read-only, and 9 designs are already editable (the sync stops at 9 of Fusion's 10): set one read-only in the Data Panel, make this one editable, sync again
+
+  in Fusion, not in CAD/ (left alone): Board/Tile A1-D4
+2026-11-28 12:52:33  sync STARTED (build finished)
+2026-11-28 13:01:09  sync FINISHED (build finished)
+  personal use: 9 designs editable (the sync stops at 9)
+  updated: Board/quad_SW
+  updated: Board/Inner Support/support_centre
+  skipped: Board/base-carved-wood-PLA-assembly (read-only, and 9 designs are already editable (the sync stops at 9 of Fusion's 10): set one read-only in the Data Panel, make this one editable, sync again)
+  skipped: Board/base-carved-wood-PLA-assembly-with-pcb (read-only, and 9 designs are already editable (the sync stops at 9 of Fusion's 10): set one read-only in the Data Panel, make this one editable, sync again)
+  skipped: Board/quad_NW (read-only, and 9 designs are already editable (the sync stops at 9 of Fusion's 10): set one read-only in the Data Panel, make this one editable, sync again)
+  skipped: Board/Inner Support/inner-support-assembly (read-only, and 9 designs are already editable (the sync stops at 9 of Fusion's 10): set one read-only in the Data Panel, make this one editable, sync again)
+  skipped: Board/Inner Support/inner-support-in-base (read-only, and 9 designs are already editable (the sync stops at 9 of Fusion's 10): set one read-only in the Data Panel, make this one editable, sync again)
+  skipped: Board/Inner Support/support_NE (read-only, and 9 designs are already editable (the sync stops at 9 of Fusion's 10): set one read-only in the Data Panel, make this one editable, sync again)
+  skipped: Board/Inner Support/support_NW (read-only, and 9 designs are already editable (the sync stops at 9 of Fusion's 10): set one read-only in the Data Panel, make this one editable, sync again)
+  skipped: Board/Inner Support/support_SE (read-only, and 9 designs are already editable (the sync stops at 9 of Fusion's 10): set one read-only in the Data Panel, make this one editable, sync again)
+  skipped: Board/Inner Support/support_SW (read-only, and 9 designs are already editable (the sync stops at 9 of Fusion's 10): set one read-only in the Data Panel, make this one editable, sync again)
+  skipped: Concepts/Pieces - tech/Tall/bishop-black (read-only, and 9 designs are already editable (the sync stops at 9 of Fusion's 10): set one read-only in the Data Panel, make this one editable, sync again)
+  skipped: Concepts/Pieces - tech/Tall/bishop-white (read-only, and 9 designs are already editable (the sync stops at 9 of Fusion's 10): set one read-only in the Data Panel, make this one editable, sync again)
+  skipped: Concepts/Pieces - tech/Tall/pawn-white (read-only, and 9 designs are already editable (the sync stops at 9 of Fusion's 10): set one read-only in the Data Panel, make this one editable, sync again)
+  skipped: Concepts/Pieces - tech/Tall/king-white (read-only, and 9 designs are already editable (the sync stops at 9 of Fusion's 10): set one read-only in the Data Panel, make this one editable, sync again)
+  skipped: Concepts/Pieces - tech/Tall/knight-white (read-only, and 9 designs are already editable (the sync stops at 9 of Fusion's 10): set one read-only in the Data Panel, make this one editable, sync again)
+  skipped: Concepts/Pieces - tech/Tall/knight-black (read-only, and 9 designs are already editable (the sync stops at 9 of Fusion's 10): set one read-only in the Data Panel, make this one editable, sync again)
+  skipped: Concepts/Pieces - tech/Tall/rook-black (read-only, and 9 designs are already editable (the sync stops at 9 of Fusion's 10): set one read-only in the Data Panel, make this one editable, sync again)
+  skipped: Concepts/Pieces - tech/Tall/rook-white (read-only, and 9 designs are already editable (the sync stops at 9 of Fusion's 10): set one read-only in the Data Panel, make this one editable, sync again)
+  skipped: Concepts/Pieces - tech/Tall/pawn-black (read-only, and 9 designs are already editable (the sync stops at 9 of Fusion's 10): set one read-only in the Data Panel, make this one editable, sync again)
+  skipped: Concepts/Pieces - tech/Tall/king-black (read-only, and 9 designs are already editable (the sync stops at 9 of Fusion's 10): set one read-only in the Data Panel, make this one editable, sync again)
+  skipped: Concepts/Pieces - tech/Tall/queen-black (read-only, and 9 designs are already editable (the sync stops at 9 of Fusion's 10): set one read-only in the Data Panel, make this one editable, sync again)
+  skipped: Concepts/Pieces - tech/Tall/queen-white (read-only, and 9 designs are already editable (the sync stops at 9 of Fusion's 10): set one read-only in the Data Panel, make this one editable, sync again)
+  skipped: Concepts/Pieces - classic-wood/Short/bishop-black upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - classic-wood/Short/bishop-white upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - classic-wood/Short/king-black upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - classic-wood/Short/king-white upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - classic-wood/Short/knight-black upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - classic-wood/Short/knight-white upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - classic-wood/Short/pawn-black upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - classic-wood/Short/pawn-white upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - classic-wood/Short/queen-black upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - classic-wood/Short/queen-white upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - classic-wood/Short/rook-black upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - classic-wood/Short/rook-white upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - classic-wood/Standard/bishop-black upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - classic-wood/Standard/bishop-white upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - classic-wood/Standard/king-black upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - classic-wood/Standard/king-white upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - classic-wood/Standard/knight-black upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - classic-wood/Standard/knight-white upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - classic-wood/Standard/pawn-black upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - classic-wood/Standard/pawn-white upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - classic-wood/Standard/queen-black upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - classic-wood/Standard/queen-white upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - classic-wood/Standard/rook-black upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - classic-wood/Standard/rook-white upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - classic-wood/Tall/bishop-black upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - classic-wood/Tall/bishop-white upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - classic-wood/Tall/king-black upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - classic-wood/Tall/king-white upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - classic-wood/Tall/knight-black upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - classic-wood/Tall/knight-white upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - classic-wood/Tall/pawn-black upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - classic-wood/Tall/pawn-white upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - classic-wood/Tall/queen-black upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - classic-wood/Tall/queen-white upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - classic-wood/Tall/rook-black upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - classic-wood/Tall/rook-white upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - organic/Short/bishop-black upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - organic/Short/bishop-white upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - organic/Short/king-black upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - organic/Short/king-white upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - organic/Short/knight-black upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - organic/Short/knight-white upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - organic/Short/pawn-black upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - organic/Short/pawn-white upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - organic/Short/queen-black upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - organic/Short/queen-white upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - organic/Short/rook-black upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - organic/Short/rook-white upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - organic/Standard/bishop-black upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - organic/Standard/bishop-white upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - organic/Standard/king-black upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - organic/Standard/king-white upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - organic/Standard/knight-black upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - organic/Standard/knight-white upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - organic/Standard/pawn-black upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - organic/Standard/pawn-white upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - organic/Standard/queen-black upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - organic/Standard/queen-white upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - organic/Standard/rook-black upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - organic/Standard/rook-white upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - organic/Tall/bishop-black upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - organic/Tall/bishop-white upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - organic/Tall/king-black upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - organic/Tall/king-white upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - organic/Tall/knight-black upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - organic/Tall/knight-white upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - organic/Tall/pawn-black upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - organic/Tall/pawn-white upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - organic/Tall/queen-black upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - organic/Tall/queen-white upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - organic/Tall/rook-black upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - organic/Tall/rook-white upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - tech/Short/bishop-black upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - tech/Short/bishop-white upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - tech/Short/king-black upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - tech/Short/king-white upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - tech/Short/knight-black upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - tech/Short/knight-white upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - tech/Short/pawn-black upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - tech/Short/pawn-white upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - tech/Short/queen-black upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - tech/Short/queen-white upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - tech/Short/rook-black upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - tech/Short/rook-white upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - tech/Standard/bishop-black upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - tech/Standard/bishop-white upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - tech/Standard/king-black upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - tech/Standard/king-white upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - tech/Standard/knight-black upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - tech/Standard/knight-white upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - tech/Standard/pawn-black upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - tech/Standard/pawn-white upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - tech/Standard/queen-black upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - tech/Standard/queen-white upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - tech/Standard/rook-black upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  skipped: Concepts/Pieces - tech/Standard/rook-white upload (not created: 9 designs editable (+0 new this sync); the sync stops at 9)
+  FAILED: gold look: Traceback (most recent call last):
+  File "C:\Users\15129\AppData\Roaming\Autodesk\Autodesk Fusion 360\API\AddIns\ChessPieceSync\sync_core.py", line 725, in run_sync
+    ensure_gold(looks_df, notes, failed)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\15129\AppData\Roaming\Autodesk\Autodesk Fusion 360\API\AddIns\ChessPieceSync\sync_core.py", line 386, in ensure_gold
+    with Opened(df) as doc:
+         ~~~~~~^^^^
+  File "C:\Users\15129\AppData\Roaming\Autodesk\Autodesk Fusion 360\API\AddIns\ChessPieceSync\sync_core.py", line 266, in __enter__
+    check_edit_room(self.df)
+    ~~~~~~~~~~~~~~~^^^^^^^^^
+  File "C:\Users\15129\AppData\Roaming\Autodesk\Autodesk Fusion 360\API\AddIns\ChessPieceSync\sync_core.py", line 192, in check_edit_room
+    raise EditLimit("read-only, and %d designs are already editable (the sync stops at %d of "
+                    "Fusion's %d): set one read-only in the Data Panel, make this one editable, "
+                    "sync again" % (n, MAX_EDITABLE, MAX_EDITABLE + 1))
+sync_core.EditLimit: read-only, and 9 designs are already editable (the sync stops at 9 of Fusion's 10): set one read-only in the Data Panel, make this one editable, sync again
+
+  FAILED: assembly: Traceback (most recent call last):
+  File "C:\Users\15129\AppData\Roaming\Autodesk\Autodesk Fusion 360\API\AddIns\ChessPieceSync\sync_core.py", line 851, in run_sync
+    ensure_assembly(proj, folders, by_key, bool(updated), notes, failed, looks)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\15129\AppData\Roaming\Autodesk\Autodesk Fusion 360\API\AddIns\ChessPieceSync\sync_core.py", line 629, in ensure_assembly
+    with Opened(df) as doc:
+         ~~~~~~^^^^
+  File "C:\Users\15129\AppData\Roaming\Autodesk\Autodesk Fusion 360\API\AddIns\ChessPieceSync\sync_core.py", line 266, in __enter__
+    check_edit_room(self.df)
+    ~~~~~~~~~~~~~~~^^^^^^^^^
+  File "C:\Users\15129\AppData\Roaming\Autodesk\Autodesk Fusion 360\API\AddIns\ChessPieceSync\sync_core.py", line 192, in check_edit_room
+    raise EditLimit("read-only, and %d designs are already editable (the sync stops at %d of "
+                    "Fusion's %d): set one read-only in the Data Panel, make this one editable, "
+                    "sync again" % (n, MAX_EDITABLE, MAX_EDITABLE + 1))
+sync_core.EditLimit: read-only, and 9 designs are already editable (the sync stops at 9 of Fusion's 10): set one read-only in the Data Panel, make this one editable, sync again
+
+  in Fusion, not in CAD/ (left alone): Board/Tile A1-D4

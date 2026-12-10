@@ -1,0 +1,1204 @@
+{
+ "_crowns_dropped": true,
+ "_project_id": "a.YnVzaW5lc3M6Z21haWw2ODM1NTMxIzIwMjYxMTIxMTE3Mjk2OTU3Ng",
+ "_styled": {
+  "urn:adsk.wipprod:dm.lineage:-CXRetT-Rya5eh4J6Y-yrA": 2,
+  "urn:adsk.wipprod:dm.lineage:-J_BiBAAQt6CuI7A31Mc9g": 2,
+  "urn:adsk.wipprod:dm.lineage:-aVsFBRfR5ehG2pKcH2JHg": 2,
+  "urn:adsk.wipprod:dm.lineage:-jdFwyIXQimw1GoaQhEp9w": 2,
+  "urn:adsk.wipprod:dm.lineage:-lW19k3FTEWkVu6OK4AJpg": 2,
+  "urn:adsk.wipprod:dm.lineage:06xkQYAhTaK-b92wrEx2xQ": 2,
+  "urn:adsk.wipprod:dm.lineage:1MXyVTupTdeZ2-cr9mkENA": 2,
+  "urn:adsk.wipprod:dm.lineage:1OV7OTq8SRC-ndnc1UAqYg": 2,
+  "urn:adsk.wipprod:dm.lineage:1W_GiLbhQuGu6bJVpz9VjA": 2,
+  "urn:adsk.wipprod:dm.lineage:1_6FjZv1R0e0Y1o3wgHQuQ": 2,
+  "urn:adsk.wipprod:dm.lineage:4M6YiXFqRPKZLKAkH6Edqg": 2,
+  "urn:adsk.wipprod:dm.lineage:4vQOHMgITICHwxto8J-Jig": 2,
+  "urn:adsk.wipprod:dm.lineage:6T4TyepRQBW4jHYbXNkvAg": 2,
+  "urn:adsk.wipprod:dm.lineage:7RWCR8kdQMiAE6a5FLQB5w": 2,
+  "urn:adsk.wipprod:dm.lineage:8LPVnqVVRvupZCiE0oHlLw": 2,
+  "urn:adsk.wipprod:dm.lineage:91mSbqhfTV6YWDGLe1E_mA": 2,
+  "urn:adsk.wipprod:dm.lineage:9YB5HxS9TbOJ6zccQssGsQ": 2,
+  "urn:adsk.wipprod:dm.lineage:BHHtDcnkR6uSkYXfjrOdKw": 2,
+  "urn:adsk.wipprod:dm.lineage:CfKkebZbTMefE4cUXPWXiA": 2,
+  "urn:adsk.wipprod:dm.lineage:D5tZ9bhnT86Zco6SmGJjSQ": 2,
+  "urn:adsk.wipprod:dm.lineage:DDSKOw2BSPukqyKj6O4iYQ": 2,
+  "urn:adsk.wipprod:dm.lineage:EKpt2EBLSpu69tTvk_WSbA": 1,
+  "urn:adsk.wipprod:dm.lineage:EbRwjtrnSoOU9RnbAilYUA": 2,
+  "urn:adsk.wipprod:dm.lineage:ElLet68KTkWvoROmI9a97A": 2,
+  "urn:adsk.wipprod:dm.lineage:EvybhcmYQ0O5uESrovUhQA": 2,
+  "urn:adsk.wipprod:dm.lineage:FEoRpXp5RqemDhS78iLvIQ": 2,
+  "urn:adsk.wipprod:dm.lineage:FQRECuv0TRi-CfnL9b4ktw": 2,
+  "urn:adsk.wipprod:dm.lineage:GCRYbekLTj-wNhuyJqN2cA": 2,
+  "urn:adsk.wipprod:dm.lineage:GNlLlufhSHOXCYSC1EqMXA": 2,
+  "urn:adsk.wipprod:dm.lineage:GSDopNq4TCm41j4-b7ZQwQ": 2,
+  "urn:adsk.wipprod:dm.lineage:IHxCJBsbTgGAX1jBS2LYhA": 2,
+  "urn:adsk.wipprod:dm.lineage:InERJJHQTyGg50zKQ5MIwg": 2,
+  "urn:adsk.wipprod:dm.lineage:L8lL51qRQCKKXSmgO4AkXw": 2,
+  "urn:adsk.wipprod:dm.lineage:LAHFd-swT92X1LIAQq2gGA": 2,
+  "urn:adsk.wipprod:dm.lineage:LJHJXafwQne5ICQ28PeX6Q": 2,
+  "urn:adsk.wipprod:dm.lineage:LbAMqP60SHGAz_bGWIdIng": 2,
+  "urn:adsk.wipprod:dm.lineage:M8CVKFxGRBi5PQqBF9RVhg": 2,
+  "urn:adsk.wipprod:dm.lineage:M96Nf9csTW21y3cTaD_XnQ": 2,
+  "urn:adsk.wipprod:dm.lineage:NJBlJUhuSDyS-emIjqOKTw": 2,
+  "urn:adsk.wipprod:dm.lineage:Nuckw6dSTDC_Ll2SFfmvSg": 2,
+  "urn:adsk.wipprod:dm.lineage:O10i_BnEQM-YDen5qa0_0Q": 2,
+  "urn:adsk.wipprod:dm.lineage:OaMJ7V5xTHCQAgY3PlOjKQ": 2,
+  "urn:adsk.wipprod:dm.lineage:QYQes_ZoS5C6kZv3WiTYAQ": 2,
+  "urn:adsk.wipprod:dm.lineage:Re5JPUOjRWOtPcDC1sIcwQ": 2,
+  "urn:adsk.wipprod:dm.lineage:SzULaQwNRaSTc2v0mZvKww": 2,
+  "urn:adsk.wipprod:dm.lineage:TnSGioRwQz2AdHKGknLFVw": 2,
+  "urn:adsk.wipprod:dm.lineage:U0Zl2uIgT5WImy28wJi4UA": 2,
+  "urn:adsk.wipprod:dm.lineage:UkeitYQGR-qNVHD-zi331w": 2,
+  "urn:adsk.wipprod:dm.lineage:VTS_QEmpT2mNMfAcHfb7UA": 2,
+  "urn:adsk.wipprod:dm.lineage:X1qfSXnnQU-VOwvWYo3f4g": 2,
+  "urn:adsk.wipprod:dm.lineage:XcJuvSq8RGOzg6xy4TKS2w": 2,
+  "urn:adsk.wipprod:dm.lineage:ZG7kj4-xToKg_Ziy26KB9w": 2,
+  "urn:adsk.wipprod:dm.lineage:ZQaN2m6ESSKtpTBMoKmwGw": 2,
+  "urn:adsk.wipprod:dm.lineage:_4GGelalRP-C37gm3mBt6g": 2,
+  "urn:adsk.wipprod:dm.lineage:_odRp0CzTYaMabOc-V0BBA": 2,
+  "urn:adsk.wipprod:dm.lineage:bGQWEvl0QdaIBuUMwGssgA": 2,
+  "urn:adsk.wipprod:dm.lineage:bH6WrSLURomMUuj-ol_gAw": 2,
+  "urn:adsk.wipprod:dm.lineage:c3OeX7F5T7y6qM9_Uignag": 2,
+  "urn:adsk.wipprod:dm.lineage:c8hZWborRDCcI6sdKO2KNA": 2,
+  "urn:adsk.wipprod:dm.lineage:cBkaxHpvTSGH_CXsdSR36g": 2,
+  "urn:adsk.wipprod:dm.lineage:d8N8y6dzSpWz1Z_vQejL6w": 2,
+  "urn:adsk.wipprod:dm.lineage:dGVthr9ASj-pZFxXYx-u5w": 1,
+  "urn:adsk.wipprod:dm.lineage:dPNhNoaoRWyNHDVGI1zyEQ": 2,
+  "urn:adsk.wipprod:dm.lineage:dyllYhkcQzSAOMPDbXo5qw": 2,
+  "urn:adsk.wipprod:dm.lineage:eI9yuJQwTKi8c6CM8Wrsdg": 1,
+  "urn:adsk.wipprod:dm.lineage:eUP1PA2hQsytPjNZIdgK0g": 2,
+  "urn:adsk.wipprod:dm.lineage:fWV5SHxhSzWviEQszuTddg": 2,
+  "urn:adsk.wipprod:dm.lineage:g6oO7nJGTbO0pnonPAO15A": 2,
+  "urn:adsk.wipprod:dm.lineage:hEKkA9E3RD-dr9X8IZtxBQ": 2,
+  "urn:adsk.wipprod:dm.lineage:hVAwRru_QGqHlFOBnRT9cw": 2,
+  "urn:adsk.wipprod:dm.lineage:htMJ5_ibT7atm4wN1lnO9Q": 2,
+  "urn:adsk.wipprod:dm.lineage:jWJ8xYedTBy7y24bi3CF4w": 2,
+  "urn:adsk.wipprod:dm.lineage:mBexgpw7TNGcKosX4VI9Fw": 2,
+  "urn:adsk.wipprod:dm.lineage:nIXezDNjRy6dVKNaR42qyw": 2,
+  "urn:adsk.wipprod:dm.lineage:nnL4e3-SSxOZS14F6vFK0w": 2,
+  "urn:adsk.wipprod:dm.lineage:o2z23fyPTYSsVwqGbs4maw": 2,
+  "urn:adsk.wipprod:dm.lineage:ougm5U5fTWqb5tAN8XsX9Q": 2,
+  "urn:adsk.wipprod:dm.lineage:oyIp-2SGTWWpQuZDt8AYuQ": 2,
+  "urn:adsk.wipprod:dm.lineage:qxtD7C2mT0ixEcAVUKhKsg": 2,
+  "urn:adsk.wipprod:dm.lineage:rm23floYT3i1tDgWp5MbAg": 2,
+  "urn:adsk.wipprod:dm.lineage:sDaiG00VRDGDKD7rSrDN4Q": 2,
+  "urn:adsk.wipprod:dm.lineage:stLLTPj9SbW3IDf28Wc0Bg": 2,
+  "urn:adsk.wipprod:dm.lineage:u0Yt8n00Q0ylvWziHE6C0g": 2,
+  "urn:adsk.wipprod:dm.lineage:uB9nIXejQgyiYJ2sQiNJTw": 2,
+  "urn:adsk.wipprod:dm.lineage:uDzrOLE-SjqCu_WZ4qk_eg": 2,
+  "urn:adsk.wipprod:dm.lineage:uXlMphD_QLWT5WPTMkdLcA": 2,
+  "urn:adsk.wipprod:dm.lineage:vgNQO1xFRqCBz4w9tIgu3g": 2,
+  "urn:adsk.wipprod:dm.lineage:ww5CbmRaRtSAynKmn975Iw": 2,
+  "urn:adsk.wipprod:dm.lineage:xiMZWB1WTliM7lacrZNgEw": 2,
+  "urn:adsk.wipprod:dm.lineage:y7kF2fvEQUy5ppn-ce1h3w": 2,
+  "urn:adsk.wipprod:dm.lineage:yNoRFNUZTF2k9JCmC0l6qQ": 2,
+  "urn:adsk.wipprod:dm.lineage:yVmNiGljQiyeaq7K6V2AxQ": 2,
+  "urn:adsk.wipprod:dm.lineage:yiodW1oaR1ytwInvmtPHRg": 2,
+  "urn:adsk.wipprod:dm.lineage:yk4gW-ANSOGdJRiqgt-EZA": 2,
+  "urn:adsk.wipprod:dm.lineage:yoqPRvAtTHCyvbUkHWkStA": 1,
+  "urn:adsk.wipprod:dm.lineage:zmwTsuL8Tfuk6-gurhylKg": 2
+ },
+ "_uploads": {
+  "Board/Inner Support/inner-support-assembly": 1795877852.736379,
+  "Board/Inner Support/inner-support-in-base": 1795877852.9238846,
+  "Board/Inner Support/support_NE": 1795877853.1765924,
+  "Board/Inner Support/support_NW": 1795877853.4545567,
+  "Board/Inner Support/support_SE": 1795877853.734812,
+  "Board/Inner Support/support_SW": 1795877853.9777014,
+  "Board/Inner Support/support_centre": 1795877854.172279,
+  "Board/base-carved-wood-PLA-assembly": 1795364257.1777937,
+  "Board/base-carved-wood-PLA-assembly-with-pcb": 1795364256.923192,
+  "Board/quad_NE": 1795364257.385652,
+  "Board/quad_NW": 1795364257.5982068,
+  "Board/quad_SE": 1795364257.7942069,
+  "Board/quad_SW": 1795364257.9680371,
+  "Concepts/Base 9-piece split (old)/centre_cross": 1795380480.5556693,
+  "Concepts/Base 9-piece split (old)/corner_NE": 1795380480.725822,
+  "Concepts/Base 9-piece split (old)/corner_NW": 1795380480.8827336,
+  "Concepts/Base 9-piece split (old)/corner_SE": 1795380481.0453043,
+  "Concepts/Base 9-piece split (old)/corner_SW": 1795380481.2130394,
+  "Concepts/Base 9-piece split (old)/side_E": 1795380481.3702965,
+  "Concepts/Base 9-piece split (old)/side_N": 1795380481.5443525,
+  "Concepts/Base 9-piece split (old)/side_S": 1795380481.7458076,
+  "Concepts/Base 9-piece split (old)/side_W": 1795380481.9476838,
+  "Concepts/Hub link/hub-concept": 1795380482.1705744,
+  "Concepts/Hub link/inner-support-concept": 1795380482.397741,
+  "Concepts/Pieces - classic-wood/Short/bishop-black": 1795877854.4053998,
+  "Concepts/Pieces - classic-wood/Short/bishop-white": 1795877854.6381347,
+  "Concepts/Pieces - classic-wood/Short/king-black": 1795877854.8242671,
+  "Concepts/Pieces - classic-wood/Short/king-white": 1795877855.0882816,
+  "Concepts/Pieces - classic-wood/Short/knight-black": 1795877855.3254316,
+  "Concepts/Pieces - classic-wood/Short/knight-white": 1795877855.5569627,
+  "Concepts/Pieces - classic-wood/Short/pawn-black": 1795877855.9106426,
+  "Concepts/Pieces - classic-wood/Short/pawn-white": 1795877856.24888,
+  "Concepts/Pieces - classic-wood/Short/queen-black": 1795877856.5163488,
+  "Concepts/Pieces - classic-wood/Short/queen-white": 1795877856.719091,
+  "Concepts/Pieces - classic-wood/Short/rook-black": 1795877856.9846084,
+  "Concepts/Pieces - classic-wood/Short/rook-white": 1795877857.2112288,
+  "Concepts/Pieces - classic-wood/Standard/bishop-black": 1795877857.4528623,
+  "Concepts/Pieces - classic-wood/Standard/bishop-white": 1795877857.7165725,
+  "Concepts/Pieces - classic-wood/Standard/king-black": 1795877857.9567332,
+  "Concepts/Pieces - classic-wood/Standard/king-white": 1795877858.167556,
+  "Concepts/Pieces - classic-wood/Standard/knight-black": 1795877858.4008136,
+  "Concepts/Pieces - classic-wood/Standard/knight-white": 1795877858.6663291,
+  "Concepts/Pieces - classic-wood/Standard/pawn-black": 1795877858.8755808,
+  "Concepts/Pieces - classic-wood/Standard/pawn-white": 1795877859.1144989,
+  "Concepts/Pieces - classic-wood/Standard/queen-black": 1795877859.3811362,
+  "Concepts/Pieces - classic-wood/Standard/queen-white": 1795877859.6096976,
+  "Concepts/Pieces - classic-wood/Standard/rook-black": 1795877859.9091494,
+  "Concepts/Pieces - classic-wood/Standard/rook-white": 1795877860.1960993,
+  "Concepts/Pieces - classic-wood/Tall/bishop-black": 1795877860.4773464,
+  "Concepts/Pieces - classic-wood/Tall/bishop-white": 1795877860.6774354,
+  "Concepts/Pieces - classic-wood/Tall/king-black": 1795877860.8699987,
+  "Concepts/Pieces - classic-wood/Tall/king-white": 1795877861.1168377,
+  "Concepts/Pieces - classic-wood/Tall/knight-black": 1795877861.3567622,
+  "Concepts/Pieces - classic-wood/Tall/knight-white": 1795877861.5999486,
+  "Concepts/Pieces - classic-wood/Tall/pawn-black": 1795877861.863119,
+  "Concepts/Pieces - classic-wood/Tall/pawn-white": 1795877862.127903,
+  "Concepts/Pieces - classic-wood/Tall/queen-black": 1795877862.3601198,
+  "Concepts/Pieces - classic-wood/Tall/queen-white": 1795877862.636793,
+  "Concepts/Pieces - classic-wood/Tall/rook-black": 1795877862.8675869,
+  "Concepts/Pieces - classic-wood/Tall/rook-white": 1795877863.079472,
+  "Concepts/Pieces - organic/Short/bishop-black": 1795877863.3259168,
+  "Concepts/Pieces - organic/Short/bishop-white": 1795877863.4867134,
+  "Concepts/Pieces - organic/Short/king-black": 1795877863.7100823,
+  "Concepts/Pieces - organic/Short/king-white": 1795877863.978947,
+  "Concepts/Pieces - organic/Short/knight-black": 1795877864.1862907,
+  "Concepts/Pieces - organic/Short/knight-white": 1795877864.399726,
+  "Concepts/Pieces - organic/Short/pawn-black": 1795877864.6488407,
+  "Concepts/Pieces - organic/Short/pawn-white": 1795877864.9772518,
+  "Concepts/Pieces - organic/Short/queen-black": 1795877865.1740637,
+  "Concepts/Pieces - organic/Short/queen-white": 1795877865.3852053,
+  "Concepts/Pieces - organic/Short/rook-black": 1795877865.546834,
+  "Concepts/Pieces - organic/Short/rook-white": 1795877865.7288184,
+  "Concepts/Pieces - organic/Standard/bishop-black": 1795877865.9474401,
+  "Concepts/Pieces - organic/Standard/bishop-white": 1795877866.162869,
+  "Concepts/Pieces - organic/Standard/king-black": 1795877866.3782806,
+  "Concepts/Pieces - organic/Standard/king-white": 1795877866.5679426,
+  "Concepts/Pieces - organic/Standard/knight-black": 1795877866.7671678,
+  "Concepts/Pieces - organic/Standard/knight-white": 1795877867.0392585,
+  "Concepts/Pieces - organic/Standard/pawn-black": 1795877867.2189898,
+  "Concepts/Pieces - organic/Standard/pawn-white": 1795877867.3990326,
+  "Concepts/Pieces - organic/Standard/queen-black": 1795877867.680229,
+  "Concepts/Pieces - organic/Standard/queen-white": 1795877867.8365088,
+  "Concepts/Pieces - organic/Standard/rook-black": 1795877868.0341034,
+  "Concepts/Pieces - organic/Standard/rook-white": 1795877868.3285372,
+  "Concepts/Pieces - organic/Tall/bishop-black": 1795877868.5491178,
+  "Concepts/Pieces - organic/Tall/bishop-white": 1795877868.8059862,
+  "Concepts/Pieces - organic/Tall/king-black": 1795877869.0473304,
+  "Concepts/Pieces - organic/Tall/king-white": 1795877869.2297692,
+  "Concepts/Pieces - organic/Tall/knight-black": 1795877869.4547503,
+  "Concepts/Pieces - organic/Tall/knight-white": 1795877869.6925945,
+  "Concepts/Pieces - organic/Tall/pawn-black": 1795877869.971116,
+  "Concepts/Pieces - organic/Tall/pawn-white": 1795877870.197093,
+  "Concepts/Pieces - organic/Tall/queen-black": 1795877870.4389899,
+  "Concepts/Pieces - organic/Tall/queen-white": 1795877870.6517534,
+  "Concepts/Pieces - organic/Tall/rook-black": 1795877870.8290906,
+  "Concepts/Pieces - organic/Tall/rook-white": 1795877871.0214586,
+  "Concepts/Pieces - tech/Short/bishop-black": 1795877871.328215,
+  "Concepts/Pieces - tech/Short/bishop-white": 1795877871.5713253,
+  "Concepts/Pieces - tech/Short/king-black": 1795877871.8568592,
+  "Concepts/Pieces - tech/Short/king-white": 1795877872.1098351,
+  "Concepts/Pieces - tech/Short/knight-black": 1795877872.4034867,
+  "Concepts/Pieces - tech/Short/knight-white": 1795877872.6393657,
+  "Concepts/Pieces - tech/Short/pawn-black": 1795877872.9070878,
+  "Concepts/Pieces - tech/Short/pawn-white": 1795877873.1321752,
+  "Concepts/Pieces - tech/Short/queen-black": 1795877873.3468163,
+  "Concepts/Pieces - tech/Short/queen-white": 1795877873.6608846,
+  "Concepts/Pieces - tech/Short/rook-black": 1795877873.9810655,
+  "Concepts/Pieces - tech/Short/rook-white": 1795877874.1622636,
+  "Concepts/Pieces - tech/Standard/bishop-black": 1795877874.3910878,
+  "Concepts/Pieces - tech/Standard/bishop-white": 1795877874.6454449,
+  "Concepts/Pieces - tech/Standard/king-black": 1795877874.9165163,
+  "Concepts/Pieces - tech/Standard/king-white": 1795877875.145511,
+  "Concepts/Pieces - tech/Standard/knight-black": 1795877875.3739462,
+  "Concepts/Pieces - tech/Standard/knight-white": 1795877875.6279132,
+  "Concepts/Pieces - tech/Standard/pawn-black": 1795877875.8590627,
+  "Concepts/Pieces - tech/Standard/pawn-white": 1795877876.0870278,
+  "Concepts/Pieces - tech/Standard/queen-black": 1795877876.3184764,
+  "Concepts/Pieces - tech/Standard/queen-white": 1795877876.5279176,
+  "Concepts/Pieces - tech/Standard/rook-black": 1795877876.7550395,
+  "Concepts/Pieces - tech/Standard/rook-white": 1795877877.0369303,
+  "Concepts/Pieces - tech/Tall/bishop-black": 1795877877.2938275,
+  "Concepts/Pieces - tech/Tall/bishop-white": 1795877877.5357342,
+  "Concepts/Pieces - tech/Tall/king-black": 1795877877.8193007,
+  "Concepts/Pieces - tech/Tall/king-white": 1795877878.0769715,
+  "Concepts/Pieces - tech/Tall/knight-black": 1795877878.3643634,
+  "Concepts/Pieces - tech/Tall/knight-white": 1795877878.5927594,
+  "Concepts/Pieces - tech/Tall/pawn-black": 1795877878.845202,
+  "Concepts/Pieces - tech/Tall/pawn-white": 1795877879.1052463,
+  "Concepts/Pieces - tech/Tall/queen-black": 1795877879.392892,
+  "Concepts/Pieces - tech/Tall/queen-white": 1795877879.6258693,
+  "Concepts/Pieces - tech/Tall/rook-black": 1795877879.8630068,
+  "Concepts/Pieces - tech/Tall/rook-white": 1795877880.1306481,
+  "Pieces/Bishop/Short/B-Bottom-Black": 1795380482.9442706,
+  "Pieces/Bishop/Short/B-Bottom-White": 1795380483.5772045,
+  "Pieces/Bishop/Short/B-Middle": 1795380482.644236,
+  "Pieces/Bishop/Short/B-Top-Black": 1795380483.2345161,
+  "Pieces/Bishop/Short/B-Top-White": 1795380483.9790199,
+  "Pieces/Bishop/Tall/B-Bottom-Black": 1795380485.1112068,
+  "Pieces/Bishop/Tall/B-Bottom-White": 1795380485.6974218,
+  "Pieces/Bishop/Tall/B-Middle": 1795380484.510874,
+  "Pieces/Bishop/Tall/B-Top-Black": 1795380485.5452938,
+  "Pieces/Bishop/Tall/B-Top-White": 1795380485.8816044,
+  "Pieces/King/Short/K-Bottom-Black": 1795380486.3937423,
+  "Pieces/King/Short/K-Bottom-White": 1795380487.042849,
+  "Pieces/King/Short/K-Crown-Black": 1795380486.6357474,
+  "Pieces/King/Short/K-Crown-White": 1795380487.3064637,
+  "Pieces/King/Short/K-Middle": 1795380486.128675,
+  "Pieces/King/Short/K-Top-Black": 1795380486.8453636,
+  "Pieces/King/Short/K-Top-White": 1795380487.461121,
+  "Pieces/King/Tall/K-Bottom-Black": 1795380487.8171742,
+  "Pieces/King/Tall/K-Bottom-White": 1795380488.5310588,
+  "Pieces/King/Tall/K-Crown-Black": 1795380488.0230992,
+  "Pieces/King/Tall/K-Crown-White": 1795380488.7468867,
+  "Pieces/King/Tall/K-Middle": 1795380487.6844535,
+  "Pieces/King/Tall/K-Top-Black": 1795380488.2525575,
+  "Pieces/King/Tall/K-Top-White": 1795380488.933958,
+  "Pieces/Knight/Short/N-Bottom-Black": 1795380489.3349385,
+  "Pieces/Knight/Short/N-Bottom-White": 1795380489.6837642,
+  "Pieces/Knight/Short/N-Middle": 1795380489.1717982,
+  "Pieces/Knight/Short/N-Top-Black": 1795380489.506022,
+  "Pieces/Knight/Short/N-Top-White": 1795380489.9044323,
+  "Pieces/Knight/Tall/N-Bottom-Black": 1795380490.310778,
+  "Pieces/Knight/Tall/N-Bottom-White": 1795380490.6581416,
+  "Pieces/Knight/Tall/N-Middle": 1795380490.1048787,
+  "Pieces/Knight/Tall/N-Top-Black": 1795380490.505819,
+  "Pieces/Knight/Tall/N-Top-White": 1795380490.891178,
+  "Pieces/Pawn/Short/P-Bottom-Black": 1795380491.3721416,
+  "Pieces/Pawn/Short/P-Bottom-White": 1795380491.8032873,
+  "Pieces/Pawn/Short/P-Middle": 1795380491.1460476,
+  "Pieces/Pawn/Short/P-Top-Black": 1795380491.600189,
+  "Pieces/Pawn/Short/P-Top-White": 1795380492.057685,
+  "Pieces/Pawn/Tall/P-Bottom-Black": 1795380492.4320672,
+  "Pieces/Pawn/Tall/P-Bottom-White": 1795380492.7975543,
+  "Pieces/Pawn/Tall/P-Middle": 1795380492.2803848,
+  "Pieces/Pawn/Tall/P-Top-Black": 1795380492.6265447,
+  "Pieces/Pawn/Tall/P-Top-White": 1795380492.9368231,
+  "Pieces/Queen/Short/Q-Bottom-Black": 1795380493.3440485,
+  "Pieces/Queen/Short/Q-Bottom-White": 1795380493.8422701,
+  "Pieces/Queen/Short/Q-Crown-Black": 1795380493.5109503,
+  "Pieces/Queen/Short/Q-Crown-White": 1795380494.0151556,
+  "Pieces/Queen/Short/Q-Middle": 1795380493.1801078,
+  "Pieces/Queen/Short/Q-Top-Black": 1795380493.648185,
+  "Pieces/Queen/Short/Q-Top-White": 1795380494.1795747,
+  "Pieces/Queen/Tall/Q-Bottom-Black": 1795380494.6003876,
+  "Pieces/Queen/Tall/Q-Bottom-White": 1795380495.275277,
+  "Pieces/Queen/Tall/Q-Crown-Black": 1795380494.780703,
+  "Pieces/Queen/Tall/Q-Crown-White": 1795380495.4571602,
+  "Pieces/Queen/Tall/Q-Middle": 1795380494.3934677,
+  "Pieces/Queen/Tall/Q-Top-Black": 1795380495.071137,
+  "Pieces/Queen/Tall/Q-Top-White": 1795380495.6742702,
+  "Pieces/Rook/Short/R-Bottom-Black": 1795380496.0950363,
+  "Pieces/Rook/Short/R-Bottom-White": 1795380496.4261272,
+  "Pieces/Rook/Short/R-Middle": 1795380495.9392774,
+  "Pieces/Rook/Short/R-Top-Black": 1795380496.2408955,
+  "Pieces/Rook/Short/R-Top-White": 1795380496.58367,
+  "Pieces/Rook/Tall/R-Bottom-Black": 1795380496.9499595,
+  "Pieces/Rook/Tall/R-Bottom-White": 1795380497.2930503,
+  "Pieces/Rook/Tall/R-Middle": 1795380496.7615254,
+  "Pieces/Rook/Tall/R-Top-Black": 1795380497.1105182,
+  "Pieces/Rook/Tall/R-Top-White": 1795380497.4896748,
+  "Pieces/floor-disc": 1795380497.6792293,
+  "Pieces/tag-cover": 1795380497.9062436
+ },
+ "_white_gold": 2,
+ "urn:adsk.wipprod:dm.lineage:-CXRetT-Rya5eh4J6Y-yrA": {
+  "key": "Pieces/Queen/Q-Bottom-White",
+  "name": "Q-Bottom-White",
+  "sha1": "84326fab41287056e0715a726cb80953aec82164",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Pieces\\Queen\\Q-Bottom-White.step",
+  "synced": "2026-11-28 08:54:43"
+ },
+ "urn:adsk.wipprod:dm.lineage:-J_BiBAAQt6CuI7A31Mc9g": {
+  "key": "Pieces/King/K-Top-Black",
+  "name": "K-Top-Black",
+  "sha1": "0e982ee9e03d8c5c9de53e8a5d76a2826d6cc28d",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Pieces\\King\\K-Top-Black.step",
+  "synced": "2026-11-28 08:50:18"
+ },
+ "urn:adsk.wipprod:dm.lineage:-aVsFBRfR5ehG2pKcH2JHg": {
+  "key": "Pieces/Queen/Tall/Q-Middle",
+  "name": "Q-Middle",
+  "sha1": "98263dfe78a1f12d90de74bc88bcb65d9f350b04",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Pieces\\Queen\\Tall\\Q-Middle.step",
+  "synced": "2026-11-28 08:55:54"
+ },
+ "urn:adsk.wipprod:dm.lineage:-jdFwyIXQimw1GoaQhEp9w": {
+  "key": "Pieces/Pawn/P-Top-White",
+  "name": "P-Top-White",
+  "sha1": "cebcfda5a6fab284f4f988fd835126d5169a86dd",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Pieces\\Pawn\\P-Top-White.step",
+  "synced": "2026-11-28 08:53:22"
+ },
+ "urn:adsk.wipprod:dm.lineage:-lW19k3FTEWkVu6OK4AJpg": {
+  "key": "Pieces/King/Tall/K-Bottom-White",
+  "name": "K-Bottom-White",
+  "sha1": "c15b46cee2ec8754c69ca20101ce3d8cc60ead1f",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Pieces\\King\\Tall\\K-Bottom-White.step",
+  "synced": "2026-11-28 08:51:34"
+ },
+ "urn:adsk.wipprod:dm.lineage:06xkQYAhTaK-b92wrEx2xQ": {
+  "key": "Pieces/Bishop/B-Bottom-Black",
+  "name": "B-Bottom-Black",
+  "sha1": "a0f617674f3902e938edff870853d7002b0bfafb",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Pieces\\Bishop\\B-Bottom-Black.step",
+  "synced": "2026-11-28 08:48:39"
+ },
+ "urn:adsk.wipprod:dm.lineage:1MXyVTupTdeZ2-cr9mkENA": {
+  "key": "Pieces/Rook/R-Top-Black",
+  "name": "R-Top-Black",
+  "sha1": "61ef75c2070d22b20b9678145e999027b4c804f0",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Pieces\\Rook\\R-Top-Black.step",
+  "synced": "2026-11-28 08:56:10"
+ },
+ "urn:adsk.wipprod:dm.lineage:1OV7OTq8SRC-ndnc1UAqYg": {
+  "key": "Pieces/King/Short/K-Bottom-White",
+  "name": "K-Bottom-White",
+  "sha1": "1faf20ac349ada44363a7a41ec401021c3ca18b2",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Pieces\\King\\Short\\K-Bottom-White.step",
+  "synced": "2026-11-28 08:50:42"
+ },
+ "urn:adsk.wipprod:dm.lineage:1W_GiLbhQuGu6bJVpz9VjA": {
+  "key": "Pieces/King/Tall/K-Top-White",
+  "name": "K-Top-White",
+  "sha1": "cff9da8a2c6dd3b956b8c9b588eec83137b7d50e",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Pieces\\King\\Tall\\K-Top-White.step",
+  "synced": "2026-11-28 08:51:26"
+ },
+ "urn:adsk.wipprod:dm.lineage:1_6FjZv1R0e0Y1o3wgHQuQ": {
+  "key": "Pieces/Bishop/Short/B-Bottom-Black",
+  "name": "B-Bottom-Black",
+  "sha1": "b090e91b786863d45325b7ae28745fe398a5ea2f",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Pieces\\Bishop\\Short\\B-Bottom-Black.step",
+  "synced": "2026-11-28 08:49:03"
+ },
+ "urn:adsk.wipprod:dm.lineage:4M6YiXFqRPKZLKAkH6Edqg": {
+  "key": "Pieces/King/K-Bottom-White",
+  "name": "K-Bottom-White",
+  "sha1": "3de4d8c88fc227d0a68dbd77f8c107e3b17a3501",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Pieces\\King\\K-Bottom-White.step",
+  "synced": "2026-11-28 08:50:24"
+ },
+ "urn:adsk.wipprod:dm.lineage:4vQOHMgITICHwxto8J-Jig": {
+  "key": "Pieces/Knight/N-Bottom-Black",
+  "name": "N-Bottom-Black",
+  "sha1": "59373b22647a7d804ec7cd2b70e2aea3de395cf0",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Pieces\\Knight\\N-Bottom-Black.step",
+  "synced": "2026-11-28 08:51:47"
+ },
+ "urn:adsk.wipprod:dm.lineage:6T4TyepRQBW4jHYbXNkvAg": {
+  "key": "Pieces/Bishop/Tall/B-Top-Black",
+  "name": "B-Top-Black",
+  "sha1": "8d596f8ea7e7c96649fca751c149fbfd26920bb8",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Pieces\\Bishop\\Tall\\B-Top-Black.step",
+  "synced": "2026-11-28 08:49:37"
+ },
+ "urn:adsk.wipprod:dm.lineage:74CwQR1qSEi4_W8f5haf5w": {
+  "key": "Concepts/Crowns (old)/King/Tall/K-Crown-White",
+  "name": "K-Crown-White",
+  "sha1": "79829269beb8dd4f0500d589f3a3c8e388129cef",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Concepts\\Crowns (old)\\King\\Tall\\K-Crown-White.step",
+  "synced": "2026-11-28 08:46:17"
+ },
+ "urn:adsk.wipprod:dm.lineage:7RWCR8kdQMiAE6a5FLQB5w": {
+  "key": "Pieces/Rook/Tall/R-Top-White",
+  "name": "R-Top-White",
+  "sha1": "c4da30530bf0101b479957e7167635c0ca927ea6",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Pieces\\Rook\\Tall\\R-Top-White.step",
+  "synced": "2026-11-28 08:57:25"
+ },
+ "urn:adsk.wipprod:dm.lineage:7ZvVYniqSEeFpJjtpgrwng": {
+  "key": "Concepts/Hub link/inner-support-concept",
+  "name": "inner-support-concept",
+  "sha1": "82dcff17afaef4d075803f1c78ca9bfdd87704c0",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Concepts\\Hub link\\inner-support-concept.step",
+  "synced": "2026-11-28 08:45:21"
+ },
+ "urn:adsk.wipprod:dm.lineage:8LPVnqVVRvupZCiE0oHlLw": {
+  "key": "Pieces/Bishop/Tall/B-Bottom-White",
+  "name": "B-Bottom-White",
+  "sha1": "f38f4dae659aeb0b88c7afaca48378431a6d5f61",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Pieces\\Bishop\\Tall\\B-Bottom-White.step",
+  "synced": "2026-11-28 08:49:51"
+ },
+ "urn:adsk.wipprod:dm.lineage:91mSbqhfTV6YWDGLe1E_mA": {
+  "key": "Pieces/Pawn/Tall/P-Top-Black",
+  "name": "P-Top-Black",
+  "sha1": "69e4c6a7e406b4481eed533331baa4318ce4bc34",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Pieces\\Pawn\\Tall\\P-Top-Black.step",
+  "synced": "2026-11-28 08:53:59"
+ },
+ "urn:adsk.wipprod:dm.lineage:9YB5HxS9TbOJ6zccQssGsQ": {
+  "key": "Pieces/Knight/N-Top-White",
+  "name": "N-Top-White",
+  "sha1": "2cfd143e273cfa31c4856a2546b7fadf630586ab",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Pieces\\Knight\\N-Top-White.step",
+  "synced": "2026-11-28 08:51:58"
+ },
+ "urn:adsk.wipprod:dm.lineage:BHHtDcnkR6uSkYXfjrOdKw": {
+  "key": "Pieces/Rook/R-Top-White",
+  "name": "R-Top-White",
+  "sha1": "d5908f62688af5f1049ca471294b1360b4ef798f",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Pieces\\Rook\\R-Top-White.step",
+  "synced": "2026-11-28 08:56:21"
+ },
+ "urn:adsk.wipprod:dm.lineage:CDkOB-TVTuyvdqHwxs9qLw": {
+  "key": "Board/Inner Support/support_centre",
+  "name": "support_centre",
+  "sha1": "ba6d1c9eab18526562ae4e40025cb4b6acbdf45e",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Board\\Inner Support\\support_centre.step",
+  "synced": "2026-11-28 13:01:04"
+ },
+ "urn:adsk.wipprod:dm.lineage:CfKkebZbTMefE4cUXPWXiA": {
+  "key": "Pieces/Queen/Short/Q-Bottom-White",
+  "name": "Q-Bottom-White",
+  "sha1": "4e3759bec4a9073d075c1dc86943f2a664536160",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Pieces\\Queen\\Short\\Q-Bottom-White.step",
+  "synced": "2026-11-28 08:55:14"
+ },
+ "urn:adsk.wipprod:dm.lineage:CztBYNINS0WELZlkkk8R-A": {
+  "key": "Concepts/Base 9-piece split (old)/corner_SE",
+  "name": "corner_SE",
+  "sha1": "3c0e858fa1970d5ee953d54a4f069288afd371e6",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Concepts\\Base 9-piece split (old)\\corner_SE.step",
+  "synced": "2026-11-28 08:44:24"
+ },
+ "urn:adsk.wipprod:dm.lineage:D5tZ9bhnT86Zco6SmGJjSQ": {
+  "key": "Pieces/Queen/Short/Q-Middle",
+  "name": "Q-Middle",
+  "sha1": "29c803354d99d6381c1628beca27053d0f5b5783",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Pieces\\Queen\\Short\\Q-Middle.step",
+  "synced": "2026-11-28 08:55:20"
+ },
+ "urn:adsk.wipprod:dm.lineage:DDSKOw2BSPukqyKj6O4iYQ": {
+  "key": "Pieces/Pawn/P-Bottom-White",
+  "name": "P-Bottom-White",
+  "sha1": "ad63ec9e09fbb30d3207c864e79e3056ca465136",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Pieces\\Pawn\\P-Bottom-White.step",
+  "synced": "2026-11-28 08:53:18"
+ },
+ "urn:adsk.wipprod:dm.lineage:Dr36iXZYRbKWg9fgCULKVg": {
+  "key": "Board/base-carved-wood-PLA-assembly-with-pcb",
+  "name": "base-carved-wood-PLA-assembly-with-pcb",
+  "sha1": "a185efa15adeae22102b49660bbf91824aeaba94",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Board\\base-carved-wood-PLA-assembly-with-pcb.step",
+  "synced": "2026-11-22 14:46:38"
+ },
+ "urn:adsk.wipprod:dm.lineage:EKpt2EBLSpu69tTvk_WSbA": {
+  "key": "Concepts/Crowns (old)/Queen/Q-Crown-White",
+  "name": "Q-Crown-White",
+  "sha1": "a5c0475307a2c158c229a718a85aed46238a4543",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Concepts\\Crowns (old)\\Queen\\Q-Crown-White.step",
+  "synced": "2026-11-28 08:46:31"
+ },
+ "urn:adsk.wipprod:dm.lineage:EQw46uHqRxW3x0jXrjQoIA": {
+  "name": "king-white-middle",
+  "sha1": "1584f75bc7436309f96e3cf2a1142a0ae8c81f27",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\piece-bodies\\saber-SLA\\standard\\king-white-middle.step",
+  "synced": "2026-11-22 09:39:56"
+ },
+ "urn:adsk.wipprod:dm.lineage:EbRwjtrnSoOU9RnbAilYUA": {
+  "key": "Pieces/Knight/Short/N-Bottom-Black",
+  "name": "N-Bottom-Black",
+  "sha1": "c8fb1f431c2f3ed5891330d8bce807a8352ea7a2",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Pieces\\Knight\\Short\\N-Bottom-Black.step",
+  "synced": "2026-11-28 08:52:13"
+ },
+ "urn:adsk.wipprod:dm.lineage:ElLet68KTkWvoROmI9a97A": {
+  "key": "Pieces/King/K-Bottom-Black",
+  "name": "K-Bottom-Black",
+  "sha1": "474ca5c8e836ac835b694630e48c82f575dbb71b",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Pieces\\King\\K-Bottom-Black.step",
+  "synced": "2026-11-28 08:50:14"
+ },
+ "urn:adsk.wipprod:dm.lineage:EvybhcmYQ0O5uESrovUhQA": {
+  "key": "Pieces/Pawn/Tall/P-Bottom-White",
+  "name": "P-Bottom-White",
+  "sha1": "2ccacd4b111378bbe5e58f6e87b576d51838bdcc",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Pieces\\Pawn\\Tall\\P-Bottom-White.step",
+  "synced": "2026-11-28 08:54:18"
+ },
+ "urn:adsk.wipprod:dm.lineage:F0LXXdCbQ2Gfq0Og5gz54g": {
+  "name": "rook-white-middle",
+  "sha1": "891a1d563c95c039a250f07fac68b7e205abb4bd",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\piece-bodies\\saber-SLA\\standard\\rook-white-middle.step",
+  "synced": "2026-11-22 09:42:57"
+ },
+ "urn:adsk.wipprod:dm.lineage:FEoRpXp5RqemDhS78iLvIQ": {
+  "key": "Pieces/King/K-Top-White",
+  "name": "K-Top-White",
+  "sha1": "71297a2b78b2bb190cda8839374d3e339007ff88",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Pieces\\King\\K-Top-White.step",
+  "synced": "2026-11-28 08:50:28"
+ },
+ "urn:adsk.wipprod:dm.lineage:FQRECuv0TRi-CfnL9b4ktw": {
+  "key": "Pieces/Knight/Tall/N-Top-White",
+  "name": "N-Top-White",
+  "sha1": "1d2f3eb99d33d7e9978dcae450b9b6a1f562bb76",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Pieces\\Knight\\Tall\\N-Top-White.step",
+  "synced": "2026-11-28 08:52:54"
+ },
+ "urn:adsk.wipprod:dm.lineage:GCRYbekLTj-wNhuyJqN2cA": {
+  "key": "Pieces/Bishop/Tall/B-Bottom-Black",
+  "name": "B-Bottom-Black",
+  "sha1": "47dfcf6f6a260cc5f9e10f70a7b211ef95e39f8e",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Pieces\\Bishop\\Tall\\B-Bottom-Black.step",
+  "synced": "2026-11-28 08:49:44"
+ },
+ "urn:adsk.wipprod:dm.lineage:GNlLlufhSHOXCYSC1EqMXA": {
+  "key": "Pieces/Bishop/Short/B-Middle",
+  "name": "B-Middle",
+  "sha1": "4563b5e53862fd5a42645667468799a451f6c042",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Pieces\\Bishop\\Short\\B-Middle.step",
+  "synced": "2026-11-28 08:49:18"
+ },
+ "urn:adsk.wipprod:dm.lineage:GSDopNq4TCm41j4-b7ZQwQ": {
+  "key": "Pieces/Bishop/Short/B-Top-Black",
+  "name": "B-Top-Black",
+  "sha1": "23ef32bf406af9951004046c17fce3658ba09f5b",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Pieces\\Bishop\\Short\\B-Top-Black.step",
+  "synced": "2026-11-28 08:49:24"
+ },
+ "urn:adsk.wipprod:dm.lineage:HbbYIF1WRNW0KfNCxz3dhA": {
+  "name": "knight-white-middle",
+  "sha1": "09551f89c63987077f88f442bdcb3dd57af5f942",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\piece-bodies\\saber-SLA\\standard\\knight-white-middle.step",
+  "synced": "2026-11-22 09:40:32"
+ },
+ "urn:adsk.wipprod:dm.lineage:IHxCJBsbTgGAX1jBS2LYhA": {
+  "key": "Pieces/floor-disc",
+  "name": "floor-disc",
+  "sha1": "72149d1f5df7bbec8bef47fd824fbe58deb1cb0a",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Pieces\\floor-disc.step",
+  "synced": "2026-11-28 08:47:20"
+ },
+ "urn:adsk.wipprod:dm.lineage:InERJJHQTyGg50zKQ5MIwg": {
+  "key": "Pieces/Pawn/Tall/P-Bottom-Black",
+  "name": "P-Bottom-Black",
+  "sha1": "3064d0c698cfd5e05c29e3f23f3d3718afb47cdd",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Pieces\\Pawn\\Tall\\P-Bottom-Black.step",
+  "synced": "2026-11-28 08:54:11"
+ },
+ "urn:adsk.wipprod:dm.lineage:J71mBwMNTyCAFrrk0-ZrNg": {
+  "key": "Concepts/Base 9-piece split (old)/side_W",
+  "name": "side_W",
+  "sha1": "5c4cacfcd6aff5d09b75524747dd155abac0a9a3",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Concepts\\Base 9-piece split (old)\\side_W.step",
+  "synced": "2026-11-28 08:45:05"
+ },
+ "urn:adsk.wipprod:dm.lineage:L8lL51qRQCKKXSmgO4AkXw": {
+  "key": "Pieces/Queen/Tall/Q-Top-Black",
+  "name": "Q-Top-Black",
+  "sha1": "314d8a525eb76b6e5ad7d8401bbbfc46a1ed2521",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Pieces\\Queen\\Tall\\Q-Top-Black.step",
+  "synced": "2026-11-28 08:55:26"
+ },
+ "urn:adsk.wipprod:dm.lineage:LAHFd-swT92X1LIAQq2gGA": {
+  "key": "Pieces/Bishop/B-Top-Black",
+  "name": "B-Top-Black",
+  "sha1": "7ec65f68170f8b4e2f67ecb672caf56633287b0d",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Pieces\\Bishop\\B-Top-Black.step",
+  "synced": "2026-11-28 08:48:45"
+ },
+ "urn:adsk.wipprod:dm.lineage:LJHJXafwQne5ICQ28PeX6Q": {
+  "key": "Pieces/King/Tall/K-Bottom-Black",
+  "name": "K-Bottom-Black",
+  "sha1": "df7e1f4041e12de3496204bca02c50645bfbfcc8",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Pieces\\King\\Tall\\K-Bottom-Black.step",
+  "synced": "2026-11-28 08:51:11"
+ },
+ "urn:adsk.wipprod:dm.lineage:LbAMqP60SHGAz_bGWIdIng": {
+  "key": "Pieces/Bishop/Short/B-Bottom-White",
+  "name": "B-Bottom-White",
+  "sha1": "a0683b4736b25fecd2fae086fef8608a92154c90",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Pieces\\Bishop\\Short\\B-Bottom-White.step",
+  "synced": "2026-11-28 08:49:11"
+ },
+ "urn:adsk.wipprod:dm.lineage:M32fktlbTLSqs_NLB72CyQ": {
+  "key": "Concepts/Base 9-piece split (old)/corner_NE",
+  "name": "corner_NE",
+  "sha1": "df29b7cbc2dcbbf6f3ada446da5787fd5bcedb91",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Concepts\\Base 9-piece split (old)\\corner_NE.step",
+  "synced": "2026-11-28 08:44:47"
+ },
+ "urn:adsk.wipprod:dm.lineage:M8CVKFxGRBi5PQqBF9RVhg": {
+  "key": "Pieces/Pawn/Short/P-Top-Black",
+  "name": "P-Top-Black",
+  "sha1": "b5c8fd160d9ecca8da00fdeed2bc9fb89f4a323e",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Pieces\\Pawn\\Short\\P-Top-Black.step",
+  "synced": "2026-11-28 08:53:27"
+ },
+ "urn:adsk.wipprod:dm.lineage:M96Nf9csTW21y3cTaD_XnQ": {
+  "key": "Pieces/Knight/N-Middle",
+  "name": "N-Middle",
+  "sha1": "809dbcbbd190624b5bb078315656b0416d76ee8f",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Pieces\\Knight\\N-Middle.step",
+  "synced": "2026-11-28 08:52:01"
+ },
+ "urn:adsk.wipprod:dm.lineage:NJBlJUhuSDyS-emIjqOKTw": {
+  "key": "Pieces/Knight/Short/N-Middle",
+  "name": "N-Middle",
+  "sha1": "344cd43a2425af84a5559da3128eb5acbdb2ec1c",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Pieces\\Knight\\Short\\N-Middle.step",
+  "synced": "2026-11-28 08:52:31"
+ },
+ "urn:adsk.wipprod:dm.lineage:Nuckw6dSTDC_Ll2SFfmvSg": {
+  "key": "Pieces/Pawn/P-Top-Black",
+  "name": "P-Top-Black",
+  "sha1": "b7060069254cca5f2e05f4d7dde05883a207a98b",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Pieces\\Pawn\\P-Top-Black.step",
+  "synced": "2026-11-28 08:53:13"
+ },
+ "urn:adsk.wipprod:dm.lineage:O10i_BnEQM-YDen5qa0_0Q": {
+  "key": "Pieces/Rook/Short/R-Top-White",
+  "name": "R-Top-White",
+  "sha1": "aa41fde4617411abc150f6a42f79574a79058027",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Pieces\\Rook\\Short\\R-Top-White.step",
+  "synced": "2026-11-28 08:56:42"
+ },
+ "urn:adsk.wipprod:dm.lineage:OaMJ7V5xTHCQAgY3PlOjKQ": {
+  "key": "Pieces/Queen/Tall/Q-Top-White",
+  "name": "Q-Top-White",
+  "sha1": "d847b0c02e52385cbc61378f370c380bdeb3221e",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Pieces\\Queen\\Tall\\Q-Top-White.step",
+  "synced": "2026-11-28 08:55:40"
+ },
+ "urn:adsk.wipprod:dm.lineage:Ol-JoPz-Qki1OWZ2mrgUYQ": {
+  "key": "Board/quad_NW",
+  "name": "quad_NW",
+  "sha1": "42cc98b6927d9693a39d320d6dc23c1cb2a572d8",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Board\\quad_NW.step",
+  "synced": "2026-11-22 14:46:52"
+ },
+ "urn:adsk.wipprod:dm.lineage:QEA9PYDtRny13kyvaSn5fQ": {
+  "key": "Concepts/Crowns (old)/King/Tall/K-Crown-Black",
+  "name": "K-Crown-Black",
+  "sha1": "4ff6645757d222cc69a239ab65ca52fec73bdcc9",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Concepts\\Crowns (old)\\King\\Tall\\K-Crown-Black.step",
+  "synced": "2026-11-28 08:46:07"
+ },
+ "urn:adsk.wipprod:dm.lineage:QYQes_ZoS5C6kZv3WiTYAQ": {
+  "key": "Pieces/Pawn/Short/P-Bottom-Black",
+  "name": "P-Bottom-Black",
+  "sha1": "b808db78ebb8ec28da1c20f46fffe6de334740e1",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Pieces\\Pawn\\Short\\P-Bottom-Black.step",
+  "synced": "2026-11-28 08:53:53"
+ },
+ "urn:adsk.wipprod:dm.lineage:RQWGp9AkTd2A7VEpUbQ3PQ": {
+  "key": "Concepts/Base 9-piece split (old)/side_N",
+  "name": "side_N",
+  "sha1": "55629ecbd44090909d69be31914e65af1e6880b0",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Concepts\\Base 9-piece split (old)\\side_N.step",
+  "synced": "2026-11-28 08:44:16"
+ },
+ "urn:adsk.wipprod:dm.lineage:Re5JPUOjRWOtPcDC1sIcwQ": {
+  "key": "Pieces/Rook/Tall/R-Bottom-White",
+  "name": "R-Bottom-White",
+  "sha1": "263adfd4188b6aac0b129feb16c0511e36049185",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Pieces\\Rook\\Tall\\R-Bottom-White.step",
+  "synced": "2026-11-28 08:57:11"
+ },
+ "urn:adsk.wipprod:dm.lineage:SzULaQwNRaSTc2v0mZvKww": {
+  "key": "Pieces/Rook/Tall/R-Middle",
+  "name": "R-Middle",
+  "sha1": "68fa48db5db118fcba3acc2e443855a91b5d6326",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Pieces\\Rook\\Tall\\R-Middle.step",
+  "synced": "2026-11-28 08:57:31"
+ },
+ "urn:adsk.wipprod:dm.lineage:THEe1pJLQRu2J48SEmnNRA": {
+  "key": "Concepts/Hub link/hub-concept",
+  "name": "hub-concept",
+  "sha1": "7023d00a7176928fbdc35c12bb94ea42f0dadd89",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Concepts\\Hub link\\hub-concept.step",
+  "synced": "2026-11-28 08:45:15"
+ },
+ "urn:adsk.wipprod:dm.lineage:TnSGioRwQz2AdHKGknLFVw": {
+  "key": "Pieces/Queen/Q-Top-White",
+  "name": "Q-Top-White",
+  "sha1": "2485e639ec1317900eaf0145bdabbe828c854190",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Pieces\\Queen\\Q-Top-White.step",
+  "synced": "2026-11-28 08:54:47"
+ },
+ "urn:adsk.wipprod:dm.lineage:U0Zl2uIgT5WImy28wJi4UA": {
+  "key": "Pieces/Pawn/Tall/P-Top-White",
+  "name": "P-Top-White",
+  "sha1": "b546989fa614285d52ab9cdfd9aa10e1df82e8d1",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Pieces\\Pawn\\Tall\\P-Top-White.step",
+  "synced": "2026-11-28 08:54:24"
+ },
+ "urn:adsk.wipprod:dm.lineage:UkeitYQGR-qNVHD-zi331w": {
+  "key": "Pieces/Queen/Q-Middle",
+  "name": "Q-Middle",
+  "sha1": "0fe7ac6e772b608e55e3f10389d19ed2ccc3b606",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Pieces\\Queen\\Q-Middle.step",
+  "synced": "2026-11-28 08:54:28"
+ },
+ "urn:adsk.wipprod:dm.lineage:UpspAlRaTh6PaPOliyoEIg": {
+  "key": "Concepts/Crowns (old)/Queen/Short/Q-Crown-White",
+  "name": "Q-Crown-White",
+  "sha1": "261c00a40a2a8c06c42ee87cf2401d34bfee8d37",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Concepts\\Crowns (old)\\Queen\\Short\\Q-Crown-White.step",
+  "synced": "2026-11-28 08:46:41"
+ },
+ "urn:adsk.wipprod:dm.lineage:VTS_QEmpT2mNMfAcHfb7UA": {
+  "key": "Pieces/Pawn/Tall/P-Middle",
+  "name": "P-Middle",
+  "sha1": "fcf686cb1521e27bddd402beb941d70ceffca7ed",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Pieces\\Pawn\\Tall\\P-Middle.step",
+  "synced": "2026-11-28 08:54:05"
+ },
+ "urn:adsk.wipprod:dm.lineage:X1qfSXnnQU-VOwvWYo3f4g": {
+  "key": "Pieces/Knight/Tall/N-Top-Black",
+  "name": "N-Top-Black",
+  "sha1": "cd8ef2d3cd5e0a920e59fbffb5fd5645503b3397",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Pieces\\Knight\\Tall\\N-Top-Black.step",
+  "synced": "2026-11-28 08:52:49"
+ },
+ "urn:adsk.wipprod:dm.lineage:XcJuvSq8RGOzg6xy4TKS2w": {
+  "key": "Pieces/Queen/Short/Q-Bottom-Black",
+  "name": "Q-Bottom-Black",
+  "sha1": "5bd7d4b32bb5b6e13ceeef084a2e5cedf9a05c07",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Pieces\\Queen\\Short\\Q-Bottom-Black.step",
+  "synced": "2026-11-28 08:55:07"
+ },
+ "urn:adsk.wipprod:dm.lineage:ZG7kj4-xToKg_Ziy26KB9w": {
+  "key": "Pieces/King/K-Middle",
+  "name": "K-Middle",
+  "sha1": "d9f8d34b667efc58c212db3d29cfef529f97d455",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Pieces\\King\\K-Middle.step",
+  "synced": "2026-11-28 08:50:08"
+ },
+ "urn:adsk.wipprod:dm.lineage:ZQaN2m6ESSKtpTBMoKmwGw": {
+  "key": "Pieces/Pawn/P-Middle",
+  "name": "P-Middle",
+  "sha1": "c8a27b4b08f927838c45d60428f9c5cb4c987b1f",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Pieces\\Pawn\\P-Middle.step",
+  "synced": "2026-11-28 08:53:05"
+ },
+ "urn:adsk.wipprod:dm.lineage:ZZueWIWaQGObyUFOXuz8iA": {
+  "key": "Concepts/Crowns (old)/King/Short/K-Crown-White",
+  "name": "K-Crown-White",
+  "sha1": "e5b63a8283599255e1ec4a86368ada53900c6540",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Concepts\\Crowns (old)\\King\\Short\\K-Crown-White.step",
+  "synced": "2026-11-28 08:45:46"
+ },
+ "urn:adsk.wipprod:dm.lineage:_4GGelalRP-C37gm3mBt6g": {
+  "key": "Pieces/Knight/N-Top-Black",
+  "name": "N-Top-Black",
+  "sha1": "361846927db1a191907cbdde84404cb3ce87a813",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Pieces\\Knight\\N-Top-Black.step",
+  "synced": "2026-11-28 08:51:50"
+ },
+ "urn:adsk.wipprod:dm.lineage:_odRp0CzTYaMabOc-V0BBA": {
+  "key": "Pieces/Knight/Short/N-Top-Black",
+  "name": "N-Top-Black",
+  "sha1": "2c70fe512c8053ccd86ba385313c829b8ddac920",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Pieces\\Knight\\Short\\N-Top-Black.step",
+  "synced": "2026-11-28 08:52:07"
+ },
+ "urn:adsk.wipprod:dm.lineage:b1bvSA91SDCCjxcM94kYeA": {
+  "key": "Concepts/Crowns (old)/King/Short/K-Crown-Black",
+  "name": "K-Crown-Black",
+  "sha1": "64c88925bfa8b5ea7869c62c887294ad4ec753c3",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Concepts\\Crowns (old)\\King\\Short\\K-Crown-Black.step",
+  "synced": "2026-11-28 08:45:56"
+ },
+ "urn:adsk.wipprod:dm.lineage:bGQWEvl0QdaIBuUMwGssgA": {
+  "key": "Pieces/Pawn/Short/P-Middle",
+  "name": "P-Middle",
+  "sha1": "2583c8985e0a6829e31ba77ecd4d308f2b044579",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Pieces\\Pawn\\Short\\P-Middle.step",
+  "synced": "2026-11-28 08:53:39"
+ },
+ "urn:adsk.wipprod:dm.lineage:bH6WrSLURomMUuj-ol_gAw": {
+  "key": "Pieces/King/Short/K-Middle",
+  "name": "K-Middle",
+  "sha1": "962b7cd298dd1fdf754012524555fc92b49d60b4",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Pieces\\King\\Short\\K-Middle.step",
+  "synced": "2026-11-28 08:51:03"
+ },
+ "urn:adsk.wipprod:dm.lineage:bYjSUnoQTdavzIHgItnQ-Q": {
+  "key": "Concepts/Base 9-piece split (old)/corner_NW",
+  "name": "corner_NW",
+  "sha1": "6dbf4a8d52b21ee096dbfa65618116cd0e1eee97",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Concepts\\Base 9-piece split (old)\\corner_NW.step",
+  "synced": "2026-11-28 08:44:38"
+ },
+ "urn:adsk.wipprod:dm.lineage:c3OeX7F5T7y6qM9_Uignag": {
+  "key": "Pieces/King/Short/K-Bottom-Black",
+  "name": "K-Bottom-Black",
+  "sha1": "6880a3b94255d1ae7d9db9c4a872138511892abb",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Pieces\\King\\Short\\K-Bottom-Black.step",
+  "synced": "2026-11-28 08:50:49"
+ },
+ "urn:adsk.wipprod:dm.lineage:c8hZWborRDCcI6sdKO2KNA": {
+  "key": "Pieces/Bishop/B-Top-White",
+  "name": "B-Top-White",
+  "sha1": "406f2630c7c893fa41e43c9a9cd018e852f94565",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Pieces\\Bishop\\B-Top-White.step",
+  "synced": "2026-11-28 08:48:56"
+ },
+ "urn:adsk.wipprod:dm.lineage:cBkaxHpvTSGH_CXsdSR36g": {
+  "key": "Pieces/Rook/R-Bottom-White",
+  "name": "R-Bottom-White",
+  "sha1": "0cf844aff2b1612ed5e5b49731a9654702abde98",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Pieces\\Rook\\R-Bottom-White.step",
+  "synced": "2026-11-28 08:56:16"
+ },
+ "urn:adsk.wipprod:dm.lineage:d8N8y6dzSpWz1Z_vQejL6w": {
+  "key": "Pieces/Queen/Tall/Q-Bottom-Black",
+  "name": "Q-Bottom-Black",
+  "sha1": "b6b2d49ad630449cc8ed20b778f437bfc3ccfa5c",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Pieces\\Queen\\Tall\\Q-Bottom-Black.step",
+  "synced": "2026-11-28 08:55:33"
+ },
+ "urn:adsk.wipprod:dm.lineage:dGVthr9ASj-pZFxXYx-u5w": {
+  "key": "Concepts/Crowns (old)/King/K-Crown-White",
+  "name": "K-Crown-White",
+  "sha1": "59aefb7cc8061cce48b5c1f69afa8b0f526cc1d6",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Concepts\\Crowns (old)\\King\\K-Crown-White.step",
+  "synced": "2026-11-28 08:45:37"
+ },
+ "urn:adsk.wipprod:dm.lineage:dPNhNoaoRWyNHDVGI1zyEQ": {
+  "key": "Pieces/Rook/Short/R-Bottom-Black",
+  "name": "R-Bottom-Black",
+  "sha1": "ddf2cd9202f6c2fe37ba72798538ac00847fc887",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Pieces\\Rook\\Short\\R-Bottom-Black.step",
+  "synced": "2026-11-28 08:56:57"
+ },
+ "urn:adsk.wipprod:dm.lineage:dyllYhkcQzSAOMPDbXo5qw": {
+  "key": "Pieces/Knight/Tall/N-Bottom-Black",
+  "name": "N-Bottom-Black",
+  "sha1": "ca7201182524ffe0f1411de55c0f9d5559438f8c",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Pieces\\Knight\\Tall\\N-Bottom-Black.step",
+  "synced": "2026-11-28 08:52:37"
+ },
+ "urn:adsk.wipprod:dm.lineage:e2DkNJp8RA-3rcIg6WvNYg": {
+  "key": "Board/base-carved-wood-PLA-assembly",
+  "name": "base-carved-wood-PLA-assembly",
+  "sha1": "14d6d85427e4ab75b1b442067bc436cbbaa4fda5",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Board\\base-carved-wood-PLA-assembly.step",
+  "synced": "2026-11-22 14:46:30"
+ },
+ "urn:adsk.wipprod:dm.lineage:eI9yuJQwTKi8c6CM8Wrsdg": {
+  "key": "Concepts/Crowns (old)/Queen/Q-Crown-Black",
+  "name": "Q-Crown-Black",
+  "sha1": "e7c622d5338cfca8bc1913c037b6b3eb55927120",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Concepts\\Crowns (old)\\Queen\\Q-Crown-Black.step",
+  "synced": "2026-11-28 08:46:24"
+ },
+ "urn:adsk.wipprod:dm.lineage:eUP1PA2hQsytPjNZIdgK0g": {
+  "key": "Pieces/Rook/Tall/R-Bottom-Black",
+  "name": "R-Bottom-Black",
+  "sha1": "254a000231fa2b449b8a4a70f255d3392edb6e6b",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Pieces\\Rook\\Tall\\R-Bottom-Black.step",
+  "synced": "2026-11-28 08:57:18"
+ },
+ "urn:adsk.wipprod:dm.lineage:eceSK-QaSpym3_0bInFPtA": {
+  "key": "Concepts/Base 9-piece split (old)/side_S",
+  "name": "side_S",
+  "sha1": "7813d869e4a22156d8965883d9694ce880d7871f",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Concepts\\Base 9-piece split (old)\\side_S.step",
+  "synced": "2026-11-28 08:44:10"
+ },
+ "urn:adsk.wipprod:dm.lineage:f6piDvuxQ468ys3TnxSRdQ": {
+  "name": "bishop-white-middle",
+  "sha1": "525294abb33e3e0403eb22a0ae77c5de81028c9e",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\piece-bodies\\saber-SLA\\standard\\bishop-white-middle.step",
+  "synced": "2026-11-22 09:39:06"
+ },
+ "urn:adsk.wipprod:dm.lineage:fWV5SHxhSzWviEQszuTddg": {
+  "key": "Pieces/Queen/Short/Q-Top-Black",
+  "name": "Q-Top-Black",
+  "sha1": "6fa1ec7d49b2449da605dd0eaee0f25d1d0918d5",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Pieces\\Queen\\Short\\Q-Top-Black.step",
+  "synced": "2026-11-28 08:54:53"
+ },
+ "urn:adsk.wipprod:dm.lineage:g6oO7nJGTbO0pnonPAO15A": {
+  "key": "Pieces/Knight/N-Bottom-White",
+  "name": "N-Bottom-White",
+  "sha1": "6d3407bd1381540056553710894fc1c5ef6586fb",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Pieces\\Knight\\N-Bottom-White.step",
+  "synced": "2026-11-28 08:51:54"
+ },
+ "urn:adsk.wipprod:dm.lineage:hEKkA9E3RD-dr9X8IZtxBQ": {
+  "key": "Pieces/Bishop/B-Bottom-White",
+  "name": "B-Bottom-White",
+  "sha1": "43d58bdb2e53d8e00a50577d59bf0c04f1b57bd2",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Pieces\\Bishop\\B-Bottom-White.step",
+  "synced": "2026-11-28 08:48:51"
+ },
+ "urn:adsk.wipprod:dm.lineage:hVAwRru_QGqHlFOBnRT9cw": {
+  "key": "Pieces/King/Short/K-Top-White",
+  "name": "K-Top-White",
+  "sha1": "86c6f27d8a16bd8d6106a14f091c06b67a664040",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Pieces\\King\\Short\\K-Top-White.step",
+  "synced": "2026-11-28 08:50:35"
+ },
+ "urn:adsk.wipprod:dm.lineage:htMJ5_ibT7atm4wN1lnO9Q": {
+  "key": "Pieces/King/Short/K-Top-Black",
+  "name": "K-Top-Black",
+  "sha1": "f6dedc06f24f41f399d506953f38e9e79bcfda23",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Pieces\\King\\Short\\K-Top-Black.step",
+  "synced": "2026-11-28 08:50:56"
+ },
+ "urn:adsk.wipprod:dm.lineage:jB-MNhQtQZua4NNmw7Hj9Q": {
+  "key": "Concepts/Base 9-piece split (old)/corner_SW",
+  "name": "corner_SW",
+  "sha1": "12662112a6298ac35f299a66366aff1768c191dc",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Concepts\\Base 9-piece split (old)\\corner_SW.step",
+  "synced": "2026-11-28 08:44:32"
+ },
+ "urn:adsk.wipprod:dm.lineage:jWJ8xYedTBy7y24bi3CF4w": {
+  "key": "Pieces/Knight/Tall/N-Bottom-White",
+  "name": "N-Bottom-White",
+  "sha1": "5ffc440f4a6411f5557e7b07fbf54194c78b3c67",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Pieces\\Knight\\Tall\\N-Bottom-White.step",
+  "synced": "2026-11-28 08:53:00"
+ },
+ "urn:adsk.wipprod:dm.lineage:k82ZdSEmQSyP33oKsQjeBg": {
+  "key": "Concepts/Crowns (old)/Queen/Tall/Q-Crown-Black",
+  "name": "Q-Crown-Black",
+  "sha1": "0dad30ffb03e41f1e1bfb8dfa8029da7ec43805b",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Concepts\\Crowns (old)\\Queen\\Tall\\Q-Crown-Black.step",
+  "synced": "2026-11-28 08:47:03"
+ },
+ "urn:adsk.wipprod:dm.lineage:lF6II3YJRm-cOI7PwH5wDA": {
+  "key": "Board/quad_SE",
+  "name": "quad_SE",
+  "sha1": "eeebaf9f06eb477cf38fddda587a1f4896422c6d",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Board\\quad_SE.step",
+  "synced": "2026-11-22 14:47:00"
+ },
+ "urn:adsk.wipprod:dm.lineage:mBexgpw7TNGcKosX4VI9Fw": {
+  "key": "Pieces/tag-cover",
+  "name": "tag-cover",
+  "sha1": "5b2d6242b226f2384544ecd53e59855966e094ed",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Pieces\\tag-cover.step",
+  "synced": "2026-11-28 08:48:27"
+ },
+ "urn:adsk.wipprod:dm.lineage:mjt7RFbBQLiRbXnM4lH_oA": {
+  "key": "Pieces/saber-set-standard",
+  "name": "saber-set-standard",
+  "sha1": "2b104b4f2f5927f0d3b3ecc1bcf9282455d062fa",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Pieces\\saber-set-standard.step",
+  "synced": "2026-11-28 08:48:19"
+ },
+ "urn:adsk.wipprod:dm.lineage:nIXezDNjRy6dVKNaR42qyw": {
+  "key": "Pieces/King/Tall/K-Middle",
+  "name": "K-Middle",
+  "sha1": "467ca087c2e694d804ddda5739345c280b742d74",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Pieces\\King\\Tall\\K-Middle.step",
+  "synced": "2026-11-28 08:51:41"
+ },
+ "urn:adsk.wipprod:dm.lineage:nnL4e3-SSxOZS14F6vFK0w": {
+  "key": "Pieces/Queen/Tall/Q-Bottom-White",
+  "name": "Q-Bottom-White",
+  "sha1": "46960414dbc1d7e79a36114924e06308ae891bea",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Pieces\\Queen\\Tall\\Q-Bottom-White.step",
+  "synced": "2026-11-28 08:55:47"
+ },
+ "urn:adsk.wipprod:dm.lineage:o2z23fyPTYSsVwqGbs4maw": {
+  "key": "Pieces/Bishop/B-Middle",
+  "name": "B-Middle",
+  "sha1": "1b21fb8be4c293d4f2b02f88b20e205edef7c410",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Pieces\\Bishop\\B-Middle.step",
+  "synced": "2026-11-28 08:48:33"
+ },
+ "urn:adsk.wipprod:dm.lineage:o3EFIHw3ShGmekDNQnAbug": {
+  "name": "pawn-white-middle",
+  "sha1": "b005e1a43888e7e98bfaf40be0b76d6bed740829",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\piece-bodies\\saber-SLA\\standard\\pawn-white-middle.step",
+  "synced": "2026-11-22 09:41:14"
+ },
+ "urn:adsk.wipprod:dm.lineage:ougm5U5fTWqb5tAN8XsX9Q": {
+  "key": "Pieces/Pawn/Short/P-Top-White",
+  "name": "P-Top-White",
+  "sha1": "f5f1b30f73414f87b7f92bf3596c01655edf8273",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Pieces\\Pawn\\Short\\P-Top-White.step",
+  "synced": "2026-11-28 08:53:33"
+ },
+ "urn:adsk.wipprod:dm.lineage:oyIp-2SGTWWpQuZDt8AYuQ": {
+  "key": "Pieces/Knight/Short/N-Top-White",
+  "name": "N-Top-White",
+  "sha1": "c5a07e8604fd26e3822547f6c2f56c82aedee1f0",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Pieces\\Knight\\Short\\N-Top-White.step",
+  "synced": "2026-11-28 08:52:25"
+ },
+ "urn:adsk.wipprod:dm.lineage:p-0N6vkGQ2iMLbQKyl4omg": {
+  "name": "queen-white-middle",
+  "sha1": "d1fd9a82a570607c67ed06a4971b025411050707",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\piece-bodies\\saber-SLA\\standard\\queen-white-middle.step",
+  "synced": "2026-11-22 09:42:15"
+ },
+ "urn:adsk.wipprod:dm.lineage:qdAxcDCZTSKr-2ICRYAIFg": {
+  "key": "Concepts/Base 9-piece split (old)/centre_cross",
+  "name": "centre_cross",
+  "sha1": "bfc8f76d7123cabdc6ffee70ffd8afd39235c868",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Concepts\\Base 9-piece split (old)\\centre_cross.step",
+  "synced": "2026-11-28 08:44:59"
+ },
+ "urn:adsk.wipprod:dm.lineage:qnA2zaODSOqCVgLMvkf5AQ": {
+  "key": "Concepts/Crowns (old)/Queen/Tall/Q-Crown-White",
+  "name": "Q-Crown-White",
+  "sha1": "3237a101713f70fc27dd960ef7795e2b1cf7ceaf",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Concepts\\Crowns (old)\\Queen\\Tall\\Q-Crown-White.step",
+  "synced": "2026-11-28 08:47:13"
+ },
+ "urn:adsk.wipprod:dm.lineage:qxtD7C2mT0ixEcAVUKhKsg": {
+  "key": "Pieces/Pawn/P-Bottom-Black",
+  "name": "P-Bottom-Black",
+  "sha1": "e0f95facc3f5d6955991cc0ea13133e431e95d76",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Pieces\\Pawn\\P-Bottom-Black.step",
+  "synced": "2026-11-28 08:53:09"
+ },
+ "urn:adsk.wipprod:dm.lineage:rm23floYT3i1tDgWp5MbAg": {
+  "key": "Pieces/Rook/R-Middle",
+  "name": "R-Middle",
+  "sha1": "87c8a145e0015838deff5df41f55b61d59477caa",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Pieces\\Rook\\R-Middle.step",
+  "synced": "2026-11-28 08:55:59"
+ },
+ "urn:adsk.wipprod:dm.lineage:sDaiG00VRDGDKD7rSrDN4Q": {
+  "key": "Pieces/Knight/Tall/N-Middle",
+  "name": "N-Middle",
+  "sha1": "c04ff097710ed862756bcf898cd6b0d370376ed3",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Pieces\\Knight\\Tall\\N-Middle.step",
+  "synced": "2026-11-28 08:52:43"
+ },
+ "urn:adsk.wipprod:dm.lineage:stLLTPj9SbW3IDf28Wc0Bg": {
+  "key": "Pieces/Knight/Short/N-Bottom-White",
+  "name": "N-Bottom-White",
+  "sha1": "5c312ae034db01d2481e5d382591011570ce75e9",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Pieces\\Knight\\Short\\N-Bottom-White.step",
+  "synced": "2026-11-28 08:52:19"
+ },
+ "urn:adsk.wipprod:dm.lineage:tLu0qxtZSUyNg8j_HiLxVw": {
+  "key": "Concepts/Base 9-piece split (old)/side_E",
+  "name": "side_E",
+  "sha1": "566c3c980145cae094d3546113af8dfb25aef9ab",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Concepts\\Base 9-piece split (old)\\side_E.step",
+  "synced": "2026-11-28 08:44:53"
+ },
+ "urn:adsk.wipprod:dm.lineage:u0Yt8n00Q0ylvWziHE6C0g": {
+  "key": "Pieces/King/Tall/K-Top-Black",
+  "name": "K-Top-Black",
+  "sha1": "323aa0c835f682a647d1d62c6646458ad71c9d60",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Pieces\\King\\Tall\\K-Top-Black.step",
+  "synced": "2026-11-28 08:51:19"
+ },
+ "urn:adsk.wipprod:dm.lineage:u9zc_G2QSEqKH24KTF_GPw": {
+  "key": "Concepts/Crowns (old)/Queen/Short/Q-Crown-Black",
+  "name": "Q-Crown-Black",
+  "sha1": "8147b2aa17a873bbd49a1f66f5a79266248b513f",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Concepts\\Crowns (old)\\Queen\\Short\\Q-Crown-Black.step",
+  "synced": "2026-11-28 08:46:51"
+ },
+ "urn:adsk.wipprod:dm.lineage:uB9nIXejQgyiYJ2sQiNJTw": {
+  "key": "Pieces/Rook/R-Bottom-Black",
+  "name": "R-Bottom-Black",
+  "sha1": "624588c87c85afa4ef158ede3c6c33b98016513f",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Pieces\\Rook\\R-Bottom-Black.step",
+  "synced": "2026-11-28 08:56:05"
+ },
+ "urn:adsk.wipprod:dm.lineage:uDzrOLE-SjqCu_WZ4qk_eg": {
+  "key": "Pieces/Pawn/Short/P-Bottom-White",
+  "name": "P-Bottom-White",
+  "sha1": "1be739721182097e0a568739f8b4d3b6dfbed8e9",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Pieces\\Pawn\\Short\\P-Bottom-White.step",
+  "synced": "2026-11-28 08:53:46"
+ },
+ "urn:adsk.wipprod:dm.lineage:uXlMphD_QLWT5WPTMkdLcA": {
+  "key": "Pieces/Rook/Short/R-Middle",
+  "name": "R-Middle",
+  "sha1": "c22d7fbef2a7c61e8e717be4715a5282fd0be67c",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Pieces\\Rook\\Short\\R-Middle.step",
+  "synced": "2026-11-28 08:56:49"
+ },
+ "urn:adsk.wipprod:dm.lineage:vgNQO1xFRqCBz4w9tIgu3g": {
+  "key": "Pieces/Queen/Q-Bottom-Black",
+  "name": "Q-Bottom-Black",
+  "sha1": "53929c683fb6e8831d11805e578326f6f931090e",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Pieces\\Queen\\Q-Bottom-Black.step",
+  "synced": "2026-11-28 08:54:34"
+ },
+ "urn:adsk.wipprod:dm.lineage:ww5CbmRaRtSAynKmn975Iw": {
+  "key": "Pieces/Bishop/Short/B-Top-White",
+  "name": "B-Top-White",
+  "sha1": "cfbf7986b274d869537062779b717de41018c09a",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Pieces\\Bishop\\Short\\B-Top-White.step",
+  "synced": "2026-11-28 08:49:31"
+ },
+ "urn:adsk.wipprod:dm.lineage:xiMZWB1WTliM7lacrZNgEw": {
+  "key": "Pieces/Queen/Short/Q-Top-White",
+  "name": "Q-Top-White",
+  "sha1": "e6764e2eec7dc2857dda1299896427741e09ec20",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Pieces\\Queen\\Short\\Q-Top-White.step",
+  "synced": "2026-11-28 08:54:59"
+ },
+ "urn:adsk.wipprod:dm.lineage:xycYRqDFQkOTJxPiqS3Ujg": {
+  "key": "Board/quad_NE",
+  "name": "quad_NE",
+  "sha1": "d01c07d71086df977480b374edb160730a1dc27c",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Board\\quad_NE.step",
+  "synced": "2026-11-22 14:46:45"
+ },
+ "urn:adsk.wipprod:dm.lineage:y2tnr_-JS1ORlBxUkJuoLA": {
+  "key": "Board/quad_SW",
+  "name": "quad_SW",
+  "sha1": "bd1b4142b698da6735d1edc38c7c616bf32da9b6",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Board\\quad_SW.step",
+  "synced": "2026-11-28 13:00:58"
+ },
+ "urn:adsk.wipprod:dm.lineage:y7kF2fvEQUy5ppn-ce1h3w": {
+  "key": "Pieces/Bishop/Tall/B-Middle",
+  "name": "B-Middle",
+  "sha1": "e31aa1024287ac8c01d9fbab59c24445ff08c8fe",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Pieces\\Bishop\\Tall\\B-Middle.step",
+  "synced": "2026-11-28 08:50:04"
+ },
+ "urn:adsk.wipprod:dm.lineage:yNoRFNUZTF2k9JCmC0l6qQ": {
+  "key": "Pieces/Rook/Tall/R-Top-Black",
+  "name": "R-Top-Black",
+  "sha1": "34e83ebd1aa5a0147c3768e8ffa13846bbed6a71",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Pieces\\Rook\\Tall\\R-Top-Black.step",
+  "synced": "2026-11-28 08:57:03"
+ },
+ "urn:adsk.wipprod:dm.lineage:yVmNiGljQiyeaq7K6V2AxQ": {
+  "key": "Pieces/Rook/Short/R-Top-Black",
+  "name": "R-Top-Black",
+  "sha1": "5b23ca03c8ae7336047abbd78adf87471054ea99",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Pieces\\Rook\\Short\\R-Top-Black.step",
+  "synced": "2026-11-28 08:56:28"
+ },
+ "urn:adsk.wipprod:dm.lineage:yiodW1oaR1ytwInvmtPHRg": {
+  "key": "Pieces/Rook/Short/R-Bottom-White",
+  "name": "R-Bottom-White",
+  "sha1": "519c74ccf6d7b98c0acdaf0412fdc5a2f3f8f0f3",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Pieces\\Rook\\Short\\R-Bottom-White.step",
+  "synced": "2026-11-28 08:56:35"
+ },
+ "urn:adsk.wipprod:dm.lineage:yk4gW-ANSOGdJRiqgt-EZA": {
+  "key": "Pieces/Bishop/Tall/B-Top-White",
+  "name": "B-Top-White",
+  "sha1": "a960b298466a67e7353f5e4aec04423a776fa12a",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Pieces\\Bishop\\Tall\\B-Top-White.step",
+  "synced": "2026-11-28 08:49:57"
+ },
+ "urn:adsk.wipprod:dm.lineage:yoqPRvAtTHCyvbUkHWkStA": {
+  "key": "Concepts/Crowns (old)/King/K-Crown-Black",
+  "name": "K-Crown-Black",
+  "sha1": "da8951b6243a81a1fad94e3000d4a787e9d31aef",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Concepts\\Crowns (old)\\King\\K-Crown-Black.step",
+  "synced": "2026-11-28 08:45:29"
+ },
+ "urn:adsk.wipprod:dm.lineage:zmwTsuL8Tfuk6-gurhylKg": {
+  "key": "Pieces/Queen/Q-Top-Black",
+  "name": "Q-Top-Black",
+  "sha1": "12d1b1dc5be256917dad97072187e61f871fd9e3",
+  "step": "C:\\Users\\15129\\Desktop\\Projects\\Chess\\Chess Board\\CAD\\Pieces\\Queen\\Q-Top-Black.step",
+  "synced": "2026-11-28 08:54:38"
+ }
+}
