@@ -1501,6 +1501,11 @@ files and `_sync/` stay local.
   positions were measured against the routed copper, so recheck them if a bottom part moves
   into the border.
   Schematics are never overwritten.
+- **Schematic presentation:** clean up routing and labels for aesthetics only
+  in separate [presentation copies](docs/renders/schematics.md). Leave the
+  production schematics untouched and keep them as the source for PCB updates
+  and fabrication. Verify pin-to-net assignments and check for new ERC
+  violations when regenerating the copies.
 - **KiCad 9 Python gaps:** page size and stackup aren't exposed to Python, so
   the script edits the saved file text and then loads and re-saves it through
   KiCad.
@@ -1955,3 +1960,4 @@ waiting on a decision or not started go into *Backlog*.
 - **2026-12-06:** Pawns decided (user): BZX85C (orange/black glass) for white, 1N5349B (5 W) for black; ECG5278A dropped. Lineup render of all piece PCBAs made.
 - **2026-12-06:** Pawns changed (user): the 1N5349B for both colours; BZX85C and ECG5278A dropped.
 - **2026-12-06:** **Tile CPLs rewritten in JLC's terms** (user, from JLC's placement preview: "Can you edit it to match what JLC should do instead?"): KiCad's position export had ICs 90/180° off, side LEDs turned and shifted and the 45° caps across their pads, because JLC places its own footprint per LCSC number and reads a bottom angle counter-clockwise from below. `fab_tiles.py` now uses α and origin per part (`tools/jlc_rotations.json`, from the new `KiCad/tools/jlc_fit.py`) and checks every CPL in a model of JLC's placement: 0 misplaced on all four tiles. **U10 (ESP32 module) is hand-soldered** (user: JLC places it only with Standard PCBA), so it left A1-D4's BOM and CPL like J2.
+- **2026-12-11:** User requested cleaner schematic routing and labels “just for aesthetics,” in copies rather than in the production schematics.
