@@ -8,6 +8,8 @@ from zipfile import ZipFile
 
 from PIL import Image, ImageOps
 
+from clean_schematics import AESTHETIC, make_copies
+
 
 ROOT = Path(__file__).resolve().parents[1]
 PRODUCT = ROOT / "Chess Board" / "PCBs" / "product"
@@ -101,14 +103,20 @@ def crop(image, bounds):
 
 def schematics(project, scratch, out, tile):
     pdf = scratch / "schematic.pdf"
-    master = tile == "A1-D4"
-    run("kicad-cli", "sch", "export", "pdf", "--pages", "1,2" if master else "1",
-        "--output", pdf, project)
-    sheets = ("root", "reader-a4") if master else ("root",)
+    run("kicad-cli", "sch", "export", "pdf", "--pages", "1,2,18", "--output", pdf, project)
+    reader = {"A1-D4": "a4", "A5-D8": "a8", "E1-H4": "e4", "E5-H8": "e8"}[tile]
+    sheets = ("root", f"reader-{reader}", "leds")
     for page, name in enumerate(sheets, 1):
-        destination = out / f"tile-{tile.lower()}-schematic-{name}"
+        destination = out / f"tile-{tile.lower()}-schematic-{name}-clean"
         run("pdftoppm", "-f", str(page), "-l", str(page), "-singlefile",
             "-scale-to", "3300", "-png", pdf, destination)
+
+
+def render_schematics(out, scratch):
+    make_copies()
+    for tile in TILES:
+        name = f"Tile {tile}"
+        schematics(AESTHETIC / name / f"{name}.kicad_sch", scratch, out, tile)
 
 
 def render(out, scratch):
@@ -130,8 +138,6 @@ def render(out, scratch):
             if style == "back-silkscreen":
                 image = ImageOps.mirror(image)
             gerbers[style].append(image)
-        schematics(project.with_suffix(".kicad_sch"), scratch, out, tile)
-
         if tile == "A1-D4":
             angled = pcb_render(board, scratch, "top", "--rotate", "325,0,32", "--zoom", "0.68")
             save(angled, out, f"{name}-angled")
@@ -150,13 +156,14 @@ def render(out, scratch):
 def main():
     parser = argparse.ArgumentParser(description="Render the four production Chess Board tiles.")
     parser.add_argument("--output-dir", type=Path, default=ROOT / "docs" / "renders")
+    parser.add_argument("--schematics", action="store_true", help="render only the presentation schematics")
     args = parser.parse_args()
-    for tool in ("kicad-cli", "gerbv", "pdftoppm"):
+    for tool in ("kicad-cli", "pdftoppm" if args.schematics else "gerbv"):
         if shutil.which(tool) is None:
             parser.error(f"{tool} is required")
     args.output_dir.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="chess-render-") as workdir:
-        render(args.output_dir, Path(workdir))
+        (render_schematics if args.schematics else render)(args.output_dir, Path(workdir))
 
 
 if __name__ == "__main__":
