@@ -42,6 +42,9 @@ in. Never burn the eFuses that disable USB-Serial/JTAG or USB download.
 
 ## First tile bring-up (type `help` for all commands)
 
+**Unplug USB before lifting or placing a tile.** +5V is beside MOSI on the link pads. The first
+built A1-D4 has R31 = 33 Ω (the files now say 220 Ω), so a bridge there can kill its ESP32.
+
 1. `status`: tile A1-D4 present? If not, check +5V, +3V3 at U3 and the link lines.
 2. `selftest`: all 16 readers `ok`. `NO ANSWER` = chip select, power or MISO;
    `d_res` above 0 = that reader resets at full drive (as B2 on the test board).

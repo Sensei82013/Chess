@@ -11759,7 +11759,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "33R"
+		(property "Value" "220R"
 			(at 90.17 332.74 0)
 			(effects
 				(font
@@ -13124,7 +13124,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "USB4216-03-A"
+		(property "Value" "TYPE-C-31-M-12"
 			(at 379.73 245.11 0)
 			(effects
 				(font
@@ -13133,7 +13133,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "ChessBoard:USB_C_Receptacle_GCT_USB4216-03-A"
+		(property "Footprint" "ChessBoard:USB_C_Receptacle_HRO_TYPE-C-31-M-12"
 			(at 379.73 262.89 0)
 			(effects
 				(font
@@ -13152,6 +13152,15 @@
 			)
 		)
 		(property "Description" ""
+			(at 379.73 262.89 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C165948"
 			(at 379.73 262.89 0)
 			(effects
 				(font

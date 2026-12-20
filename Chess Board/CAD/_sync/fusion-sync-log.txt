@@ -1085,3 +1085,130 @@ sync_core.EditLimit: read-only, and 9 designs are already editable (the sync sto
 sync_core.EditLimit: read-only, and 9 designs are already editable (the sync stops at 9 of Fusion's 10): set one read-only in the Data Panel, make this one editable, sync again
 
   in Fusion, not in CAD/ (left alone): Board/Tile A1-D4
+2026-12-11 22:56:50  add-in loaded
+2026-12-11 22:56:58  sync STARTED (build finished)
+2026-12-11 22:59:00  sync FINISHED (build finished)
+  personal use: 0 designs editable (the sync stops at 9)
+  created folder Concepts/Bishop heatsinks
+  FAILED: organizing folders: Traceback (most recent call last):
+  File "C:\Users\15129\AppData\Roaming\Autodesk\Autodesk Fusion 360\API\AddIns\ChessPieceSync\sync_core.py", line 732, in run_sync
+    organize(proj, folders, local, notes, failed)
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\15129\AppData\Roaming\Autodesk\Autodesk Fusion 360\API\AddIns\ChessPieceSync\sync_core.py", line 533, in organize
+    for path, folder, df in list(walk(root)):
+                            ~~~~^^^^^^^^^^^^
+  File "C:\Users\15129\AppData\Roaming\Autodesk\Autodesk Fusion 360\API\AddIns\ChessPieceSync\sync_core.py", line 141, in walk
+    yield from walk(sub, path + (sub.name,))
+  File "C:\Users\15129\AppData\Roaming\Autodesk\Autodesk Fusion 360\API\AddIns\ChessPieceSync\sync_core.py", line 141, in walk
+    yield from walk(sub, path + (sub.name,))
+  File "C:\Users\15129\AppData\Roaming\Autodesk\Autodesk Fusion 360\API\AddIns\ChessPieceSync\sync_core.py", line 140, in walk
+    sub = folder.dataFolders.item(i)
+  File "C:\Users/15129/AppData/Local/Autodesk/webdeploy/production/39e8a3d5e919c70b05ef3ebfe9c6bfc8d9ee001e/Api/Python/packages\adsk\core.py", line 12590, in item
+    return _core.DataFolders_item(self, index)
+           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+RuntimeError: 2 : InternalValidationError : status.isOk() && folders
+
+  FAILED: Traceback (most recent call last):
+  File "C:\Users\15129\AppData\Roaming\Autodesk\Autodesk Fusion 360\API\AddIns\ChessPieceSync\sync_core.py", line 746, in run_sync
+    for path, _, df in walk(proj.rootFolder):
+                       ~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\15129\AppData\Roaming\Autodesk\Autodesk Fusion 360\API\AddIns\ChessPieceSync\sync_core.py", line 137, in walk
+    for i in range(folder.dataFiles.count):
+                   ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users/15129/AppData/Local/Autodesk/webdeploy/production/39e8a3d5e919c70b05ef3ebfe9c6bfc8d9ee001e/Api/Python/packages\adsk\core.py", line 12329, in _get_count
+    return _core.DataFiles__get_count(self)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+RuntimeError: 2 : InternalValidationError : status.isOk() && files
+
+2026-12-12 23:48:03  add-in loaded
+2026-12-16 22:01:37  add-in loaded
+2026-12-18 00:34:14  sync STARTED (build finished)
+2026-12-18 00:35:55  sync FINISHED (build finished)
+  personal use: 10 designs editable (the sync stops at 9)
+  FAILED: gold look: Traceback (most recent call last):
+  File "C:\Users\15129\AppData\Roaming\Autodesk\Autodesk Fusion 360\API\AddIns\ChessPieceSync\sync_core.py", line 725, in run_sync
+    ensure_gold(looks_df, notes, failed)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\15129\AppData\Roaming\Autodesk\Autodesk Fusion 360\API\AddIns\ChessPieceSync\sync_core.py", line 386, in ensure_gold
+    with Opened(df) as doc:
+         ~~~~~~^^^^
+  File "C:\Users\15129\AppData\Roaming\Autodesk\Autodesk Fusion 360\API\AddIns\ChessPieceSync\sync_core.py", line 266, in __enter__
+    check_edit_room(self.df)
+    ~~~~~~~~~~~~~~~^^^^^^^^^
+  File "C:\Users\15129\AppData\Roaming\Autodesk\Autodesk Fusion 360\API\AddIns\ChessPieceSync\sync_core.py", line 192, in check_edit_room
+    raise EditLimit("read-only, and %d designs are already editable (the sync stops at %d of "
+                    "Fusion's %d): set one read-only in the Data Panel, make this one editable, "
+                    "sync again" % (n, MAX_EDITABLE, MAX_EDITABLE + 1))
+sync_core.EditLimit: read-only, and 10 designs are already editable (the sync stops at 9 of Fusion's 10): set one read-only in the Data Panel, make this one editable, sync again
+
+  FAILED: organizing folders: Traceback (most recent call last):
+  File "C:\Users\15129\AppData\Roaming\Autodesk\Autodesk Fusion 360\API\AddIns\ChessPieceSync\sync_core.py", line 732, in run_sync
+    organize(proj, folders, local, notes, failed)
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\15129\AppData\Roaming\Autodesk\Autodesk Fusion 360\API\AddIns\ChessPieceSync\sync_core.py", line 533, in organize
+    for path, folder, df in list(walk(root)):
+                            ~~~~^^^^^^^^^^^^
+  File "C:\Users\15129\AppData\Roaming\Autodesk\Autodesk Fusion 360\API\AddIns\ChessPieceSync\sync_core.py", line 141, in walk
+    yield from walk(sub, path + (sub.name,))
+  File "C:\Users\15129\AppData\Roaming\Autodesk\Autodesk Fusion 360\API\AddIns\ChessPieceSync\sync_core.py", line 141, in walk
+    yield from walk(sub, path + (sub.name,))
+  File "C:\Users\15129\AppData\Roaming\Autodesk\Autodesk Fusion 360\API\AddIns\ChessPieceSync\sync_core.py", line 137, in walk
+    for i in range(folder.dataFiles.count):
+                   ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users/15129/AppData/Local/Autodesk/webdeploy/production/39e8a3d5e919c70b05ef3ebfe9c6bfc8d9ee001e/Api/Python/packages\adsk\core.py", line 12329, in _get_count
+    return _core.DataFiles__get_count(self)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+RuntimeError: 2 : InternalValidationError : status.isOk() && files
+
+  FAILED: Traceback (most recent call last):
+  File "C:\Users\15129\AppData\Roaming\Autodesk\Autodesk Fusion 360\API\AddIns\ChessPieceSync\sync_core.py", line 746, in run_sync
+    for path, _, df in walk(proj.rootFolder):
+                       ~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\15129\AppData\Roaming\Autodesk\Autodesk Fusion 360\API\AddIns\ChessPieceSync\sync_core.py", line 138, in walk
+    yield path, folder, folder.dataFiles.item(i)
+                        ~~~~~~~~~~~~~~~~~~~~~^^^
+  File "C:\Users/15129/AppData/Local/Autodesk/webdeploy/production/39e8a3d5e919c70b05ef3ebfe9c6bfc8d9ee001e/Api/Python/packages\adsk\core.py", line 12325, in item
+    return _core.DataFiles_item(self, index)
+           ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+RuntimeError: 2 : InternalValidationError : status.isOk() && files
+
+2026-12-18 00:35:56  sync STARTED (build finished)
+2026-12-18 00:35:57  sync FINISHED (build finished)
+  personal use: 10 designs editable (the sync stops at 9)
+  FAILED: appearances: Traceback (most recent call last):
+  File "C:\Users\15129\AppData\Roaming\Autodesk\Autodesk Fusion 360\API\AddIns\ChessPieceSync\sync_core.py", line 722, in run_sync
+    looks_df = ensure_looks(proj, notes, failed)
+  File "C:\Users\15129\AppData\Roaming\Autodesk\Autodesk Fusion 360\API\AddIns\ChessPieceSync\sync_core.py", line 465, in ensure_looks
+    df = find_file(root, LOOKS_DESIGN)
+  File "C:\Users\15129\AppData\Roaming\Autodesk\Autodesk Fusion 360\API\AddIns\ChessPieceSync\sync_core.py", line 251, in find_file
+    for i in range(folder.dataFiles.count):
+                   ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users/15129/AppData/Local/Autodesk/webdeploy/production/39e8a3d5e919c70b05ef3ebfe9c6bfc8d9ee001e/Api/Python/packages\adsk\core.py", line 12329, in _get_count
+    return _core.DataFiles__get_count(self)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+RuntimeError: 2 : InternalValidationError : status.isOk() && files
+
+  FAILED: organizing folders: Traceback (most recent call last):
+  File "C:\Users\15129\AppData\Roaming\Autodesk\Autodesk Fusion 360\API\AddIns\ChessPieceSync\sync_core.py", line 732, in run_sync
+    organize(proj, folders, local, notes, failed)
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\15129\AppData\Roaming\Autodesk\Autodesk Fusion 360\API\AddIns\ChessPieceSync\sync_core.py", line 519, in organize
+    names = [root.dataFolders.item(i).name for i in range(root.dataFolders.count)]
+             ~~~~~~~~~~~~~~~~~~~~~^^^
+  File "C:\Users/15129/AppData/Local/Autodesk/webdeploy/production/39e8a3d5e919c70b05ef3ebfe9c6bfc8d9ee001e/Api/Python/packages\adsk\core.py", line 12590, in item
+    return _core.DataFolders_item(self, index)
+           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+RuntimeError: 2 : InternalValidationError : status.isOk() && folders
+
+  FAILED: Traceback (most recent call last):
+  File "C:\Users\15129\AppData\Roaming\Autodesk\Autodesk Fusion 360\API\AddIns\ChessPieceSync\sync_core.py", line 746, in run_sync
+    for path, _, df in walk(proj.rootFolder):
+                       ~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\15129\AppData\Roaming\Autodesk\Autodesk Fusion 360\API\AddIns\ChessPieceSync\sync_core.py", line 137, in walk
+    for i in range(folder.dataFiles.count):
+                   ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users/15129/AppData/Local/Autodesk/webdeploy/production/39e8a3d5e919c70b05ef3ebfe9c6bfc8d9ee001e/Api/Python/packages\adsk\core.py", line 12329, in _get_count
+    return _core.DataFiles__get_count(self)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+RuntimeError: 2 : InternalValidationError : status.isOk() && files
+

@@ -28,6 +28,7 @@
     {"value": "5k1",  "footprint": "R_0402_1005Metric", "lcsc": "C25905",  "mpn": "UniOhm 0402WGF5101TCE", "desc": "5.1 kOhm 1% 0402", "type": "Basic", "stock": 5920224},
     {"value": "10k",  "footprint": "R_0402_1005Metric", "lcsc": "C25744",  "mpn": "UniOhm 0402WGF1002TCE", "desc": "10 kOhm 1% 0402", "type": "Basic", "stock": 25990001},
     {"value": "33R",  "footprint": "R_0402_1005Metric", "lcsc": "C25105",  "mpn": "UniOhm 0402WGF330JTCE", "desc": "33 Ohm 1% 0402", "type": "Basic", "stock": 4411825},
+    {"value": "220R", "footprint": "R_0402_1005Metric", "lcsc": "C25091",  "mpn": "UniOhm 0402WGF2200TCE", "desc": "220 Ohm 1% 0402 (checked 2026-12-19)", "type": "Basic", "stock": 1471677},
     {"value": "100k", "footprint": "R_0402_1005Metric", "lcsc": "C25741",  "mpn": "UniOhm 0402WGF1003TCE", "desc": "100 kOhm 1% 0402", "type": "Basic", "stock": 9725922},
     {"value": "AP7361C-33E", "footprint": "SOT-223-3_TabPin2", "lcsc": "C500795", "mpn": "Diodes AP7361C-33E-13", "desc": "3.3 V 1 A LDO, SOT-223", "type": "Extended", "stock": 216},
     {"value": "ST25R100", "footprint": "QFN-24-1EP_4x4mm_P0.5mm_EP2.7x2.7mm", "lcsc": "C29603415", "mpn": "ST ST25R100-CMET", "desc": "NFC reader, UFQFPN-24 4x4", "type": "Extended", "stock": 1307},

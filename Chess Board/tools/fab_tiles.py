@@ -13,8 +13,9 @@ For each tile, into PCBs/product/Tile <name>/fab/ (rewritten each run):
 
 Made from a temporary copy with every pour refilled, as fab_nfc_test.py does; the real board isn't
 touched. The BOM and CPL hold the same parts: everything not excluded from the BOM or the position
-files and not DNP, less HAND_FIT (so the slits, coil pads, holes, link pads, JP1, the USB-C J2 and the
-ESP32 U10, both hand-soldered, are left out).
+files and not DNP, less HAND_FIT (so the slits, coil pads, holes, link pads, JP1 and the hand-soldered
+ESP32 U10 are left out). J2, the USB-C, is in the BOM and CPL since 2026-12-15 (Hroparts TYPE-C-31-M-12,
+C165948: shell legs in plated slots, so JLC can place it).
 
 CPL in JLC's own terms (user, 2026-12-06: JLC's preview had ICs 90/180 degrees off, the side LEDs
 turned and shifted, the 45-degree caps across their pads). JLC places its own footprint for each LCSC
@@ -45,9 +46,7 @@ ToMM = pcbnew.ToMM
 ROTATIONS = json.load(open(os.path.join(HERE, "jlc_rotations.json"), encoding="utf-8"))
 JLC_FOOTPRINTS = os.path.join(HERE, "jlc_footprints.json")
 PARTS_TABLE = os.path.join(HERE, "jlc_parts.json")
-HAND_FIT = {"J2": "GCT USB4216-03-A USB-C (not stocked by LCSC: bought separately and hand-soldered; "
-                  "snip its two plastic locating pegs)",
-            "U10": "ESP32-S3-WROOM-1-N16R8 (JLC places it only with Standard PCBA: bought separately "
+HAND_FIT = {"U10": "ESP32-S3-WROOM-1-N16R8 (JLC places it only with Standard PCBA: bought separately "
                    "(Mouser 356-ESP32S3WRM1N16R8, LCSC C2913202) and hand-soldered; JLC still pastes its pads)"}
 
 
