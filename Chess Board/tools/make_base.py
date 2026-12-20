@@ -9,15 +9,14 @@ Coordinates: board millimetres, X east, Y north, Z up. The assembled PCB
 outline is 0..448 in X and Y (a1 corner at the origin), with the 10 mm corner
 chamfers. Z = 0 is the table; the PCBs rest on a ledge at Z = BOARD_Z.
 
-The interior is open for the electronics except for a floor lattice: each
-corner carries a cross of two floor beams (x/y = 124 / 324) fused to its
-walls, ending in jigsaw tabs under the centre piece (make_inner_support.py),
-which holds the link post. 5 pieces in all: 4 corners + the centre piece.
+The base stands on a solid flat floor, FLOOR_H thick, with a concave fillet up the walls
+(user, 2026-12-19). It holds the square posts and, at the board's centre, the post for the
+link post PCB (link_post_fixture.py). 4 pieces in all; the centre post is split between them.
 
 The base is cut into 4 corners (quadrants), one under each PCB tile, on the
 board's two centre lines (through the middle of each frame side).
 Each fits a Bambu Lab P1P (256 mm cube). They're joined by jigsaw tabs on
-the bottom of each seam and press-fit magnets in the seam faces.
+the bottom of each seam (frame and floor) and press-fit magnets in the seam faces.
 """
 import math, os, sys, json
 sys.path.append(r"C:\Program Files\FreeCAD 0.21\bin")
@@ -48,7 +47,6 @@ BOARD_Z = 52.0        # underside of the PCBs (electronics space below)
 TOP_Z = 56.0          # top of the rim (2.4 mm proud of the PCB face)
 WALL_IN = -8.0        # inner face of the frame, as offset from PCB edge (ledge = 8.5 mm)
 FOOT_D = 19.0         # outermost offset (feet / plinth)
-INNER_TABS = (C - 100.0, C + 100.0)   # floor beams on these square boundaries, halfway between pilasters (124, 324)
 # M4 heat-set insert: ruthex M4 x 8.1 (D1 6.3 knurl, D2 5.5 smallest OD, L 8.1).
 # User rule: hole = smallest OD + 0.25 mm, so the insert melts into the PLA.
 INSERT_MIN_OD, INSERT_L = 5.5, 8.1
@@ -199,6 +197,46 @@ def tapered_cut(outline2d, d_face, depth, kind="poly"):
     return Part.makeLoft([w_out, w_in], True, True)
 
 
+# Sound slits (user, 2026-12-18: "cut holes in the side of the frame where theres already
+# some ribbing ... to let sound out easier, don't make them obvious just slits like on the
+# board"). Every frieze flute has a thin vertical slit along its bottom. The wall is
+# 17.5 mm thick there, so behind a 3 mm skin each slit opens into a wider channel to the
+# inside, with a 45 deg gable roof (no supports). Flutes in front of a pilaster can't go
+# straight in: a gallery inside the wall links them to the channels either side.
+SLIT_W = 1.2                                  # 3 lines of a 0.4 nozzle: thin, but won't fuse shut
+SLIT_Z = (26.2, 33.8)
+SLIT_SKIN = 3.0                               # wall left behind the flute bottom
+DUCT_W, DUCT_Z0, DUCT_Z1 = 4.5, 25.5, 34.0    # channel width, floor, start of the gable roof
+DUCT_IN = WALL_IN - 4.0                       # runs out past the wall fillet above the floor beams
+GALLERY_D = (0.5, 5.0)                        # offsets of the gallery behind the pilasters
+
+
+def gable(a0, a1, z0, z1, to3d, sweep):
+    """Upright slot a0..a1 wide, vertical to z1, then a 45 deg pointed roof."""
+    pts = [(a0, z0), (a1, z0), (a1, z1), ((a0 + a1) / 2, z1 + (a1 - a0) / 2), (a0, z1), (a0, z0)]
+    return Part.Face(Part.makePolygon([to3d(a, z) for a, z in pts])).extrude(sweep)
+
+
+def sound_slits(xs, flute_d):
+    """South-side slits for the flutes at xs, whose bottoms are at offset flute_d."""
+    out, skin_d, r = [], flute_d - SLIT_SKIN, SLIT_W / 2
+    blocked = [x for x in xs if any(hy < 40 and abs(x - hx) < PIL_R for hx, hy in HOLES)]
+    for x in xs:
+        y0, L = -(FRIEZE_D + 1), FRIEZE_D + 1 - skin_d + 0.5
+        slit = Part.makeBox(SLIT_W, L, SLIT_Z[1] - SLIT_Z[0] - 2 * r, V(x - r, y0, SLIT_Z[0] + r))
+        out.append(slit.fuse([Part.makeCylinder(r, L, V(x, y0, z), V(0, 1, 0))
+                              for z in (SLIT_Z[0] + r, SLIT_Z[1] - r)]))
+        d_in = GALLERY_D[0] if x in blocked else DUCT_IN
+        out.append(gable(x - DUCT_W / 2, x + DUCT_W / 2, DUCT_Z0, DUCT_Z1,
+                         lambda a, z: V(a, -skin_d, z), V(0, skin_d - d_in, 0)))
+    if blocked:
+        x0 = max(x for x in xs if x < min(blocked))
+        x1 = min(x for x in xs if x > max(blocked))
+        out.append(gable(-GALLERY_D[1], -GALLERY_D[0], DUCT_Z0, DUCT_Z1,
+                         lambda a, z: V(x0, a, z), V(x1 - x0, 0, 0)))
+    return out
+
+
 def south_carvings():
     cuts = []
     # Sunken panels in the frieze, two per side, mirrored about the centre
@@ -217,6 +255,7 @@ def south_carvings():
             f = Part.makeCylinder(r, zb - za, V(x, y, za))
             f = f.fuse([Part.makeSphere(r, V(x, y, za)), Part.makeSphere(r, V(x, y, zb))])
             cuts.append(f)
+        cuts += sound_slits([first + k * pitch for k in range(n)], FRIEZE_D - pd - fdepth)
     # Lozenge medallion on the centre piece
     zc = (z0 + z1) / 2
     cuts.append(tapered_cut([(C - 14, zc), (C, zc - 7.5), (C + 14, zc), (C, zc + 7.5)], FRIEZE_D, pd))
@@ -231,6 +270,28 @@ def south_carvings():
                 ("L", (a2, -8))]
         cuts.append(tapered_cut(prof, FOOT_D, 6.0, "prof"))
     return cuts
+
+
+# Finger opening (user, 2026-12-19: "a tab on one of the bases (not all 4) such that a human
+# can stick a finger through and lift a PCBA, once one is lifted the others are easy", then
+# "located considering a geometrical aesthetic"). One opening through the rim and ledge,
+# open at the top, centred on the NE corner's chamfer (tile E5-H8, square h8), on the
+# board's diagonal. It has 45 deg walls like the octagons, a floor as wide as the PCB's
+# chamfer (14.1 mm), and the corner's carved flute runs up into it. Lifting E5-H8 by that
+# corner also breaks its +5V contact before the ground contact next to it.
+FINGER_W, FINGER_Z = 24.0, 34.5
+FINGER_LEAD = 2.0                             # 45 deg lead-in at the rim's top edge
+
+
+def finger_opening():
+    hw, bev, zt, c = FINGER_W / 2, (FINGER_W - CH * math.sqrt(2)) / 2, TOP_Z - FINGER_LEAD, FINGER_LEAD + 2
+    k = math.sqrt(0.5)
+    at = lambda a, z: V(CH / 2 + a * k - 30 * k, CH / 2 - a * k - 30 * k, z)      # 30 mm outside the SW chamfer
+    prof = [(-hw - c, zt + c), (-hw, zt), (-hw, FINGER_Z + bev), (-hw + bev, FINGER_Z),
+            (hw - bev, FINGER_Z), (hw, FINGER_Z + bev), (hw, zt), (hw + c, zt + c)]
+    pts = [at(a, z) for a, z in prof]
+    sw = Part.Face(Part.makePolygon(pts + [pts[0]])).extrude(V(55 * k, 55 * k, 0))
+    return rot_about_centre(sw, 2)
 
 
 def corner_flutes():
@@ -293,76 +354,40 @@ def tab_solid(x, y, into, grow=0.0, extra_h=0.0):
     return neck.fuse(head).removeSplitter()
 
 
-# Floor lattice (user, 2026-11-28: "make the base be made of 5 pieces only? 4 corners
-# and the center piece"). Each corner carries its own cross of two floor beams on the
-# square boundaries x/y = 124 / 324, fused to the wall (was a separate inner-support
-# cross hooked onto wall tabs with magnets). Each beam ends in a male jigsaw tab under
-# a junction pad of the centre piece (make_inner_support.py), which drops onto all 8.
-BEAM_W, BEAM_H = 16.0, 16.0              # floor beams (user, 2026-11-28: thicker; was 10 x 12)
-PAD = 20.0                               # centre piece's junction pads, square (was 30: now clears the square posts)
-# Where each beam meets the wall (user, 2026-11-28: "fillets (not chamfers) ... like a
-# 2inch radius towards the walls"): in plan, a R 50.8 concave fillet on both sides of
-# the beam, full beam height, flaring it out along the wall; and a vertical concave
-# fillet from the beam top up the wall face across the whole flare (replaces the 45 deg
-# gusset), and R 25.4 plan fillets where the two beams cross. All faces are
-# vertical or face up, so it prints with no supports.
-FLARE_R = 50.8
+# Solid floor (user, 2026-12-19: "make the bases solid on the ground for now (dont optimize
+# for least material use, give them a flat-filled floor)"). Replaces the floor beams and
+# rails. The walls rise from it with the beams' old R 16 concave fillet, now all round.
+FLOOR_H = 8.0
 WALL_FILLET_R = 16.0
-CROSS_R = 25.4                           # plan fillets where the beams cross (1 in)
+# The corners' floors (and the quarters of the centre post) stand this far back from each
+# seam, so the frame faces with the magnets are what touches.
+SEAM_BACK = 0.2
+FLOOR_TABS = (34.0, 100.0)               # jigsaw tabs in the floor seams, from the board centre
 
 
-def lattice_sw():
-    """SW corner's cross (beams, wall fillets, tabs); the others are rotations."""
-    s = INNER_TABS[0]                                # 124
-    w = -WALL_IN                                     # 8: inner wall face
-    y0, y1 = w - 1.0, C - PAD / 2                    # 1 mm into the wall .. the pad (209)
-    R, Rv, hw, TALL = FLARE_R, WALL_FILLET_R, BEAM_W / 2, 100.0
-    # Footprint of the beam along x = 124 with its plan fillets at the wall, as a tall
-    # prism: the beam is this cut to BEAM_H, and the wall fillet is clipped to it.
-    fp = [Part.makeBox(BEAM_W, y1 - y0, TALL, V(s - hw, y0, -1))]
-    for sx in (-1, 1):                               # plan fillets either side of the beam
-        ex = s + sx * hw                             # beam side face
-        x0 = ex if sx > 0 else ex - R
-        blk = Part.makeBox(R, R + 1.0, TALL, V(x0, w - 1.0, -1))
-        fp.append(blk.cut(Part.makeCylinder(R, TALL + 2, V(ex + sx * R, w + R, -2))))
-    fp = fuse_all(fp)
-    b1 = fp.common(Part.makeBox(400, 400, BEAM_H, V(0, 0, 0)))
-    # Concave fillet from the whole top face up the wall (user, 2026-11-28: "the entire
-    # top face of the beams filleted towards the walls"), across the flare's full width,
-    # clipped to the footprint so its ends are vertical (no overhang).
-    xw0, xw1 = s - hw - R - 1, s + hw + R + 1
-    strip = Part.makeBox(xw1 - xw0, Rv + 1.0, Rv, V(xw0, w - 1.0, BEAM_H))
-    strip = strip.cut(Part.makeCylinder(Rv, xw1 - xw0 + 2, V(xw0 - 1, w + Rv, BEAM_H + Rv), V(1, 0, 0)))
-    b1 = b1.fuse(strip.common(fp)).removeSplitter()
-    b2 = b1.mirror(V(0, 0, 0), V(1, -1, 0))              # same on the other beam (x <-> y)
-    out = [b1, b2]
-    # Plan fillets in the 4 inside corners where the two beams cross (user, 2026-11-28)
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            cx, cy = s + sx * hw, s + sy * hw
-            blk = Part.makeBox(CROSS_R, CROSS_R, BEAM_H, V(cx if sx > 0 else cx - CROSS_R,
-                                                           cy if sy > 0 else cy - CROSS_R, 0))
-            out.append(blk.cut(Part.makeCylinder(CROSS_R, BEAM_H + 2,
-                                                 V(cx + sx * CROSS_R, cy + sy * CROSS_R, -1))))
-    out += [tab_solid(y1, s, (1, 0)), tab_solid(s, y1, (0, 1))]
+def floor():
+    inner = [offset_vertex(i, WALL_IN + 1) for i in range(len(POLY))]      # 1 mm into the walls
+    out = [prism(inner, 0, FLOOR_H)]
+    room = prism(inner, FLOOR_H - 1, FLOOR_H + WALL_FILLET_R)
+    R = WALL_FILLET_R
+    for i, ((tx, ty), (nx, ny)) in enumerate(edge_normals()):
+        (ax, ay), (bx, by) = POLY[i], POLY[(i + 1) % len(POLY)]
+        L, ext = math.hypot(bx - ax, by - ay), 40.0
+        sx, sy = ax - tx * ext, ay - ty * ext
+        to3d = lambda d, z: V(sx + nx * d, sy + ny * d, z)
+        prof = [("L", (WALL_IN + 2, FLOOR_H - 0.5)), ("L", (WALL_IN + 2, FLOOR_H + R)), ("L", (WALL_IN, FLOOR_H + R)),
+                ("A", arc_pts(WALL_IN - R, FLOOR_H + R, R, 0, -math.pi / 2)), ("L", (WALL_IN - R, FLOOR_H - 0.5))]
+        sweep = Part.Face(wire_from_profile(prof, to3d)).extrude(V(tx * (L + 2 * ext), ty * (L + 2 * ext), 0))
+        out.append(sweep.common(room))
     return out
 
 
-def lattice():
-    sw = fuse_all(lattice_sw())
-    return [rot_about_centre(sw, k) for k in range(4)]
-
-
-def lattice_tabs():
-    """(x, y, into) of the 8 beam-end tabs, for the centre piece's sockets."""
-    s, y1 = INNER_TABS[0], C - PAD / 2
+def floor_seams():
+    """Jigsaw tabs in the floor, same (x, y, into, owner, receiver) and ownership as seams()."""
     out = []
-    for k in range(4):
-        a = math.radians(90 * k)
-        ca, sa = round(math.cos(a)), round(math.sin(a))
-        for x, y, (ux, uy) in ((y1, s, (1, 0)), (s, y1, (0, 1))):
-            rx, ry = x - C, y - C
-            out.append((C + rx * ca - ry * sa, C + rx * sa + ry * ca, (ux * ca - uy * sa, ux * sa + uy * ca)))
+    for d in FLOOR_TABS:
+        out += [(C, C - d, (1, 0), "quad_SW", "quad_SE"), (C, C + d, (1, 0), "quad_NW", "quad_NE"),
+                (C - d, C, (0, 1), "quad_SW", "quad_NW"), (C + d, C, (0, 1), "quad_SE", "quad_NE")]
     return out
 
 
@@ -383,9 +408,9 @@ def lattice_tabs():
 #     octagon, 17.75-18.25); its side faces the LEDs' lenses (21.5 mm, at Z 50-52);
 #   - every part under the tile near a post gets the usual 2x pocket (the reader cells'
 #     0402s start at 18.4 mm on the N/S sides and notch the shelf's outer edge there).
-# Posts are tied together by a floor grid of rails along the square centre lines.
+# They stand on the solid floor (floor()).
 SQ, SQ_C0 = 50.0, 24.0 + 25.0                 # square size, first square centre (49)
-POST_IN, POST_OUT = 11.5, 14.0                # tube apothems (2.5 mm wall), open top and bottom
+POST_IN, POST_OUT = 11.5, 14.0                # tube apothems (2.5 mm wall), open at the top
 ORING_CS = 2.0                                # O-ring cross-section
 SEAT_A, SHELF_A = 16.25, 17.25                # seat wall (ring's inner side), shelf edge
 RING_SQUEEZE = 0.1                            # ring stands this far above the tile's underside (5 %)
@@ -393,8 +418,7 @@ SHELF_Z = BOARD_Z - ORING_CS + RING_SQUEEZE   # 50.1: ring top 0.1 mm into the t
 SEAT_TOP = BOARD_Z                            # 52: seat wall as tall as the ring, so the stretched ring
                                               # can't roll off; its top face carries the tile with the ring
 FLARE_Z0 = SHELF_Z - (SHELF_A - POST_OUT)     # 45 deg flare under the shelf
-RAIL_W, RAIL_H = 8.0, 8.0                     # floor rails between the posts
-KEEP_GAP = 1.0                                # posts/rails to the centre piece, in plan
+KEEP_GAP = 1.0                                # posts to the link post PCB and its hooks, in plan
 SQ_CENTRES = [SQ_C0 + SQ * i for i in range(8)]
 
 
@@ -417,29 +441,21 @@ def square_post(cx, cy):
     flare = Part.makeLoft([oct_wire(POST_OUT, FLARE_Z0, cx, cy), oct_wire(SHELF_A, SHELF_Z, cx, cy)], True, True)
     body = fuse_all([octagon(POST_OUT, 0, SEAT_TOP, cx, cy), flare,
                      octagon(SEAT_A, SHELF_Z - 0.01, SEAT_TOP, cx, cy)])
-    return body.cut(octagon(POST_IN, -1, BOARD_Z + 1, cx, cy))
-
-
-def posts_sw():
-    """SW corner's 16 posts and their floor rails; the other corners are rotations."""
-    w = -WALL_IN
-    cs = SQ_CENTRES[:4]
-    parts = [square_post(x, y) for x in cs for y in cs]
-    for c in cs:
-        parts.append(Part.makeBox(cs[-1] - (w - 1), RAIL_W, RAIL_H, V(w - 1, c - RAIL_W / 2, 0)))
-        parts.append(Part.makeBox(RAIL_W, cs[-1] - (w - 1), RAIL_H, V(c - RAIL_W / 2, w - 1, 0)))
-    return fuse_all(parts)
+    return body.cut(octagon(POST_IN, FLOOR_H, BOARD_Z + 1, cx, cy))
 
 
 def square_posts():
-    import make_inner_support as S                  # centre piece outline (lazy: S imports this module)
-    sw = posts_sw()
-    allp = fuse_all([rot_about_centre(sw, k) for k in range(4)])
+    import link_post_fixture as F                   # lazy: F imports this module
     keep = []
-    for x0, x1, y0, y1 in S.keepout_boxes():        # the centre piece drops in past the posts
+    for x0, x1, y0, y1 in F.keepout_boxes():        # the link post PCB drops in past the 4 centre posts
         g = KEEP_GAP
-        keep.append(Part.makeBox(x1 - x0 + 2 * g, y1 - y0 + 2 * g, BOARD_Z + 10, V(x0 - g, y0 - g, -5)))
-    return allp.cut(keep).removeSplitter()
+        keep.append(Part.makeBox(x1 - x0 + 2 * g, y1 - y0 + 2 * g, BOARD_Z, V(x0 - g, y0 - g, F.HOOK_ROOT)))
+    out = []
+    for x in SQ_CENTRES:
+        for y in SQ_CENTRES:
+            p = square_post(x, y)
+            out.append(p.cut(keep) if max(abs(x - C), abs(y - C)) < SQ else p)
+    return out
 
 
 def near_post(x0, x1, y0, y1, m):
@@ -595,26 +611,34 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     print("frame ...", flush=True)
     body = frame()
-    body = fuse_all([body] + pilasters() + lattice())
+    body = fuse_all([body] + floor() + pilasters())
     print("square posts ...", flush=True)
-    body = body.fuse(square_posts())
+    body = body.fuse(square_posts()).removeSplitter()
     print("carving ...", flush=True)
     cuts = []
     for c in south_carvings():
         cuts += [rot_about_centre(c, k) for k in range(4)]
-    cuts += corner_flutes() + magnet_holes() + insert_holes()
+    cuts += corner_flutes() + magnet_holes() + insert_holes() + [finger_opening()]
     info = {"variant": VARIANT, "pieces": {}}
     print("PCBA clearances ...", flush=True)
     cuts += pcba_cuts(info)
     body = body.cut(cuts).removeSplitter()
+    import link_post_fixture as F
+    print("centre post ...", flush=True)
+    body = fuse_all([body, F.post()])              # after the cuts: pockets must not touch it
 
     pieces = {}
     for name, (x0, x1, y0, y1) in regions().items():
         box = Part.makeBox(x1 - x0, y1 - y0, TOP_Z + 10, V(x0, y0, -5))
-        pieces[name] = body.common(box)
+        pieces[name] = body.common(box).cut(
+            [Part.makeBox(2 * SEAM_BACK, FULL + 2 * WALL_IN, BOARD_Z + 1, V(C - SEAM_BACK, -WALL_IN, -1)),
+             Part.makeBox(FULL + 2 * WALL_IN, 2 * SEAM_BACK, BOARD_Z + 1, V(-WALL_IN, C - SEAM_BACK, -1))])
     print("puzzle tabs ...", flush=True)
     for x, y, into, owner, recv, kind in seams():
         pieces[owner] = pieces[owner].fuse(body.common(tab_solid(x, y, into)))
+        pieces[recv] = pieces[recv].cut(tab_solid(x, y, into, TAB_GAP, TAB_GAP_Z))
+    for x, y, into, owner, recv in floor_seams():
+        pieces[owner] = pieces[owner].fuse(tab_solid(x, y, into))
         pieces[recv] = pieces[recv].cut(tab_solid(x, y, into, TAB_GAP, TAB_GAP_Z))
     for name in pieces:
         p = pieces[name] = pieces[name].removeSplitter()
@@ -622,9 +646,24 @@ def main():
         fits = bb.XLength <= BED and bb.YLength <= BED and bb.ZLength <= BED
         info["pieces"][name] = {"size_mm": [round(bb.XLength, 1), round(bb.YLength, 1), round(bb.ZLength, 1)],
                                 "volume_cm3": round(p.Volume / 1000, 1), "fits_P1P": fits,
-                                "solids": len(p.Solids)}
+                                "solids": len(p.Solids), "valid": p.isValid()}
         print(f"  {name:13s} {bb.XLength:6.1f} x {bb.YLength:6.1f} x {bb.ZLength:5.1f}  "
-              f"{p.Volume / 1000:7.1f} cm3  solids={len(p.Solids)}  fits={fits}", flush=True)
+              f"{p.Volume / 1000:7.1f} cm3  solids={len(p.Solids)}  valid={p.isValid()}  fits={fits}", flush=True)
+
+    # clash checks: corner x corner, and every corner x the link post PCB with its pogo pins
+    pcb_post, clash, names = F.link_post_pcb(), {}, list(pieces)
+    for i, a in enumerate(names):
+        for b in names[i + 1:]:
+            clash[f"{a} x {b}"] = round(pieces[a].common(pieces[b]).Volume, 2)
+        if pcb_post is not None:
+            clash[f"{a} x link post PCB"] = round(pieces[a].common(pcb_post).Volume, 2)
+    info["clash_mm3"] = clash
+    print("  clash mm3:", clash, flush=True)
+    info["finger_opening"] = {"piece": "quad_NE", "at": "h8 corner chamfer", "w": FINGER_W,
+                              "z": FINGER_Z, "height_under_tile": BOARD_Z - FINGER_Z}
+    info["floor_mm"] = FLOOR_H
+    info["link_post"] = {"pcb_bottom_z": F.PCB_BOT, "pcb_top_z": F.PCB_TOP, "magnet_top_z": F.MAG_TOP,
+                         "magnets_per_hole": 2, "magnet_pocket_d": F.POST_MAG_D, "hooks": 4}
 
     # PCB stand-in for the preview / assembly
     pcb = Part.Face(Part.makePolygon([V(px, py, BOARD_Z) for px, py in POLY] +
@@ -648,9 +687,12 @@ def main():
             os.path.join(prev, f"{name}.stl"))
     MeshPart.meshFromShape(Shape=pcb, LinearDeflection=0.5, AngularDeflection=0.5).write(
         os.path.join(prev, "pcb.stl"))
+    if pcb_post is not None:
+        MeshPart.meshFromShape(Shape=pcb_post, LinearDeflection=0.05, AngularDeflection=0.2).write(
+            os.path.join(paths.BUILD, "linkpost.stl"))
 
     info["joinery"] = {"puzzle_tab_gap_mm": TAB_GAP, "magnet": f"{MAG_D:g} x {MAG_T:g} mm disc",
-                       "magnet_hole_d_mm": MAG_HOLE_D, "magnet_holes": 4 * len(seams()), "floor_beams": "2 per corner on x/y = 124 / 324, 8 tabs into the centre piece",
+                       "magnet_hole_d_mm": MAG_HOLE_D, "magnet_holes": 4 * len(seams()), "floor_tabs": len(floor_seams()),
                        "insert": f"M4 x {INSERT_L} (min OD {INSERT_MIN_OD})", "insert_hole_d_mm": INSERT_D,
                        "insert_hole_depth_mm": INSERT_DEPTH}
     info["total_volume_cm3"] = round(sum(v["volume_cm3"] for v in info["pieces"].values()), 1)

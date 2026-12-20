@@ -17,16 +17,19 @@ The outside is a classic cabinet plinth around the 4 PCB tiles:
 |---|---|
 | Footprint | 486 × 486 mm, 56 mm tall |
 | PCB pocket | 449 mm (0.5 mm clearance). The PCBs rest at Z 52 and the rim stands 2.4 mm above the board face |
-| Electronics space | The whole interior, ~52 mm under the PCBs, between the 64 square posts |
+| Electronics space | The whole interior above the 8 mm floor, 44 mm under the PCBs, between the 64 square posts |
 | PCB support | 8.5 mm ledge all round and 16 pilasters under the M4 holes. An octagonal post under every square carries the tile inside its coil (below) |
+
+The previews draw the real tiles from KiCad (`tools/render_tiles.py`), refreshed
+whenever a tile's board file changes. `preview-open.png` leaves one tile out.
 
 ## Pieces (all fit a P1P, 256 mm cube)
 
-**5 pieces** (user, 2026-11-28): 4 corners (quadrants), one under each PCB
-tile, split on the board's two centre lines, and the centre piece
-(`Inner Support/support_centre.step`, which holds the link post). Each corner
-is an L of frame with its own cross of floor beams. The seams run through the middle of each frame side,
-splitting the lozenge in half.
+**4 pieces** (user, 2026-12-19): the corners (quadrants), one under each PCB tile, split
+on the board's two centre lines. Each is an L of frame with its own solid floor, its 16
+square posts and a quarter of the centre post that holds the link post PCB. The seams run
+through the middle of each frame side, splitting the lozenge in half. The earlier 5-piece
+version is in `CAD/Concepts/Base 5-piece (old)/`.
 
 | File | Size (mm) | Joinery |
 |---|---|---|
@@ -35,7 +38,7 @@ splitting the lozenge in half.
 | `quad_NW` | 253.8 × 243 × 56 | 1 socket, 1 tab |
 | `quad_NE` | 243 × 243 × 56 | 2 sockets |
 
-Each corner also has 2 floor beams ending in jigsaw tabs for the centre piece (see below).
+Tabs and sockets listed are the frame's; each corner also has 2 per floor seam (below).
 
 There's a `.step` for each piece, already upright on Z = 0 (open it in Bambu Studio;
 no STL is kept, user 2026-11-22).
@@ -47,6 +50,9 @@ no STL is kept, user 2026-11-22).
   bottom of the frame, 6 mm tall: a 6 mm neck and a Ø9.5 mm head. It's
   small because a 243 mm quadrant only has 13 mm to spare on the plate.
   Each socket is 0.15 mm bigger per side and 0.3 mm taller than its tab.
+  - The floor seams have 8 more of the same tabs, 34 and 100 mm from the board centre.
+    Away from the frame the corners stand 0.2 mm back from each seam, so the faces
+    with the magnets are what touches.
   - Assembly: put `quad_SW` down, lower `quad_SE` and `quad_NW` onto its
     tabs, then lower `quad_NE` onto theirs.
 - **Magnets in the seam faces.** These are 6 × 3 mm neodymium discs. I picked
@@ -58,20 +64,29 @@ no STL is kept, user 2026-11-22).
   - **Check polarity before pressing:** stack the mating pair together, mark the
     outer faces, and press each one into its own side.
 
-## Floor beams and the centre piece
+## Solid floor
 
-Each corner carries a cross of two **floor beams** (16 × 16 mm) on the square
-boundaries x/y = 124 and 324 (the streets between coils), printed as one with
-its frame (was a separate inner-support cross that dropped over inner-wall tabs
-and held on with 16 magnets; those tabs and magnet holes are gone). Where each
-beam meets the wall it flares out with R 50.8 mm (2 in) concave fillets in plan
-on both sides, and a R 16 fillet runs from the whole flared top face up the
-wall; where the two beams cross, the inside corners have R 25.4 plan fillets
-(no supports needed). Each
-beam ends in a male jigsaw tab (6 mm tall, Ø9.5 head) under a junction pad of
-the **centre piece**, which is lowered onto all 8 tabs last. Assembly: corners
-as above, then the centre piece, then snap the link post PCB onto its post.
-Details of the centre piece: `Inner Support/README.md`.
+8 mm thick, flat on the table and flat inside, also under the square posts. A R 16 mm
+concave fillet runs up all the walls. It isn't optimised for material (user, 2026-12-19:
+"for now").
+
+## Centre post (link post PCB)
+
+Split between the 4 corners, because a whole post on one corner would make it 259 mm long
+(plate: 256). Generator: `tools/link_post_fixture.py`, built by `make_base.py`.
+
+| Feature | Value |
+|---|---|
+| PCB seat | Z 46.4, so the PCB top is at Z 48.0, 4.0 mm under the tiles (pogo working height) |
+| Hooks | 4, one per corner, over the PCB's west and east edges, 5 mm wide, 1–6 mm from the seam. Same arm as the printed and tested ones (2.4 → 1.6 mm taper, ~20 mm free). The lip reaches 0.55 mm over the PCB and slopes 40° underneath, so pulling the PCB straight up opens the hooks (new, not print-tested) |
+| Finger slits | Under the PCB's north and south edges, 14 mm wide, 5 mm in under it, 45° floor. `preview-link-pcb-slits.png` |
+| Pins | 4 × Ø2.0 in the PCB's Ø2.2 holes, one per corner |
+| Magnets | One Ø6.0 pocket per corner for a stack of two 6 × 3 mm discs, top at Z 49.8. Put them in before the PCB, with a drop of glue: they mustn't come out with a tile |
+| Solder reliefs | Unchanged: 1.5 mm deep round the pads, 4 mm channels below |
+
+Assembly: join the 4 corners, press in the magnets, then press the link post PCB straight
+down until all 4 hooks click. The PCB also ties the corners together at the centre, so take
+it off before separating them. `preview-centre-post.png`, `preview-centre-post-pcb.png`.
 
 ## PCBA clearances (A1-D4)
 
@@ -79,7 +94,7 @@ Cut from A1-D4's exported STEP (`PCBs/product/Tile A1-D4/Tile A1-D4.step`).
 Every part on the tile's bottom that reaches the ledge or a pilaster gets a
 pocket the size of its bounding box, plus **1.5 mm round it and 2 mm below it**.
 That's twice the first clearances: the user wants these "super duper clear",
-not tight. The list is in `base-info.json` (`pcba_pockets`; 18 pockets):
+not tight. The list is in `base-info.json` (`pcba_pockets`):
 
 - **ESP32-S3 module (U10):** a pocket 3.2 mm deep plus margin in the west
   ledge, at y 115–133.
@@ -94,14 +109,30 @@ not tight. The list is in `base-info.json` (`pcba_pockets`; 18 pockets):
   2× clearances): 0.25 mm per side round the Type-C plug overmold envelope
   (12.35 × 6.5 mm max). A plug with a bulkier overmold than the spec won't fit.
   The rim bridges over it, which prints fine on FDM.
-- **J2 and the speaker have no 3D model** in the tile's STEP, so their
-  pockets come from the footprint courtyards (J2 read from the board after the
-  move). J2's height is assumed to be 3.3 mm. The tile's STEP predates the J2
-  move; re-export it after any other change to the bottom side.
-- The other 3 tiles have no STEP yet. When they're exported to
-  `PCBs/product/Tile <name>/Tile <name>.step`, rerun
-  `tools/run_make_base.ps1` and they get pockets the same way (`TILE_ORIGIN`
-  in `make_base.py` assumes each STEP is tile-local, like A1-D4's).
+- All four tiles' STEPs were exported 2026-12-18, with every bottom part
+  modelled. Re-export them and rerun `tools/run_make_base.ps1` after any change
+  to a tile's bottom side.
+
+## Lifting the tiles out
+
+**Unplug the USB cable first.** On live pins a sliding tile can bridge +5V to a 3.3 V signal
+and damage the ESP32 (AGENTS.md, *Lifting a tile while powered*).
+
+`quad_NE` only: a 24 mm wide opening centred on its chamfered outer corner (square h8),
+through the rim and ledge, open at the top and 17.5 mm deep under the tile, with 45° walls;
+the corner's carved flute runs up into it. Hook a finger under E5-H8 there and lift; the
+other tiles can then be lifted from the gap. No bottom parts within ~35 mm. If the tiles
+are screwed down, undo the screws first. See `preview-finger-opening.png`.
+
+## Sound slits
+
+The base is closed all round, so the speaker (under A1-D4) is let out through
+the frieze: every carved groove has a **1.2 × 7.6 mm slit** along its bottom (14
+per panel, 112 in all). Behind a 3 mm skin each one opens into a 4.5 mm wide
+channel to the inside with a 45° roof, so it prints without supports. The 2
+grooves in front of each screw pilaster are linked to their neighbours by a
+gallery inside the wall. See `preview-sound-slits.png` (outside) and
+`preview-sound-channels.png` (inside).
 
 ## M4 threaded inserts (PCB screws)
 
@@ -121,7 +152,9 @@ not tight. The list is in `base-info.json` (`pcba_pockets`; 18 pockets):
 - The magnet holes are horizontal, so check the first one for fit; printed
   horizontal holes tend to come out slightly small.
 - Use black PLA at 0.2 mm layers. Suggested: 3 walls, 10–15% gyroid infill.
-  The solid volume is ~2.8 L, so infill sets most of the weight.
+  The solid volume is ~4.5 L, so infill sets most of the weight.
+- The floor is a full-plate first layer: clean the plate well and let it cool before
+  removing the part, since big flat PLA parts tend to lift at the corners.
 - Keep elephant-foot compensation on (Bambu's default), so the bottom-layer
   puzzle tabs still slide in.
 - The biggest piece (`quad_SW`) uses 253.8 of the 256 mm plate. Turn off
@@ -134,13 +167,11 @@ flats N/S/E/W like the silkscreen octagons:
 
 | Feature | Value |
 |---|---|
-| Tube | Open octagonal tube, apothem 11.5–14 mm (2.5 mm wall), from the table to the tile (Z 52), inside the coil (coil copper 11.8–15 mm). Its top face (11.5–16.25 mm) carries the tile |
+| Tube | Open octagonal tube, apothem 11.5–14 mm (2.5 mm wall), from the floor to the tile (Z 52), inside the coil (coil copper 11.8–15 mm). Its top face (11.5–16.25 mm) carries the tile |
 | O-ring seat | 45° flare to a shelf at Z 50.1 (out to 17.25 mm), and a seat wall (16.25 mm) **up to the tile (Z 52), as tall as the ring**, so the stretched ring hugs it and can't roll off |
 | O-ring | **Clear silicone, 2 mm section, ~33 × 2 mm ID** (32 × 2 grips tighter); 64 needed. Stretched round the seat wall it spans 16.25–18.25 mm at Z 50.1–52.1, 0.1 mm proud of the post top (5 % squeeze), so it always presses on the board: its top presses lightly on the tile right under the inner rim's slits (17.75–18.25 mm) and its side faces the LEDs' lenses (21.5 mm), so it carries their light round the octagon |
 | Clearances | Measured from all four tiles' STEPs: nothing hangs under a tile within 18.4 mm of a coil centre (the reader cells' 0402s on the N/S sides; LEDs and their caps from ~19.5 mm on the diagonals). Every part near a post gets the usual 2× pocket, which notches the shelf's outer edge under the N/S 0402s; the ring spans the notches |
-| Floor rails | 8 × 8 mm along the square centre lines, tying each corner's 16 posts to its walls and beams |
-| Centre piece | Posts keep 1 mm clear of it and of the link post PCB in plan, so it still drops in last; the d4/e4/d5/e5 posts have their inner corner trimmed |
+| Centre squares | The d4/e4/d5/e5 posts have their inner corner trimmed above Z 28, 1 mm clear of the link post PCB and its hooks |
 
 Fit the rings before the tiles go on: roll each over its seat wall onto the shelf.
 `preview-post-oring.png` and `preview-posts.png` show stand-in rings.
-

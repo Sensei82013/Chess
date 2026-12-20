@@ -99,7 +99,7 @@ def root_parts_v1(c, r):
 #   at the junctions between files a/b and c/d (e/f and g/h) and ranks 4/3 and 2/1 (8/7 and 6/5),
 #   0.75 mm off each junction away from the reader bus taps (MAG_TARGETS).
 # Master tile only: ESP32-S3-WROOM-1 U10 + its LDO U11, USB-C (power + USB
-# data) J2 = GCT USB4216-03-A (all-SMD shell, hand-soldered: not on LCSC),
+# data) J2 = Hroparts TYPE-C-31-M-12 (LCSC C165948, shell legs through-hole so JLC can place it),
 # MAX98357A amp U12 + speaker LS1, a BOOT recovery pad JP1 (no buttons).
 MASTER = "A1-D4"
 # expander address A2:A0 (pins 17, 16, 15). 2026-12-01: the turned tiles moved from 2 and 3 to 6 and 7,
@@ -219,12 +219,14 @@ def root_parts(c, r):
     if tile != MASTER:
         return parts
     parts += [
-        # GCT USB4216-03-A: all-SMD shell, no holes (user, 2026-11-22); not stocked by
-        # LCSC, so the user buys and hand-solders it (snip its two plastic locating pegs)
-        P("J2", "Connector:USB_C_Receptacle_USB2.0_16P", "USB_C_Receptacle_GCT_USB4216-03-A", "USB4216-03-A",
+        # Hroparts TYPE-C-31-M-12, LCSC C165948 (JLC Extended): shell legs in plated slots + 2 pegs
+        # (user, 2026-12-15: "add the through holes to the usbC such that we can have it be auto
+        # populated by jlcpcb"). 2026-11-22..12-15 it was the all-SMD GCT USB4216-03-A, which is not
+        # on LCSC and was hand-soldered.
+        P("J2", "Connector:USB_C_Receptacle_USB2.0_16P", "USB_C_Receptacle_HRO_TYPE-C-31-M-12", "TYPE-C-31-M-12",
           {"A4": "+5V", "A9": "+5V", "B4": "+5V", "B9": "+5V", "A1": "GND", "A12": "GND", "B1": "GND",
            "B12": "GND", "S1": "GND", "A5": "CC1", "B5": "CC2", "A6": "USB_DP", "B6": "USB_DP",
-           "A7": "USB_DN", "B7": "USB_DN"}, (40, 320)),
+           "A7": "USB_DN", "B7": "USB_DN"}, (40, 320), "C165948"),
         P("R1", "Device:R", _R, "5k1", {"1": "CC1", "2": "GND"}, (75, 300)),
         P("R2", "Device:R", _R, "5k1", {"1": "CC2", "2": "GND"}, (85.16, 300)),
         # USB ESD: ST USBLC6-2SC6 on D+/D- (flow-through pins 1-6, 3-4) and VBUS
@@ -251,7 +253,7 @@ def root_parts(c, r):
         P("JP1", "Jumper:SolderJumper_2_Open", "SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm", "BOOT (recovery)",
           {"1": "ESP_BOOT", "2": "GND"}, (195, 330)),
         P("R30", "Device:R", _R, "33R", {"1": "ESP_SCLK", "2": "LINK_SCLK"}, (190, 365)),
-        P("R31", "Device:R", _R, "33R", {"1": "ESP_MOSI", "2": "LINK_MOSI"}, (200.16, 365)),
+        P("R31", "Device:R", _R, "220R", {"1": "ESP_MOSI", "2": "LINK_MOSI"}, (200.16, 365)),   # 220R, not 33R: LINK_MOSI's pad is beside +5V; limits a live-lift bridge to ~6 mA (2026-12-19)
         P("R32", "Device:R", _R, "33R", {"1": "ESP_CS", "2": "LINK_CS"}, (210.32, 365)),
         P("R33", "Device:R", _R, "33R", {"1": "ESP_RDCS", "2": "LINK_RDCS"}, (220.48, 365)),
         P("U12", "Audio:MAX98357A", "TQFN-16-1EP_3x3mm_P0.5mm_EP1.23x1.23mm", "MAX98357AETE+T",

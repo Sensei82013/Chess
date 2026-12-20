@@ -109,6 +109,17 @@
   "rms": 0.075,
   "pads_matched": 2
  },
+ "C165948": {
+  "footprint": "USB_C_Receptacle_HRO_TYPE-C-31-M-12",
+  "jlc_package": "USB-C_SMD-TYPE-C-31-M-12_1",
+  "alpha": 0,
+  "origin": [
+   0.0,
+   -1.315
+  ],
+  "rms": 0.109,
+  "pads_matched": 16
+ },
  "C167207": {
   "footprint": "L_cjiang_FXL0420",
   "jlc_package": "IND-SMD_L4.4-W4.2-A",
@@ -176,6 +187,17 @@
   "pads_matched": 2
  },
  "C25105": {
+  "footprint": "R_0402_1005Metric",
+  "jlc_package": "R0402",
+  "alpha": 0,
+  "origin": [
+   0.0,
+   -0.0
+  ],
+  "rms": 0.0772,
+  "pads_matched": 2
+ },
+ "C25091": {
   "footprint": "R_0402_1005Metric",
   "jlc_package": "R0402",
   "alpha": 0,

@@ -3,7 +3,8 @@
     python render_base.py "<...>\\Chess Board\\CAD\\Board"
 
 Reads the coarse meshes make_base.py writes to _preview/ (assembled
-positions) and writes preview-*.png next to them.
+positions) and writes preview-*.png next to them. The board in the pictures is the real
+one: KiCad's renders of the four tiles (render_tiles.py), refreshed when a tile changes.
 """
 import os, sys, glob, struct
 import numpy as np
@@ -40,19 +41,19 @@ def shade(tris, rgb, light=(-0.45, -0.75, 0.9), amb=0.32):
     return np.clip(np.outer(k, rgb), 0, 1)
 
 
-def board_squares():
-    quads, cols = [], []
-    for i in range(8):
-        for j in range(8):
-            x0, y0 = M + i * SQ, M + j * SQ
-            dark = (i + j) % 2 == 0
-            quads.append([[x0, y0, PCB_TOP + 0.05], [x0 + SQ, y0, PCB_TOP + 0.05],
-                          [x0 + SQ, y0 + SQ, PCB_TOP + 0.05], [x0, y0 + SQ, PCB_TOP + 0.05]])
-            cols.append((0.07, 0.07, 0.08) if dark else (0.86, 0.86, 0.84))
-    return quads, cols
+def board_planes(tiles=None, lift=0.0):
+    """The 4 real PCBs as textured planes (z, RGBA texture, side) for render(): KiCad's top
+    render, its bottom render, and a dark core in between, all cut to the real outline."""
+    import render_tiles as T
+    top, bot = T.board_texture("top", tiles=tiles), T.board_texture("bottom", tiles=tiles)
+    core = top.copy()
+    core[..., :3] = (0.09, 0.085, 0.08)
+    z0 = PCB_TOP - 1.6
+    return ([(z0 + lift, bot, "bottom")] + [(z0 + lift + 0.2 * k, core, "both") for k in range(1, 8)] +
+            [(PCB_TOP + lift, top, "top")])
 
 
-def scene(colour_by_piece=False, with_pcb=True, explode=0.0, light=(-0.45, -0.75, 0.9)):
+def scene(colour_by_piece=False, explode=0.0, linkpost=False, grey=(0.30, 0.29, 0.29), light=(-0.45, -0.75, 0.9)):
     polys, cols = [], []
     palette = [(0.75, 0.45, 0.30), (0.40, 0.55, 0.75), (0.55, 0.70, 0.45), (0.80, 0.70, 0.35),
                (0.65, 0.45, 0.70), (0.45, 0.70, 0.70), (0.85, 0.55, 0.55), (0.55, 0.55, 0.55),
@@ -66,20 +67,19 @@ def scene(colour_by_piece=False, with_pcb=True, explode=0.0, light=(-0.45, -0.75
             c = t.reshape(-1, 3).mean(0)
             d = c[:2] - FULL / 2
             t = t + np.array([*(d / (np.linalg.norm(d) + 1e-9) * explode), 0])
-        rgb = palette[k % len(palette)] if colour_by_piece else (0.30, 0.29, 0.29)
+        rgb = palette[k % len(palette)] if colour_by_piece else grey
         polys += list(t)
         cols += list(shade(t, rgb, light))
-    if with_pcb:
-        t = read_stl(os.path.join(PRE, "pcb.stl"))
-        polys += list(t)
-        cols += list(shade(t, (0.10, 0.10, 0.11)))
-        q, c = board_squares()
-        polys += q
-        cols += c
+    if linkpost:                                    # the link post PCB on its fixture
+        f = os.path.join(paths.BUILD, "linkpost.stl")
+        if os.path.exists(f):
+            t = read_stl(f)
+            polys += list(t)
+            cols += list(shade(t, (0.15, 0.35, 0.20), light))
     return polys, cols
 
 
-def render(out, elev, azim, polys, cols, center=None, span=None, size=(1600, 1100), ss=2, **_):
+def render(out, elev, azim, polys, cols, center=None, span=None, size=(1600, 1100), ss=2, planes=(), **_):
     """Orthographic z-buffer render with flat shading and depth-edge outlines."""
     W, H = size[0] * ss, size[1] * ss
     tris = np.array([np.array(p, float)[:3] for p in polys])
@@ -128,6 +128,23 @@ def render(out, elev, azim, polys, cols, center=None, span=None, size=(1600, 110
         m &= d < sub
         sub[m] = d[m]
         img[y0:y1 + 1, x0:x1 + 1][m] = cols[i]
+    # textured horizontal planes (the PCBs): where each pixel's view ray meets z = const
+    if planes:
+        gu = (np.arange(W) + 0.5 - W / 2) / s
+        gv = (H / 2 - np.arange(H) - 0.5) / s
+        gu, gv = np.meshgrid(gu, gv)
+        base = np.asarray(center, float) + gu[..., None] * right + gv[..., None] * up
+        for z0, tex, side in planes:
+            if (side == "top" and fwd[2] > 0) or (side == "bottom" and fwd[2] < 0):
+                continue
+            t = (z0 - base[..., 2]) / fwd[2]
+            n = tex.shape[0]
+            ix = np.floor((base[..., 0] + t * fwd[0]) / FULL * n).astype(int)
+            iy = np.floor((base[..., 1] + t * fwd[1]) / FULL * n).astype(int)
+            m = (ix >= 0) & (iy >= 0) & (ix < n) & (iy < n) & (t < zbuf)
+            m[m] = tex[iy[m], ix[m], 3] > 0.5
+            img[m] = tex[iy[m], ix[m], :3]
+            zbuf[m] = t[m]
     # outlines where depth jumps (silhouettes, carved edges)
     fin = np.isfinite(zbuf)
     zb = np.where(fin, zbuf, zbuf[fin].max() + 50 if fin.any() else 0)
@@ -142,21 +159,34 @@ def render(out, elev, azim, polys, cols, center=None, span=None, size=(1600, 110
 
 
 if __name__ == "__main__":
-    p, c = scene()
-    render(os.path.join(D, "preview-iso.png"), 28, -60, p, c)
+    board = board_planes()                             # the real tiles, from KiCad
+    p, c = scene(linkpost=True)
+    render(os.path.join(D, "preview-iso.png"), 28, -60, p, c, ss=3, planes=board)
+    po, co = scene(linkpost=True, grey=(0.46, 0.45, 0.44))
+    # E1-H4 left out, to show the posts and floor under the real tiles
+    render(os.path.join(D, "preview-open.png"), 38, -60, po, co, ss=3, center=(224, 224, 28), span=500,
+           planes=board_planes(("A1-D4", "A5-D8", "E5-H8")))
     # SW corner close-up, low eye level
-    render(os.path.join(D, "preview-corner.png"), 12, -60, p, c, center=(60, 40, 28), span=150)
-    pp, cc = scene(colour_by_piece=True, with_pcb=False, explode=25)
+    render(os.path.join(D, "preview-corner.png"), 12, -60, p, c, center=(60, 40, 28), span=150, planes=board)
+    pp, cc = scene(colour_by_piece=True, explode=25)
     render(os.path.join(D, "preview-pieces.png"), 55, -60, pp, cc)
-    pu, cu = scene(colour_by_piece=True, with_pcb=False, light=(-0.45, -0.75, -0.9))
-    pt, ct = scene(colour_by_piece=True, with_pcb=False)
-    render(os.path.join(D, "preview-underside.png"), -50, -60, pu, cu)
-    # male tab on the inside of the south wall, for the future inner support
-    render(os.path.join(D, "preview-beam-wall.png"), 35, 120, pt, ct, center=(124, 20, 14), span=60)
+    pu, cu = scene(colour_by_piece=True, light=(-0.45, -0.75, -0.9))
+    pt, ct = scene(colour_by_piece=True)
+    render(os.path.join(D, "preview-underside.png"), -50, -60, pu, cu, ss=3, planes=board)
+    # finger opening on the NE corner's chamfer, for lifting tile E5-H8
+    render(os.path.join(D, "preview-finger-opening.png"), 30, 45, po, co, center=(440, 440, 40), span=90, planes=board)
+    # centre post, split between the 4 corners: bare, and with the link post PCB snapped in
+    render(os.path.join(D, "preview-centre-post.png"), 38, -60, pt, ct, center=(224, 224, 34), span=75)
+    pl, cl = scene(colour_by_piece=True, linkpost=True)
+    render(os.path.join(D, "preview-centre-post-pcb.png"), 38, -60, pl, cl, center=(224, 224, 34), span=75)
+    render(os.path.join(D, "preview-link-pcb-slits.png"), 42, -90, pl, cl, center=(224, 207, 42), span=55)
     # A1-D4's PCBA: USB-C opening in the west wall, and the part pockets in the ledge
     render(os.path.join(D, "preview-usb-c.png"), 15, 180, pu, cu, center=(0, 207.8, 48), span=45)
-    pb, cb = scene(colour_by_piece=False, with_pcb=False)
+    pb, cb = scene(colour_by_piece=False)
     render(os.path.join(D, "preview-pcba-pockets.png"), 55, 20, pb, cb, center=(12, 165, 48), span=110)
+    # sound slits in the frieze flutes: outside, and their channels on the inside of the wall
+    render(os.path.join(D, "preview-sound-slits.png"), 8, -75, p, c, center=(95, -11, 30), span=62, planes=board)
+    render(os.path.join(D, "preview-sound-channels.png"), 25, 75, pb, cb, center=(95, 8, 30), span=70)
     render(os.path.join(D, "preview-puzzle.png"), -55, -70, pu, cu, center=(224, 0, 5), span=70)
     # square posts with stand-in O-rings (2 mm clear silicone), SW corner
     ring = os.path.join(os.path.dirname(PRE), "oring_preview.stl")

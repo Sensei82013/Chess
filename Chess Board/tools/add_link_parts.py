@@ -16,8 +16,10 @@ Parts (chosen 2026-11-22, see AGENTS.md "Master tile and tool-free link"):
     (replaced on the tiles by cjiang FXL0420-3R3-M, LCSC C167207, footprint L_cjiang_FXL0420, 2026-12-06)
     (replaced the Sunlord SWPA6045S ferrite, 2026-11-22)
   (TS-1187A buttons dropped 2026-11-22; JP1 solder-jumper recovery pad instead)
-  GCT USB4216-03-A (USB-C 16P, all-SMD shell, no holes; not on LCSC: hand-soldered)
-    (replaced the HRO TYPE-C-31-M-12, whose shell legs are through-hole, 2026-11-22)
+  Hroparts TYPE-C-31-M-12 (USB-C 16P, LCSC C165948, shell legs in plated slots): footprint written by
+    make_usbc_hro_footprint.py, 3D model by make_usbc_hro_model.py (back since 2026-12-15, so JLC places it)
+  (the GCT USB4216-03-A all-SMD part below was J2 from 2026-11-22 to 2026-12-15: not on LCSC, hand-soldered;
+    its footprint stays in the library, unused)
   Xinyangze YZ85915058P-04025-02 (4-pin pogo, 2.54 mm, 5.8 mm free, 4.0 mm working)  LCSC C55111298
   KELIKING KLJ-01304T-08R07W (13 x 13 x 4 mm SMD speaker, reflow 260 C 10 s, x2)    LCSC C18186315
     (replaced the hand-fitted INGHAi GSPK1506025TN spring-contact speaker, 2026-11-22)
@@ -136,6 +138,7 @@ write("L_cjiang_FXL0420",
         '\t\t(offset (xyz 0 0 0))\n\t\t(scale (xyz 1 1 1))\n\t\t(rotate (xyz 0 0 0))\n\t)\n')
 
 # USB-C: GCT USB4216-03-A, USB 2.0 16P, top mount, horizontal, shell legs SMT (no holes).
+# NOT USED since 2026-12-15 (J2 is the Hroparts TYPE-C-31-M-12; see make_usbc_hro_footprint.py).
 # From GCT drawing USB4216 rev A2 "Recommended PCB Layout" (mm from the mating face):
 # front shell pads 2.10 (1.55 x 1.50), rear shell pads 6.025 (1.55 x 1.25), both at
 # x +-5.095 (10.19 apart); 12 signal pads 1.15 long starting 6.10 back (4.00 behind
