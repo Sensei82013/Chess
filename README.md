@@ -65,6 +65,79 @@ Since then I've learned to 3D print, make PCBAs and use other ways of making thi
 
 ![Piece PCBA lineup](Chess%20Board/PCBs/product/_lineup/lineup.png)
 
+## The electronics
+
+The four tiles make up the 448 × 448 mm board. On the playing side, A5-D8 and E5-H8 sit above A1-D4 and E1-H4; the underside views are flipped left to right. These are KiCad renders, so they show the component models that exist, not a full assembly. Select an image for full resolution.
+
+[![Playing side of the assembled four-tile chess PCB, with ranks and NFC coils](docs/renders/board-top-preview.webp)](docs/renders/board-top.webp)
+*Playing side, four tiles*
+
+[![Underside of the four-tile chess PCB, flipped left to right](docs/renders/board-bottom-preview.webp)](docs/renders/board-bottom.webp)
+*Underside, four tiles*
+
+## Copper and silkscreen (Gerbers)
+
+Views of selected Gerber layers, not fabrication previews. The order files themselves are in each `Chess Board/PCBs/product/Tile <name>/fab/` folder.
+
+[![Front silkscreen and board outline without copper](docs/renders/board-gerber-front-silkscreen-preview.webp)](docs/renders/board-gerber-front-silkscreen.webp)
+*Front silkscreen*
+
+[![Assembled board copper layers, front in cyan and back in amber](docs/renders/board-gerber-copper-preview.webp)](docs/renders/board-gerber-copper.webp)
+*Front and back copper*
+
+[![Underside copper layers with cream back silkscreen](docs/renders/board-gerber-back-silkscreen-preview.webp)](docs/renders/board-gerber-back-silkscreen.webp)
+*Copper with back silkscreen*
+
+## Individual tiles
+
+Top and bottom of each tile, plus an angled view of the controller tile.
+
+### A5-D8 (upper left)
+
+[![A5-D8 tile from the playing side](docs/renders/tile-a5-d8-top-preview.webp)](docs/renders/tile-a5-d8-top.webp)
+*Playing side*
+
+[![A5-D8 tile from underneath](docs/renders/tile-a5-d8-bottom-preview.webp)](docs/renders/tile-a5-d8-bottom.webp)
+*Underside*
+
+### E5-H8 (upper right)
+
+[![E5-H8 tile from the playing side](docs/renders/tile-e5-h8-top-preview.webp)](docs/renders/tile-e5-h8-top.webp)
+*Playing side*
+
+[![E5-H8 tile from underneath](docs/renders/tile-e5-h8-bottom-preview.webp)](docs/renders/tile-e5-h8-bottom.webp)
+*Underside*
+
+### A1-D4 (lower left, controller)
+
+[![A1-D4 tile from the playing side](docs/renders/tile-a1-d4-top-preview.webp)](docs/renders/tile-a1-d4-top.webp)
+*Playing side*
+
+[![A1-D4 tile from underneath](docs/renders/tile-a1-d4-bottom-preview.webp)](docs/renders/tile-a1-d4-bottom.webp)
+*Underside*
+
+[![Angled KiCad 3D view of the A1-D4 controller tile](docs/renders/tile-a1-d4-angled-preview.webp)](docs/renders/tile-a1-d4-angled.webp)
+*Angled view*
+
+### E1-H4 (lower right)
+
+[![E1-H4 tile from the playing side](docs/renders/tile-e1-h4-top-preview.webp)](docs/renders/tile-e1-h4-top.webp)
+*Playing side*
+
+[![E1-H4 tile from underneath](docs/renders/tile-e1-h4-bottom-preview.webp)](docs/renders/tile-e1-h4-bottom.webp)
+*Underside*
+
+## A closer look
+
+[![Underside Gerber close-up of the USB-C connector and rank 04 border](docs/renders/detail-usb-c-and-rank-04-preview.webp)](docs/renders/detail-usb-c-and-rank-04.webp)
+*USB-C and the rank 04 border*
+
+[![Underside Gerber close-up of the ESP32 footprint beside the A3 NFC coil](docs/renders/detail-esp32-and-a3-coil-preview.webp)](docs/renders/detail-esp32-and-a3-coil.webp)
+*ESP32 footprint and the A3 NFC coil*
+
+[![KiCad 3D close-up of the A1-D4 front rims and LED slits](docs/renders/detail-front-rims-and-slits-preview.webp)](docs/renders/detail-front-rims-and-slits.webp)
+*Front rims and LED slits*
+
 ## Where things stand (2026-12-21)
 
 | Part | State |
