@@ -17,7 +17,7 @@ In my junior year of college I was taking a power electronics course, and an ele
 
 ![The original 2023 board, with pieces made from capacitors, inductors and chips](docs/images/original-2023-board.webp)
 
-Since then I've learned to 3D print, make PCBAs and use other ways of making things, and AI has made writing web apps far easier. I had the idea to rebuild the board in March 2025 and finally set the time aside in October 2026. I keep at it because it sits right where art and engineering meet. The plan is to make the whole thing open source, and to offer fully assembled boards if enough people want one.
+Since then I've learned to 3D print, make PCBAs and use other ways of making things, and AI has made writing web apps far easier. I had the idea to rebuild the board in March 2025 and finally set the time aside in October 2026. Working at Base Power taught me how much it pays to get to a prototype fast and keep iterating: momentum keeps me in the flow state, and that's how I find where a project should end up. I keep at it because it sits right where art and engineering meet. The plan is to make the whole thing open source, and to offer fully assembled boards if enough people want one.
 
 ## How it works
 
