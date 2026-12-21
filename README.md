@@ -1,11 +1,104 @@
 # Chess
-Chess board project
+
+A smart chessboard that knows where every piece is. The board is four black PCB tiles that butt
+together into one 448 mm board, with an NFC reader under every square, 252 side-emitting LEDs, a
+speaker and an ESP32-S3. The pieces are made from power electronic components (capacitors,
+inductors, MOSFETs, chips, Zener diodes) on small round PCBs. The end goal is a kit that ships to
+friends as a gift and sets up with no tools.
+
+![The tiles in the base](Chess%20Board/CAD/Board/preview-iso.png)
+
+The full design record, with every decision and the reason for it, is
+[AGENTS.md](AGENTS.md). This page is the short version.
+
+## How it works
+
+- **Four tiles, one board.** Each tile is a 224 mm square, 2-layer PCB holding a 4 × 4 quadrant of
+  50 mm squares (the smallest FIDE allows) plus a 24 mm label border. The tiles are named by their
+  squares: A1-D4, E1-H4, A5-D8 and E5-H8.
+- **Piece tracking.** Every square has a reader coil in the copper and its own ST ST25R100 NFC
+  reader chip on the back, 64 in all. Each piece has a 22 mm on-metal NTAG213 sticker in its foot,
+  and the tag's factory ID tells the board which of the 32 pieces it is. On each tile a 74HC154
+  decoder and an MCP23S17 expander pick the reader to talk to over one shared SPI bus.
+- **One brain.** The A1-D4 tile is the master: it carries the ESP32-S3-WROOM-1 module, the USB-C
+  power and data port, and a MAX98357A amplifier with a small speaker. The other three tiles have no
+  processor.
+- **Tool-free link.** The four tiles meet over a small link PCB at the board centre. Pogo pins on it
+  touch pads under each tile, and magnets in the printed post pull on a magnet-target inductor on
+  each tile, so the tiles drop in with no screws or cables.
+- **Light.** 63 addressable SK6812SIDE LEDs per tile sit on the back at the diagonal corners of the
+  squares and shine through dashed 0.5 mm plated slits along the octagon rims, so the glow looks
+  diffused rather than like a dot. They show legal moves, pieces in danger, check and hints, and are
+  never all on at once.
+- **Firmware** ([firmware/chessboard](Chess%20Board/firmware/chessboard/README.md)): scans the
+  readers, learns the 32 tags from the starting position, follows a game with full chess rules,
+  drives the LED hints and plays tones. Wi-Fi, the web app, remote play and an engine opponent are
+  planned.
+
+## The look
+
+- **Board:** strictly black and white, a "Roboto techno" style: black solder mask with white
+  silkscreen, Roboto Mono labels, zero-padded rank numbers (01 to 08), tick marks, corner brackets
+  and a small coordinate label in every square. Silver lead-free HASL finish. The concept drawing
+  is [chessboard.svg](Chess%20Board/chessboard.svg).
+- **Base:** a 3D-printed, carved-wood-style plinth (details below). The final base must be
+  non-metal so it doesn't disturb the NFC coils.
+- **Pieces:** each one is a real power component on a 17 mm round PCB, sitting on a 3D-printed body
+  in a lightsaber-hilt style ([CAD/Pieces](Chess%20Board/CAD/Pieces/README.md)).
+
+| Piece | Component |
+|---|---|
+| King | STM32G070RBT6 (LQFP-64) with a finned heatsink |
+| Queen | STM32G070RBT6 (LQFP-64) |
+| Bishop | IRFP260N MOSFET (TO-247) with a Würth WE-HTO heatsink |
+| Knight | Würth WE-FI toroidal choke (7447075 on the PCBA, 7447070 in the body design; see AGENTS.md) |
+| Rook | Rubycon 10,000 µF electrolytic capacitor |
+| Pawn | 1N5349B 5 W Zener diode, standing upright |
+
+![Piece PCBA lineup](Chess%20Board/PCBs/product/_lineup/lineup.png)
+
+## Where things stand (2026-12-21)
+
+| Part | State |
+|---|---|
+| 4 tiles | Routed, LEDs on all four, DRC clean. JLCPCB order files (Gerbers, BOM, CPL) in each `Tile <name>/fab/`. A first A1-D4 has been built and is waiting for bring-up; it still has R31 = 33 Ω, so unplug USB before lifting it |
+| Link PCB | Routed, DRC clean, JLC files in `Link Post/jlcpcb/` |
+| NFC 2×2 test board | Built and reading tags. B2 resets with its field on (open item) |
+| Piece PCBAs | All six designed on 17 mm boards, DRC clean |
+| Piece bodies | Saber style modelled at three heights. Not printed yet; their PCB seat still needs resizing from 13 mm to the 17 mm boards |
+| Base | 4 corner prints with a solid floor. Not printed and test-fitted yet |
+| Firmware | Builds, host tests pass. Not yet run on a tile |
+
+**Open items** (from AGENTS.md *Active tasks*):
+
+1. NFC check on the tapered pawn: its metal starts lower than the brass ballast rule wants.
+2. B2 on the 2×2 test board resets with its field on: inspect its antenna path and decoupling.
+3. Find a stronger magnet-target part for the tiles (the FXL0420 is the stand-in).
+4. LEDs on the other three tiles: done, waiting for your OK to close.
+5. A1-D4 USB-C: glance at J2 in JLC's placement preview when ordering, then test USB on the first
+   board with the new connector.
+
+**Not in this repo yet:** the centre lift guide made on 2026-12-20 (`tools/make_link_guide.py`,
+`CAD/Board/link_guide.step`, its preview and the README and AGENTS.md notes for it). It is a small
+fifth print that presses onto the link PCB's pin strips and keeps a lifted tile from sliding +5V
+onto a signal pad. It exists only on the design PC until it is committed.
+
+## Repo map
+
+| Folder | What's in it |
+|---|---|
+| `Chess Board/PCBs/product/` | The parts that get made: the 4 tiles, the link PCB and the piece PCBAs |
+| `Chess Board/PCBs/test boards/` | NFC 2×2 test board and the early piece test boards |
+| `Chess Board/PCBs/concepts/` | Previews and trials, never sent to a fab |
+| `Chess Board/PCBs/lib/` | The project's KiCad library (symbols, footprints, STEP models) |
+| `Chess Board/CAD/` | Every non-PCB 3D model (base, pieces, concepts), mirrored in Fusion |
+| `Chess Board/firmware/` | ESP32-S3 product firmware and the 2×2 test board firmware |
+| `Chess Board/tools/` | The generators and scripts that build the boards, base, pieces and order files |
+| `Chess Board/datasheets/` | ST25R100 datasheet and NFC antenna notes |
 
 ## The base
 
 The four PCB tiles sit in a 3D-printed, carved-wood-style base that prints as **4 corners**, with a solid floor and an octagonal post under every square. Details: [Chess Board/CAD/Board](Chess%20Board/CAD/Board/README.md).
-
-![The tiles in the base](Chess%20Board/CAD/Board/preview-iso.png)
 
 | One tile left out | The 4 printed corners |
 |---|---|

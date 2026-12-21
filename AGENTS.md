@@ -203,11 +203,11 @@ change**, so treat it as a direction, not a spec.
 
 | Piece | Component idea | White | Black |
 |---|---|---|---|
-| Rook | Big electrolytic capacitor | Golden or silver: bare can with the sleeve cut off by hand, or a sleeve in the lighter colour that matches the other white pieces | Not stated yet |
-| Knight | **Würth 7447070** (WE-FI, 100 µH, 6 A; user, 2026-12-01), designed for its **largest case** per the datasheet: OD 25 ± 2 → **27 mm**, **11.5 mm max** thick, 1.0 mm min standoff, 8.0 mm lead pitch, so **28 mm** above its PCB. **Kept (user, 2026-12-02): the knight is built for this maximum, 60 mm tall overall** | Orange | Red |
-| Bishop | **Infineon IRFP260N** (TO-247-3; user, 2026-12-01) with the **Würth WE-HTO 40902100191909** heatsink (user, 2026-12-01), a 19 × 19 × 9.7 mm U-channel turned **to face inwards**: its slotted flanges point back over the MOSFET body (16.65 mm between them round the 15.9 mm TO-247), plate on the tab, M3 hole near the top; top stays 25.3 mm above the PCB. The three candidates were shown side by side in `CAD/Concepts/Bishop heatsinks/` (`preview-heatsinks.png`, one STEP per option, `tools/make_bishop_heatsinks.py`): Würth WE-HTO 40902100191909 (19 × 19 × 9.7, M3 screw, keeps the MOSFET's 25.3 mm top), Würth WE-HTO 40901100243007 curved (29.8 × 24.6 × 7, M3 screw, needs the MOSFET 2.5 mm higher, top 27.8), Aavid/Boyd Max Clip M47098B011000G (24.9 × 19.4 × 31.5, clip; **no maker model exists**, so it's an approximate model from the datasheet). MOSFET model: KiCad's own `TO-247-3_Vertical.step` (no download). **The TO-247's leads don't fit the 12.7 mm piece PCB**: on KiCad's pads (2.5 × 4.5, 5.45 pitch) they span 13.4 mm, so it needs narrower pads, trimmed leads or a bigger disc (user's call) | Not stated yet | Not stated yet |
-| Queen | IC such as an STM32, bare | Not stated yet | Not stated yet |
-| King | IC such as an STM32, with a heatsink | Not stated yet | Not stated yet |
+| Rook | Big electrolytic capacitor: the **Rubycon 16PX10000MEFC16X31.5** (10,000 µF, 16 V, 16 × 31.5 mm) on the rook's PCBA since 2026-12-06 (see *Piece PCBAs*) | Golden or silver: bare can with the sleeve cut off by hand, or a sleeve in the lighter colour that matches the other white pieces | Not stated yet |
+| Knight | **Würth 7447070** (WE-FI, 100 µH, 6 A; user, 2026-12-01), designed for its **largest case** per the datasheet: OD 25 ± 2 → **27 mm**, **11.5 mm max** thick, 1.0 mm min standoff, 8.0 mm lead pitch, so **28 mm** above its PCB. **Kept (user, 2026-12-02): the knight is built for this maximum, 60 mm tall overall**. **Open (found 2026-12-21):** the knight's PCBA (2026-12-06, *Piece PCBAs*) carries the **7447075** (860 µH, 14 mm lead pitch, ~25 mm Ø × 16 mm), not the 7447070 the body is drawn for. Ask the user which part the knight is, then align the other | Orange | Red |
+| Bishop | **Infineon IRFP260N** (TO-247-3; user, 2026-12-01) with the **Würth WE-HTO 40902100191909** heatsink (user, 2026-12-01), a 19 × 19 × 9.7 mm U-channel turned **to face inwards**: its slotted flanges point back over the MOSFET body (16.65 mm between them round the 15.9 mm TO-247), plate on the tab, M3 hole near the top; top stays 25.3 mm above the PCB. The three candidates were shown side by side in `CAD/Concepts/Bishop heatsinks/` (`preview-heatsinks.png`, one STEP per option, `tools/make_bishop_heatsinks.py`): Würth WE-HTO 40902100191909 (19 × 19 × 9.7, M3 screw, keeps the MOSFET's 25.3 mm top), Würth WE-HTO 40901100243007 curved (29.8 × 24.6 × 7, M3 screw, needs the MOSFET 2.5 mm higher, top 27.8), Aavid/Boyd Max Clip M47098B011000G (24.9 × 19.4 × 31.5, clip; **no maker model exists**, so it's an approximate model from the datasheet). MOSFET model: KiCad's own `TO-247-3_Vertical.step` (no download). The TO-247's leads didn't fit the old 12.7 mm piece PCB (13.4 mm span on KiCad's pads); **settled 2026-12-06** by the 17 mm piece PCBs and the middle pad moved 4.9 mm out (see *Piece PCBAs*) | Not stated yet | Not stated yet |
+| Queen | IC such as an STM32, bare: the **STM32G070RBT6** (LQFP-64) since 2026-12-06 | Not stated yet | Not stated yet |
+| King | IC such as an STM32, with a heatsink: the **STM32G070RBT6** (LQFP-64) with a 9 × 9 finned heatsink since 2026-12-06 | Not stated yet | Not stated yet |
 | Pawn | **Standing axial Zener diode, the 1N5349B for both colours (user, 2026-12-06, reversing the same day's BZX85C-white / 1N5349B-black split)**: 5 W, black body, grey band; see *Piece PCBAs* | 1N5349B | 1N5349B |
 
 - **Construction:** component → mounted on a **small circular PCB** → fixed
@@ -215,10 +215,13 @@ change**, so treat it as a direction, not a spec.
   **brass ballast slug** low in the foot for weight (see *Brass ballast*
   under *Piece NFC tag*). The pieces are free to move on the
   board. Mount height isn't decided. A piece must fit within a 50 mm square.
-- **Piece PCB:** must be a **circle no bigger than 1/2 in (12.7 mm)
-  diameter** (user's constraint). The component can overhang it; its pads
-  can't. Currently every piece board is exactly 12.7 mm, 1.6 mm FR4, black
-  mask, white silkscreen (same stackup as the tiles).
+- **Piece PCB:** a **17 mm circle** (user, 2026-12-06: "increase the pcb
+  diameter such that all the pieces fit with their respective footprint";
+  this replaced the earlier 1/2 in, 12.7 mm limit). The component can
+  overhang it; its pads can't. 1.6 mm FR4, black mask, white silkscreen
+  (same stackup as the tiles). The piece test boards in
+  `PCBs/test boards/piece boards/` are still 12.7 mm, and the printed
+  bodies' PCB seat is still sized for 13 mm. See *Piece PCBAs*.
 - **Sourcing:** a DigiKey list called **"Chess"**, in the user's account:
   <https://www.digikey.com/en/mylists/list/IDEVIURCVW>. Its job is to find
   parts that suit the board by looking at product **images**, **specs and
@@ -1200,7 +1203,9 @@ Fixes: a **ferrite bead** (high impedance at 13.56 MHz, e.g. ~600 Ω at 100 MHz,
 
 ### Candidate parts: where everything is and where it stands
 
-*Last checked 2026-11-15.* Keep this section current: update it whenever a
+*Last checked 2026-11-15.* **Since 2026-12-06 the chosen parts are on the
+piece PCBAs (see *Piece PCBAs*): rook 16PX10000MEFC16X31.5, knight 7447075;
+the table below is the early test-board survey.** Keep this section current: update it whenever a
 part is added, dropped, assigned to a piece, or its files or findings change.
 
 There are 6 candidate parts, all from the DigiKey "Chess" list. No
@@ -1367,6 +1372,8 @@ Chess/
     │   ├── product/                       ← THE OFFICIAL PRODUCT (what gets manufactured)
     │   │   ├── Tile <name>/               ←   the 4 reader tiles (+ renders, schematic PDF, fab/ = JLC order files)
     │   │   ├── Link Post/                 ←   centre-post PCB: pogo pins under the tiles' link pads (routed)
+    │   │   ├── Piece <Name>/              ←   the piece PCBAs, 17 mm round (King, Queen, Bishop, Knight, Rook, Pawn 1N5349B; Pawn BZX85C/ECG5278A unused)
+    │   │   ├── _lineup/                   ←   renders of every piece PCBA side by side (lineup.png)
     │   │   └── _staging/                  ←   staged tile boards/root sheets waiting for apply_tiles_staging.ps1
     │   ├── test boards/
     │   │   ├── NFC Test 2x2/              ←   NFC test board: 4 squares, one reader coil each (ordered)
