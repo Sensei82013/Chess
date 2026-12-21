@@ -11,6 +11,14 @@ friends as a gift and sets up with no tools.
 The full design record, with every decision and the reason for it, is
 [AGENTS.md](AGENTS.md). This page is the short version.
 
+## Where it started
+
+In my junior year of college I was taking a power electronics course, and an electrical engineer friend of mine was deeply into chess.com. That gave me the idea to make them a chessboard whose pieces were power electronics parts. It was very much an arts and crafts project: I built it in the spring and summer of 2023 and gave it to my friend in the fall 2024 semester, the next time we saw each other.
+
+![The original 2023 board, with pieces made from capacitors, inductors and chips](docs/images/original-2023-board.webp)
+
+Since then I've learned to 3D print, make PCBAs and use other ways of making things, and AI has made writing web apps far easier. I had the idea to rebuild the board in March 2025 and finally set the time aside in October 2026. I keep at it because it sits right where art and engineering meet. The plan is to make the whole thing open source, and to offer fully assembled boards if enough people want one.
+
 ## How it works
 
 - **Four tiles, one board.** Each tile is a 224 mm square, 2-layer PCB holding a 4 × 4 quadrant of
