@@ -105,3 +105,7 @@ The four PCB tiles sit in a 3D-printed, carved-wood-style base that prints as **
 | ![Support posts under the tiles](Chess%20Board/CAD/Board/preview-open.png) | ![The 4 corners, pulled apart](Chess%20Board/CAD/Board/preview-pieces.png) |
 | **Finger opening at h8, to lift the first tile** | **Center post with the link PCB** |
 | ![Finger opening on the h8 corner](Chess%20Board/CAD/Board/preview-finger-opening.png) | ![Link PCB held by all 4 corners](Chess%20Board/CAD/Board/preview-centre-post-pcb.png) |
+
+## Say hi
+
+This board is my try at making the electronics the art itself: the black and white tiles are the circuit, and every piece is a real power component. If you make things where the engineering and the look are the same job, or you just have a thought about the pieces, I'd love to hear it. Leave a comment in [Issues](https://github.com/Sensei82013/Chess/issues) or find me on [LinkedIn](https://www.linkedin.com/in/tobi-spitz-58b64a1b7/).
