@@ -1,8 +1,8 @@
 # Chess board firmware (ESP32-S3, master tile A1-D4)
 
 ESP-IDF 5.5. One ESP32-S3-WROOM-1-N16R8 drives the 64 NFC readers, the LEDs and
-the speaker over the shared SPI bus. **Not yet run on a board** (no tile has
-been built).
+the speaker over the shared SPI bus. **Not yet run on a board** (the first A1-D4 has
+been built and is waiting for bring-up).
 
 ## What it does now
 
