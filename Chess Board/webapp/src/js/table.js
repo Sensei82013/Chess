@@ -235,7 +235,7 @@
         this.setup.target.forEach((want, s) => {
           const have = this.phys[s];
           if (want && !have) set(s, { color: 'place', effect: 'breathe', speed: 0.6, level: 0.8 });
-          else if (have && have !== want) set(s, { color: 'wrong', effect: 'flash', speed: 0.5 });
+          else if (have && have !== want) set(s, { color: 'wrong', effect: 'breathe', speed: 0.45, level: 0.7 });   // take this one off
         });
       } else {
         const last = this.game.lastMove();

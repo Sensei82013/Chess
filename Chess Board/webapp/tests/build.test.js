@@ -13,7 +13,7 @@
     ok(/^\d+\.\d+\.\d+$/.test(version), 'VERSION ' + version);
     ok(html.includes(`const VERSION = '${version}'`), 'version baked in');
     ok(!html.includes('__VERSION__') && !html.includes('<!-- @'), 'placeholders left');
-    for (const f of ['chess', 'engine', 'speech', 'personas', 'qr', 'store', 'table', 'board-view', 'link', 'ui', 'onboarding', 'tour', 'ldr-core', 'ldr', 'app'])
+    for (const f of ['chess', 'engine', 'speech', 'personas', 'qr', 'store', 'table', 'board-view', 'link', 'ui', 'onboarding', 'tour', 'ldr-core', 'ldr', 'lessons', 'tutor', 'app'])
       ok(html.includes(`/* js/${f}.js */`), f + ' missing from dist');
     ok(html.length < 1.5e6, 'small enough to serve from the board');
   });

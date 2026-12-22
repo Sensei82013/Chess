@@ -187,6 +187,10 @@
       step();
     },
 
+    // another mode took the board: a reload should not jump back into the friend game
+    // (it stays in the Resume list)
+    forgetTab() { try { store('sessionStorage').removeItem(MINE); } catch (e) { /* */ } },
+
     // ---- hooks the app calls ----
     sendResign() { if (this.session) { this.session.resign(); if (this.info) { this.info.over = true; this.save(); } } },
     rematch() { if (this.session) this.session.rematch(); },

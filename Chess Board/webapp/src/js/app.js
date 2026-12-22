@@ -61,6 +61,7 @@
       this.view.setLeds(this.ledOverride || t.leds());
       this.renderPrompt();
       if (this.tab === 'play' && this.playView === 'game') this.refreshGamePanel();
+      if (this.tab === 'learn' && CB.Tutor) CB.Tutor.refresh();
     },
 
     // ---- commentary ----
@@ -85,6 +86,14 @@
       const m = entry.move, s = Store.s;
       const capName = m.capture ? C.NAMES[m.capture.toLowerCase()] : '';
       if (s.voice) S.chime(m.capture ? 'capture' : 'move', 0.08 * s.volume);
+      if (this.table.mode === 'tutor') {
+        // lessons do their own coaching; the defence's moves are just called out
+        if (by !== 'user') {
+          if (this.link && this.link.kind === 'real') this.link.cmd('hint ' + C.uci(m)).catch(() => {});
+          this.speakLine(S.sanToWords(entry.san) + '.');
+        }
+        return;
+      }
       if (by === 'user') {
         this.checkBongcloud();
         if (this.table.game.over()) return;   // onOver speaks
@@ -133,6 +142,7 @@
     },
     onOver(result, status) {
       const t = this.table, s = Store.s;
+      if (t.mode === 'tutor') return;
       let ev = 'draw';
       if (status === 'mate') {
         const winner = result === '1-0' ? 'w' : 'b';
@@ -153,7 +163,7 @@
     armIdle() {
       clearTimeout(this.idleTimer);
       const secs = Store.s.idleReminder;
-      if (!secs || this.table.mode === 'ldr') return;
+      if (!secs || this.table.mode === 'ldr' || this.table.mode === 'tutor') return;
       this.idleTimer = setTimeout(() => {
         const t = this.table;
         if (t.over || t.setup || this.playView !== 'game') return;
@@ -188,6 +198,8 @@
     // ---- games ----
     startGame(mode, opts = {}) {
       const s = Store.s;
+      if (CB.Tutor) CB.Tutor.abandon();
+      if (mode !== 'ldr' && CB.LDR) CB.LDR.forgetTab();
       this.gamePersona = opts.persona || s.persona;
       this.selectedMode = mode;
       this.playView = 'game';
@@ -362,7 +374,8 @@
       const bar = $('#prompt'); if (!bar) return;
       const t = this.table; bar.innerHTML = '';
       let text = '', btn = null;
-      if (this.promptOverride) { text = this.promptOverride.text; btn = this.promptOverride.btn; }
+      const o = typeof this.promptOverride === 'function' ? this.promptOverride() : this.promptOverride;
+      if (o) { text = o.text; btn = o.btn; }
       else if (t.setup) { text = `Place the pieces on the glowing squares · ${t.setupMissing()} to go`; btn = h('button', { class: 'btn tiny', onclick: () => t.fillSetup() }, 'Place all (demo)'); }
       else if (this.playView !== 'game' && !t.game.history.length) text = 'Tap a piece to lift it, tap a square to put it down. That is what the board feels through its NFC readers.';
       else if (t.over) { text = 'Game over · ' + t.game.result(); btn = h('button', { class: 'btn tiny', onclick: () => this.rematch() }, 'Rematch'); }
