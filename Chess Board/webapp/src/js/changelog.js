@@ -2,6 +2,14 @@
 (function () {
   const CB = globalThis.CB = globalThis.CB || {};
   CB.CHANGELOG = [
+    ['1.2.0', [
+      'Tutoring, built like Duolingo: a path of 11 short lessons in 3 units (first mates, famous patterns, mate in two).',
+      'Each puzzle starts with the lights guiding the set-up: pieces go on the glowing squares, red ones come off.',
+      'Find the mate: any move that keeps the forced mate going counts. In mate-in-two the defence answers in cyan.',
+      'Hints in two steps (the piece, then the move); after three misses the coach shows the answer.',
+      'Hearts (one back every 20 minutes), XP, stars per lesson, a daily streak, and a review of missed puzzles.',
+      'Your own position: set up anything and the coach looks for a mate in up to three, or you play it out against the bot.',
+    ]],
     ['1.1.0', [
       'Long Distance Relationship: invite a friend with a code like ROOK-4821 (or a link and QR), or join with one.',
       'Their moves light up pink on your board and the speaker calls them out; you make them, and yours go back.',

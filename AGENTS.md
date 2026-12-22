@@ -1465,7 +1465,17 @@ Bongcloud, 1.e4 e5 2.Ke2**, or unlocks it in settings). Plus a chattiness settin
   that is merged to main after the tests pass (`webapp/tests/`, run by CI on every
   push together with the firmware host tests). Shipped: v1.0.0 (setup, tour, Bot
   Lover with the engine, Face to Face, personalities, Board tab), v1.0.1 (CI test
-  runner), v1.1.0 (Long Distance Relationship).
+  runner), v1.1.0 (Long Distance Relationship), v1.2.0 (Tutoring).
+- **Tutoring as built (v1.2):** 3 units, 11 lessons, 49 puzzles (`lessons.js`), each a
+  forced mate in n. Any move that keeps the forced mate on counts (the engine's mate
+  prover judges it), so there is no single fixed answer; the defence answers with the
+  longest resistance. Endgame puzzles come from a seeded search with exact mate
+  depth; the patterns are the classics, some colour-swapped so you play Black. CI
+  checks every puzzle is legal and a mate of exactly its depth: **add puzzles only
+  with that test passing.** Set-up uses the LEDs (squares to fill glow, pieces to
+  take off pulse red); hearts come back one per 20 minutes. On the real board the
+  set-up and "your own position" read the pieces from the NFC readers (firmware
+  to-do: report the board's pieces to the app).
 
 ## Project layout
 

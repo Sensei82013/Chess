@@ -2,6 +2,17 @@
 
 Every push to main is a version. The app shows the same list under "What's new".
 
+## v1.2.0 (2026-12-22)
+
+- **Tutoring**, built like Duolingo's chess course: a path of 11 lessons in 3 units (first mates, famous patterns, mate in two), 4–5 puzzles each, 49 in all. A lesson opens when the one before it has a star.
+- Every puzzle starts with the lights guiding the set-up: the squares to fill glow, the pieces to take off pulse red.
+- Any move that keeps the forced mate going counts, checked by the engine's mate prover (no single fixed answer). In mate-in-two the defence answers with the longest resistance, in cyan, and you make its move on the board.
+- Hints in two steps (the piece, then the move); after three misses the coach shows the answer and the puzzle goes to the review list.
+- Hearts (a wrong move costs one; one comes back every 20 minutes), XP, 1–3 stars per lesson, a daily streak; review puzzles cost no hearts and give one back when solved first try.
+- **Your own position**: set up anything; the coach looks for a mate in up to three and walks you through it, or you play it out against the bot.
+- Endgame puzzles were found by a seeded search with the engine (exact mate depth); the patterns are the classics (smothered, Arabian, Boden's, Philidor, Morphy's Opera Game), some with colours swapped so you play Black.
+- Tests: every puzzle is a legal position with a forced mate of exactly its depth; judging, hearts, stars, XP, the streak and the path.
+
 ## v1.1.0 (2026-12-22)
 
 - **Long Distance Relationship.** Invite a friend with a code like `ROOK-4821` (or a link and a QR), or join with one.
