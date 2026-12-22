@@ -22,6 +22,9 @@ static const char *TAG = "web";
 
 extern const char index_html_start[] asm("_binary_index_html_start");
 extern const char index_html_end[] asm("_binary_index_html_end");
+/* the web app (webapp/build.py writes this gzipped copy of dist/chessboard.html) */
+extern const char app_gz_start[] asm("_binary_app_html_gz_start");
+extern const char app_gz_end[] asm("_binary_app_html_gz_end");
 
 /* --------------------------------------------------------------- helpers */
 
@@ -61,10 +64,78 @@ static void hex64(sbuf_t *b, const char *key, uint64_t v)
 
 /* ------------------------------------------------------------- handlers */
 
-static esp_err_t get_index(httpd_req_t *req)
+/* The plain dashboard (kept for bring-up: no setup, just the state). */
+static esp_err_t get_dash(httpd_req_t *req)
 {
     httpd_resp_set_type(req, "text/html");
     return httpd_resp_send(req, index_html_start, index_html_end - index_html_start);
+}
+
+/* The web app, sent gzipped as built (every browser takes gzip). */
+static esp_err_t get_app(httpd_req_t *req)
+{
+    httpd_resp_set_type(req, "text/html; charset=utf-8");
+    httpd_resp_set_hdr(req, "Content-Encoding", "gzip");
+    httpd_resp_set_hdr(req, "Cache-Control", "no-cache");
+    return httpd_resp_send(req, app_gz_start, app_gz_end - app_gz_start);
+}
+
+/* Unknown paths, such as a phone's "is there internet?" check, go to the app,
+ * which makes the phone show its "sign in to network" page with the app in it. */
+static esp_err_t to_app(httpd_req_t *req, httpd_err_code_t err)
+{
+    /* Asked by the board's own name or address: just go home. Asked for some
+     * other site (the captive DNS sent it here): go to the access point's address. */
+    char host[64] = "";
+    httpd_req_get_hdr_value_str(req, "Host", host, sizeof host);
+    bool ours = strstr(host, "chessboard") != NULL || strspn(host, "0123456789.:") == strlen(host);
+    httpd_resp_set_status(req, "302 Found");
+    httpd_resp_set_hdr(req, "Location", ours ? "/" : "http://192.168.4.1/");
+    httpd_resp_set_hdr(req, "Cache-Control", "no-store");
+    return httpd_resp_send(req, "", 0);
+}
+
+static void json_str(sbuf_t *b, const char *s)
+{
+    sb_printf(b, "\"");
+    for (; *s; s++) {
+        unsigned char c = (unsigned char)*s;
+        if (c == '"' || c == '\\') sb_printf(b, "\\%c", c);
+        else if (c < 0x20) sb_printf(b, "\\u%04x", c);
+        else sb_printf(b, "%c", c);
+    }
+    sb_printf(b, "\"");
+}
+
+/* GET /api/wifi/scan -> [{"ssid":"…","rssi":-48,"auth":true}, …], strongest first */
+static esp_err_t get_scan(httpd_req_t *req)
+{
+    enum { MAX = 20 };
+    net_ap_t *aps = calloc(MAX, sizeof *aps);
+    sbuf_t b = {.cap = 2048};
+    b.buf = malloc(b.cap);
+    if (!aps || !b.buf) {
+        free(aps); free(b.buf);
+        return httpd_resp_send_err(req, HTTPD_500_INTERNAL_SERVER_ERROR, "out of memory");
+    }
+    int n = net_scan(aps, MAX);
+    if (n < 0) {
+        free(aps); free(b.buf);
+        return httpd_resp_send_err(req, HTTPD_500_INTERNAL_SERVER_ERROR, "scan failed, try again");
+    }
+    b.buf[0] = 0;
+    sb_printf(&b, "[");
+    for (int i = 0; i < n; i++) {
+        sb_printf(&b, "%s{\"ssid\":", i ? "," : "");
+        json_str(&b, aps[i].ssid);
+        sb_printf(&b, ",\"rssi\":%d,\"auth\":%s}", aps[i].rssi, aps[i].secure ? "true" : "false");
+    }
+    sb_printf(&b, "]");
+    httpd_resp_set_type(req, "application/json");
+    httpd_resp_set_hdr(req, "Cache-Control", "no-store");
+    esp_err_t r = httpd_resp_send(req, b.buf, b.len);
+    free(aps); free(b.buf);
+    return r;
 }
 
 static esp_err_t get_state(httpd_req_t *req)
@@ -227,19 +298,23 @@ void web_start(void)
     cfg.stack_size = 10240;
     cfg.recv_wait_timeout = 15;
     cfg.lru_purge_enable = true;
+    cfg.max_uri_handlers = 12;
     httpd_handle_t srv = NULL;
     if (httpd_start(&srv, &cfg) != ESP_OK) {
         ESP_LOGE(TAG, "web server did not start");
         return;
     }
     const httpd_uri_t uris[] = {
-        {.uri = "/", .method = HTTP_GET, .handler = get_index},
+        {.uri = "/", .method = HTTP_GET, .handler = get_app},
+        {.uri = "/dash", .method = HTTP_GET, .handler = get_dash},
         {.uri = "/api/state", .method = HTTP_GET, .handler = get_state},
+        {.uri = "/api/wifi/scan", .method = HTTP_GET, .handler = get_scan},
         {.uri = "/api/cmd", .method = HTTP_POST, .handler = post_cmd},
         {.uri = "/api/wifi", .method = HTTP_POST, .handler = post_wifi},
         {.uri = "/api/ota", .method = HTTP_POST, .handler = post_ota},
     };
     for (size_t i = 0; i < sizeof uris / sizeof uris[0]; i++) httpd_register_uri_handler(srv, &uris[i]);
+    httpd_register_err_handler(srv, HTTPD_404_NOT_FOUND, to_app);
 
     const esp_timer_create_args_t t = {.callback = mark_good, .name = "ota_ok"};
     esp_timer_handle_t h;

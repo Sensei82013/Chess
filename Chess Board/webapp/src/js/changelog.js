@@ -2,6 +2,12 @@
 (function () {
   const CB = globalThis.CB = globalThis.CB || {};
   CB.CHANGELOG = [
+    ['1.4.0', [
+      'The board serves this app itself: open its address (or join its ChessBoard network) and the app is there, no internet needed.',
+      'Joining the board\'s own network opens the app by itself, as a "sign in to network" page.',
+      'Setup can now list the Wi-Fi networks the board sees, strongest first, so you pick yours instead of typing it.',
+      'The first bring-up dashboard moved to /dash.',
+    ]],
     ['1.3.1', [
       'A copy of the app hosted as a Claude artifact says plainly that it is a demo: it can\'t reach the Claude API or a real board from there.',
       'The page describes itself for search.',

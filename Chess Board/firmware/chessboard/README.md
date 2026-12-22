@@ -19,10 +19,23 @@ been built and is waiting for bring-up).
 - Speaker: tones for move, capture, check, mate, take-back and illegal move.
   Volume is capped for the 0.7 W speaker.
 - A text console on the master's USB-C.
+- Wi-Fi: its own network `ChessBoard-XXXX` (password `chessboard`, address
+  192.168.4.1) always, plus the home network once given one (`wifi` command or
+  the app). On its own network a tiny DNS answers every name with the board,
+  so a phone that joins it opens the app by itself (captive portal).
+- Web server (both networks):
+  - `/` the web app (`webapp/`, embedded gzipped from
+    `main/web/app.html.gz`, which `python webapp/build.py` writes)
+  - `/dash` the plain bring-up dashboard
+  - `GET /api/state`, `POST /api/cmd` (any console command),
+    `GET /api/wifi/scan` (networks in reach, strongest first),
+    `POST /api/wifi` ("ssid\npassword"), `POST /api/ota` (new firmware; it rolls
+    back if it doesn't stay up 20 s); unknown paths redirect to the app
+- Over-the-air updates: `ota.ps1` sends a build over Wi-Fi.
 
-Not done yet: Wi-Fi and the web app, remote play, an engine opponent, voice
-clips, over-the-air updates (the partitions for them are there), threefold
-repetition and insufficient-material draws.
+Not done yet: remote play, an engine opponent, voice clips, mDNS
+(`chessboard.local`; the home router may already resolve `chessboard`),
+threefold repetition and insufficient-material draws.
 
 ## Build, flash, test
 
@@ -96,4 +109,5 @@ Rerun it after the LED chain changes and when the other three tiles get LEDs
 | `main/st25r100.c`, `scanner.c` | Reader driver and the scan |
 | `main/app.c` | The board task: scan, follow the game, draw |
 | `main/audio.c`, `store.c`, `console.c` | Sound, saved settings and pieces (NVS), USB console |
+| `main/net.c`, `dns.c`, `web.c`, `web/` | Wi-Fi (access point + home network, scan), captive-portal DNS, web server, the dashboard page and the app's gzipped copy |
 | `tests/`, `tools/` | Host tests, tile map generator |

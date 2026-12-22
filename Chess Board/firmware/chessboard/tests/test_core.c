@@ -5,6 +5,7 @@
 #include "chess.h"
 #include "game.h"
 #include "ledfx.h"
+#include "dnswire.h"
 #include "tile_map.h"
 #include "tracker.h"
 
@@ -334,6 +335,38 @@ static void test_leds(void)
     CHECK(f.px[sq("b3")][0].g == 0);
 }
 
+static void test_dns(void)
+{
+    static const uint8_t ip[4] = {192, 168, 4, 1};
+    /* "connectivitycheck.gstatic.com" A IN, id 0x1234, recursion desired, with an EDNS record */
+    uint8_t q[512] = {0x12, 0x34, 0x01, 0x00, 0, 1, 0, 0, 0, 0, 0, 1};
+    int n = 12;
+    const char *labels[] = {"connectivitycheck", "gstatic", "com"};
+    for (int i = 0; i < 3; i++) { q[n++] = (uint8_t)strlen(labels[i]); memcpy(q + n, labels[i], strlen(labels[i])); n += (int)strlen(labels[i]); }
+    q[n++] = 0; q[n++] = 0; q[n++] = 1; q[n++] = 0; q[n++] = 1;
+    int qend = n;
+    const uint8_t edns[11] = {0, 0, 41, 4, 0, 0, 0, 0, 0, 0, 0};
+    memcpy(q + n, edns, sizeof edns); n += sizeof edns;
+    int len = dns_answer(q, n, sizeof q, ip);
+    CHECK(len == qend + 16);
+    CHECK(q[0] == 0x12 && q[1] == 0x34);                 /* same id */
+    CHECK(q[2] == 0x85 && q[3] == 0x80);                 /* response, authoritative, RD kept */
+    CHECK(q[5] == 1 && q[7] == 1 && q[11] == 0);         /* 1 question, 1 answer, EDNS dropped */
+    CHECK(q[qend] == 0xC0 && q[qend + 1] == 0x0C);       /* name points at the question */
+    CHECK(!memcmp(q + qend + 12, ip, 4));
+    /* AAAA: answered, but empty (so phones fall back to IPv4) */
+    q[2] = 0x01; q[3] = 0; q[7] = 0; q[11] = 0; q[qend - 3] = 28;
+    CHECK(dns_answer(q, qend, sizeof q, ip) == qend && q[7] == 0);
+    /* responses, two questions and truncated packets get no reply */
+    uint8_t r[64] = {0, 1, 0x81, 0x80, 0, 1};
+    CHECK(dns_answer(r, 20, sizeof r, ip) == 0);
+    uint8_t two[64] = {0, 1, 0x01, 0, 0, 2};
+    CHECK(dns_answer(two, 20, sizeof two, ip) == 0);
+    uint8_t cut[64] = {0, 1, 0x01, 0, 0, 1, 0, 0, 0, 0, 0, 0, 5, 'a', 'b'};
+    CHECK(dns_answer(cut, 15, sizeof cut, ip) == 0);
+    CHECK(dns_answer(cut, 8, sizeof cut, ip) == 0);
+}
+
 int main(void)
 {
     test_perft();
@@ -347,6 +380,7 @@ int main(void)
     test_tracker();
     test_tile_map();
     test_leds();
+    test_dns();
     printf("%d checks, %d failures\n", checks, failures);
     return failures ? 1 : 0;
 }

@@ -2,6 +2,15 @@
 
 Every push to main is a version. The app shows the same list under "What's new".
 
+## v1.4.0 (2026-12-22)
+
+Board side (firmware, built and host-tested; not yet run on the board, whose USB-C is being reflowed):
+
+- **The board serves the app** at `/` on both networks. `build.py` now also writes a gzipped copy (69 KB) into `firmware/chessboard/main/web/app.html.gz`, which the firmware embeds; `--check` (CI) fails if either copy is stale. The first dashboard moved to `/dash`.
+- **`GET /api/wifi/scan`**: networks in reach, strongest first, one per name, hidden networks and other boards left out, as `[{ssid, rssi, auth}]` (what the setup's network list already asks for). A board still trying to join a network pauses that while it scans.
+- **Captive portal**: on the board's own network a small DNS answers every name with 192.168.4.1 and unknown paths redirect to the app, so a phone that joins `ChessBoard-XXXX` shows the app as its "sign in to network" page. The DNS reply builder is in the host tests (11 new checks, 372 in all).
+- Rebuild and flash (or `ota.ps1`) the firmware after each app version so the board serves the latest app.
+
 ## v1.3.1 (2026-12-22)
 
 - A copy hosted as a Claude artifact (a sandboxed page that blocks calls to other sites) now says it is a demo: Settings → Claude shows a notice, and a failed Claude call says the hosted copy can't reach the Claude API instead of "no internet connection".
