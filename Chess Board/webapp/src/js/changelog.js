@@ -2,6 +2,11 @@
 (function () {
   const CB = globalThis.CB = globalThis.CB || {};
   CB.CHANGELOG = [
+    ['1.3.1', [
+      'A copy of the app hosted as a Claude artifact says plainly that it is a demo: it can\'t reach the Claude API or a real board from there.',
+      'The page describes itself for search.',
+      'The setup and dialog cards no longer show stray scrollbars from a 1-pixel rounding overflow.',
+    ]],
     ['1.3.0', [
       'Bot Lover can now be played against Claude (Sonnet 5.5 by default; Opus 5.5 or Haiku 5.5 in Settings).',
       'The engine lists candidate moves, Claude picks one at the strength you set and talks in your commentary voice; the board lights and says its move.',
