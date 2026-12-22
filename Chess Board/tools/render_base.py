@@ -53,7 +53,7 @@ def board_planes(tiles=None, lift=0.0):
             [(PCB_TOP + lift, top, "top")])
 
 
-def scene(colour_by_piece=False, explode=0.0, linkpost=False, grey=(0.30, 0.29, 0.29), light=(-0.45, -0.75, 0.9)):
+def scene(colour_by_piece=False, explode=0.0, linkpost=False, guide=True, grey=(0.30, 0.29, 0.29), light=(-0.45, -0.75, 0.9)):
     polys, cols = [], []
     palette = [(0.75, 0.45, 0.30), (0.40, 0.55, 0.75), (0.55, 0.70, 0.45), (0.80, 0.70, 0.35),
                (0.65, 0.45, 0.70), (0.45, 0.70, 0.70), (0.85, 0.55, 0.55), (0.55, 0.55, 0.55),
@@ -76,6 +76,11 @@ def scene(colour_by_piece=False, explode=0.0, linkpost=False, grey=(0.30, 0.29, 
             t = read_stl(f)
             polys += list(t)
             cols += list(shade(t, (0.15, 0.35, 0.20), light))
+        f = os.path.join(paths.BUILD, "linkguide.stl")          # make_link_guide.py, on top of it
+        if guide and os.path.exists(f):
+            t = read_stl(f)
+            polys += list(t)
+            cols += list(shade(t, (0.95, 0.55, 0.20), light))
     return polys, cols
 
 
@@ -177,9 +182,14 @@ if __name__ == "__main__":
     render(os.path.join(D, "preview-finger-opening.png"), 30, 45, po, co, center=(440, 440, 40), span=90, planes=board)
     # centre post, split between the 4 corners: bare, and with the link post PCB snapped in
     render(os.path.join(D, "preview-centre-post.png"), 38, -60, pt, ct, center=(224, 224, 34), span=75)
-    pl, cl = scene(colour_by_piece=True, linkpost=True)
+    pl, cl = scene(colour_by_piece=True, linkpost=True, guide=False)
     render(os.path.join(D, "preview-centre-post-pcb.png"), 38, -60, pl, cl, center=(224, 224, 34), span=75)
     render(os.path.join(D, "preview-link-pcb-slits.png"), 42, -90, pl, cl, center=(224, 207, 42), span=55)
+    # O-ring short cut through the d4/e4/d5/e5 posts, and a magnet fixture under L2-L5
+    render(os.path.join(D, "preview-magnet-fixture.png"), 40, -60, pt, ct, center=(174, 174.75, 36), span=60)
+    # the link guide clipped onto the link post PCB
+    pg, cg = scene(linkpost=True, grey=(0.46, 0.45, 0.44))
+    render(os.path.join(D, "preview-link-guide.png"), 48, -60, pg, cg, center=(224, 224, 49), span=40)
     # A1-D4's PCBA: USB-C opening in the west wall, and the part pockets in the ledge
     render(os.path.join(D, "preview-usb-c.png"), 15, 180, pu, cu, center=(0, 207.8, 48), span=45)
     pb, cb = scene(colour_by_piece=False)
@@ -187,7 +197,6 @@ if __name__ == "__main__":
     # sound slits in the frieze flutes: outside, and their channels on the inside of the wall
     render(os.path.join(D, "preview-sound-slits.png"), 8, -75, p, c, center=(95, -11, 30), span=62, planes=board)
     render(os.path.join(D, "preview-sound-channels.png"), 25, 75, pb, cb, center=(95, 8, 30), span=70)
-    render(os.path.join(D, "preview-puzzle.png"), -55, -70, pu, cu, center=(224, 0, 5), span=70)
     # square posts with stand-in O-rings (2 mm clear silicone), SW corner
     ring = os.path.join(os.path.dirname(PRE), "oring_preview.stl")
     if os.path.exists(ring):
@@ -195,3 +204,9 @@ if __name__ == "__main__":
         pr, cr = pb + list(t), cb + list(shade(t, (0.75, 0.88, 0.95)))
         render(os.path.join(D, "preview-post-oring.png"), 35, -60, pr, cr, center=(99, 99, 44), span=60)
         render(os.path.join(D, "preview-posts.png"), 40, -60, pr, cr, center=(124, 124, 30), span=200)
+        # the d4/e4/d5/e5 rings take a short cut through a slit, clear of the link post PCB
+        pq, cq = pt + list(t), ct + list(shade(t, (0.75, 0.88, 0.95)))
+        render(os.path.join(D, "preview-ring-slits.png"), 55, -60, pq, cq, center=(224, 224, 44), span=80)
+        pl2, cl2 = scene(colour_by_piece=True, linkpost=True, guide=False)
+        render(os.path.join(D, "preview-ring-slits-pcb.png"), 55, -60, pl2 + list(t), cl2 + list(shade(t, (0.75, 0.88, 0.95))),
+               center=(224, 224, 44), span=80)

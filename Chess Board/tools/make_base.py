@@ -15,8 +15,8 @@ link post PCB (link_post_fixture.py). 4 pieces in all; the centre post is split 
 
 The base is cut into 4 corners (quadrants), one under each PCB tile, on the
 board's two centre lines (through the middle of each frame side).
-Each fits a Bambu Lab P1P (256 mm cube). They're joined by jigsaw tabs on
-the bottom of each seam (frame and floor) and press-fit magnets in the seam faces.
+Each fits a Bambu Lab P1P (256 mm cube). They're held together by press-fit
+magnets in the seam faces, frame and floor (no jigsaw tabs since 2026-12-21).
 """
 import math, os, sys, json
 sys.path.append(r"C:\Program Files\FreeCAD 0.21\bin")
@@ -310,15 +310,7 @@ def corner_flutes():
 
 
 # ----------------------------------------------------------------- joinery
-# Puzzle-piece (jigsaw) tabs on the bottom of every seam, plus press-fit
-# magnets in the seam faces. Each seam (S, N, W, E half of a centre line) has
-# one tab in the frame. Ownership:
-# SW -> SE, SW -> NW, SE -> NE, NW -> NE. Assembly: put SW down, lower SE
-# and NW onto its tabs, then lower NE onto theirs.
-# Tab size is set by the plate: a quadrant is 243 mm, so a tab may stick out
-# at most 13 mm (10.75 here -> 253.75 mm piece).
-TAB_NECK, TAB_R, TAB_C, TAB_H = 6.0, 4.75, 6.0, 6.0  # neck width, head radius, head centre from seam, height
-TAB_GAP, TAB_GAP_Z = 0.15, 0.3                      # socket clearance per side / above the tab
+# Seams: 2 press-fit magnet pairs in each frame seam (magnet_holes), more in the floor.
 # Magnet: DIYMAG 6 x 3 mm N-grade neodymium disc (Amazon B07KZQGWNN).
 # User rule: hole 0.1 mm under the stated diameter so it presses in without glue.
 MAG_D, MAG_T = 6.0, 3.0
@@ -327,8 +319,8 @@ MAG_HOLE_DEPTH = MAG_T + 0.2                        # magnet sits 0.2 mm below t
 
 
 def seams():
-    """(x, y, into, owner, receiver, kind): the tab sticks out of `owner`
-    along unit vector `into`, into a socket in `receiver`."""
+    """(x, y, into, owner, receiver, kind) of the 4 frame seams; magnet_holes() puts 2 magnet
+    pairs in each. `into` is the seam's crossing direction (owner/receiver: the old tab's)."""
     s = []
     for x, y, into, owner, recv in (
             (C, -3.0, (1, 0), "quad_SW", "quad_SE"),          # south seam
@@ -339,21 +331,6 @@ def seams():
     return s
 
 
-def tab_solid(x, y, into, grow=0.0, extra_h=0.0):
-    """Jigsaw tab: neck + round head, from 1 mm behind the seam into the receiver."""
-    ux, uy = into
-    px, py = -uy, ux
-    n = TAB_NECK / 2 + grow
-    t0, t1 = -1.0, TAB_C
-    quad = [(x + ux * t0 + px * n, y + uy * t0 + py * n), (x + ux * t1 + px * n, y + uy * t1 + py * n),
-            (x + ux * t1 - px * n, y + uy * t1 - py * n), (x + ux * t0 - px * n, y + uy * t0 - py * n)]
-    h = TAB_H + extra_h
-    z0 = -1.0 if grow else 0.0
-    neck = prism(quad, z0, h)
-    head = Part.makeCylinder(TAB_R + grow, h - z0, V(x + ux * TAB_C, y + uy * TAB_C, z0))
-    return neck.fuse(head).removeSplitter()
-
-
 # Solid floor (user, 2026-12-19: "make the bases solid on the ground for now (dont optimize
 # for least material use, give them a flat-filled floor)"). Replaces the floor beams and
 # rails. The walls rise from it with the beams' old R 16 concave fillet, now all round.
@@ -362,7 +339,12 @@ WALL_FILLET_R = 16.0
 # The corners' floors (and the quarters of the centre post) stand this far back from each
 # seam, so the frame faces with the magnets are what touches.
 SEAM_BACK = 0.2
-FLOOR_TABS = (34.0, 100.0)               # jigsaw tabs in the floor seams, from the board centre
+# No jigsaw tabs any more (user, 2026-12-21: "remove the puzzle piece connections, make them
+# stick by using magnets instead"). Besides the 16 in the frame, the floor seams get magnet
+# pairs at these distances from the board centre (each on a junction line between square
+# posts, clear of them), centred in the 8 mm floor. The 0.2 mm SEAM_BACK leaves each floor
+# magnet flush with its backed-off face, 0.4 mm from its partner.
+FLOOR_MAGS = (50.0, 150.0)
 
 
 def floor():
@@ -382,12 +364,12 @@ def floor():
     return out
 
 
-def floor_seams():
-    """Jigsaw tabs in the floor, same (x, y, into, owner, receiver) and ownership as seams()."""
+def floor_magnet_spots():
+    """(x, y, z, axis) of each magnet pair in the floor seams: a hole on each side of the seam."""
     out = []
-    for d in FLOOR_TABS:
-        out += [(C, C - d, (1, 0), "quad_SW", "quad_SE"), (C, C + d, (1, 0), "quad_NW", "quad_NE"),
-                (C - d, C, (0, 1), "quad_SW", "quad_NW"), (C + d, C, (0, 1), "quad_SE", "quad_NE")]
+    for d in FLOOR_MAGS:
+        for t in (C - d, C + d):
+            out += [(C, t, FLOOR_H / 2, (1, 0)), (t, C, FLOOR_H / 2, (0, 1))]
     return out
 
 
@@ -444,6 +426,29 @@ def square_post(cx, cy):
     return body.cut(octagon(POST_IN, FLOOR_H, BOARD_Z + 1, cx, cy))
 
 
+# The 4 centre posts (d4, e4, d5, e5) are trimmed for the link post PCB, so a ring on their
+# seat would cross over the PCB's corner and trap it (user, 2026-12-21: "cut slits so the
+# Orings cut through the 3D prints away from the pogo pin PCB"). There the ring takes a
+# straight short cut through a slit in the post instead, across its hollow, along the line
+# u + v = RING_CUT (u, v: distances from the post's centre towards the board centre). The
+# ring's outer edge then stays 1.6 mm from the PCB's rounded corner. Its path is 108.5 mm
+# (114.3 on the other posts), so these 4 posts take a 31 x 2 mm ring (4.7 % stretch).
+RING_CUT = 14.5
+RING_SLIT_W = ORING_CS + 0.4
+
+
+def ring_slit(cx, cy):
+    su, sv = (1 if C > cx else -1), (1 if C > cy else -1)
+    n = V(su, sv, 0) * (1 / math.sqrt(2))            # chord normal, towards the board centre
+    t = V(-sv, su, 0) * (1 / math.sqrt(2))
+    mid = V(cx, cy, 0) + n * (RING_CUT / math.sqrt(2))
+    L = 2 * (SHELF_A + 3)
+    z0 = SHELF_Z - 0.2
+    corner = mid - t * (L / 2) - n * (RING_SLIT_W / 2) + V(0, 0, z0)
+    pts = [corner, corner + t * L, corner + t * L + n * RING_SLIT_W, corner + n * RING_SLIT_W, corner]
+    return Part.Face(Part.makePolygon(pts)).extrude(V(0, 0, BOARD_Z + 1 - z0))
+
+
 def square_posts():
     import link_post_fixture as F                   # lazy: F imports this module
     keep = []
@@ -454,7 +459,33 @@ def square_posts():
     for x in SQ_CENTRES:
         for y in SQ_CENTRES:
             p = square_post(x, y)
-            out.append(p.cut(keep) if max(abs(x - C), abs(y - C)) < SQ else p)
+            out.append(p.cut(keep + [ring_slit(x, y)]) if max(abs(x - C), abs(y - C)) < SQ else p)
+    return out
+
+
+# Magnet fixtures (user, 2026-12-21: "they have more inductors. Please make magnet fixtures
+# for those as well"): every tile has 4 more magnet targets L2-L5 (FXL0420, 4.4 x 4.2 x 2.0
+# max, pads +-1.85 mm in x) at the junctions one square in from its corners. Each gets a
+# solid column from the floor, top face at Z 49.8 (the magnet top under L1), with a pocket
+# for ONE 6 x 3 mm magnet (user, 2026-12-21: "make sure the depth of the magnet podiums are
+# enough for only one to fit"): 3.1 mm deep, so the disc sits 0.1 mm under the top face.
+MAG_TARGETS = [(x, y) for x in (74.0, 174.0, 274.0, 374.0) for y in (74.75, 174.75, 273.25, 373.25)]
+FIX_R, FIX_TOP_R = 6.0, 4.4                  # column radius; 45 deg taper to the top face
+FIX_MAG_TOP = BOARD_Z - 2.2                  # 49.8
+FIX_POCKET_D = MAG_D                         # 6.0, as the post's vertical pockets (5.9 was too tight)
+FIX_POCKET_DEPTH = MAG_T + 0.1               # 3.1: one magnet, never two
+
+
+def mag_fixtures():
+    out = []
+    for x, y in MAG_TARGETS:
+        z1 = FIX_MAG_TOP - (FIX_R - FIX_TOP_R)
+        col = Part.makeCylinder(FIX_R, z1 - 1, V(x, y, 1)).fuse(
+            Part.makeCone(FIX_R, FIX_TOP_R, FIX_R - FIX_TOP_R, V(x, y, z1)))
+        z0 = FIX_MAG_TOP - FIX_POCKET_DEPTH
+        pocket = Part.makeCylinder(FIX_POCKET_D / 2, FIX_MAG_TOP - z0 + 1, V(x, y, z0)).fuse(
+            Part.makeCone(FIX_POCKET_D / 2, FIX_POCKET_D / 2 + 0.3, 0.3, V(x, y, FIX_MAG_TOP - 0.3)))
+        out.append(col.cut(pocket))
     return out
 
 
@@ -481,7 +512,7 @@ def near_post(x0, x1, y0, y1, m):
 
 
 def magnet_holes():
-    cuts = []
+    cuts, spot_list = [], []
     for x, y, into, owner, recv, kind in seams():
         ux, uy = into
         dd = 2.5                           # 2.5 mm outside the PCB edge, low and high in the wall
@@ -491,7 +522,10 @@ def magnet_holes():
         else:
             px = -dd if x < C else FULL + dd
             spots = [(px, y, 14.0), (px, y, 36.0)]
-        dirv = V(abs(ux), abs(uy), 0)
+        spot_list.append((V(abs(ux), abs(uy), 0), spots))
+    for x, y, z, (ux, uy) in floor_magnet_spots():
+        spot_list.append((V(ux, uy, 0), [(x, y, z)]))
+    for dirv, spots in spot_list:
         for sx, sy, sz in spots:
             c = V(sx, sy, sz)
             cuts.append(Part.makeCylinder(MAG_HOLE_D / 2, 2 * MAG_HOLE_DEPTH, c - dirv * MAG_HOLE_DEPTH, dirv))
@@ -614,6 +648,8 @@ def main():
     body = fuse_all([body] + floor() + pilasters())
     print("square posts ...", flush=True)
     body = body.fuse(square_posts()).removeSplitter()
+    print("magnet fixtures ...", flush=True)
+    body = fuse_all([body] + mag_fixtures())
     print("carving ...", flush=True)
     cuts = []
     for c in south_carvings():
@@ -633,13 +669,6 @@ def main():
         pieces[name] = body.common(box).cut(
             [Part.makeBox(2 * SEAM_BACK, FULL + 2 * WALL_IN, BOARD_Z + 1, V(C - SEAM_BACK, -WALL_IN, -1)),
              Part.makeBox(FULL + 2 * WALL_IN, 2 * SEAM_BACK, BOARD_Z + 1, V(-WALL_IN, C - SEAM_BACK, -1))])
-    print("puzzle tabs ...", flush=True)
-    for x, y, into, owner, recv, kind in seams():
-        pieces[owner] = pieces[owner].fuse(body.common(tab_solid(x, y, into)))
-        pieces[recv] = pieces[recv].cut(tab_solid(x, y, into, TAB_GAP, TAB_GAP_Z))
-    for x, y, into, owner, recv in floor_seams():
-        pieces[owner] = pieces[owner].fuse(tab_solid(x, y, into))
-        pieces[recv] = pieces[recv].cut(tab_solid(x, y, into, TAB_GAP, TAB_GAP_Z))
     for name in pieces:
         p = pieces[name] = pieces[name].removeSplitter()
         bb = p.optimalBoundingBox()
@@ -662,6 +691,9 @@ def main():
     info["finger_opening"] = {"piece": "quad_NE", "at": "h8 corner chamfer", "w": FINGER_W,
                               "z": FINGER_Z, "height_under_tile": BOARD_Z - FINGER_Z}
     info["floor_mm"] = FLOOR_H
+    info["magnet_fixtures"] = {"targets": len(MAG_TARGETS), "magnets": len(MAG_TARGETS), "pocket_depth": FIX_POCKET_DEPTH,
+                               "magnet_top_z": FIX_MAG_TOP, "pocket_d": FIX_POCKET_D}
+    info["centre_post_rings"] = {"posts": ["d4", "e4", "d5", "e5"], "ring": "31 x 2 mm", "cut": RING_CUT}
     info["link_post"] = {"pcb_bottom_z": F.PCB_BOT, "pcb_top_z": F.PCB_TOP, "magnet_top_z": F.MAG_TOP,
                          "magnets_per_hole": 2, "magnet_pocket_d": F.POST_MAG_D, "hooks": 4}
 
@@ -691,8 +723,8 @@ def main():
         MeshPart.meshFromShape(Shape=pcb_post, LinearDeflection=0.05, AngularDeflection=0.2).write(
             os.path.join(paths.BUILD, "linkpost.stl"))
 
-    info["joinery"] = {"puzzle_tab_gap_mm": TAB_GAP, "magnet": f"{MAG_D:g} x {MAG_T:g} mm disc",
-                       "magnet_hole_d_mm": MAG_HOLE_D, "magnet_holes": 4 * len(seams()), "floor_tabs": len(floor_seams()),
+    info["joinery"] = {"magnet": f"{MAG_D:g} x {MAG_T:g} mm disc",
+                       "magnet_hole_d_mm": MAG_HOLE_D, "magnet_holes": 4 * len(seams()) + 2 * len(floor_magnet_spots()), "puzzle_tabs": 0,
                        "insert": f"M4 x {INSERT_L} (min OD {INSERT_MIN_OD})", "insert_hole_d_mm": INSERT_D,
                        "insert_hole_depth_mm": INSERT_DEPTH}
     info["total_volume_cm3"] = round(sum(v["volume_cm3"] for v in info["pieces"].values()), 1)
