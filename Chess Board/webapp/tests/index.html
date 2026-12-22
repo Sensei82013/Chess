@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Chess Board app tests</title>
+<style>body{background:#000;color:#eee;font:13px ui-monospace,Consolas,monospace;padding:16px}.fail{color:#f44}.ok{color:#4e4}</style></head>
+<body>
+<h3>Chess Board app tests <span id="sum"></span></h3>
+<label><input type="checkbox" id="full"> include slow tests</label>
+<pre id="out"></pre>
+<script src="manifest.js"></script>
+<script>
+  const out = document.getElementById('out');
+  const full = new URLSearchParams(location.search).has('full');
+  document.getElementById('full').checked = full;
+  document.getElementById('full').onchange = (e) => { location.search = e.target.checked ? '?full' : ''; };
+  window.addEventListener('load', async () => {
+    const r = await CB.T.run({ full, log: (l) => { out.innerHTML += `<span class="${l.includes('FAIL') ? 'fail' : 'ok'}">${l.replace(/</g, '&lt;')}</span>\n`; } });
+    document.getElementById('sum').textContent = `· ${r.passed} passed, ${r.failed} failed`;
+    window.TEST_RESULT = r;
+  });
+</script>
+</body>
+</html>

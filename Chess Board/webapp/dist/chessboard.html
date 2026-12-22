@@ -1,0 +1,2835 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>Chess Board</title>
+<style>
+/* Black and white, "Roboto techno": thin frames, corner brackets, mono type.
+   Colour only where the board's LEDs would be. */
+:root {
+  --bg: #000; --fg: #f4f4f4; --dim: #8d8d8d; --line: #3a3a3a; --panel: #070707;
+  --bot: #00dcff; --friend: #ff3caa; --hint: #286eff; --target: #14e646; --take: #ff6e00;
+  --danger: #ffa000; --check: #ff2020; --gold: #ffc828;
+  --mono: "Roboto Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--mono); font-size: 14px; }
+body { min-height: 100vh; display: flex; flex-direction: column; }
+button, input, select, textarea { font-family: inherit; font-size: inherit; color: inherit; }
+a { color: var(--fg); }
+code { background: #151515; padding: 1px 5px; border: 1px solid var(--line); }
+h2 { font-weight: 500; font-size: 18px; margin: 6px 0 10px; letter-spacing: .02em; }
+p { line-height: 1.5; margin: 8px 0; }
+.dim { color: var(--dim); } .small { font-size: 12px; }
+
+header.top { display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--line); gap: 10px; }
+.brand { font-weight: 500; letter-spacing: .14em; font-size: 13px; white-space: nowrap; }
+.brand .mark { display: inline-block; border: 1px solid var(--fg); padding: 0 5px; margin-right: 6px; }
+.conn { font-size: 11px; letter-spacing: .12em; padding: 3px 8px; border: 1px solid var(--line); white-space: nowrap; }
+.conn.demo { color: var(--bot); border-color: #0a4a55; } .conn.on { color: var(--target); border-color: #0d4a1c; } .conn.off { color: var(--check); }
+
+main.layout { flex: 1; display: grid; grid-template-columns: minmax(300px, 1fr) minmax(320px, 430px); gap: 18px; padding: 16px; max-width: 1280px; width: 100%; margin: 0 auto; position: relative; }
+.board-col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.board-wrap { width: 100%; max-width: min(78vh, 820px); margin: 0 auto; aspect-ratio: 1; }
+.board-svg { width: 100%; height: 100%; display: block; user-select: none; -webkit-tap-highlight-color: transparent; }
+.board-svg .hit { cursor: pointer; }
+.board-svg .hit:hover { fill: rgba(128, 128, 128, .08); }
+.edge-label { font-family: var(--mono); font-weight: 500; font-size: 9px; fill: #fff; letter-spacing: .05em; }
+.sq-label { font-family: var(--mono); font-size: 4.3px; }
+.glyph { font-size: 33px; paint-order: stroke; font-family: "Segoe UI Symbol", "Noto Sans Symbols2", "DejaVu Sans", sans-serif; }
+.chip-text { font-family: var(--mono); font-size: 2.6px; }
+.piece { transition: transform .12s ease-out; pointer-events: none; }
+
+.speaker, .prompt { border: 1px solid var(--line); padding: 8px 12px; display: flex; align-items: center; gap: 10px; min-height: 40px; max-width: min(78vh, 820px); width: 100%; margin: 0 auto; }
+.speaker { color: var(--dim); font-size: 13px; }
+.speaker.on { color: var(--fg); }
+.speaker #speaker-emoji { font-size: 18px; }
+.prompt { justify-content: space-between; font-size: 12px; color: var(--dim); }
+
+aside.side { min-width: 0; }
+.tabs { display: flex; border: 1px solid var(--line); margin-bottom: 14px; }
+.tab { flex: 1; background: none; border: 0; border-right: 1px solid var(--line); padding: 9px 4px; letter-spacing: .12em; text-transform: uppercase; font-size: 11px; cursor: pointer; color: var(--dim); }
+.tab:last-child { border-right: 0; }
+.tab.on { color: var(--bg); background: var(--fg); }
+#panel { display: flex; flex-direction: column; gap: 10px; }
+
+.panel { position: relative; border: 1px solid var(--line); background: var(--panel); padding: 14px; }
+.panel::before, .panel::after { content: ""; position: absolute; width: 9px; height: 9px; border: 1px solid var(--fg); }
+.panel::before { top: -1px; left: -1px; border-right: 0; border-bottom: 0; }
+.panel::after { bottom: -1px; right: -1px; border-left: 0; border-top: 0; }
+.panel-title { font-size: 12px; letter-spacing: .16em; text-transform: uppercase; margin: 6px 0 4px; }
+.panel-title.small { color: var(--dim); margin-top: 14px; }
+.eyebrow { font-size: 10px; letter-spacing: .2em; color: var(--dim); }
+
+.btn { background: none; border: 1px solid var(--fg); padding: 7px 12px; cursor: pointer; letter-spacing: .04em; }
+.btn:hover { background: #161616; }
+.btn.primary { background: var(--fg); color: var(--bg); }
+.btn.primary:hover { background: #d8d8d8; }
+.btn.ghost { border-color: var(--line); color: var(--dim); }
+.btn.tiny { padding: 3px 8px; font-size: 11px; }
+.btn.wide { width: 100%; margin-top: 8px; padding: 11px; }
+.btn:disabled { opacity: .35; cursor: default; }
+.row { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
+.row.end { justify-content: flex-end; margin-top: 12px; }
+.row.wrap { flex-wrap: wrap; justify-content: flex-start; }
+
+.mode-card { display: flex; gap: 12px; align-items: flex-start; text-align: left; width: 100%; background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--c, var(--fg)); padding: 12px; cursor: pointer; }
+.mode-card:hover { border-color: var(--c, var(--fg)); }
+.mode-emoji { font-size: 22px; line-height: 1; }
+.mode-name { font-weight: 500; letter-spacing: .04em; margin-bottom: 3px; }
+.mode-blurb { color: var(--dim); font-size: 12px; line-height: 1.45; }
+.c-bot { --c: var(--bot); } .c-friend { --c: var(--friend); } .c-hint { --c: var(--hint); } .c-target { --c: var(--target); }
+
+.field { display: flex; flex-direction: column; gap: 6px; margin: 10px 0; }
+.field label { font-size: 11px; letter-spacing: .1em; color: var(--dim); text-transform: uppercase; }
+input[type=text], input[type=password], select, textarea { background: #0b0b0b; border: 1px solid var(--line); padding: 8px; width: 100%; }
+input[type=range] { width: 100%; accent-color: #fff; }
+.seg { display: flex; flex-wrap: wrap; border: 1px solid var(--line); }
+.seg button { flex: 1 1 auto; background: none; border: 0; border-right: 1px solid var(--line); padding: 7px 8px; cursor: pointer; font-size: 12px; color: var(--dim); }
+.seg button:last-child { border-right: 0; }
+.seg button.on { background: var(--fg); color: var(--bg); }
+.seg button:disabled { opacity: .4; cursor: default; }
+.toggle { display: flex; gap: 10px; align-items: flex-start; margin: 8px 0; font-size: 13px; cursor: pointer; line-height: 1.4; }
+.toggle input { accent-color: #fff; margin-top: 3px; }
+.toggle.warn span { color: var(--danger); }
+
+.personas { display: flex; flex-direction: column; border: 1px solid var(--line); }
+.persona { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border-bottom: 1px solid var(--line); cursor: pointer; }
+.persona:last-child { border-bottom: 0; }
+.persona.on { background: #161616; box-shadow: inset 3px 0 0 var(--fg); }
+.persona.locked { opacity: .55; cursor: default; }
+.p-emoji { font-size: 18px; width: 24px; text-align: center; }
+.p-text { flex: 1; } .p-name { font-weight: 500; } .p-tag { color: var(--dim); font-size: 11px; line-height: 1.4; }
+
+.status-line { border: 1px solid var(--line); padding: 8px 10px; font-size: 13px; }
+.moves { display: grid; grid-template-columns: 3.2em 1fr 1fr; gap: 2px 8px; max-height: 210px; overflow: auto; border: 1px solid var(--line); padding: 8px 10px; font-size: 13px; min-height: 60px; }
+.moves .mn { color: var(--dim); }
+.recent { display: flex; gap: 8px; align-items: center; justify-content: space-between; font-size: 12px; border-bottom: 1px dashed var(--line); padding: 5px 0; }
+
+.hw .kv { display: flex; justify-content: space-between; border-bottom: 1px dashed var(--line); padding: 5px 0; font-size: 13px; }
+.hw .kv span { color: var(--dim); }
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 10px; }
+.tile { border: 1px solid var(--line); padding: 8px; display: flex; flex-direction: column; font-size: 12px; color: var(--dim); }
+.tile.ok { border-color: #0d4a1c; color: var(--target); }
+.console { background: #050505; border: 1px solid var(--line); padding: 8px; height: 180px; overflow: auto; font-size: 12px; white-space: pre-wrap; margin: 6px 0 0; }
+.progress { height: 4px; background: #151515; margin: 6px 0; } .progress div { height: 100%; width: 0; background: var(--fg); }
+
+/* Setup wizard and tour */
+.wizard-wrap { position: fixed; inset: 0; background: rgba(0, 0, 0, .55); display: flex; align-items: center; justify-content: flex-end; padding: 16px; z-index: 20; }
+.wizard { width: min(460px, 100%); max-height: calc(100vh - 32px); overflow: auto; }
+.dots { display: flex; gap: 4px; } .dots span { width: 14px; height: 3px; background: var(--line); } .dots span.on { background: var(--fg); } .dots span.done { background: #777; }
+.choice { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+.checks { margin: 8px 0; }
+.tiles-diagram svg { width: 100%; max-width: 300px; display: block; margin: 0 auto; }
+.methods { display: flex; flex-direction: column; gap: 8px; }
+.method { border: 1px solid var(--line); padding: 10px; display: flex; flex-direction: column; gap: 6px; }
+.method.dim { opacity: .6; }
+.qr { width: 118px; flex: none; background: #fff; padding: 4px; }
+.qr.big { width: 180px; margin: 8px auto; }
+.qr svg { display: block; width: 100%; height: auto; }
+.okline { color: var(--target); min-height: 1.4em; margin: 8px 0; font-size: 13px; }
+.wifi-list { display: flex; flex-direction: column; border: 1px solid var(--line); margin: 6px 0; font-size: 13px; color: var(--dim); min-height: 40px; }
+.wifi { display: flex; justify-content: space-between; background: none; border: 0; border-bottom: 1px solid var(--line); padding: 8px 10px; cursor: pointer; text-align: left; color: var(--fg); }
+.wifi.on { background: var(--fg); color: var(--bg); }
+.wifi.on .dim { color: #333; }
+.tour-wrap { position: fixed; left: 16px; bottom: 16px; z-index: 20; width: min(440px, calc(100vw - 32px)); }
+.tour-title { font-size: 16px; font-weight: 500; margin-top: 6px; }
+.tour-modes { display: flex; flex-direction: column; gap: 6px; }
+.mini { border-left: 3px solid var(--c); padding: 4px 8px; display: flex; flex-direction: column; font-size: 12px; } .mini span { color: var(--dim); }
+
+.modal-wrap { position: fixed; inset: 0; background: rgba(0, 0, 0, .7); display: flex; align-items: center; justify-content: center; z-index: 40; padding: 16px; }
+.modal { width: min(480px, 100%); max-height: 85vh; overflow: auto; }
+.pgn { height: 160px; }
+.changelog ul { margin: 4px 0 10px; padding-left: 18px; color: var(--dim); font-size: 12px; line-height: 1.5; }
+#toasts { position: fixed; top: 60px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; gap: 6px; z-index: 50; }
+.toast { background: var(--fg); color: var(--bg); padding: 8px 14px; font-size: 13px; transition: opacity .4s; max-width: 90vw; }
+.toast.out { opacity: 0; }
+details summary { cursor: pointer; color: var(--dim); }
+footer { border-top: 1px solid var(--line); padding: 8px 16px; font-size: 11px; color: var(--dim); display: flex; justify-content: space-between; letter-spacing: .08em; }
+footer button { background: none; border: 0; color: var(--dim); cursor: pointer; letter-spacing: .08em; padding: 0; }
+
+@media (max-width: 860px) {
+  main.layout { grid-template-columns: 1fr; padding: 10px; gap: 12px; }
+  .board-wrap { max-width: 100%; }
+  .brand .dim { display: none; }
+  .wizard-wrap { align-items: flex-end; justify-content: center; padding: 8px; }
+  .wizard { max-height: 72vh; }
+  .tour-wrap { left: 8px; right: 8px; bottom: 8px; width: auto; }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="mark">♞</span>CHESSBOARD <span class="dim">// 8×8 // 64 SQ</span></div>
+  <div id="conn" class="conn">…</div>
+</header>
+<main class="layout">
+  <section class="board-col">
+    <div id="board" class="board-wrap"></div>
+    <div id="speaker" class="speaker"><span id="speaker-emoji">🔈</span><span id="speaker-text">The board's speaker. What it says shows up here.</span></div>
+    <div id="prompt" class="prompt"></div>
+  </section>
+  <aside class="side">
+    <nav id="tabs" class="tabs"></nav>
+    <div id="panel"></div>
+  </aside>
+</main>
+<footer><span>CHESS BOARD // WEB APP</span><button id="version" title="What's new">v</button></footer>
+<div id="overlay"></div>
+<script>
+/* js/chess.js */
+/* Chess rules: positions, legal moves, SAN, FEN, game status. No DOM.
+ * Squares are 0..63, a1 = 0, h1 = 7, a8 = 56. Pieces are FEN letters
+ * (white upper case), empty squares null. Positions are never mutated:
+ * play() returns a new one. */
+(function () {
+  const CB = globalThis.CB = globalThis.CB || {};
+
+  const FILES = 'abcdefgh';
+  const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+  const NAMES = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' };
+
+  const sqName = (i) => FILES[i & 7] + ((i >> 3) + 1);
+  const sqIndex = (s) => (s.charCodeAt(1) - 49) * 8 + (s.charCodeAt(0) - 97);
+  const colorOf = (p) => (p ? (p === p.toUpperCase() ? 'w' : 'b') : null);
+  const typeOf = (p) => (p ? p.toLowerCase() : null);
+  const other = (c) => (c === 'w' ? 'b' : 'w');
+  const isDark = (i) => ((i & 7) + (i >> 3)) % 2 === 0;   // a1 is dark
+
+  // Precomputed targets and rays
+  const KN = [[1, 2], [2, 1], [2, -1], [1, -2], [-1, -2], [-2, -1], [-2, 1], [-1, 2]];
+  const KG = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]];
+  const DIRS = { r: [[1, 0], [-1, 0], [0, 1], [0, -1]], b: [[1, 1], [1, -1], [-1, 1], [-1, -1]] };
+  const step = (i, df, dr) => {
+    const f = (i & 7) + df, r = (i >> 3) + dr;
+    return f >= 0 && f < 8 && r >= 0 && r < 8 ? r * 8 + f : -1;
+  };
+  const KNIGHT = [], KING = [], RAYS = { r: [], b: [] };
+  for (let i = 0; i < 64; i++) {
+    KNIGHT[i] = KN.map(([f, r]) => step(i, f, r)).filter((s) => s >= 0);
+    KING[i] = KG.map(([f, r]) => step(i, f, r)).filter((s) => s >= 0);
+    for (const t of ['r', 'b']) {
+      RAYS[t][i] = DIRS[t].map(([f, r]) => {
+        const ray = []; let s = i;
+        while ((s = step(s, f, r)) >= 0) ray.push(s);
+        return ray;
+      }).filter((ray) => ray.length);
+    }
+  }
+
+  function parseFEN(fen) {
+    const parts = fen.trim().split(/\s+/);
+    if (parts.length < 4) throw new Error('bad FEN: ' + fen);
+    const b = new Array(64).fill(null);
+    const rows = parts[0].split('/');
+    if (rows.length !== 8) throw new Error('bad FEN rows: ' + fen);
+    rows.forEach((row, k) => {
+      let f = 0; const r = 7 - k;
+      for (const ch of row) {
+        if (/[1-8]/.test(ch)) f += +ch;
+        else if (/[pnbrqkPNBRQK]/.test(ch)) { if (f > 7) throw new Error('bad FEN row: ' + fen); b[r * 8 + f++] = ch; }
+        else throw new Error('bad FEN char: ' + ch);
+      }
+      if (f !== 8) throw new Error('bad FEN row length: ' + fen);
+    });
+    return {
+      b, turn: parts[1] === 'b' ? 'b' : 'w',
+      castle: parts[2] === '-' ? '' : parts[2],
+      ep: parts[3] === '-' ? -1 : sqIndex(parts[3]),
+      half: +(parts[4] || 0), full: +(parts[5] || 1),
+    };
+  }
+
+  function toFEN(pos) {
+    const rows = [];
+    for (let r = 7; r >= 0; r--) {
+      let row = '', n = 0;
+      for (let f = 0; f < 8; f++) {
+        const p = pos.b[r * 8 + f];
+        if (p) { if (n) row += n; n = 0; row += p; } else n++;
+      }
+      rows.push(row + (n || ''));
+    }
+    return [rows.join('/'), pos.turn, pos.castle || '-', pos.ep >= 0 ? sqName(pos.ep) : '-', pos.half, pos.full].join(' ');
+  }
+
+  // Is square s attacked by colour c?
+  function attacked(b, s, c) {
+    const P = c === 'w' ? 'P' : 'p', N = c === 'w' ? 'N' : 'n', K = c === 'w' ? 'K' : 'k';
+    const B = c === 'w' ? 'B' : 'b', R = c === 'w' ? 'R' : 'r', Q = c === 'w' ? 'Q' : 'q';
+    const dr = c === 'w' ? -1 : 1;   // a white pawn attacks from one rank below
+    for (const df of [-1, 1]) { const t = step(s, df, dr); if (t >= 0 && b[t] === P) return true; }
+    for (const t of KNIGHT[s]) if (b[t] === N) return true;
+    for (const t of KING[s]) if (b[t] === K) return true;
+    for (const ray of RAYS.b[s]) for (const t of ray) { const p = b[t]; if (p) { if (p === B || p === Q) return true; break; } }
+    for (const ray of RAYS.r[s]) for (const t of ray) { const p = b[t]; if (p) { if (p === R || p === Q) return true; break; } }
+    return false;
+  }
+
+  const kingSq = (b, c) => b.indexOf(c === 'w' ? 'K' : 'k');
+  const inCheck = (pos, c = pos.turn) => { const k = kingSq(pos.b, c); return k >= 0 && attacked(pos.b, k, other(c)); };
+
+  function pseudo(pos, capturesOnly = false) {
+    const { b, turn } = pos, out = [];
+    const mine = (p) => p && colorOf(p) === turn;
+    const add = (from, to, flag, promo) => {
+      const cap = flag === 'ep' ? (turn === 'w' ? 'p' : 'P') : b[to];
+      if (capturesOnly && !cap && !promo) return;
+      out.push({ from, to, piece: b[from], capture: cap || null, promo: promo || null, flag: flag || null });
+    };
+    for (let s = 0; s < 64; s++) {
+      const p = b[s];
+      if (!mine(p)) continue;
+      const t = typeOf(p);
+      if (t === 'p') {
+        const dir = turn === 'w' ? 1 : -1, startRank = turn === 'w' ? 1 : 6, lastRank = turn === 'w' ? 7 : 0;
+        const one = step(s, 0, dir);
+        const pushPromo = (to, flag) => {
+          if ((to >> 3) === lastRank) for (const q of ['q', 'r', 'b', 'n']) add(s, to, flag, q);
+          else add(s, to, flag);
+        };
+        if (one >= 0 && !b[one]) {
+          pushPromo(one);
+          const two = step(s, 0, 2 * dir);
+          if ((s >> 3) === startRank && !b[two] && !capturesOnly) add(s, two, 'double');
+        }
+        for (const df of [-1, 1]) {
+          const to = step(s, df, dir);
+          if (to < 0) continue;
+          if (b[to] && colorOf(b[to]) !== turn) pushPromo(to);
+          else if (to === pos.ep) add(s, to, 'ep');
+        }
+      } else if (t === 'n' || t === 'k') {
+        for (const to of (t === 'n' ? KNIGHT : KING)[s]) if (!mine(b[to])) add(s, to);
+        if (t === 'k' && !capturesOnly) {
+          const home = turn === 'w' ? 4 : 60, c = pos.castle;
+          if (s === home && !attacked(b, s, other(turn))) {
+            const K = turn === 'w' ? 'K' : 'k', Q = turn === 'w' ? 'Q' : 'q', R = turn === 'w' ? 'R' : 'r';
+            if (c.includes(K) && b[s + 3] === R && !b[s + 1] && !b[s + 2] &&
+                !attacked(b, s + 1, other(turn)) && !attacked(b, s + 2, other(turn))) add(s, s + 2, 'castleK');
+            if (c.includes(Q) && b[s - 4] === R && !b[s - 1] && !b[s - 2] && !b[s - 3] &&
+                !attacked(b, s - 1, other(turn)) && !attacked(b, s - 2, other(turn))) add(s, s - 2, 'castleQ');
+          }
+        }
+      } else {
+        const rays = t === 'b' ? RAYS.b[s] : t === 'r' ? RAYS.r[s] : RAYS.b[s].concat(RAYS.r[s]);
+        for (const ray of rays) for (const to of ray) {
+          if (!b[to]) { add(s, to); continue; }
+          if (colorOf(b[to]) !== turn) add(s, to);
+          break;
+        }
+      }
+    }
+    return out;
+  }
+
+  function play(pos, m) {
+    const b = pos.b.slice(), turn = pos.turn;
+    b[m.to] = m.promo ? (turn === 'w' ? m.promo.toUpperCase() : m.promo) : b[m.from];
+    b[m.from] = null;
+    if (m.flag === 'ep') b[m.to + (turn === 'w' ? -8 : 8)] = null;
+    if (m.flag === 'castleK') { b[m.from + 1] = b[m.from + 3]; b[m.from + 3] = null; }
+    if (m.flag === 'castleQ') { b[m.from - 1] = b[m.from - 4]; b[m.from - 4] = null; }
+    let castle = pos.castle;
+    const drop = (chars) => { for (const ch of chars) castle = castle.replace(ch, ''); };
+    if (m.piece === 'K') drop('KQ');
+    if (m.piece === 'k') drop('kq');
+    for (const s of [m.from, m.to]) {
+      if (s === 0) drop('Q'); if (s === 7) drop('K'); if (s === 56) drop('q'); if (s === 63) drop('k');
+    }
+    return {
+      b, turn: other(turn), castle,
+      ep: m.flag === 'double' ? (m.from + m.to) / 2 : -1,
+      half: typeOf(m.piece) === 'p' || m.capture ? 0 : pos.half + 1,
+      full: pos.full + (turn === 'b' ? 1 : 0),
+    };
+  }
+
+  function legalMoves(pos, capturesOnly = false) {
+    return pseudo(pos, capturesOnly).filter((m) => !inCheck(play(pos, m), pos.turn));
+  }
+
+  function insufficient(b) {
+    const rest = b.filter((p) => p && typeOf(p) !== 'k');
+    if (rest.length === 0) return true;
+    if (rest.length === 1 && /[nbNB]/.test(rest[0])) return true;
+    if (rest.every((p) => typeOf(p) === 'b')) {
+      const shades = new Set();
+      b.forEach((p, i) => { if (p && typeOf(p) === 'b') shades.add(isDark(i)); });
+      return shades.size === 1;
+    }
+    return false;
+  }
+
+  // 'mate' | 'stalemate' | 'check' | 'insufficient' | 'fifty' | 'play'
+  function status(pos) {
+    const moves = legalMoves(pos);
+    const check = inCheck(pos);
+    if (!moves.length) return check ? 'mate' : 'stalemate';
+    if (insufficient(pos.b)) return 'insufficient';
+    if (pos.half >= 100) return 'fifty';
+    return check ? 'check' : 'play';
+  }
+
+  function san(pos, m) {
+    let s;
+    if (m.flag === 'castleK') s = 'O-O';
+    else if (m.flag === 'castleQ') s = 'O-O-O';
+    else {
+      const t = typeOf(m.piece);
+      if (t === 'p') {
+        s = m.capture ? FILES[m.from & 7] + 'x' + sqName(m.to) : sqName(m.to);
+        if (m.promo) s += '=' + m.promo.toUpperCase();
+      } else {
+        const rivals = legalMoves(pos).filter((o) => o.piece === m.piece && o.to === m.to && o.from !== m.from);
+        let dis = '';
+        if (rivals.length) {
+          const sameFile = rivals.some((o) => (o.from & 7) === (m.from & 7));
+          const sameRank = rivals.some((o) => (o.from >> 3) === (m.from >> 3));
+          if (!sameFile) dis = FILES[m.from & 7];
+          else if (!sameRank) dis = String((m.from >> 3) + 1);
+          else dis = sqName(m.from);
+        }
+        s = t.toUpperCase() + dis + (m.capture ? 'x' : '') + sqName(m.to);
+      }
+    }
+    const next = play(pos, m);
+    if (inCheck(next)) s += legalMoves(next).length ? '+' : '#';
+    return s;
+  }
+
+  const clean = (s) => s.replace(/[+#!?]/g, '').replace(/0/g, 'O').replace(/e\.p\./, '').trim();
+  function moveFromSAN(pos, text) {
+    const want = clean(text);
+    return legalMoves(pos).find((m) => clean(san(pos, m)) === want) || null;
+  }
+  const uci = (m) => sqName(m.from) + sqName(m.to) + (m.promo || '');
+  function moveFromUCI(pos, text) {
+    return legalMoves(pos).find((m) => uci(m) === text.toLowerCase()) || null;
+  }
+
+  function perft(pos, depth) {
+    if (depth === 0) return 1;
+    const moves = legalMoves(pos);
+    if (depth === 1) return moves.length;
+    let n = 0;
+    for (const m of moves) n += perft(play(pos, m), depth - 1);
+    return n;
+  }
+
+  // A game: positions, moves, repetition, undo, PGN.
+  class Game {
+    constructor(fen = START) { this.reset(fen); }
+    reset(fen = START) {
+      this.startFEN = fen;
+      this.pos = parseFEN(fen);
+      this.history = [];   // {move, san, fen (after), before}
+    }
+    get turn() { return this.pos.turn; }
+    moves() { return legalMoves(this.pos); }
+    play(m) {
+      if (typeof m === 'string') m = moveFromSAN(this.pos, m) || moveFromUCI(this.pos, m);
+      if (!m) return null;
+      const legal = this.moves().find((o) => o.from === m.from && o.to === m.to && (o.promo || null) === (m.promo || null));
+      if (!legal) return null;
+      const entry = { move: legal, san: san(this.pos, legal), before: this.pos };
+      this.pos = play(this.pos, legal);
+      entry.fen = toFEN(this.pos);
+      this.history.push(entry);
+      return entry;
+    }
+    undo() {
+      const e = this.history.pop();
+      if (e) this.pos = e.before;
+      return e || null;
+    }
+    repetitions() {
+      const key = (fen) => fen.split(' ').slice(0, 4).join(' ');
+      const now = key(toFEN(this.pos));
+      let n = key(this.startFEN) === now ? 1 : 0;
+      for (const e of this.history) if (key(e.fen) === now) n++;
+      return n;
+    }
+    status() {
+      const s = status(this.pos);
+      if ((s === 'play' || s === 'check') && this.repetitions() >= 3) return 'repetition';
+      return s;
+    }
+    over() { return ['mate', 'stalemate', 'insufficient', 'fifty', 'repetition'].includes(this.status()); }
+    result() {
+      const s = this.status();
+      if (s === 'mate') return this.pos.turn === 'w' ? '0-1' : '1-0';
+      if (this.over()) return '1/2-1/2';
+      return '*';
+    }
+    lastMove() { return this.history.length ? this.history[this.history.length - 1] : null; }
+    pgn(tags = {}) {
+      const head = Object.assign({ Event: 'Casual game', Site: 'Chess Board', Date: new Date().toISOString().slice(0, 10).replace(/-/g, '.'), White: 'White', Black: 'Black', Result: this.result() }, tags);
+      if (this.startFEN !== START) { head.SetUp = '1'; head.FEN = this.startFEN; }
+      let body = '', p = parseFEN(this.startFEN);
+      this.history.forEach((e, i) => {
+        if (p.turn === 'w') body += p.full + '. ';
+        else if (i === 0) body += p.full + '... ';
+        body += e.san + ' ';
+        p = play(p, e.move);
+      });
+      return Object.entries(head).map(([k, v]) => `[${k} "${v}"]`).join('\n') + '\n\n' + body + this.result();
+    }
+  }
+
+  CB.Chess = {
+    START, FILES, NAMES, sqName, sqIndex, colorOf, typeOf, other, isDark,
+    parseFEN, toFEN, attacked, inCheck, legalMoves, play, status, san, moveFromSAN,
+    moveFromUCI, uci, perft, insufficient, kingSq, Game,
+  };
+})();
+</script>
+<script>
+/* js/engine.js */
+/* A small chess engine for the offline bot, hints, commentary and lesson checks.
+ * Alpha-beta with quiescence, piece-square tables, iterative deepening with a
+ * time limit, and a forced-mate search. No DOM. */
+(function () {
+  const CB = globalThis.CB = globalThis.CB || {};
+  const C = CB.Chess;
+
+  const VAL = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 0 };
+  const MATE = 100000;
+  // Simplified Evaluation Function tables, white's view, rank 8 first
+  const T = {
+    p: [0,0,0,0,0,0,0,0, 50,50,50,50,50,50,50,50, 10,10,20,30,30,20,10,10, 5,5,10,25,25,10,5,5,
+        0,0,0,20,20,0,0,0, 5,-5,-10,0,0,-10,-5,5, 5,10,10,-20,-20,10,10,5, 0,0,0,0,0,0,0,0],
+    n: [-50,-40,-30,-30,-30,-30,-40,-50, -40,-20,0,0,0,0,-20,-40, -30,0,10,15,15,10,0,-30, -30,5,15,20,20,15,5,-30,
+        -30,0,15,20,20,15,0,-30, -30,5,10,15,15,10,5,-30, -40,-20,0,5,5,0,-20,-40, -50,-40,-30,-30,-30,-30,-40,-50],
+    b: [-20,-10,-10,-10,-10,-10,-10,-20, -10,0,0,0,0,0,0,-10, -10,0,5,10,10,5,0,-10, -10,5,5,10,10,5,5,-10,
+        -10,0,10,10,10,10,0,-10, -10,10,10,10,10,10,10,-10, -10,5,0,0,0,0,5,-10, -20,-10,-10,-10,-10,-10,-10,-20],
+    r: [0,0,0,0,0,0,0,0, 5,10,10,10,10,10,10,5, -5,0,0,0,0,0,0,-5, -5,0,0,0,0,0,0,-5,
+        -5,0,0,0,0,0,0,-5, -5,0,0,0,0,0,0,-5, -5,0,0,0,0,0,0,-5, 0,0,0,5,5,0,0,0],
+    q: [-20,-10,-10,-5,-5,-10,-10,-20, -10,0,0,0,0,0,0,-10, -10,0,5,5,5,5,0,-10, -5,0,5,5,5,5,0,-5,
+        0,0,5,5,5,5,0,-5, -10,5,5,5,5,5,0,-10, -10,0,5,0,0,0,0,-10, -20,-10,-10,-5,-5,-10,-10,-20],
+    k: [-30,-40,-40,-50,-50,-40,-40,-30, -30,-40,-40,-50,-50,-40,-40,-30, -30,-40,-40,-50,-50,-40,-40,-30, -30,-40,-40,-50,-50,-40,-40,-30,
+        -20,-30,-30,-40,-40,-30,-30,-20, -10,-20,-20,-20,-20,-20,-20,-10, 20,20,0,0,0,0,20,20, 20,30,10,0,0,10,30,20],
+    ke: [-50,-40,-30,-20,-20,-30,-40,-50, -30,-20,-10,0,0,-10,-20,-30, -30,-10,20,30,30,20,-10,-30, -30,-10,30,40,40,30,-10,-30,
+         -30,-10,30,40,40,30,-10,-30, -30,-10,20,30,30,20,-10,-30, -30,-30,0,0,0,0,-30,-30, -50,-30,-30,-30,-30,-30,-30,-50],
+  };
+  const centerDist = (s) => Math.max(3 - (s & 7), (s & 7) - 4, 0) + Math.max(3 - (s >> 3), (s >> 3) - 4, 0);
+  const kingDist = (a, b) => Math.max(Math.abs((a & 7) - (b & 7)), Math.abs((a >> 3) - (b >> 3)));
+
+  // Score from white's point of view
+  function evaluate(pos) {
+    const b = pos.b;
+    let score = 0, heavy = 0;
+    const count = { w: 0, b: 0 };
+    for (let s = 0; s < 64; s++) {
+      const p = b[s]; if (!p) continue;
+      const t = p.toLowerCase();
+      if (t !== 'p' && t !== 'k') { heavy += VAL[t]; count[C.colorOf(p)] += VAL[t]; }
+      else if (t === 'p') count[C.colorOf(p)] += VAL.p;
+    }
+    const endgame = heavy <= 2600;
+    for (let s = 0; s < 64; s++) {
+      const p = b[s]; if (!p) continue;
+      const t = p.toLowerCase(), white = p !== t;
+      const idx = white ? (7 - (s >> 3)) * 8 + (s & 7) : s;
+      const table = t === 'k' && endgame ? T.ke : T[t];
+      const v = VAL[t] + table[idx];
+      score += white ? v : -v;
+    }
+    // Mop-up: drive a bare king to the edge and bring the other king close
+    for (const side of ['w', 'b']) {
+      const foe = C.other(side);
+      if (count[foe] === 0 && count[side] >= VAL.r) {
+        const ks = C.kingSq(b, side), kf = C.kingSq(b, foe);
+        const bonus = 10 * centerDist(kf) + 4 * (14 - kingDist(ks, kf));
+        score += side === 'w' ? bonus : -bonus;
+      }
+    }
+    return score;
+  }
+
+  function order(moves) {
+    return moves.sort((a, b) => score(b) - score(a));
+    function score(m) {
+      let s = 0;
+      if (m.capture) s += 10 * VAL[m.capture.toLowerCase()] - VAL[m.piece.toLowerCase()] + 1000;
+      if (m.promo) s += 900;
+      return s;
+    }
+  }
+
+  class Search {
+    constructor(deadline) { this.deadline = deadline; this.nodes = 0; this.stop = false; }
+    tick() {
+      if ((++this.nodes & 1023) === 0 && Date.now() > this.deadline) this.stop = true;
+      return this.stop;
+    }
+    quiesce(pos, alpha, beta, qd) {
+      if (this.tick()) return 0;
+      const stand = (pos.turn === 'w' ? 1 : -1) * evaluate(pos);
+      if (stand >= beta) return beta;
+      if (stand > alpha) alpha = stand;
+      if (qd >= 6) return alpha;
+      for (const m of order(C.legalMoves(pos, true))) {
+        const v = -this.quiesce(C.play(pos, m), -beta, -alpha, qd + 1);
+        if (this.stop) return 0;
+        if (v >= beta) return beta;
+        if (v > alpha) alpha = v;
+      }
+      return alpha;
+    }
+    negamax(pos, depth, alpha, beta, ply) {
+      if (this.tick()) return 0;
+      const moves = C.legalMoves(pos);
+      if (!moves.length) return C.inCheck(pos) ? -(MATE - ply) : 0;
+      if (pos.half >= 100 || C.insufficient(pos.b)) return 0;
+      if (depth <= 0) return this.quiesce(pos, alpha, beta, 0);
+      for (const m of order(moves)) {
+        const v = -this.negamax(C.play(pos, m), depth - 1, -beta, -alpha, ply + 1);
+        if (this.stop) return 0;
+        if (v >= beta) return beta;
+        if (v > alpha) alpha = v;
+      }
+      return alpha;
+    }
+  }
+
+  // All root moves scored for the side to move, best first.
+  function analyze(pos, { depth = 3, ms = 1500 } = {}) {
+    const deadline = Date.now() + ms;
+    let moves = order(C.legalMoves(pos)).map((move) => ({ move, score: 0 }));
+    if (!moves.length) return [];
+    let done = moves.map((x) => ({ ...x }));
+    for (let d = 1; d <= depth; d++) {
+      const s = new Search(deadline);
+      for (const x of moves) {
+        x.score = -s.negamax(C.play(pos, x.move), d - 1, -MATE - 1, MATE + 1, 1);
+        if (s.stop) break;
+      }
+      if (s.stop) break;
+      moves.sort((a, b) => b.score - a.score);
+      done = moves.map((x) => ({ ...x }));
+      if (done[0].score > MATE - 100) break;   // found a mate
+    }
+    return done;
+  }
+
+  // Strength levels: depth, noise (centipawns) and time
+  const LEVELS = [
+    null,
+    { depth: 1, noise: 350, ms: 300, elo: 400, name: 'Toddler' },
+    { depth: 1, noise: 180, ms: 400, elo: 600, name: 'Weekend warrior' },
+    { depth: 2, noise: 90, ms: 600, elo: 800, name: 'Club rookie' },
+    { depth: 2, noise: 35, ms: 800, elo: 1000, name: 'Café regular' },
+    { depth: 3, noise: 15, ms: 1000, elo: 1200, name: 'Park shark' },
+    { depth: 3, noise: 0, ms: 1200, elo: 1400, name: 'Club captain' },
+    { depth: 4, noise: 0, ms: 1800, elo: 1600, name: 'Tournament grinder' },
+    { depth: 5, noise: 0, ms: 3000, elo: 1800, name: 'Silicon menace' },
+  ];
+
+  function bestMove(pos, level = 5, rand = Math.random) {
+    const L = LEVELS[Math.max(1, Math.min(8, level))];
+    const scored = analyze(pos, L);
+    if (!scored.length) return null;
+    if (!L.noise) return scored[0].move;
+    let best = null, bestV = -Infinity;
+    for (const x of scored) {
+      const v = x.score + (rand() * 2 - 1) * L.noise;
+      if (v > bestV) { bestV = v; best = x.move; }
+    }
+    return best;
+  }
+
+  // Move that forces mate in at most n moves for the side to move, or null.
+  function findMate(pos, n) {
+    const moves = C.legalMoves(pos);
+    const checks = [], quiet = [];
+    for (const m of moves) {
+      const next = C.play(pos, m);
+      if (C.inCheck(next)) { if (!C.legalMoves(next).length) return m; checks.push(m); } else quiet.push(m);
+    }
+    if (n <= 1) return null;
+    for (const m of checks.concat(quiet)) {
+      const next = C.play(pos, m);
+      const replies = C.legalMoves(next);
+      if (!replies.length) continue;   // stalemate
+      if (replies.every((r) => findMate(C.play(next, r), n - 1))) return m;
+    }
+    return null;
+  }
+
+  // Defender's reply that holds out longest against a mate in n.
+  function defend(pos, n) {
+    const replies = C.legalMoves(pos);
+    if (!replies.length) return null;
+    let best = replies[0], bestN = -1;
+    for (const r of replies) {
+      const next = C.play(pos, r);
+      let k = 1;
+      while (k <= n && !findMate(next, k)) k++;
+      if (k > n) return r;        // escapes the mate entirely
+      if (k > bestN) { bestN = k; best = r; }
+    }
+    return best;
+  }
+
+  const formatScore = (cp) => (Math.abs(cp) > MATE - 200 ? (cp > 0 ? '#' : '-#') + Math.ceil((MATE - Math.abs(cp)) / 2) : (cp / 100).toFixed(1));
+
+  CB.Engine = { evaluate, analyze, bestMove, findMate, defend, LEVELS, MATE, formatScore };
+})();
+</script>
+<script>
+/* js/speech.js */
+/* Spoken words: SAN to "Knight to g4", the board speaker's word list, and the
+ * phone's voice (speech synthesis) with bleeps. The pure parts run without a DOM. */
+(function () {
+  const CB = globalThis.CB = globalThis.CB || {};
+  const PIECE = { K: 'King', Q: 'Queen', R: 'Rook', B: 'Bishop', N: 'Knight' };
+
+  function sanToWords(san) {
+    if (!san) return '';
+    let s = san.replace(/[!?]/g, '');
+    let tail = '';
+    if (s.endsWith('#')) { tail = ', checkmate'; s = s.slice(0, -1); }
+    else if (s.endsWith('+')) { tail = ', check'; s = s.slice(0, -1); }
+    if (s === 'O-O') return 'Castles kingside' + tail;
+    if (s === 'O-O-O') return 'Castles queenside' + tail;
+    let promo = '';
+    const pm = s.match(/=([QRBN])$/);
+    if (pm) { promo = ', promotes to ' + PIECE[pm[1]].toLowerCase(); s = s.slice(0, -2); }
+    const m = s.match(/^([KQRBN])?([a-h])?([1-8])?(x)?([a-h][1-8])$/);
+    if (!m) return san;
+    const [, piece, fromFile, fromRank, takes, to] = m;
+    let words;
+    if (piece) {
+      const from = (fromFile || '') + (fromRank || '');
+      words = PIECE[piece] + (from ? ' from ' + from : '') + (takes ? ' takes ' : ' to ') + to;
+    } else {
+      words = takes ? fromFile + ' pawn takes ' + to : 'Pawn to ' + to;
+    }
+    return words + promo + tail;
+  }
+
+  // The words the board speaker needs as clips in flash to say any move.
+  const CLIP_WORDS = ['king', 'queen', 'rook', 'bishop', 'knight', 'pawn', 'to', 'takes', 'from',
+    'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', '1', '2', '3', '4', '5', '6', '7', '8',
+    'castles', 'kingside', 'queenside', 'promotes', 'check', 'checkmate', 'stalemate', 'draw',
+    'your move', 'white wins', 'black wins'];
+
+  // "[bleep:word]" marks a swear. Returns [{text}|{bleep, word}] segments.
+  function segments(line) {
+    const out = [], re = /\[bleep:([^\]]+)\]/g;
+    let last = 0, m;
+    while ((m = re.exec(line))) {
+      if (m.index > last) out.push({ text: line.slice(last, m.index) });
+      out.push({ bleep: true, word: m[1] });
+      last = re.lastIndex;
+    }
+    if (last < line.length) out.push({ text: line.slice(last) });
+    return out;
+  }
+  // Text for the screen: swears starred out when bleeping
+  function display(line, bleep = true) {
+    return segments(line).map((s) => (s.bleep ? (bleep ? s.word[0] + '*'.repeat(Math.max(2, s.word.length - 1)) : s.word) : s.text)).join('');
+  }
+
+  // ---- Phone voice (browser only) ----
+  let audio = null, queue = Promise.resolve(), muted = false;
+  const synth = () => (typeof speechSynthesis !== 'undefined' ? speechSynthesis : null);
+
+  function beep(ms = 260, freq = 1000, vol = 0.25) {
+    return new Promise((res) => {
+      try {
+        audio = audio || new (globalThis.AudioContext || globalThis.webkitAudioContext)();
+        const o = audio.createOscillator(), g = audio.createGain();
+        o.type = 'sine'; o.frequency.value = freq; g.gain.value = vol;
+        o.connect(g); g.connect(audio.destination);
+        o.start(); o.stop(audio.currentTime + ms / 1000);
+        o.onended = res;
+      } catch (e) { res(); }
+    });
+  }
+
+  // Short tones for board events (also what the board's beep n plays)
+  function chime(kind, vol = 0.18) {
+    const seq = { move: [[660, 70]], capture: [[440, 60], [330, 90]], check: [[880, 90], [880, 90]],
+      win: [[523, 120], [659, 120], [784, 120], [1047, 260]], lose: [[392, 160], [330, 160], [262, 300]],
+      wrong: [[200, 220]], ok: [[784, 80], [1047, 120]], nudge: [[988, 80], [1319, 120]], start: [[392, 90], [523, 90], [659, 140]] }[kind] || [[660, 70]];
+    return seq.reduce((p, [f, ms]) => p.then(() => beep(ms, f, vol)), Promise.resolve());
+  }
+
+  function pickVoice(name) {
+    const s = synth(); if (!s) return null;
+    const voices = s.getVoices();
+    return voices.find((v) => v.name === name) || voices.find((v) => /^en(-|_)/i.test(v.lang)) || voices[0] || null;
+  }
+
+  function sayOne(text, opt) {
+    return new Promise((res) => {
+      const s = synth();
+      if (!s || !text.trim()) return res();
+      const u = new SpeechSynthesisUtterance(text);
+      const v = pickVoice(opt.voice); if (v) u.voice = v;
+      u.rate = opt.rate || 1; u.pitch = opt.pitch || 1; u.volume = opt.volume == null ? 1 : opt.volume;
+      let done = false; const finish = () => { if (!done) { done = true; res(); } };
+      u.onend = finish; u.onerror = finish;
+      setTimeout(finish, 1500 + text.length * 120);   // some browsers never fire onend
+      s.speak(u);
+    });
+  }
+
+  // Speak a line with bleeps; queued so lines never overlap.
+  function say(line, opt = {}) {
+    if (muted || opt.silent) return queue;
+    queue = queue.then(async () => {
+      for (const seg of segments(line)) {
+        if (seg.bleep) { if (opt.bleep === false) await sayOne(seg.word, opt); else await beep(280, 1000, 0.2 * (opt.volume == null ? 1 : opt.volume)); }
+        else await sayOne(seg.text, opt);
+      }
+    });
+    return queue;
+  }
+  function stop() { const s = synth(); if (s) s.cancel(); queue = Promise.resolve(); }
+  function setMuted(m) { muted = m; if (m) stop(); }
+
+  CB.Speech = { sanToWords, CLIP_WORDS, segments, display, say, stop, beep, chime, setMuted,
+    voices: () => (synth() ? synth().getVoices() : []) };
+})();
+</script>
+<script>
+/* js/personas.js */
+/* Commentary personalities, kind to unhinged. Lines use {move} (spoken move),
+ * {piece}, {sq}, {name} (the opponent) and {me}; [bleep:word] marks a swear.
+ * A persona without lines for an event borrows Play-by-Play's. */
+(function () {
+  const CB = globalThis.CB = globalThis.CB || {};
+
+  const EVENTS = ['start', 'yourMove', 'oppMove', 'goodMove', 'greatMove', 'blunder', 'youCapture', 'theyCapture',
+    'youCheck', 'theyCheck', 'castle', 'promote', 'win', 'lose', 'draw', 'wrong', 'hint', 'idle', 'takeback',
+    'lessonStart', 'lessonPass', 'lessonFail', 'setupDone', 'nudge'];
+
+  const P = [
+    {
+      id: 'library', name: 'Library', rank: 0, emoji: '🤫',
+      tagline: 'Shh. Only the essentials: your move, check, mate.',
+      voice: { rate: 0.95, pitch: 1 }, chatty: 0,
+      lines: {
+        start: ['Game on.'], yourMove: ['Your move.'], oppMove: ['{move}.'], theyCheck: ['Check.'], youCheck: ['Check.'],
+        win: ['Checkmate. You win.'], lose: ['Checkmate.'], draw: ['Draw.'], wrong: ['Not there.'],
+        lessonPass: ['Solved.'], lessonFail: ['Try again.'], setupDone: ['Ready.'], idle: ['Your move.'], nudge: ['Nudge.'],
+      },
+    },
+    {
+      id: 'zen', name: 'Zen Garden', rank: 1, emoji: '🪷',
+      tagline: 'Calm, few words. Breathe in, push a pawn.',
+      voice: { rate: 0.82, pitch: 0.9 }, chatty: 1,
+      lines: {
+        start: ['Let the game unfold.', 'Begin, gently.', 'An empty mind sees every square.'],
+        yourMove: ['When you are ready.', 'Your move. No hurry.'],
+        oppMove: ['{move}. Observe.', '{move}.'],
+        goodMove: ['Balanced.', 'The river flows.', 'Yes.'],
+        greatMove: ['Like water finding its path.', 'Beautiful stillness.'],
+        blunder: ['The pebble slips. Let it go.', 'A lesson, not a loss.'],
+        youCapture: ['The {piece} returns to the box.', 'Released.'],
+        theyCapture: ['Your {piece} has moved on.', 'Attachment causes suffering.'],
+        youCheck: ['Check. Gently.'], theyCheck: ['Check. Breathe.'],
+        castle: ['The king finds shelter.'], promote: ['The small becomes great.'],
+        win: ['Checkmate. Peace.', 'The game is complete.'], lose: ['Checkmate. Every ending is a beginning.'],
+        draw: ['Harmony. A draw.'], wrong: ['Not that square, friend.', 'Return the piece. Begin again.'],
+        hint: ['Look to the light.'], idle: ['The board waits, patiently.'],
+        lessonStart: ['Arrange the pieces. Then, stillness.'], lessonPass: ['You saw it.'], lessonFail: ['Again, slowly.'],
+        setupDone: ['All is in place.'], nudge: ['A gentle bell from {name}.'],
+      },
+    },
+    {
+      id: 'grandma', name: "Grandma's Porch", rank: 2, emoji: '🍪',
+      tagline: 'Warm, proud of you, slightly too many cookies.',
+      voice: { rate: 0.95, pitch: 1.2 }, chatty: 2,
+      lines: {
+        start: ["Oh good, a game! Sit down, sweetheart.", "Let's have a nice game, dear.", "I made cookies. Let's play."],
+        yourMove: ["Your turn, honey.", "Take your time, dear."],
+        oppMove: ["{name} went {move}. Isn't that something.", "{move}, dear."],
+        goodMove: ["Oh, that's a lovely move!", "Look at you!", "So clever, just like your grandfather."],
+        greatMove: ["Oh my stars, that was brilliant!", "I'm putting that move on the fridge!"],
+        blunder: ["Oh, sweetie... we all make mistakes.", "That's alright, honey, it's just a game.", "Oops! Never mind, dear."],
+        youCapture: ["You took the {piece}! Good for you!", "Gobbled it right up!"],
+        theyCapture: ["Oh no, your poor {piece}.", "That rascal took your {piece}!"],
+        youCheck: ["Check! Ooh, exciting!"], theyCheck: ["Careful, dear, your king's in check."],
+        castle: ["Tucking the king in nice and cozy."], promote: ["A new queen! Just like the royal wedding!"],
+        win: ["You won! I'm so proud of you!", "Checkmate! Have a cookie, you earned it."],
+        lose: ["Oh well, dear. You played beautifully.", "Next time, honey. I believe in you."],
+        draw: ["A draw! Everybody wins."], wrong: ["Not that square, sweetie.", "Oops, put it back, dear."],
+        hint: ["Psst, honey, look where it's glowing."], idle: ["Yoo-hoo! It's your turn, dear.", "Still there, sweetheart?"],
+        takeback: ["Of course you can take that back, dear."],
+        lessonStart: ["Let's set up the pieces together."], lessonPass: ["You solved it! Smart as a whip!"],
+        lessonFail: ["Almost, dear! Let's try again."], setupDone: ["Everything's just where it should be."],
+        nudge: ["{name} is thinking of you, dear!"],
+      },
+    },
+    {
+      id: 'pbp', name: 'Play-by-Play', rank: 3, emoji: '🎙️',
+      tagline: 'A sportscaster calling every move. The default.',
+      voice: { rate: 1.05, pitch: 1 }, chatty: 2,
+      lines: {
+        start: ["And we're underway!", "Welcome to the board, folks. Let's play some chess.", "Pieces are set, the crowd goes quiet."],
+        yourMove: ["Your move.", "Over to you."],
+        oppMove: ["{move}.", "{name} plays {move}.", "{move}. Interesting choice."],
+        goodMove: ["Solid move.", "Good choice.", "That's textbook."],
+        greatMove: ["Oh, what a move!", "Brilliant! The crowd is on its feet!", "That's the best move on the board."],
+        blunder: ["Oh, that's a mistake.", "Ooh, the commentators wince.", "That one's going to hurt."],
+        youCapture: ["Takes the {piece}.", "And the {piece} is off the board."],
+        theyCapture: ["Your {piece} falls.", "There goes the {piece}."],
+        youCheck: ["Check!", "And that's check."], theyCheck: ["Check on your king.", "You're in check."],
+        castle: ["Castles. King to safety."], promote: ["Promotion! A new queen enters the game!"],
+        win: ["Checkmate! What a finish!", "And that's the game! Checkmate!"],
+        lose: ["Checkmate. Tough loss.", "And that's mate. Good game."],
+        draw: ["It ends in a draw."], wrong: ["That's not a legal move.", "Wrong square there."],
+        hint: ["The board suggests a move. Look for the blue light."], idle: ["The clock is ticking. Your move.", "Still your move."],
+        takeback: ["Taking that one back."],
+        lessonStart: ["Set up the position. Lights show you where."], lessonPass: ["Puzzle solved!"],
+        lessonFail: ["Not quite. Try again."], setupDone: ["Position set. Let's go."],
+        nudge: ["{name} sends a nudge."],
+      },
+    },
+    {
+      id: 'hustler', name: 'Park Hustler', rank: 4, emoji: '🧢',
+      tagline: 'Washington Square energy. Trash talk, PG-13.',
+      voice: { rate: 1.15, pitch: 0.95 }, chatty: 3,
+      lines: {
+        start: ["Five bucks a game. Let's go.", "Sit down, sit down. Touch move, I'm watching.", "You sure you wanna do this?"],
+        yourMove: ["Your move, chief.", "Clock's ticking, buddy.", "Today, please."],
+        oppMove: ["{move}. Deal with it.", "{name} said {move}. Your problem now.", "{move}. Didn't see that coming, huh?"],
+        goodMove: ["Okay, okay, I see you.", "Not bad. For a tourist.", "Alright, you've played before."],
+        greatMove: ["Whoa. Who taught you that?", "Okay, that's a hustler move right there."],
+        blunder: ["Ha! You just gave that away!", "Thank you very much!", "Did you even look at the board?"],
+        youCapture: ["Yeah yeah, take the {piece}, I didn't need it.", "Lucky grab."],
+        theyCapture: ["Mine now. Thanks for the {piece}.", "Snack time. Bye bye {piece}."],
+        youCheck: ["Check, check, whatever.", "Ooh, a check. Scary."], theyCheck: ["Check! Run, little king, run!"],
+        castle: ["Hiding the king already? Coward."], promote: ["New queen. Don't get cocky."],
+        win: ["Rematch. Right now. Double or nothing.", "Okay, okay. You got me. This time."],
+        lose: ["Pay up!", "Checkmate. Come back when you've practiced."],
+        draw: ["A draw? Nobody wins, nobody pays."], wrong: ["Nice try. That's illegal, champ.", "Put it back, I saw that."],
+        hint: ["Fine, I'll help. Look at the light. Don't tell anybody."], idle: ["Hello? You fall asleep?", "My grandma moves faster, and she's dead."],
+        takeback: ["Takebacks? In this park? Fine. Once."],
+        lessonStart: ["Set it up. Lights tell you where. Even you can do that."], lessonPass: ["Huh. You actually got it."],
+        lessonFail: ["Nope. Again."], setupDone: ["Finally. Let's play."],
+        nudge: ["{name} says hurry up."],
+      },
+    },
+    {
+      id: 'bongcloud', name: 'Full Bongcloud', rank: 5, emoji: '☁️', hidden: true,
+      tagline: 'Unhinged. Screams when hit, cusses at everything. Bleeped by default.',
+      voice: { rate: 1.25, pitch: 1.15 }, chatty: 3,
+      lines: {
+        start: ["Let's [bleep:freaking] GO!", "Oh, we're doing this? WE'RE DOING THIS.", "King to e2 or I riot."],
+        yourMove: ["MOVE. MOVE A PIECE.", "Any day now, [bleep:dammit]!", "I'm aging over here!"],
+        oppMove: ["{move}! EAT THAT!", "{move}. [bleep:Boom].", "{name} played {move} and I'm SCREAMING."],
+        goodMove: ["Okay that was [bleep:damn] good.", "Ugh. Fine. Good move.", "WHY ARE YOU GOOD."],
+        greatMove: ["WHAT. WHAT?! [bleep:Holy crap]!", "That move just slapped me in the face!"],
+        blunder: ["HAHAHA what the [bleep:hell] was that?!", "Oh you absolute [bleep:donkey].", "My circuits are LAUGHING."],
+        youCapture: ["AAAAAH! My {piece}! You [bleep:bastard]!", "OW! OW! Why would you DO that?!", "NOT THE {piece}! [bleep:Son of a]...!"],
+        theyCapture: ["YOINK! Your {piece} is MINE!", "Get [bleep:wrecked], {piece}!", "Om nom nom. Delicious {piece}."],
+        youCheck: ["AAH! Don't touch my king!", "Check?! CHECK?! [bleep:Dammit]!"], theyCheck: ["CHECK! RUN, YOU [bleep:coward]!", "Check! Your king is sweating!"],
+        castle: ["Castling? Boring! Bongcloud or nothing!"], promote: ["A new queen? Oh, [bleep:hell] no."],
+        win: ["NOOOO! I'm unplugging myself!", "Checkmate. I hate this. I hate you. Rematch."],
+        lose: ["GET [bleep:REKT]! CHECKMATE!", "Checkmate, baby! Somebody film this!"],
+        draw: ["A DRAW?! What the [bleep:hell] is a draw!"], wrong: ["THAT'S NOT A [bleep:FREAKING] MOVE!", "Wrong square, genius!", "Who taught you chess, a toaster?"],
+        hint: ["Fine! Look at the blue light, you [bleep:muppet]!"], idle: ["HELLO?! I'M WAITING!", "I could've played a hundred games by now!"],
+        takeback: ["Takeback?! Cowards take back! ...Fine."],
+        lessonStart: ["Set it up! The lights! FOLLOW THE LIGHTS!"], lessonPass: ["You did it?! I'm [bleep:shook]."],
+        lessonFail: ["WRONG! Again! AGAIN!"], setupDone: ["Everything's in place. Time to commit crimes."],
+        nudge: ["{name} is POKING you! Move, [bleep:dammit]!"],
+      },
+    },
+  ];
+
+  const byId = Object.fromEntries(P.map((p) => [p.id, p]));
+  const recent = {};
+
+  // Pick a line (not the same as the last few) and fill it in.
+  function line(personaId, event, vars = {}, rand = Math.random) {
+    const p = byId[personaId] || byId.pbp;
+    let list = p.lines[event];
+    if (!list && p.id === 'library') return null;   // Library stays quiet
+    if (!list) list = byId.pbp.lines[event];
+    if (!list || !list.length) return null;
+    const key = p.id + ':' + event;
+    const seen = recent[key] || [];
+    const fresh = list.filter((_, i) => !seen.includes(i));
+    const pool = fresh.length ? fresh : list;
+    const pick = pool[Math.floor(rand() * pool.length)];
+    recent[key] = seen.concat(list.indexOf(pick)).slice(-Math.max(1, list.length - 1));
+    return fill(pick, vars);
+  }
+  function fill(text, vars) {
+    return text.replace(/\{(\w+)\}/g, (_, k, at) => {
+      const v = vars[k] == null ? '' : String(vars[k]);
+      const start = at === 0 || /[.!?]\s*$/.test(text.slice(0, at));
+      return start ? v.charAt(0).toUpperCase() + v.slice(1) : v;
+    });
+  }
+
+  // How chatty a persona is at a given chattiness setting: which events speak.
+  const BIG = new Set(['start', 'win', 'lose', 'draw', 'youCheck', 'theyCheck', 'blunder', 'greatMove', 'oppMove', 'wrong',
+    'lessonStart', 'lessonPass', 'lessonFail', 'setupDone', 'nudge', 'idle', 'hint']);
+  function speaks(chattiness, event) {
+    if (chattiness >= 2) return true;
+    if (chattiness === 1) return BIG.has(event);
+    return ['oppMove', 'win', 'lose', 'draw', 'theyCheck', 'wrong'].includes(event);
+  }
+
+  CB.Personas = { list: P, byId, EVENTS, line, fill, speaks };
+})();
+</script>
+<script>
+/* js/qr.js */
+/* QR code encoder (byte mode, versions 1-10), after Project Nayuki's qrcodegen
+ * (MIT). Enough for Wi-Fi join codes and links. No DOM. */
+(function () {
+  const CB = globalThis.CB = globalThis.CB || {};
+
+  const ECL = { L: { ord: 0, bits: 1 }, M: { ord: 1, bits: 0 }, Q: { ord: 2, bits: 3 }, H: { ord: 3, bits: 2 } };
+  const ECC_PER_BLOCK = [
+    [-1, 7, 10, 15, 20, 26, 18, 20, 24, 30, 18],
+    [-1, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26],
+    [-1, 13, 22, 18, 26, 18, 24, 18, 22, 20, 24],
+    [-1, 17, 28, 22, 16, 22, 28, 26, 26, 24, 28],
+  ];
+  const BLOCKS = [
+    [-1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 4],
+    [-1, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5],
+    [-1, 1, 1, 2, 2, 4, 4, 6, 6, 8, 8],
+    [-1, 1, 1, 2, 4, 4, 4, 5, 6, 8, 8],
+  ];
+  const bit = (x, i) => ((x >>> i) & 1) !== 0;
+
+  function rawModules(ver) {
+    let r = (16 * ver + 128) * ver + 64;
+    if (ver >= 2) { const n = Math.floor(ver / 7) + 2; r -= (25 * n - 10) * n - 55; if (ver >= 7) r -= 36; }
+    return r;
+  }
+  const dataCodewords = (ver, e) => Math.floor(rawModules(ver) / 8) - ECC_PER_BLOCK[e.ord][ver] * BLOCKS[e.ord][ver];
+
+  function gfMul(x, y) {
+    let z = 0;
+    for (let i = 7; i >= 0; i--) { z = (z << 1) ^ ((z >>> 7) * 0x11d); z ^= ((y >>> i) & 1) * x; }
+    return z & 0xff;
+  }
+  function rsDivisor(deg) {
+    const r = new Array(deg).fill(0); r[deg - 1] = 1;
+    let root = 1;
+    for (let i = 0; i < deg; i++) {
+      for (let j = 0; j < r.length; j++) { r[j] = gfMul(r[j], root); if (j + 1 < r.length) r[j] ^= r[j + 1]; }
+      root = gfMul(root, 2);
+    }
+    return r;
+  }
+  function rsRemainder(data, div) {
+    const r = div.map(() => 0);
+    for (const b of data) {
+      const f = b ^ r.shift(); r.push(0);
+      div.forEach((c, i) => { r[i] ^= gfMul(c, f); });
+    }
+    return r;
+  }
+
+  function utf8(text) {
+    if (typeof TextEncoder !== 'undefined') return Array.from(new TextEncoder().encode(text));
+    return Array.from(unescape(encodeURIComponent(text)), (c) => c.charCodeAt(0));
+  }
+
+  function encode(text, eclName = 'M') {
+    const e = ECL[eclName];
+    const bytes = utf8(text);
+    let ver = 1;
+    for (; ver <= 10; ver++) {
+      const ccBits = ver < 10 ? 8 : 16;
+      if (4 + ccBits + bytes.length * 8 <= dataCodewords(ver, e) * 8) break;
+    }
+    if (ver > 10) throw new Error('text too long for a QR code here');
+    const ccBits = ver < 10 ? 8 : 16;
+    const bb = [];
+    const put = (val, len) => { for (let i = len - 1; i >= 0; i--) bb.push((val >>> i) & 1); };
+    put(4, 4); put(bytes.length, ccBits); bytes.forEach((b) => put(b, 8));
+    const cap = dataCodewords(ver, e) * 8;
+    put(0, Math.min(4, cap - bb.length));
+    put(0, (8 - bb.length % 8) % 8);
+    for (let pad = 0xec; bb.length < cap; pad ^= 0xec ^ 0x11) put(pad, 8);
+    const data = [];
+    for (let i = 0; i < bb.length; i += 8) data.push(parseInt(bb.slice(i, i + 8).join(''), 2));
+
+    // Error correction and interleaving
+    const nBlocks = BLOCKS[e.ord][ver], eccLen = ECC_PER_BLOCK[e.ord][ver];
+    const raw = Math.floor(rawModules(ver) / 8), nShort = nBlocks - raw % nBlocks, shortLen = Math.floor(raw / nBlocks);
+    const div = rsDivisor(eccLen), blocks = [];
+    for (let i = 0, k = 0; i < nBlocks; i++) {
+      const dat = data.slice(k, k + shortLen - eccLen + (i < nShort ? 0 : 1));
+      k += dat.length;
+      const ecc = rsRemainder(dat, div);
+      if (i < nShort) dat.push(0);
+      blocks.push(dat.concat(ecc));
+    }
+    const all = [];
+    for (let i = 0; i < blocks[0].length; i++) blocks.forEach((b, j) => { if (i !== shortLen - eccLen || j >= nShort) all.push(b[i]); });
+
+    // Modules
+    const size = ver * 4 + 17;
+    const mod = Array.from({ length: size }, () => new Array(size).fill(false));
+    const fn = Array.from({ length: size }, () => new Array(size).fill(false));
+    const set = (x, y, dark) => { mod[y][x] = dark; fn[y][x] = true; };
+    for (let i = 0; i < size; i++) { set(6, i, i % 2 === 0); set(i, 6, i % 2 === 0); }
+    const finder = (cx, cy) => {
+      for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) {
+        const d = Math.max(Math.abs(dx), Math.abs(dy)), x = cx + dx, y = cy + dy;
+        if (x >= 0 && x < size && y >= 0 && y < size) set(x, y, d !== 2 && d !== 4);
+      }
+    };
+    finder(3, 3); finder(size - 4, 3); finder(3, size - 4);
+    const align = [];
+    if (ver > 1) {
+      const n = Math.floor(ver / 7) + 2, stepA = Math.ceil((ver * 4 + 4) / (n * 2 - 2)) * 2;
+      align.push(6);
+      for (let p = size - 7; align.length < n; p -= stepA) align.splice(1, 0, p);
+    }
+    align.forEach((ax, i) => align.forEach((ay, j) => {
+      if ((i === 0 && j === 0) || (i === 0 && j === align.length - 1) || (i === align.length - 1 && j === 0)) return;
+      for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) set(ax + dx, ay + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
+    }));
+    const drawFormat = (mask) => {
+      const d = (e.bits << 3) | mask;
+      let rem = d;
+      for (let i = 0; i < 10; i++) rem = (rem << 1) ^ ((rem >>> 9) * 0x537);
+      const bits = ((d << 10) | rem) ^ 0x5412;
+      for (let i = 0; i <= 5; i++) set(8, i, bit(bits, i));
+      set(8, 7, bit(bits, 6)); set(8, 8, bit(bits, 7)); set(7, 8, bit(bits, 8));
+      for (let i = 9; i < 15; i++) set(14 - i, 8, bit(bits, i));
+      for (let i = 0; i < 8; i++) set(size - 1 - i, 8, bit(bits, i));
+      for (let i = 8; i < 15; i++) set(8, size - 15 + i, bit(bits, i));
+      set(8, size - 8, true);
+      return bits;
+    };
+    drawFormat(0);
+    if (ver >= 7) {
+      let rem = ver;
+      for (let i = 0; i < 12; i++) rem = (rem << 1) ^ ((rem >>> 11) * 0x1f25);
+      const bits = (ver << 12) | rem;
+      for (let i = 0; i < 18; i++) { const a = size - 11 + i % 3, b = Math.floor(i / 3); set(a, b, bit(bits, i)); set(b, a, bit(bits, i)); }
+    }
+    // Data, in the zigzag
+    let i = 0;
+    for (let right = size - 1; right >= 1; right -= 2) {
+      if (right === 6) right = 5;
+      for (let v = 0; v < size; v++) for (let j = 0; j < 2; j++) {
+        const x = right - j, up = ((right + 1) & 2) === 0, y = up ? size - 1 - v : v;
+        if (!fn[y][x] && i < all.length * 8) { mod[y][x] = bit(all[i >>> 3], 7 - (i & 7)); i++; }
+      }
+    }
+    const MASKS = [
+      (x, y) => (x + y) % 2 === 0, (x, y) => y % 2 === 0, (x) => x % 3 === 0, (x, y) => (x + y) % 3 === 0,
+      (x, y) => (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0, (x, y) => (x * y) % 2 + (x * y) % 3 === 0,
+      (x, y) => ((x * y) % 2 + (x * y) % 3) % 2 === 0, (x, y) => (((x + y) % 2) + (x * y) % 3) % 2 === 0,
+    ];
+    const applyMask = (k) => {
+      for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) if (!fn[y][x] && MASKS[k](x, y)) mod[y][x] = !mod[y][x];
+    };
+    const penalty = () => {
+      let p = 0, dark = 0;
+      for (let y = 0; y < size; y++) {
+        let runX = 1, runY = 1;
+        for (let x = 0; x < size; x++) {
+          if (mod[y][x]) dark++;
+          if (x > 0) {
+            if (mod[y][x] === mod[y][x - 1]) { runX++; if (runX === 5) p += 3; else if (runX > 5) p++; } else runX = 1;
+            if (mod[x][y] === mod[x - 1][y]) { runY++; if (runY === 5) p += 3; else if (runY > 5) p++; } else runY = 1;
+          }
+          if (x > 0 && y > 0) { const c = mod[y][x]; if (c === mod[y][x - 1] && c === mod[y - 1][x] && c === mod[y - 1][x - 1]) p += 3; }
+        }
+      }
+      const total = size * size;
+      p += (Math.ceil(Math.abs(dark * 20 - total * 10) / total) - 1) * 10;
+      return p;
+    };
+    let best = 0, bestP = Infinity;
+    for (let k = 0; k < 8; k++) {
+      applyMask(k); drawFormat(k);
+      const p = penalty();
+      if (p < bestP) { bestP = p; best = k; }
+      applyMask(k);
+    }
+    applyMask(best); drawFormat(best);
+    return { size, version: ver, mask: best, ecl: eclName, modules: mod, isFunction: fn };
+  }
+
+  // SVG markup for a code, with a quiet zone of 4 modules.
+  function svg(text, { ecl = 'M', dark = '#000', light = '#fff', border = 4 } = {}) {
+    const q = encode(text, ecl), n = q.size + border * 2;
+    let d = '';
+    for (let y = 0; y < q.size; y++) for (let x = 0; x < q.size; x++) if (q.modules[y][x]) d += `M${x + border},${y + border}h1v1h-1z`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges"><rect width="${n}" height="${n}" fill="${light}"/><path d="${d}" fill="${dark}"/></svg>`;
+  }
+
+  const esc = (s) => s.replace(/([\\;,":])/g, '\\$1');
+  const wifi = (ssid, pass) => `WIFI:T:${pass ? 'WPA' : 'nopass'};S:${esc(ssid)};${pass ? 'P:' + esc(pass) + ';' : ''};`;
+
+  CB.QR = { encode, svg, wifi };
+})();
+</script>
+<script>
+/* js/store.js */
+/* Settings and progress, kept in the browser (localStorage). The API key never
+ * leaves this browser except in requests to the AI service the user picks. */
+(function () {
+  const CB = globalThis.CB = globalThis.CB || {};
+  const KEY = 'chessboard.app';
+
+  const DEFAULTS = {
+    schema: 1,
+    onboarded: false,
+    tourDone: false,
+    settings: {
+      persona: 'pbp', chattiness: 2, bleep: true, voice: true, voiceName: '', volume: 0.9,
+      brightness: 0.9, pieceSet: 'glyph', flip: false, autoQueen: true, showDanger: true,
+      playerName: 'You', boardName: 'ChessBoard', avatar: '♞', ledTheme: 'classic',
+      botLevel: 4, botBrain: 'engine', botColor: 'w', apiKey: '', model: 'claude-sonnet-5-5',
+      bongUnlocked: false, autoOpp: false, idleReminder: 60,
+      friendName: 'Alex', reminderHours: 4, quietFrom: 22, quietTo: 8,
+    },
+    progress: { xp: 0, streak: 0, lastDay: '', hearts: 5, heartsAt: 0, lessons: {}, missed: [] },
+    games: [],
+  };
+
+  const clone = (o) => JSON.parse(JSON.stringify(o));
+  function merge(base, over) {
+    if (!over || typeof over !== 'object') return base;
+    for (const k of Object.keys(base)) {
+      if (!(k in over)) continue;
+      if (base[k] && typeof base[k] === 'object' && !Array.isArray(base[k])) base[k] = merge(base[k], over[k]);
+      else base[k] = over[k];
+    }
+    // keep keys the defaults don't know (lesson ids and so on)
+    for (const k of Object.keys(over)) if (!(k in base)) base[k] = over[k];
+    return base;
+  }
+
+  const mem = {};
+  const ls = {
+    get: (k) => { try { return globalThis.localStorage ? localStorage.getItem(k) : mem[k] || null; } catch (e) { return mem[k] || null; } },
+    set: (k, v) => { try { if (globalThis.localStorage) localStorage.setItem(k, v); else mem[k] = v; } catch (e) { mem[k] = v; } },
+    del: (k) => { try { if (globalThis.localStorage) localStorage.removeItem(k); } catch (e) { /* */ } delete mem[k]; },
+  };
+
+  const Store = {
+    key: KEY,
+    data: clone(DEFAULTS),
+    load() {
+      let saved = null;
+      try { saved = JSON.parse(ls.get(this.key) || 'null'); } catch (e) { saved = null; }
+      this.data = merge(clone(DEFAULTS), saved);
+      return this.data;
+    },
+    save() { ls.set(this.key, JSON.stringify(this.data)); },
+    get s() { return this.data.settings; },
+    set(key, value) { this.data.settings[key] = value; this.save(); },
+    reset() { ls.del(this.key); this.data = clone(DEFAULTS); },
+    DEFAULTS,
+  };
+
+  CB.Store = Store;
+})();
+</script>
+<script>
+/* js/table.js */
+/* The table: the physical board (what is on each square, which piece is in the
+ * air) and the game it should match. Lifts and placements come from the real
+ * board's NFC readers or from taps on the demo board. It decides what the LEDs
+ * show and tells the app what happened. No DOM. */
+(function () {
+  const CB = globalThis.CB = globalThis.CB || {};
+  const C = CB.Chess;
+  const VAL = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 100 };
+
+  class Table {
+    constructor() {
+      this.handlers = {};
+      this.game = new C.Game();
+      this.phys = this.game.pos.b.slice();
+      this.held = null; this.removed = null; this.pending = null; this.hint = null;
+      this.flashes = {}; this.mode = 'face'; this.userColor = 'w'; this.opponent = null;
+      this.thinking = false; this.setup = null; this.over = false; this.autoQueen = true;
+      this.showDanger = true; this.autoOpp = false; this.extraLeds = null; this.paused = false;
+    }
+    on(ev, fn) { (this.handlers[ev] = this.handlers[ev] || []).push(fn); return this; }
+    emit(ev, ...a) { (this.handlers[ev] || []).forEach((fn) => fn(...a)); }
+    changed() { this.emit('change'); }
+
+    newGame({ mode = 'face', userColor = 'w', fen = C.START, opponent = null, oppName = 'Opponent', oppKind = 'bot', quiet = false } = {}) {
+      this.mode = mode; this.userColor = userColor; this.opponent = opponent; this.oppName = oppName; this.oppKind = oppKind;
+      this.game.reset(fen);
+      this.phys = this.game.pos.b.slice();
+      this.held = null; this.removed = null; this.pending = null; this.hint = null; this.over = false;
+      this.thinking = false; this.setup = null; this.token = (this.token || 0) + 1;
+      if (!quiet) this.emit('start');
+      this.changed();
+      if (this.isOppTurn()) this.oppTurn();
+    }
+
+    isUser(c) { return this.mode === 'face' || c === this.userColor; }
+    isOppTurn() { return this.mode !== 'face' && this.game.turn !== this.userColor && !this.game.over(); }
+    physMatches() { return this.phys.every((p, i) => p === this.game.pos.b[i]); }
+
+    // Demo board: a tap lifts a piece or puts the held one down.
+    tap(sq) {
+      if (this.paused) return;
+      if (this.setup) return this.setupTap(sq);
+      if (this.held == null) {
+        if (this.phys[sq]) this.lift(sq);
+        else if (this.removed && this.removed.sq === sq) { this.phys[sq] = this.removed.piece; this.removed = null; this.changed(); }
+        else if (this.pending) this.wrong(sq, 'pending');
+      } else this.place(sq);
+    }
+
+    lift(sq) {
+      const p = this.phys[sq];
+      if (!p || this.held != null) return;
+      if (this.over) return this.wrong(sq, 'over');
+      if (this.pending) {
+        const m = this.pending.move;
+        if (sq === m.from) { this.held = sq; return this.changed(); }
+        if (m.capture && sq === this.victimSquare(m)) { this.phys[sq] = null; return this.changed(); }
+        return this.wrong(sq, 'pending');
+      }
+      if (this.thinking) return this.wrong(sq, 'wait');
+      const pos = this.game.pos, c = C.colorOf(p);
+      if (c === pos.turn && this.isUser(c)) { this.held = sq; this.hint = null; this.emit('lift', sq); return this.changed(); }
+      if (c !== pos.turn && this.isUser(pos.turn) && !this.removed && this.game.moves().some((m) => m.capture && this.victimSquare(m) === sq)) {
+        this.removed = { sq, piece: p }; this.phys[sq] = null; return this.changed();
+      }
+      this.wrong(sq, this.isUser(pos.turn) ? 'notYours' : 'notYourTurn');
+    }
+
+    place(sq) {
+      if (this.held == null) return;
+      const from = this.held, piece = this.phys[from];
+      if (sq === from) { this.held = null; return this.changed(); }
+      if (this.pending) {
+        const m = this.pending.move;
+        if (from === m.from && sq === m.to) {
+          this.phys = this.game.pos.b.slice();
+          this.held = null; this.pending = null;
+          this.emit('pendingDone');
+          this.changed();
+          return this.afterOpp();
+        }
+        return this.wrong(sq, 'pendingWrong');
+      }
+      const moves = this.game.moves().filter((m) => m.from === from && m.to === sq);
+      if (!moves.length) {
+        if (this.phys[sq] && C.colorOf(this.phys[sq]) === C.colorOf(piece)) { this.held = sq; return this.changed(); }
+        return this.wrong(sq, 'illegal');
+      }
+      if (moves.length > 1) {   // promotion
+        if (this.autoQueen) return this.userMove(moves.find((m) => m.promo === 'q'));
+        return this.emit('promote', moves, (m) => this.userMove(m));
+      }
+      this.userMove(moves[0]);
+    }
+
+    victimSquare(m) { return m.flag === 'ep' ? m.to + (C.colorOf(m.piece) === 'w' ? -8 : 8) : m.to; }
+
+    userMove(m) {
+      if (this.removed && (!m.capture || this.victimSquare(m) !== this.removed.sq)) {
+        // they took a different piece off: it goes back first
+        this.phys[this.removed.sq] = this.removed.piece; this.removed = null;
+      }
+      const before = this.game.pos;
+      const entry = this.game.play(m);
+      if (!entry) return this.wrong(m.to, 'illegal');
+      this.phys = this.game.pos.b.slice();
+      this.held = null; this.removed = null; this.hint = null;
+      this.emit('move', entry, 'user', before);
+      this.changed();
+      if (this.checkOver()) return;
+      if (this.isOppTurn()) this.oppTurn();
+      else this.emit('yourMove');
+    }
+
+    oppTurn() {
+      if (!this.opponent) return;
+      const token = this.token, pos = this.game.pos;
+      this.thinking = true; this.changed();
+      Promise.resolve().then(() => new Promise((r) => setTimeout(r, 30))).then(() => this.opponent(pos, this.game)).then((res) => {
+        if (token !== this.token) return;
+        this.thinking = false;
+        if (!res || !res.move) { this.changed(); return; }
+        const entry = this.game.play(res.move);
+        if (!entry) { this.changed(); return; }
+        this.pending = { move: entry.move, san: entry.san, by: this.oppKind, comment: res.comment || '' };
+        this.emit('move', entry, this.oppKind, pos, res.comment || '');
+        this.changed();
+        if (this.autoOpp) setTimeout(() => { if (this.pending && this.pending.move === entry.move) this.executePending(); }, 1500);
+      }).catch((err) => { this.thinking = false; this.emit('error', err); this.changed(); });
+    }
+
+    // "Do it for me": the app moves the opponent's piece on the demo board.
+    executePending() {
+      if (!this.pending) return;
+      this.phys = this.game.pos.b.slice();
+      this.held = null; this.pending = null;
+      this.emit('pendingDone'); this.changed();
+      this.afterOpp();
+    }
+    // A friend's move arriving from far away (Long Distance Relationship)
+    remoteMove(text) {
+      const before = this.game.pos;
+      const entry = this.game.play(text);
+      if (!entry) return null;
+      this.pending = { move: entry.move, san: entry.san, by: this.oppKind, comment: '' };
+      this.emit('move', entry, this.oppKind, before, '');
+      this.changed();
+      if (this.autoOpp) setTimeout(() => { if (this.pending && this.pending.move === entry.move) this.executePending(); }, 1500);
+      return entry;
+    }
+
+    afterOpp() { if (!this.checkOver()) this.emit('yourMove'); }
+
+    checkOver() {
+      if (!this.game.over()) return false;
+      this.over = true;
+      this.emit('over', this.game.result(), this.game.status());
+      this.changed();
+      return true;
+    }
+
+    wrong(sq, why) {
+      this.flashes[sq] = Date.now() + 1000;
+      this.emit('wrong', sq, why);
+      this.changed();
+      setTimeout(() => this.changed(), 1050);
+    }
+
+    undo() {
+      if (this.mode === 'ldr') return false;
+      this.token = (this.token || 0) + 1;
+      this.thinking = false; this.pending = null; this.held = null; this.removed = null; this.hint = null; this.over = false;
+      if (!this.game.history.length) return false;
+      this.game.undo();
+      if (this.mode !== 'face') while (this.game.history.length && this.game.turn !== this.userColor) this.game.undo();
+      this.phys = this.game.pos.b.slice();
+      this.changed();
+      if (this.isOppTurn()) this.oppTurn();
+      return true;
+    }
+
+    setHint(move) { this.hint = move; this.changed(); }
+
+    // ---- Set-up mode: the LEDs show where each piece goes ----
+    startSetup(target, onDone, { clear = true } = {}) {
+      this.setup = { target: target.slice(), onDone };
+      if (clear) this.phys = new Array(64).fill(null);
+      this.held = null; this.pending = null; this.hint = null;
+      this.changed();
+      this.checkSetup();
+    }
+    setupTap(sq) {
+      const want = this.setup.target[sq], have = this.phys[sq];
+      if (have && have !== want) this.phys[sq] = null;            // wrong piece: take it off
+      else if (!have && want) this.phys[sq] = want;               // demo: the right piece from the tray
+      else if (have && !want) this.phys[sq] = null;
+      else if (have === want) return this.wrong(sq, 'setupDone');
+      this.changed();
+      this.checkSetup();
+    }
+    setupMissing() { return this.setup ? this.setup.target.reduce((n, p, i) => n + (p !== this.phys[i] ? 1 : 0), 0) : 0; }
+    fillSetup() { if (this.setup) { this.phys = this.setup.target.slice(); this.changed(); this.checkSetup(); } }
+    checkSetup() {
+      if (!this.setup) return;
+      if (this.setupMissing() === 0) {
+        const done = this.setup.onDone;
+        this.setup = null;
+        this.changed();
+        if (done) done();
+      }
+    }
+
+    // Pieces of the given colour attacked and not safely defended
+    danger(color) {
+      const b = this.game.pos.b, foe = C.other(color), out = [];
+      for (let s = 0; s < 64; s++) {
+        const p = b[s];
+        if (!p || C.colorOf(p) !== color || p.toLowerCase() === 'k') continue;
+        if (!C.attacked(b, s, foe)) continue;
+        const defended = C.attacked(b, s, color);
+        let cheapest = 100;
+        for (const m of C.legalMoves(Object.assign({}, this.game.pos, { turn: foe }), true)) if (m.to === s) cheapest = Math.min(cheapest, VAL[m.piece.toLowerCase()]);
+        if (!defended || cheapest < VAL[p.toLowerCase()]) out.push(s);
+      }
+      return out;
+    }
+
+    // What every square's LEDs show right now
+    leds() {
+      const L = {}, now = Date.now();
+      const set = (s, spec) => { L[s] = spec; };
+      if (this.setup) {
+        this.setup.target.forEach((want, s) => {
+          const have = this.phys[s];
+          if (want && !have) set(s, { color: 'place', effect: 'breathe', speed: 0.6, level: 0.8 });
+          else if (have && have !== want) set(s, { color: 'wrong', effect: 'flash', speed: 0.5 });
+        });
+      } else {
+        const last = this.game.lastMove();
+        if (last && !this.pending) { set(last.move.from, { color: 'last', level: 0.5 }); set(last.move.to, { color: 'last', level: 0.6 }); }
+        const pos = this.game.pos;
+        if (this.showDanger && !this.over && !this.pending) {
+          const side = this.mode === 'face' ? pos.turn : this.userColor;
+          for (const s of this.danger(side)) set(s, { color: 'danger', effect: 'breathe', speed: 0.5, level: 0.8 });
+        }
+        if (C.inCheck(pos) && !this.over) set(C.kingSq(pos.b, pos.turn), { color: 'check', effect: 'spin', speed: 2 });
+        if (this.hint) { set(this.hint.from, { color: 'hint', effect: 'spin', speed: 1 }); set(this.hint.to, { color: 'hint', effect: 'breathe', speed: 1 }); }
+        if (this.removed) set(this.removed.sq, { color: 'take', effect: 'breathe', speed: 1.2 });
+        if (this.held != null) {
+          set(this.held, { color: 'source' });
+          for (const m of this.game.moves()) if (m.from === this.held) set(m.to, m.capture ? { color: 'take', effect: 'breathe', speed: 1.4 } : { color: 'target', effect: 'breathe', speed: 1 });
+        }
+        if (this.pending) {
+          const m = this.pending.move, col = this.pending.by === 'friend' ? 'friend' : 'bot';
+          if (this.held == null) set(m.from, { color: col, effect: 'spin', speed: 1.2 });
+          set(m.to, { color: col, effect: m.capture ? 'flash' : 'breathe', speed: m.capture ? 0.6 : 1.2 });
+          if (m.capture && this.phys[this.victimSquare(m)] && this.victimSquare(m) !== m.to) set(this.victimSquare(m), { color: 'take', effect: 'flash', speed: 0.6 });
+        }
+        if (this.thinking) {
+          const k = C.kingSq(pos.b, pos.turn);
+          if (k >= 0 && !L[k]) set(k, { color: this.oppKind === 'friend' ? 'friend' : 'bot', effect: 'breathe', speed: 0.6, level: 0.7 });
+        }
+        if (this.over) {
+          const st = this.game.status();
+          if (st === 'mate') {
+            const winner = C.other(pos.turn);
+            set(C.kingSq(pos.b, winner), { effect: 'chase', speed: 1 });
+            set(C.kingSq(pos.b, pos.turn), { color: 'check', effect: 'flash', speed: 0.4 });
+          } else {
+            set(C.kingSq(pos.b, 'w'), { color: 'gold', effect: 'breathe' });
+            set(C.kingSq(pos.b, 'b'), { color: 'gold', effect: 'breathe' });
+          }
+        }
+      }
+      if (this.extraLeds) Object.assign(L, this.extraLeds);
+      for (const s in this.flashes) {
+        if (this.flashes[s] > now) L[s] = { color: 'wrong', effect: 'flash', speed: 1 };
+        else delete this.flashes[s];
+      }
+      return L;
+    }
+  }
+
+  CB.Table = Table;
+})();
+</script>
+<script>
+/* js/piece-art.js */
+/* "Components" piece set: the real pieces seen from above. Pawn = standing
+ * 1N5349B zener, rook = Rubycon can, knight = Würth toroid, bishop = IRFP260N
+ * under its WE-HTO heatsink, queen = STM32 in LQFP-64, king = the same with a
+ * finned heatsink. Drawn in mm around the square's centre. */
+(function () {
+  const CB = globalThis.CB = globalThis.CB || {};
+
+  function draw(g, t, white, el) {
+    const body = white ? '#f2f2f2' : '#121212', ink = white ? '#000' : '#fff', cu = '#c87533';
+    const w = 0.7;
+    switch (t) {
+      case 'p':
+        el('circle', { r: 6.2, fill: body, stroke: ink, 'stroke-width': w }, g);
+        el('circle', { r: 4.6, fill: 'none', stroke: '#8a8a8a', 'stroke-width': 1.4 }, g);
+        el('circle', { r: 1.1, fill: '#bbb' }, g);
+        break;
+      case 'r':
+        el('circle', { r: 13.5, fill: body, stroke: ink, 'stroke-width': w }, g);
+        el('circle', { r: 11.8, fill: 'none', stroke: ink, 'stroke-width': 0.4, opacity: 0.7 }, g);
+        for (const a of [0, 120, 240]) el('line', { x1: 0, y1: 0, x2: 0, y2: -8.5, stroke: ink, 'stroke-width': 0.9, transform: `rotate(${a})` }, g);
+        el('circle', { r: 1.4, fill: ink }, g);
+        break;
+      case 'n': {
+        el('circle', { r: 14, fill: body, stroke: ink, 'stroke-width': w }, g);
+        el('circle', { r: 6.2, fill: '#000', stroke: ink, 'stroke-width': w }, g);
+        for (let a = 0; a < 360; a += 12) el('line', { x1: 0, y1: -6.6, x2: 0, y2: -13.6, stroke: cu, 'stroke-width': 1.1, transform: `rotate(${a})` }, g);
+        break;
+      }
+      case 'b':
+        el('rect', { x: -9.5, y: -6, width: 19, height: 12, rx: 1, fill: body, stroke: ink, 'stroke-width': w }, g);
+        for (let x = -7.5; x <= 7.5; x += 2.5) el('line', { x1: x, y1: -4.6, x2: x, y2: 4.6, stroke: ink, 'stroke-width': 0.45, opacity: 0.8 }, g);
+        el('rect', { x: -8, y: 4.2, width: 16, height: 3.2, fill: '#1b1b1b', stroke: '#888', 'stroke-width': 0.4 }, g);
+        el('circle', { cx: 0, cy: -3.2, r: 1.3, fill: 'none', stroke: ink, 'stroke-width': 0.6 }, g);
+        break;
+      case 'q':
+      case 'k': {
+        const s = 6.5;
+        for (let i = 0; i < 8; i++) {
+          const o = -5.25 + i * 1.5;
+          for (const [x1, y1, x2, y2] of [[o, -s, o, -s - 2.2], [o, s, o, s + 2.2], [-s, o, -s - 2.2, o], [s, o, s + 2.2, o]])
+            el('line', { x1, y1, x2, y2, stroke: '#b9b9b9', 'stroke-width': 0.6 }, g);
+        }
+        el('rect', { x: -s, y: -s, width: 2 * s, height: 2 * s, fill: white ? '#e9e9e9' : '#1a1a1a', stroke: ink, 'stroke-width': w }, g);
+        el('circle', { cx: -s + 1.8, cy: -s + 1.8, r: 0.8, fill: ink }, g);
+        if (t === 'k') {
+          for (let x = -3.6; x <= 3.6; x += 1.8) el('rect', { x: x - 0.45, y: -4.5, width: 0.9, height: 9, fill: white ? '#bdbdbd' : '#555' }, g);
+          el('rect', { x: -4.8, y: -4.8, width: 9.6, height: 9.6, fill: 'none', stroke: ink, 'stroke-width': 0.5 }, g);
+        } else {
+          const txt = el('text', { x: 0, y: 1.6, 'text-anchor': 'middle', class: 'chip-text', fill: ink }, g);
+          txt.textContent = 'STM32';
+        }
+        break;
+      }
+      default: break;
+    }
+  }
+
+  CB.PieceArt = { draw };
+})();
+</script>
+<script>
+/* js/board-view.js */
+/* The board drawn like the real PCB tiles: 50 mm squares, 24 mm border with
+ * A-H / 01-08, octagon rims round every coil, and the 4 LEDs per square at the
+ * octagon's diagonal corners glowing through the rim slits. Coordinates are mm. */
+(function () {
+  const CB = globalThis.CB = globalThis.CB || {};
+  const C = CB.Chess;
+  const NS = 'http://www.w3.org/2000/svg';
+  const SQ = 50, B0 = 24, FULL = 448;
+  const GLYPH = { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' };
+
+  // LED colours (match firmware ledfx.c), plus the modes' own
+  const COLORS = {
+    place: [150, 150, 150], wrong: [255, 30, 30], source: [255, 255, 255], target: [20, 230, 70],
+    take: [255, 110, 0], check: [255, 0, 0], danger: [255, 160, 0], hint: [40, 110, 255],
+    last: [90, 90, 110], bot: [0, 220, 255], friend: [255, 60, 170], ok: [20, 230, 70], gold: [255, 200, 40],
+  };
+  // Effects: solid, breathe (all 4 pulse), spin (brightness flows round the ring), flash, chase (rainbow)
+  const CORNER = [[-1, 1], [1, 1], [1, -1], [-1, -1]];   // NW, NE, SE, SW (dx, dy up)
+
+  function el(tag, attrs = {}, parent) {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+
+  class BoardView {
+    constructor(host, opts = {}) {
+      this.host = host;
+      this.flip = !!opts.flip;
+      this.pieceSet = opts.pieceSet || 'glyph';
+      this.brightness = opts.brightness == null ? 1 : opts.brightness;
+      this.onSquare = opts.onSquare || (() => {});
+      this.leds = {};          // sq -> {color, effect, speed, phase}
+      this.pieces = new Array(64).fill(null);
+      this.held = null;        // square whose piece is lifted
+      this.build();
+      this.raf = null;
+      this.start = performance.now();
+      this.loop = this.loop.bind(this);
+      requestAnimationFrame(this.loop);
+    }
+
+    // Screen position (mm) of a square's centre
+    center(sq) {
+      let f = sq & 7, r = sq >> 3;
+      if (this.flip) { f = 7 - f; r = 7 - r; }
+      return [B0 + f * SQ + SQ / 2, B0 + (7 - r) * SQ + SQ / 2];
+    }
+
+    build() {
+      this.host.innerHTML = '';
+      this.grads = {};
+      const svg = this.svg = el('svg', { viewBox: `0 0 ${FULL} ${FULL}`, class: 'board-svg', role: 'img', 'aria-label': 'Chess board' }, this.host);
+      const defs = el('defs', {}, svg);
+      const g = el('radialGradient', { id: 'glow' }, defs);
+      el('stop', { offset: '0', 'stop-color': '#fff', 'stop-opacity': '1' }, g);
+      el('stop', { offset: '0.35', 'stop-color': '#fff', 'stop-opacity': '0.55' }, g);
+      el('stop', { offset: '1', 'stop-color': '#fff', 'stop-opacity': '0' }, g);
+      const blur = el('filter', { id: 'soft', x: '-50%', y: '-50%', width: '200%', height: '200%' }, defs);
+      el('feGaussianBlur', { stdDeviation: '2.2' }, blur);
+      const shadow = el('filter', { id: 'lift', x: '-50%', y: '-50%', width: '200%', height: '200%' }, defs);
+      el('feDropShadow', { dx: '0', dy: '4', stdDeviation: '3', 'flood-color': '#000', 'flood-opacity': '0.7' }, shadow);
+
+      // Board outline: 10 mm chamfers on the 4 outer corners
+      const ch = 10;
+      el('path', { d: `M${ch},0H${FULL - ch}L${FULL},${ch}V${FULL - ch}L${FULL - ch},${FULL}H${ch}L0,${FULL - ch}V${ch}Z`, fill: '#000', stroke: '#2a2a2a', 'stroke-width': '1' }, svg);
+      // Frames
+      el('rect', { x: 3, y: 3, width: FULL - 6, height: FULL - 6, fill: 'none', stroke: '#fff', 'stroke-width': 0.35, opacity: 0.7 }, svg);
+      el('rect', { x: B0 - 1.2, y: B0 - 1.2, width: 400 + 2.4, height: 400 + 2.4, fill: 'none', stroke: '#fff', 'stroke-width': 1.1 }, svg);
+      this.labels = el('g', { class: 'labels' }, svg);
+      this.drawLabels();
+      // Corner brackets
+      for (const [x, y, sx, sy] of [[8, 8, 1, 1], [FULL - 8, 8, -1, 1], [FULL - 8, FULL - 8, -1, -1], [8, FULL - 8, 1, -1]]) {
+        el('path', { d: `M${x},${y + sy * 9}V${y}H${x + sx * 9}`, fill: 'none', stroke: '#fff', 'stroke-width': 0.8 }, svg);
+      }
+
+      this.squareG = el('g', {}, svg);
+      this.glowG = el('g', { class: 'glows' }, svg);
+      this.pieceG = el('g', {}, svg);
+      this.hitG = el('g', {}, svg);
+      this.sq = [];
+      for (let s = 0; s < 64; s++) this.sq[s] = this.buildSquare(s);
+      this.drawPieces();
+    }
+
+    drawLabels() {
+      this.labels.innerHTML = '';
+      for (let i = 0; i < 8; i++) {
+        const file = this.flip ? 7 - i : i, rank = this.flip ? i : 7 - i;
+        const x = B0 + i * SQ + SQ / 2, y = B0 + i * SQ + SQ / 2;
+        for (const yy of [B0 / 2 + 4.3, FULL - B0 / 2 + 4.3 - 2]) {
+          const t = el('text', { x, y: yy, class: 'edge-label', 'text-anchor': 'middle' }, this.labels);
+          t.textContent = C.FILES[file].toUpperCase();
+        }
+        for (const xx of [B0 / 2, FULL - B0 / 2]) {
+          const t = el('text', { x: xx, y: y + 3, class: 'edge-label', 'text-anchor': 'middle' }, this.labels);
+          t.textContent = '0' + (rank + 1);
+        }
+        // tick marks at square boundaries
+        const p = B0 + i * SQ;
+        el('line', { x1: p, y1: B0 - 6, x2: p, y2: B0 - 2.5, stroke: '#fff', 'stroke-width': 0.4 }, this.labels);
+        el('line', { x1: p, y1: FULL - B0 + 2.5, x2: p, y2: FULL - B0 + 6, stroke: '#fff', 'stroke-width': 0.4 }, this.labels);
+        el('line', { x1: B0 - 6, y1: p, x2: B0 - 2.5, y2: p, stroke: '#fff', 'stroke-width': 0.4 }, this.labels);
+        el('line', { x1: FULL - B0 + 2.5, y1: p, x2: FULL - B0 + 6, y2: p, stroke: '#fff', 'stroke-width': 0.4 }, this.labels);
+      }
+    }
+
+    buildSquare(s) {
+      const [cx, cy] = this.center(s);
+      const dark = C.isDark(s), ink = dark ? '#fff' : '#000';
+      const g = el('g', { class: 'sq' }, this.squareG);
+      el('rect', { x: cx - 25, y: cy - 25, width: 50, height: 50, fill: dark ? '#000' : '#fff' }, g);
+      el('rect', { x: cx - 21, y: cy - 21, width: 42, height: 42, fill: 'none', stroke: ink, 'stroke-width': 0.8, opacity: dark ? 1 : 1 }, g);
+      // Octagon rims (36 and 42 mm across flats); the slit dashes light up
+      const oct = (apo) => {
+        const k = apo * Math.tan(Math.PI / 8), pts = [];
+        for (const [x, y] of [[-k, -apo], [k, -apo], [apo, -k], [apo, k], [k, apo], [-k, apo], [-apo, k], [-apo, -k]]) pts.push(`${cx + x},${cy + y}`);
+        return pts.join(' ');
+      };
+      el('polygon', { points: oct(18), fill: 'none', stroke: dark ? '#fff' : '#000', 'stroke-width': 0.8, opacity: 0.9 }, g);
+      el('polygon', { points: oct(21), fill: 'none', stroke: dark ? '#fff' : '#000', 'stroke-width': 0.8, opacity: 0.9 }, g);
+      const label = el('text', { x: cx - 19.5, y: cy - 14.5, class: 'sq-label', fill: ink }, g);
+      label.textContent = C.sqName(s);
+      // Glows: 4 LEDs at 21.5 mm out along the diagonals, plus the lit rim
+      const glows = CORNER.map(([dx, dy]) => el('circle', {
+        cx: cx + dx * 15.2, cy: cy - dy * 15.2, r: 13, fill: 'url(#glow)', opacity: 0, class: 'led',
+      }, this.glowG));
+      const rim = el('polygon', { points: oct(18), fill: 'none', 'stroke-width': 2.2, 'stroke-dasharray': '2 1.25', opacity: 0, filter: 'url(#soft)' }, this.glowG);
+      const hit = el('rect', { x: cx - 25, y: cy - 25, width: 50, height: 50, fill: 'transparent', class: 'hit', 'data-sq': s }, this.hitG);
+      hit.addEventListener('click', () => this.onSquare(s));
+      return { g, glows, rim, hit };
+    }
+
+    // One radial gradient per colour (hues quantised so the chase effect stays cheap)
+    gradient(rgb) {
+      const q = rgb.map((v) => Math.round(v / 16) * 16);
+      const id = 'glow-' + q.join('-');
+      this.grads = this.grads || {};
+      if (!this.grads[id]) {
+        const g = el('radialGradient', { id }, this.svg.querySelector('defs'));
+        const c = `rgb(${q[0]},${q[1]},${q[2]})`;
+        el('stop', { offset: '0', 'stop-color': c, 'stop-opacity': '1' }, g);
+        el('stop', { offset: '0.35', 'stop-color': c, 'stop-opacity': '0.5' }, g);
+        el('stop', { offset: '1', 'stop-color': c, 'stop-opacity': '0' }, g);
+        this.grads[id] = `url(#${id})`;
+      }
+      return this.grads[id];
+    }
+
+    setFlip(f) {
+      if (this.flip === !!f) return;
+      this.flip = !!f;
+      this.build();
+    }
+
+    setPieces(arr) { this.pieces = arr.slice(); this.drawPieces(); }
+    setHeld(sq) { this.held = sq; this.drawPieces(); }
+
+    drawPieces() {
+      this.pieceG.innerHTML = '';
+      for (let s = 0; s < 64; s++) {
+        const p = this.pieces[s];
+        if (!p) continue;
+        const [cx, cy] = this.center(s);
+        const white = p === p.toUpperCase(), t = p.toLowerCase();
+        const lifted = this.held === s;
+        const g = el('g', { class: 'piece' + (lifted ? ' lifted' : ''), transform: `translate(${cx},${cy + (lifted ? -6 : 0)})` }, this.pieceG);
+        if (lifted) g.setAttribute('filter', 'url(#lift)');
+        if (this.pieceSet === 'components') CB.PieceArt.draw(g, t, white, el);
+        else {
+          const txt = el('text', {
+            x: 0, y: 11, 'text-anchor': 'middle', class: 'glyph',
+            fill: white ? '#fff' : '#0b0b0b', stroke: white ? '#000' : '#fff', 'stroke-width': white ? 1.6 : 1.1,
+          }, g);
+          txt.textContent = GLYPH[t];
+        }
+      }
+    }
+
+    // LEDs: map sq -> {color: name|[r,g,b], effect, speed}; null clears
+    setLeds(map) { this.leds = {}; for (const k in map) if (map[k]) this.leds[k] = map[k]; }
+    setLed(sq, spec) { if (spec) this.leds[sq] = spec; else delete this.leds[sq]; }
+    clearLeds() { this.leds = {}; }
+
+    loop(now) {
+      const t = (now - this.start) / 1000;
+      for (let s = 0; s < 64; s++) {
+        const spec = this.leds[s], sq = this.sq[s];
+        if (!spec) {
+          if (sq.on) { sq.glows.forEach((c) => c.setAttribute('opacity', 0)); sq.rim.setAttribute('opacity', 0); sq.on = false; }
+          continue;
+        }
+        sq.on = true;
+        const rgb = typeof spec.color === 'string' ? COLORS[spec.color] || COLORS.source : spec.color || COLORS.source;
+        const sp = spec.speed || 1, ph = spec.phase || 0;
+        let lv = [1, 1, 1, 1], col = rgb;
+        switch (spec.effect) {
+          case 'breathe': { const v = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin((t * sp + ph) * Math.PI)); lv = [v, v, v, v]; break; }
+          case 'flash': { const v = Math.sin((t * sp * 4 + ph) * Math.PI) > 0 ? 1 : 0.1; lv = [v, v, v, v]; break; }
+          case 'spin': {   // a bright spot flows round the 4 corners, fading behind
+            const pos = ((t * sp * 1.2 + ph) % 1 + 1) % 1 * 4;
+            lv = [0, 1, 2, 3].map((k) => { const d = ((pos - k) % 4 + 4) % 4; return 0.12 + 0.88 * Math.max(0, 1 - d / 2.2); });
+            break;
+          }
+          case 'chase': {
+            const hue = (t * 120 * sp + s * 12) % 360;
+            col = hsl(hue); lv = [0, 1, 2, 3].map((k) => 0.5 + 0.5 * Math.sin(t * 6 * sp + k * Math.PI / 2));
+            break;
+          }
+          default: break;
+        }
+        const b = (spec.level == null ? 1 : spec.level) * this.brightness;
+        const css = `rgb(${col[0]},${col[1]},${col[2]})`, fill = this.gradient(col);
+        sq.glows.forEach((c, k) => {
+          if (c.getAttribute('fill') !== fill) c.setAttribute('fill', fill);
+          c.setAttribute('opacity', (lv[k] * b).toFixed(3));
+        });
+        const avg = (lv[0] + lv[1] + lv[2] + lv[3]) / 4;
+        sq.rim.setAttribute('stroke', css);
+        sq.rim.setAttribute('opacity', (avg * b * 0.9).toFixed(3));
+      }
+      this.raf = requestAnimationFrame(this.loop);
+    }
+  }
+
+  function hsl(h) {
+    const f = (n) => { const k = (n + h / 30) % 12; return Math.round(255 * (0.5 - 0.5 * Math.max(-1, Math.min(k - 3, 9 - k, 1)))); };
+    return [f(0), f(8), f(4)];
+  }
+
+  CB.BoardView = BoardView;
+  CB.LED_COLORS = COLORS;
+})();
+</script>
+<script>
+/* js/link.js */
+/* The link to the board: the real one over its HTTP API (/api/state, /api/cmd,
+ * /api/wifi, /api/ota), or a demo board that answers the same way. */
+(function () {
+  const CB = globalThis.CB = globalThis.CB || {};
+
+  function timeout(ms, p) {
+    return Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
+  }
+
+  class RealLink {
+    constructor(base = '') { this.base = base; this.kind = 'real'; this.name = 'Chess board'; this.last = null; }
+    async state() {
+      const r = await timeout(2500, fetch(this.base + '/api/state', { cache: 'no-store' }));
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      this.last = await r.json();
+      this.name = this.last.ap || this.name;
+      return this.last;
+    }
+    async cmd(line) {
+      const r = await timeout(15000, fetch(this.base + '/api/cmd', { method: 'POST', body: line }));
+      return r.text();
+    }
+    async setWifi(ssid, pass) {
+      const r = await timeout(8000, fetch(this.base + '/api/wifi', { method: 'POST', body: ssid + '\n' + (pass || '') }));
+      return r.text();
+    }
+    async scan() {
+      const r = await timeout(10000, fetch(this.base + '/api/wifi/scan', { cache: 'no-store' }));
+      if (!r.ok) throw new Error('scan not supported by this firmware yet');
+      return r.json();
+    }
+    async ota(file, onProgress) {
+      return new Promise((resolve, reject) => {
+        const x = new XMLHttpRequest();
+        x.open('POST', this.base + '/api/ota');
+        x.upload.onprogress = (e) => onProgress && e.lengthComputable && onProgress(e.loaded / e.total);
+        x.onload = () => (x.status < 300 ? resolve(x.responseText) : reject(new Error(x.responseText || 'HTTP ' + x.status)));
+        x.onerror = () => reject(new Error('upload failed'));
+        x.send(file);
+      });
+    }
+  }
+
+  // Answers like a board with tile A1-D4 working and the other three tiles plugged in.
+  class DemoLink {
+    constructor() {
+      this.kind = 'demo'; this.name = 'Demo board'; this.ssid = 'ChessBoard-4911'; this.home = ''; this.ip = '';
+      this.started = Date.now();
+    }
+    async state() {
+      const up = (Date.now() - this.started) / 1000;
+      return {
+        fw: 'demo', uptime: up, ap: this.ssid, home: this.home, ip: this.ip,
+        tiles: ['A1-D4', 'E1-H4', 'A5-D8', 'E5-H8'].map((name, i) => ({ name, present: true, ma: 180 + i * 7 })),
+        readers: 64, scan: true, rounds: Math.floor(up * 6), buserr: 0, pieces: 32, phase: 'play', status: 'play',
+      };
+    }
+    async cmd(line) {
+      const c = line.trim().split(/\s+/)[0];
+      const help = ['status', 'selftest', 'scan on|off', 'board', 'stats', 'learn', 'new', 'fen <fen>', 'hint <move>', 'led game|off|walk', 'bright 0..100', 'volume 0..100', 'beep <n>', 'wifi [<ssid> [pass]]'];
+      await new Promise((r) => setTimeout(r, 150));
+      switch (c) {
+        case 'help': return help.map((x) => '  ' + x).join('\n');
+        case 'status': return `demo board, firmware demo\ntiles: A1-D4 E1-H4 A5-D8 E5-H8 (all present)\nreaders working: 64 of 64\nown network: ${this.ssid}  home: ${this.home || '(none)'}`;
+        case 'selftest': return 'all 64 readers answer (id 0x2A)';
+        case 'wifi': return `own network ${this.ssid} (password chessboard)\nhome: ${this.home || 'not set'}`;
+        case '': return '';
+        default: return `ok (demo): ${line}`;
+      }
+    }
+    async setWifi(ssid) {
+      await new Promise((r) => setTimeout(r, 1800));
+      this.home = ssid; this.ip = '192.168.1.' + (20 + Math.floor(Math.random() * 200));
+      return 'saved';
+    }
+    async scan() {
+      await new Promise((r) => setTimeout(r, 1200));
+      return [{ ssid: 'Lovelace-5G', rssi: -48, auth: true }, { ssid: 'Turing Machine', rssi: -61, auth: true },
+        { ssid: 'NETGEAR42', rssi: -70, auth: true }, { ssid: 'CoffeeShop Guest', rssi: -78, auth: false }];
+    }
+    async ota() { throw new Error('the demo board has no firmware to update'); }
+  }
+
+  // Served by the board (same origin), its API answers; anywhere else, demo.
+  async function detect() {
+    if (typeof location !== 'undefined' && /^https?:$/.test(location.protocol) && !/\.github\.io$|claude|localhost$|127\.0\.0\.1/.test(location.hostname)) {
+      try {
+        const real = new RealLink('');
+        const s = await real.state();
+        if (s && s.fw) return real;
+      } catch (e) { /* not a board */ }
+    }
+    return new DemoLink();
+  }
+
+  CB.Link = { RealLink, DemoLink, detect };
+})();
+</script>
+<script>
+/* js/ui.js */
+/* Small DOM helpers: element builder, toasts, modals. */
+(function () {
+  const CB = globalThis.CB = globalThis.CB || {};
+
+  function h(tag, attrs, ...kids) {
+    const e = document.createElement(tag);
+    if (attrs) for (const k in attrs) {
+      const v = attrs[k];
+      if (v == null || v === false) continue;
+      if (k === 'class') e.className = v;
+      else if (k === 'html') e.innerHTML = v;
+      else if (k.startsWith('on') && typeof v === 'function') e.addEventListener(k.slice(2), v);
+      else if (k === 'style' && typeof v === 'object') Object.assign(e.style, v);
+      else e.setAttribute(k, v === true ? '' : v);
+    }
+    for (const k of kids.flat()) if (k != null && k !== false) e.appendChild(typeof k === 'string' || typeof k === 'number' ? document.createTextNode(String(k)) : k);
+    return e;
+  }
+  const $ = (sel, root = document) => root.querySelector(sel);
+
+  function toast(text, ms = 2600) {
+    let box = $('#toasts');
+    if (!box) { box = h('div', { id: 'toasts' }); document.body.appendChild(box); }
+    const t = h('div', { class: 'toast' }, text);
+    box.appendChild(t);
+    setTimeout(() => t.classList.add('out'), ms);
+    setTimeout(() => t.remove(), ms + 400);
+  }
+
+  function modal(title, body, buttons = [{ label: 'OK' }]) {
+    return new Promise((resolve) => {
+      const close = (v) => { wrap.remove(); resolve(v); };
+      const wrap = h('div', { class: 'modal-wrap', onclick: (e) => { if (e.target === wrap) close(null); } },
+        h('div', { class: 'modal panel' },
+          h('div', { class: 'panel-title' }, title),
+          typeof body === 'string' ? h('p', {}, body) : body,
+          h('div', { class: 'row end' }, buttons.map((b) => h('button', { class: b.primary ? 'btn primary' : 'btn', onclick: () => close(b.value === undefined ? b.label : b.value) }, b.label)))));
+      document.body.appendChild(wrap);
+    });
+  }
+
+  CB.UI = { h, $, toast, modal };
+})();
+</script>
+<script>
+/* js/changelog.js */
+/* Shown under "What's new"; keep in step with CHANGELOG.md. Newest first. */
+(function () {
+  const CB = globalThis.CB = globalThis.CB || {};
+  CB.CHANGELOG = [
+    ['1.0.1', [
+      'Tests run in Node on CI as they do in the browser; a new test compiles every script in the built page.',
+    ]],
+    ['1.0.0', [
+      'First version: the board drawn like the real PCB, with 4 LEDs glowing round every square.',
+      'Setup: assemble, power, connect by the Wi-Fi sticker QR, home Wi-Fi, names, set up the pieces with the lights.',
+      'A two-minute tour of the lights and the game modes, skippable, replayable from Settings.',
+      'Bot Lover with the built-in engine (8 strengths): it tells you its move with cyan lights and a voice.',
+      'Face to Face for two players on one board.',
+      'Commentary personalities: Library, Zen Garden, Grandma’s Porch, Play-by-Play, Park Hustler, and one hidden.',
+      'Board tab: hardware status, console, lights test, Wi-Fi and firmware update for a real board.',
+    ]],
+  ];
+})();
+</script>
+<script>
+/* js/onboarding.js */
+/* First-run setup: unbox, assemble, power, connect the phone, home Wi-Fi,
+ * names, set up the pieces, then the offer of a tour. */
+(function () {
+  const CB = globalThis.CB;
+  const { h, $, toast } = CB.UI;
+  const C = CB.Chess, Store = CB.Store;
+
+  const Onboarding = {
+    start(app) {
+      this.app = app; this.i = 0; this.real = app.link && app.link.kind === 'real'; this.connected = this.real;
+      this.wifi = { list: null, pick: '', joined: '' };
+      this.show();
+    },
+    close(done = true) {
+      $('#overlay').innerHTML = ''; $('#overlay').className = '';
+      this.app.ledShow(null);
+      if (done) { Store.data.onboarded = true; Store.save(); }
+      if (this.app.table.setup) { this.app.table.setup = null; this.app.table.newGame({ quiet: true }); }
+    },
+    steps() {
+      return [this.welcome, this.assemble, this.power, this.connect, this.homeWifi, this.names, this.pieces, this.done];
+    },
+    show() {
+      const steps = this.steps(), step = steps[this.i];
+      const ov = $('#overlay'); ov.className = 'wizard-wrap'; ov.innerHTML = '';
+      const body = step.call(this);
+      const dots = h('div', { class: 'dots' }, steps.map((_, k) => h('span', { class: k === this.i ? 'on' : k < this.i ? 'done' : '' })));
+      ov.appendChild(h('div', { class: 'wizard panel' },
+        h('div', { class: 'row' }, h('div', { class: 'eyebrow' }, `SETUP ${String(this.i + 1).padStart(2, '0')}/${String(steps.length).padStart(2, '0')}`), dots,
+          h('button', { class: 'btn tiny ghost', onclick: () => this.close(true) }, 'Skip setup')),
+        body));
+    },
+    next() { this.i = Math.min(this.i + 1, this.steps().length - 1); this.show(); },
+    back() { this.i = Math.max(0, this.i - 1); this.show(); },
+    nav(nextLabel = 'Next', { disabled = false, onNext } = {}) {
+      return h('div', { class: 'row end' },
+        this.i > 0 && h('button', { class: 'btn ghost', onclick: () => this.back() }, 'Back'),
+        h('button', { class: 'btn primary', disabled, onclick: () => (onNext ? onNext() : this.next()) }, nextLabel));
+    },
+
+    welcome() {
+      return h('div', {},
+        h('h2', {}, 'Hello. Let’s wake up your board.'),
+        h('p', {}, 'Five minutes: put it together, plug it in, connect your phone, set up the pieces. Then pick a game: a friend across the world, a bot that talks back, or lessons.'),
+        h('div', { class: 'choice' },
+          h('button', { class: 'mode-card c-target', onclick: () => { this.demo = false; this.next(); } }, h('div', { class: 'mode-emoji' }, '📦'), h('div', {}, h('div', { class: 'mode-name' }, 'I have my board'), h('div', { class: 'mode-blurb' }, 'Set it up for real.'))),
+          h('button', { class: 'mode-card c-bot', onclick: () => { this.demo = true; this.next(); } }, h('div', { class: 'mode-emoji' }, '👀'), h('div', {}, h('div', { class: 'mode-name' }, 'Just looking'), h('div', { class: 'mode-blurb' }, 'Walk through it with the demo board on screen.')))));
+    },
+
+    assemble() {
+      const items = ['The 4 base corners join with their magnets (SW first, then SE and NW, then NE).',
+        'Each tile drops into its corner. Tile A1-D4, the one with the USB-C socket, goes in the south-west.',
+        'The USB cable stays unplugged while you place or lift tiles.'];
+      const checks = items.map(() => false);
+      const next = h('button', { class: 'btn primary', disabled: true, onclick: () => this.next() }, 'Done');
+      const list = h('div', { class: 'checks' }, items.map((t, k) => h('label', { class: 'toggle' + (k === 2 ? ' warn' : '') },
+        h('input', { type: 'checkbox', onchange: (e) => { checks[k] = e.target.checked; next.disabled = !checks.every(Boolean); } }), h('span', {}, t))));
+      return h('div', {},
+        h('h2', {}, 'Put it together'),
+        h('div', { class: 'tiles-diagram', html: tilesSVG() }),
+        list,
+        h('p', { class: 'dim small' }, 'No tools. Each tile sits on the centre link post; magnets pull it down onto the spring pins.'),
+        h('div', { class: 'row end' }, h('button', { class: 'btn ghost', onclick: () => this.back() }, 'Back'), h('button', { class: 'btn ghost', onclick: () => this.next() }, 'Skip'), next));
+    },
+
+    power() {
+      setTimeout(() => { this.app.ledShow('walk'); CB.Speech.chime('start', 0.15); }, 300);
+      return h('div', {},
+        h('h2', {}, 'Plug it in'),
+        h('p', {}, 'Use the USB-C socket on the A1-D4 edge and a 5 V / 3 A phone charger. The lights sweep across the board and it chimes. That means every tile is talking.'),
+        h('details', {}, h('summary', {}, 'Nothing happened?'),
+          h('ul', {}, h('li', {}, 'Try another cable or charger; laptop ports may not give enough power.'),
+            h('li', {}, 'Unplug, check every tile sits flat on the centre post, plug in again.'),
+            h('li', {}, 'Only some squares lit? A tile is not seated: unplug first, then reseat it.'))),
+        h('div', { class: 'row end' }, h('button', { class: 'btn ghost', onclick: () => this.back() }, 'Back'), h('button', { class: 'btn ghost', onclick: () => this.app.ledShow('walk') }, 'Show again'), h('button', { class: 'btn primary', onclick: () => this.next() }, 'I saw the lights')));
+    },
+
+    connect() {
+      const ssid = (this.app.link && (this.app.link.ssid || this.app.link.name)) || 'ChessBoard-XXXX';
+      const ok = h('div', { class: 'okline' }, this.connected ? `✓ Connected to ${ssid}` : '');
+      const qr = h('div', { class: 'qr', html: CB.QR.svg(CB.QR.wifi(ssid, 'chessboard')) });
+      return h('div', {},
+        h('h2', {}, 'Connect your phone'),
+        h('p', {}, 'Pick whichever is easiest. The board makes its own Wi-Fi until it knows yours.'),
+        h('div', { class: 'methods' },
+          h('div', { class: 'method' }, h('b', {}, '1 · Scan the sticker'),
+            h('div', { class: 'row' }, qr, h('div', { class: 'small' }, 'Point your phone camera at the sticker under the board (this is it). It joins ', h('code', {}, ssid), ' (password ', h('code', {}, 'chessboard'), ') and this page opens by itself. If it doesn’t, go to ', h('code', {}, 'http://192.168.4.1'), '.'))),
+          h('div', { class: 'method dim' }, h('b', {}, '2 · USB cable'), h('div', { class: 'small' }, 'Chrome or Edge on a computer, through Improv Wi-Fi. Arrives with a firmware update.')),
+          h('div', { class: 'method dim' }, h('b', {}, '3 · Bluetooth'), h('div', { class: 'small' }, 'Chrome on Android, through Improv Wi-Fi. Arrives with a firmware update.'))),
+        ok,
+        h('div', { class: 'row end' },
+          h('button', { class: 'btn ghost', onclick: () => this.back() }, 'Back'),
+          !this.connected && h('button', { class: 'btn', onclick: () => { this.connected = true; CB.Speech.chime('ok', 0.15); this.show(); } }, this.real ? 'I’m connected' : 'Demo: pretend I joined'),
+          h('button', { class: 'btn primary', disabled: !this.connected, onclick: () => this.next() }, 'Next')));
+    },
+
+    homeWifi() {
+      const L = this.app.link, w = this.wifi;
+      const list = h('div', { class: 'wifi-list' }, w.list ? '' : 'Looking for networks…');
+      const pass = h('input', { type: 'password', placeholder: 'Wi-Fi password', autocomplete: 'new-password' });
+      const manual = h('input', { type: 'text', placeholder: 'or type the network name', value: w.pick });
+      const status = h('div', { class: 'okline' }, w.joined ? `✓ Joined ${w.joined}. Your board is at http://chessboard.local` : '');
+      const draw = () => {
+        list.innerHTML = '';
+        for (const n of w.list || []) {
+          const bars = n.rssi > -55 ? '▂▄▆█' : n.rssi > -67 ? '▂▄▆' : n.rssi > -75 ? '▂▄' : '▂';
+          list.appendChild(h('button', { class: 'wifi' + (w.pick === n.ssid ? ' on' : ''), onclick: () => { w.pick = n.ssid; manual.value = n.ssid; draw(); } }, h('span', {}, n.ssid), h('span', { class: 'dim' }, (n.auth ? '🔒 ' : '') + bars)));
+        }
+      };
+      if (!w.list) L.scan().then((r) => { w.list = r; draw(); }).catch((e) => { list.textContent = 'This board can’t scan yet (' + e.message + '). Type the name below.'; w.list = []; });
+      else setTimeout(draw, 0);
+      const join = async () => {
+        const ssid = manual.value.trim();
+        if (!ssid) return toast('Pick a network');
+        status.textContent = 'Joining ' + ssid + '…';
+        try {
+          await L.setWifi(ssid, pass.value);
+          pass.value = '';
+          const st = await L.state();
+          w.joined = ssid;
+          status.textContent = `✓ Joined ${ssid}${st.ip ? ' as ' + st.ip : ''}. Your board is at http://chessboard.local`;
+          CB.Speech.chime('ok', 0.15);
+        } catch (e) { status.textContent = 'Could not join: ' + e.message; }
+      };
+      return h('div', {},
+        h('h2', {}, 'Your home Wi-Fi'),
+        h('p', {}, 'So the board can reach your friends, the bot and updates. The password goes straight to the board; this app doesn’t keep it.'),
+        list, manual, pass,
+        h('div', { class: 'row' }, h('button', { class: 'btn', onclick: join }, 'Join')),
+        status,
+        h('div', { class: 'row end' }, h('button', { class: 'btn ghost', onclick: () => this.back() }, 'Back'), h('button', { class: 'btn ghost', onclick: () => this.next() }, 'Skip for now'), h('button', { class: 'btn primary', onclick: () => this.next() }, 'Next')));
+    },
+
+    names() {
+      const s = Store.s;
+      return h('div', {},
+        h('h2', {}, 'Who’s playing?'),
+        h('div', { class: 'field' }, h('label', {}, 'Your name'), h('input', { type: 'text', value: s.playerName === 'You' ? '' : s.playerName, placeholder: 'You', onchange: (e) => Store.set('playerName', e.target.value.trim() || 'You') })),
+        h('div', { class: 'field' }, h('label', {}, 'Name the board'), h('input', { type: 'text', value: s.boardName, onchange: (e) => Store.set('boardName', e.target.value.trim() || 'ChessBoard') })),
+        h('div', { class: 'field' }, h('label', {}, 'How should the board talk to you? (change it any time)'),
+          this.app.personaPicker(s.persona, (id) => { Store.set('persona', id); this.app.gamePersona = id; this.show(); })),
+        this.nav());
+    },
+
+    pieces() {
+      const t = this.app.table;
+      const start = C.parseFEN(C.START).b;
+      const count = h('div', { class: 'okline' });
+      const update = () => { count.textContent = t.setup ? `${t.setupMissing()} squares to go` : '✓ All 32 pieces found'; };
+      const off = () => { t.handlers.change = (t.handlers.change || []).filter((f) => f !== update); };
+      t.on('change', update);
+      t.startSetup(start, () => {
+        off();
+        this.app.say('setupDone');
+        CB.Speech.chime('ok', 0.15);
+        const L = {}; for (let s = 0; s < 64; s++) if (start[s]) L[s] = { color: 'ok', effect: 'breathe', speed: 1 };
+        t.extraLeds = L; t.changed();
+        setTimeout(() => { t.extraLeds = null; t.newGame({ quiet: true }); this.next(); }, 1600);
+      });
+      update();
+      return h('div', {},
+        h('h2', {}, 'Set up the pieces'),
+        h('p', {}, 'Every square that needs a piece glows. Put the right piece there and its light goes out; a wrong piece flashes red. On a new board this also teaches it which piece is which: each one has its own NFC tag.'),
+        h('p', { class: 'dim small' }, 'Demo: tap a glowing square to put its piece there.'),
+        count,
+        h('div', { class: 'row end' }, h('button', { class: 'btn ghost', onclick: () => { off(); t.setup = null; t.newGame({ quiet: true }); this.back(); } }, 'Back'),
+          h('button', { class: 'btn', onclick: () => t.fillSetup() }, 'Place all (demo)')));
+    },
+
+    done() {
+      const url = 'http://chessboard.local';
+      return h('div', {},
+        h('h2', {}, 'All set.'),
+        h('p', {}, 'Bookmark your board: on your home Wi-Fi it lives at ', h('code', {}, url), '. Scan this to open it on another phone.'),
+        h('div', { class: 'qr big', html: CB.QR.svg(url) }),
+        h('p', {}, 'Want the two-minute tour of the lights and the game modes?'),
+        h('div', { class: 'row end' },
+          h('button', { class: 'btn ghost', onclick: () => { Store.data.tourDone = true; this.close(true); toast('You can replay the tour from Settings → Help'); } }, 'Skip, I know chess'),
+          h('button', { class: 'btn primary', onclick: () => { this.close(true); CB.Tour.start(this.app); } }, 'Start the tour')));
+    },
+  };
+
+  // The base and the 4 tiles from above, with the assembly order
+  function tilesSVG() {
+    const tile = (x, y, name, n, usb) => `<g><rect x="${x}" y="${y}" width="96" height="96" fill="#000" stroke="#fff" stroke-width="1.2"/>
+      <text x="${x + 48}" y="${y + 44}" fill="#fff" font-size="11" text-anchor="middle">${name}</text>
+      <text x="${x + 48}" y="${y + 62}" fill="#9aa" font-size="9" text-anchor="middle">step ${n}</text>
+      ${usb ? `<rect x="${x - 6}" y="${y + 70}" width="8" height="12" fill="#fff"/><text x="${x - 10}" y="${y + 93}" fill="#fff" font-size="8" text-anchor="end">USB-C</text>` : ''}</g>`;
+    return `<svg viewBox="-30 -10 260 225" xmlns="http://www.w3.org/2000/svg" font-family="Roboto Mono, monospace">
+      <rect x="-6" y="-6" width="212" height="212" fill="none" stroke="#555" stroke-dasharray="4 3"/>
+      ${tile(4, 4, 'A5-D8', 2)}${tile(104, 4, 'E5-H8', 3)}${tile(4, 104, 'A1-D4', 1, true)}${tile(104, 104, 'E1-H4', 2)}
+      <circle cx="104" cy="104" r="6" fill="#fff"/><text x="112" y="100" fill="#fff" font-size="8">link post</text>
+      <text x="100" y="218" fill="#9aa" font-size="9" text-anchor="middle">white sits on this side ↓</text></svg>`;
+  }
+
+  CB.Onboarding = Onboarding;
+})();
+</script>
+<script>
+/* js/tour.js */
+/* The two-minute tour: what the lights mean, by doing it on the board, then the
+ * game modes and the commentary. Skippable, replayable from Settings. */
+(function () {
+  const CB = globalThis.CB;
+  const { h, $ } = CB.UI;
+  const C = CB.Chess, Store = CB.Store, P = CB.Personas;
+  const sq = C.sqIndex;
+
+  const Tour = {
+    offer(app) {
+      this.app = app;
+      const ov = $('#overlay'); ov.className = 'tour-wrap';
+      ov.innerHTML = '';
+      ov.appendChild(h('div', { class: 'tour panel' },
+        h('div', { class: 'eyebrow' }, 'TOUR'),
+        h('p', {}, 'Two minutes on what the lights mean and the game modes?'),
+        h('div', { class: 'row end' }, h('button', { class: 'btn ghost', onclick: () => this.finish() }, 'No thanks'), h('button', { class: 'btn primary', onclick: () => this.start(app) }, 'Show me'))));
+    },
+    start(app) {
+      this.app = app; this.i = 0; this.wait = null;
+      app.setTab('play'); app.playView = 'tour'; app.render();
+      this.show();
+    },
+    finish() {
+      const app = this.app;
+      $('#overlay').innerHTML = ''; $('#overlay').className = '';
+      app.squareHook = null; app.ledOverride = null; app.promptOverride = null;
+      app.table.paused = false;
+      app.table.showDanger = Store.s.showDanger;
+      app.table.newGame({ quiet: true });
+      app.playView = 'modes'; app.render();
+      Store.data.tourDone = true; Store.save();
+    },
+    steps() {
+      const app = this.app, t = app.table;
+      const position = (fen, mode = 'face') => { t.newGame({ mode, fen, quiet: true, userColor: 'w' }); app.view.setFlip(false); };
+      return [
+        { title: 'Lights under every square', text: 'Each square has 4 lights hidden round its ring, shining through the slits. Brightness flows round the ring; the faster it spins, the more it wants your attention.',
+          enter() { position(C.START); app.ledOverride = { [sq('c3')]: { color: 'target', effect: 'breathe' }, [sq('d4')]: { color: 'bot', effect: 'spin' }, [sq('e5')]: { color: 'friend', effect: 'spin', speed: 0.6 }, [sq('f6')]: { color: 'check', effect: 'spin', speed: 2 } }; app.sync(); } },
+        { title: 'Pick up a piece', text: 'Lift the pawn on e2 (tap it). The board feels it leave through the NFC reader under the square.', interactive: true,
+          enter() { app.ledOverride = null; position(C.START); this.hook((s) => s === sq('e2')); this.waitFor(() => t.held === sq('e2')); } },
+        { title: 'Green means it can go there', text: 'The green squares are its legal moves. Put it on e4.', interactive: true,
+          enter() { this.hook((s) => s === sq('e4') || s === sq('e2')); this.waitFor(() => t.game.history.length === 1 && t.game.history[0].san === 'e4'); } },
+        { title: "Your opponent's move", text: 'When the bot moves, its piece spins cyan and the square to put it on glows. A friend’s move is pink. Lift the black pawn on e7 and put it on e5.', interactive: true,
+          enter() { t.mode = 'bot'; t.userColor = 'w'; t.oppKind = 'bot'; t.remoteMove('e5'); app.oppName = 'the bot'; this.hook(null); this.waitFor(() => !t.pending && t.game.history.length === 2); } },
+        { title: 'Amber is danger, orange is a capture', text: 'Your e4 pawn glows amber: a black knight can take it. Your knight can take the pawn on e5: lift the knight on f3 and put it on e5 (it lights orange).', interactive: true,
+          enter() { position('rnbqkb1r/pppp1ppp/5n2/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3', 'face'); t.showDanger = true; this.hook(null); this.waitFor(() => t.game.history.some((e) => e.san === 'Nxe5')); } },
+        { title: 'Red spinning is check', text: 'The black queen checks your king. Block it: move the g2 pawn to g3.', interactive: true,
+          enter() { position('rnb1kbnr/pppp1ppp/8/4p3/4P2q/5P2/PPPP2PP/RNBQKBNR w KQkq - 1 3', 'face'); this.hook(null); this.waitFor(() => t.game.history.some((e) => e.san === 'g3')); } },
+        { title: 'A red flash: not allowed', text: 'Put a piece somewhere it can’t go and its square flashes red (the board says so too). Try it: lift the knight on b1 and tap b3.', interactive: true,
+          enter() { position(C.START); this.hook(null); this.wrongSeen = false; const f = () => { this.wrongSeen = true; }; t.on('wrong', f); this.waitFor(() => this.wrongSeen, () => { t.handlers.wrong = t.handlers.wrong.filter((x) => x !== f); }); } },
+        { title: 'Four ways to play', html: true,
+          body: () => h('div', { class: 'tour-modes' }, app.MODES.map((m) => h('div', { class: `mini c-${m.color}` }, h('b', {}, m.emoji + ' ' + m.name), h('span', {}, m.blurb)))),
+          enter() { position(C.START); app.ledOverride = { [sq('d4')]: { color: 'bot', effect: 'spin' }, [sq('e4')]: { color: 'friend', effect: 'spin' }, [sq('d5')]: { color: 'hint', effect: 'spin' }, [sq('e5')]: { color: 'target', effect: 'breathe' } }; app.sync(); } },
+        { title: 'Pick a personality', html: true,
+          body: () => h('div', {}, h('p', { class: 'small' }, 'The board talks while you play. Choose how nice it is, per game. Tap ▶ to hear one.'), app.personaPicker(Store.s.persona, (id) => { Store.set('persona', id); this.show(); })),
+          enter() { app.ledOverride = null; app.sync(); } },
+        { title: 'That’s it', text: 'Replay this any time from Settings → Help. Have fun, and be nice to the knights.',
+          enter() { const L = {}; for (let s = 0; s < 64; s += 1) if ((s + (s >> 3)) % 5 === 0) L[s] = { effect: 'chase', speed: 0.8 }; app.ledOverride = L; app.sync(); } },
+      ];
+    },
+    hook(allow) {
+      this.app.squareHook = allow ? (s) => (allow(s) ? true : false) : null;
+    },
+    waitFor(cond, cleanup) {
+      clearInterval(this.wait);
+      this.wait = setInterval(() => {
+        if (cond()) {
+          clearInterval(this.wait);
+          if (cleanup) cleanup();
+          CB.Speech.chime('ok', 0.12);
+          this.doneStep = true;
+          setTimeout(() => this.next(), 700);
+        }
+      }, 120);
+    },
+    show() {
+      const steps = this.steps(), st = steps[this.i], app = this.app;
+      clearInterval(this.wait); this.doneStep = false;
+      app.squareHook = null;
+      st.enter.call(this);
+      const ov = $('#overlay'); ov.className = 'tour-wrap'; ov.innerHTML = '';
+      ov.appendChild(h('div', { class: 'tour panel' },
+        h('div', { class: 'row' }, h('div', { class: 'eyebrow' }, `TOUR ${this.i + 1}/${steps.length}`), h('button', { class: 'btn tiny ghost', onclick: () => this.finish() }, 'Skip tour')),
+        h('div', { class: 'tour-title' }, st.title),
+        st.html ? st.body() : h('p', {}, st.text),
+        h('div', { class: 'row end' },
+          this.i > 0 && h('button', { class: 'btn ghost', onclick: () => { this.i--; this.show(); } }, 'Back'),
+          st.interactive && h('button', { class: 'btn ghost', onclick: () => this.next() }, 'Skip step'),
+          !st.interactive && h('button', { class: 'btn primary', onclick: () => (this.i === steps.length - 1 ? this.finish() : this.next()) }, this.i === steps.length - 1 ? 'Finish' : 'Next'))));
+    },
+    next() {
+      clearInterval(this.wait);
+      if (this.i >= this.steps().length - 1) return this.finish();
+      this.i++; this.show();
+    },
+  };
+
+  CB.Tour = Tour;
+})();
+</script>
+<script>
+/* js/app.js */
+/* The app: tabs (Play, Learn, Board, Settings), the board, the speaker line
+ * under it, and the glue between the table, the commentary and the board link. */
+(function () {
+  const CB = globalThis.CB;
+  const { h, $, toast, modal } = CB.UI;
+  const C = CB.Chess, E = CB.Engine, S = CB.Speech, P = CB.Personas, Store = CB.Store;
+  const VERSION = '1.0.1';
+
+  const MODES = [
+    { id: 'bot', name: 'Bot Lover', color: 'bot', emoji: '🤖', blurb: 'Play an AI. It tells you its moves with the lights and a voice: "Knight to g4."' },
+    { id: 'ldr', name: 'Long Distance Relationship', color: 'friend', emoji: '💌', blurb: 'Your friend moves a piece on their board, anywhere in the world, and it lights up on yours.' },
+    { id: 'tutor', name: 'Tutoring', color: 'hint', emoji: '🎓', blurb: 'The lights help you set up famous positions, then you find the checkmate. Bite-size lessons.' },
+    { id: 'face', name: 'Face to Face', color: 'target', emoji: '♟', blurb: 'Two players, one board. The classic, with the board keeping score.' },
+  ];
+
+  const App = {
+    VERSION, MODES,
+    tab: 'play', playView: 'modes', selectedMode: null, lastLine: null, idleTimer: null,
+
+    async init() {
+      Store.load();
+      const s = Store.s;
+      S.setMuted(!s.voice);
+      this.table = new CB.Table();
+      this.table.autoQueen = s.autoQueen; this.table.showDanger = s.showDanger; this.table.autoOpp = s.autoOpp;
+      this.view = new CB.BoardView($('#board'), { flip: s.flip, pieceSet: s.pieceSet, brightness: s.brightness, onSquare: (sq) => this.onSquare(sq) });
+      this.table.on('change', () => this.sync());
+      this.table.on('move', (e, by, before, comment) => this.onMove(e, by, before, comment));
+      this.table.on('over', (res, st) => this.onOver(res, st));
+      this.table.on('wrong', (sq, why) => this.onWrong(sq, why));
+      this.table.on('start', () => this.say('start'));
+      this.table.on('yourMove', () => this.armIdle());
+      this.table.on('promote', (moves, done) => this.askPromotion(moves, done));
+      this.table.on('error', (err) => toast('Opponent error: ' + err.message));
+      this.sync();
+      this.renderTabs();
+      this.render();
+      $('#version').textContent = 'v' + VERSION;
+      $('#version').onclick = () => this.showChangelog();
+      const params = new URLSearchParams(location.search);
+      this.link = params.get('board') ? new CB.Link.RealLink(params.get('board').replace(/\/$/, '')) : await CB.Link.detect();
+      this.updateConn();
+      if (this.link.kind === 'real') this.poll();
+      if (params.has('demo')) { Store.data.onboarded = true; Store.data.tourDone = true; }
+      if (!Store.data.onboarded) CB.Onboarding.start(this);
+      else if (!Store.data.tourDone) CB.Tour.offer(this);
+      if (CB.LDR) CB.LDR.init(this);
+    },
+
+    // ---- board and table ----
+    onSquare(sq) {
+      if (this.squareHook && this.squareHook(sq) === false) return;
+      this.table.tap(sq);
+      this.armIdle();
+    },
+    sync() {
+      const t = this.table;
+      this.view.setPieces(t.phys);
+      this.view.setHeld(t.held);
+      this.view.setLeds(this.ledOverride || t.leds());
+      this.renderPrompt();
+      if (this.tab === 'play' && this.playView === 'game') this.refreshGamePanel();
+    },
+
+    // ---- commentary ----
+    persona() { return P.byId[this.gamePersona || Store.s.persona] || P.byId.pbp; },
+    say(event, vars = {}, extra = '') {
+      const p = this.persona();
+      if (!P.speaks(Store.s.chattiness, event) && !extra) return null;
+      let line = P.speaks(Store.s.chattiness, event) ? P.line(p.id, event, Object.assign({ name: this.oppName || 'your opponent', me: Store.s.playerName }, vars)) : null;
+      if (extra) line = line ? line + ' ' + extra : extra;
+      if (!line) return null;
+      this.speakLine(line, p);
+      return line;
+    },
+    speakLine(line, p = this.persona()) {
+      this.lastLine = { text: line, emoji: p.emoji, name: p.name };
+      const box = $('#speaker-text');
+      if (box) { box.textContent = S.display(line, Store.s.bleep); $('#speaker-emoji').textContent = p.emoji; $('#speaker').classList.add('on'); }
+      S.say(line, Object.assign({}, p.voice, { voice: Store.s.voiceName, volume: Store.s.volume, bleep: Store.s.bleep }));
+    },
+
+    onMove(entry, by, before, comment) {
+      const m = entry.move, s = Store.s;
+      const capName = m.capture ? C.NAMES[m.capture.toLowerCase()] : '';
+      if (s.voice) S.chime(m.capture ? 'capture' : 'move', 0.08 * s.volume);
+      if (by === 'user') {
+        this.checkBongcloud();
+        if (this.table.game.over()) return;   // onOver speaks
+        const check = entry.san.includes('+');
+        const quick = () => {
+          let ev = null;
+          if (check) ev = 'youCheck';
+          const q = this.quality(before, m);
+          if (q === 'blunder') ev = 'blunder';
+          else if (!ev && q === 'great') ev = 'greatMove';
+          if (!ev && m.capture) ev = 'youCapture';
+          if (!ev && m.flag && m.flag.startsWith('castle') && Math.random() < 0.6) ev = 'castle';
+          if (!ev && m.promo) ev = 'promote';
+          if (!ev && q === 'good' && Math.random() < 0.3) ev = 'goodMove';
+          if (this.table.mode === 'face') {
+            // narrate both sides' moves; a sportscaster names them
+            const words = S.sanToWords(entry.san);
+            if (ev) this.say(ev, { piece: capName, sq: C.sqName(m.to) });
+            else if (Store.s.chattiness >= 2 && this.persona().id === 'pbp') this.speakLine(words + '.');
+          } else if (ev) this.say(ev, { piece: capName, sq: C.sqName(m.to) });
+        };
+        setTimeout(quick, 40);
+      } else {
+        const words = S.sanToWords(entry.san);
+        let extra = '';
+        if (m.capture && Math.random() < 0.5) extra = P.line(this.persona().id, 'theyCapture', { piece: capName, name: this.oppName }) || '';
+        if (comment) extra = (extra ? extra + ' ' : '') + comment;
+        const line = this.say('oppMove', { move: words, name: this.oppName }, extra);
+        if (!line) this.speakLine(words + '.');
+      }
+    },
+    quality(before, m) {
+      try {
+        const scored = E.analyze(before, { depth: 2, ms: 350 });
+        if (scored.length < 2) return null;
+        const best = scored[0].score, mine = scored.find((x) => C.uci(x.move) === C.uci(m));
+        if (!mine) return null;
+        const loss = best - mine.score;
+        if (loss >= 250) return 'blunder';
+        if (C.uci(scored[0].move) === C.uci(m) && best - scored[1].score >= 150) return 'great';
+        if (loss <= 30) return 'good';
+      } catch (e) { /* analysis is optional */ }
+      return null;
+    },
+    onOver(result, status) {
+      const t = this.table, s = Store.s;
+      let ev = 'draw';
+      if (status === 'mate') {
+        const winner = result === '1-0' ? 'w' : 'b';
+        ev = t.mode === 'face' ? 'win' : winner === t.userColor ? 'win' : 'lose';
+      }
+      if (s.voice) S.chime(ev === 'draw' ? 'ok' : ev, 0.12 * s.volume);
+      this.say(ev);
+      this.saveGame();
+      if (this.onGameOver) this.onGameOver(ev);
+    },
+    onWrong(sq, why) {
+      const now = Date.now();
+      if (Store.s.voice) S.chime('wrong', 0.08 * Store.s.volume);
+      if (why === 'setupDone' || now - (this.lastWrong || 0) < 4000) return;
+      this.lastWrong = now;
+      this.say('wrong');
+    },
+    armIdle() {
+      clearTimeout(this.idleTimer);
+      const secs = Store.s.idleReminder;
+      if (!secs || this.table.mode === 'ldr') return;
+      this.idleTimer = setTimeout(() => {
+        const t = this.table;
+        if (t.over || t.setup || this.playView !== 'game') return;
+        if (t.pending || (t.mode === 'face') || (t.game.turn === t.userColor && !t.thinking)) this.say('idle');
+      }, secs * 1000);
+    },
+    checkBongcloud() {
+      const sans = this.table.game.history.map((e) => e.san);
+      const white = sans[0] === 'e4' && sans[1] === 'e5' && sans[2] === 'Ke2';
+      const black = sans[1] === 'e5' && sans[3] === 'Ke7';
+      if ((white || black) && !Store.s.bongUnlocked) {
+        Store.set('bongUnlocked', true);
+        toast('☁️ Full Bongcloud unlocked. Find it in Settings → Commentary.', 5000);
+        this.speakLine('Bongcloud detected. Something has been unlocked. God help us all.', P.byId.bongcloud);
+      }
+    },
+    async askPromotion(moves, done) {
+      const pick = await modal('Promote to…', 'Which piece do you want?', ['q', 'r', 'b', 'n'].map((p) => ({ label: C.NAMES[p], value: p, primary: p === 'q' })));
+      done(moves.find((m) => m.promo === (pick || 'q')));
+    },
+    saveGame() {
+      const t = this.table;
+      const g = { date: new Date().toISOString(), mode: t.mode, opp: this.oppName || '', result: t.game.result(), pgn: t.game.pgn(this.pgnTags()) };
+      Store.data.games.unshift(g); Store.data.games = Store.data.games.slice(0, 30); Store.save();
+    },
+    pgnTags() {
+      const t = this.table, me = Store.s.playerName || 'You', opp = this.oppName || 'Opponent';
+      if (t.mode === 'face') return { White: 'White', Black: 'Black' };
+      return t.userColor === 'w' ? { White: me, Black: opp } : { White: opp, Black: me };
+    },
+
+    // ---- games ----
+    startGame(mode, opts = {}) {
+      const s = Store.s;
+      this.gamePersona = opts.persona || s.persona;
+      this.selectedMode = mode;
+      this.playView = 'game';
+      this.ledOverride = null;
+      let userColor = opts.color || 'w';
+      if (userColor === 'random') userColor = Math.random() < 0.5 ? 'w' : 'b';
+      let opponent = null, oppName = '', oppKind = 'bot';
+      if (mode === 'bot') {
+        const level = opts.level || s.botLevel;
+        const L = E.LEVELS[level];
+        oppName = opts.brain === 'claude' ? 'Sonnet' : 'the bot';
+        this.oppLabel = opts.brain === 'claude' ? 'Claude Sonnet' : `Bot · ${L.name} (~${L.elo})`;
+        opponent = opts.brain === 'claude' && CB.Claude ? CB.Claude.opponent(this, level) : async (pos) => {
+          const t0 = Date.now();
+          const move = E.bestMove(pos, level);
+          const wait = 700 - (Date.now() - t0);
+          if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+          return { move };
+        };
+      } else if (mode === 'ldr') {
+        oppName = opts.friend || s.friendName; oppKind = 'friend'; this.oppLabel = '💌 ' + oppName;
+        opponent = null;
+      } else {
+        oppName = ''; this.oppLabel = 'Face to Face';
+      }
+      this.oppName = oppName;
+      this.table.newGame({ mode, userColor, fen: opts.fen, opponent, oppName, oppKind });
+      this.view.setFlip(s.flip !== (userColor === 'b'));
+      this.setTab('play');
+      this.armIdle();
+    },
+
+    // ---- rendering ----
+    renderTabs() {
+      const tabs = [['play', 'Play'], ['learn', 'Learn'], ['board', 'Board'], ['settings', 'Settings']];
+      const nav = $('#tabs'); nav.innerHTML = '';
+      for (const [id, label] of tabs) nav.appendChild(h('button', { class: 'tab' + (this.tab === id ? ' on' : ''), onclick: () => this.setTab(id) }, label));
+    },
+    setTab(id) { this.tab = id; this.renderTabs(); this.render(); },
+    render() {
+      const panel = $('#panel'); panel.innerHTML = '';
+      const fn = { play: () => this.renderPlay(), learn: () => (CB.Tutor ? CB.Tutor.render(this) : this.renderSoon('Tutoring')), board: () => this.renderBoard(), settings: () => this.renderSettings() }[this.tab];
+      panel.appendChild(fn());
+    },
+    renderSoon(name) { return h('div', { class: 'panel' }, h('div', { class: 'panel-title' }, name), h('p', {}, 'Coming in the next version.')); },
+
+    renderPlay() {
+      if (this.playView === 'game') return this.renderGame();
+      if (this.playView === 'setup-bot') return this.renderBotSetup();
+      if (this.playView === 'setup-ldr' && CB.LDR) return CB.LDR.renderSetup(this);
+      const wrap = h('div', {}, h('div', { class: 'panel-title' }, 'Choose a game'));
+      for (const m of MODES) {
+        wrap.appendChild(h('button', { class: `mode-card c-${m.color}`, onclick: () => this.pickMode(m.id) },
+          h('div', { class: 'mode-emoji' }, m.emoji),
+          h('div', {}, h('div', { class: 'mode-name' }, m.name), h('div', { class: 'mode-blurb' }, m.blurb))));
+      }
+      if (Store.data.games.length) {
+        wrap.appendChild(h('div', { class: 'panel-title small' }, 'Recent games'));
+        for (const g of Store.data.games.slice(0, 5)) {
+          wrap.appendChild(h('div', { class: 'recent' }, h('span', {}, `${g.date.slice(0, 10)} · ${MODES.find((m) => m.id === g.mode)?.name || g.mode}${g.opp ? ' · ' + g.opp : ''}`), h('b', {}, g.result),
+            h('button', { class: 'btn tiny', onclick: () => this.copy(g.pgn, 'PGN copied') }, 'PGN')));
+        }
+      }
+      return wrap;
+    },
+    pickMode(id) {
+      if (id === 'bot') { this.playView = 'setup-bot'; this.render(); }
+      else if (id === 'face') this.startGame('face');
+      else if (id === 'tutor') this.setTab('learn');
+      else if (id === 'ldr') { if (!CB.LDR) return toast('Long Distance Relationship arrives in the next version'); this.playView = 'setup-ldr'; this.render(); }
+    },
+
+    personaPicker(current, onPick) {
+      const box = h('div', { class: 'personas' });
+      for (const p of P.list) {
+        const locked = p.hidden && !Store.s.bongUnlocked;
+        const row = h('div', { class: 'persona' + (p.id === current ? ' on' : '') + (locked ? ' locked' : '') },
+          h('span', { class: 'p-emoji' }, locked ? '🔒' : p.emoji),
+          h('div', { class: 'p-text', onclick: () => { if (!locked) onPick(p.id); } },
+            h('div', { class: 'p-name' }, locked ? '??? · rank ' + p.rank : p.name),
+            h('div', { class: 'p-tag' }, locked ? 'Hidden. Rumour says it appears when a king walks out on move two.' : p.tagline)),
+          !locked && h('button', { class: 'btn tiny', title: 'Hear it', onclick: (e) => { e.stopPropagation(); this.speakLine(P.line(p.id, 'start') || p.name, p); } }, '▶'));
+        box.appendChild(row);
+      }
+      return box;
+    },
+
+    renderBotSetup() {
+      const s = Store.s;
+      const st = { brain: s.botBrain, level: s.botLevel, color: s.botColor, persona: s.persona };
+      const wrap = h('div', {});
+      const redraw = () => { const p = $('#panel'); p.innerHTML = ''; p.appendChild(this.renderBotSetup()); };
+      wrap.appendChild(h('div', { class: 'row' }, h('button', { class: 'btn tiny', onclick: () => { this.playView = 'modes'; this.render(); } }, '← Back'), h('div', { class: 'panel-title' }, '🤖 Bot Lover')));
+      const hasClaude = !!CB.Claude;
+      wrap.appendChild(h('div', { class: 'field' }, h('label', {}, 'Opponent'),
+        h('div', { class: 'seg' },
+          h('button', { class: st.brain === 'engine' ? 'on' : '', onclick: () => { Store.set('botBrain', 'engine'); redraw(); } }, 'Built-in engine (offline)'),
+          h('button', { class: st.brain === 'claude' ? 'on' : '', disabled: !hasClaude, onclick: () => { Store.set('botBrain', 'claude'); redraw(); } }, hasClaude ? 'Claude Sonnet' : 'Claude Sonnet (v1.3)'))));
+      const L = E.LEVELS[st.level];
+      wrap.appendChild(h('div', { class: 'field' }, h('label', {}, `Strength: ${st.level} · ${L.name} (about ${L.elo})`),
+        h('input', { type: 'range', min: 1, max: 8, value: st.level, oninput: (e) => { Store.set('botLevel', +e.target.value); redraw(); } })));
+      wrap.appendChild(h('div', { class: 'field' }, h('label', {}, 'You play'),
+        h('div', { class: 'seg' }, ...[['w', 'White'], ['b', 'Black'], ['random', 'Random']].map(([v, l]) => h('button', { class: st.color === v ? 'on' : '', onclick: () => { Store.set('botColor', v); redraw(); } }, l)))));
+      wrap.appendChild(h('div', { class: 'field' }, h('label', {}, 'Commentary'), this.personaPicker(st.persona, (id) => { Store.set('persona', id); redraw(); })));
+      wrap.appendChild(h('button', { class: 'btn primary wide', onclick: () => this.startGame('bot', { brain: Store.s.botBrain, level: Store.s.botLevel, color: Store.s.botColor, persona: Store.s.persona }) }, 'Start game'));
+      return wrap;
+    },
+
+    renderGame() {
+      const t = this.table, mode = MODES.find((m) => m.id === t.mode) || MODES[3];
+      const wrap = h('div', { id: 'game-panel' });
+      wrap.appendChild(h('div', { class: 'row' }, h('div', { class: 'panel-title' }, `${mode.emoji} ${mode.name}`), h('span', { class: 'dim small' }, this.oppLabel || '')));
+      wrap.appendChild(h('div', { id: 'game-status', class: 'status-line' }));
+      wrap.appendChild(h('div', { id: 'moves', class: 'moves' }));
+      const btns = h('div', { class: 'row wrap' },
+        h('button', { class: 'btn', onclick: () => this.giveHint() }, '💡 Hint'),
+        t.mode !== 'ldr' && h('button', { class: 'btn', onclick: () => { if (this.table.undo()) this.say('takeback'); } }, '↶ Undo'),
+        h('button', { class: 'btn', onclick: () => { this.view.setFlip(!this.view.flip); this.sync(); } }, '⇅ Flip'),
+        h('button', { class: 'btn', onclick: () => this.copy(t.game.pgn(this.pgnTags()), 'PGN copied') }, 'PGN'),
+        h('button', { class: 'btn', onclick: () => this.resign() }, '🏳 Resign'),
+        h('button', { class: 'btn', onclick: () => { this.playView = 'modes'; this.table.newGame({ quiet: true }); this.render(); } }, 'Menu'));
+      wrap.appendChild(btns);
+      const sel = h('select', { onchange: (e) => { this.gamePersona = e.target.value; this.speakLine(P.line(e.target.value, 'start') || '', P.byId[e.target.value]); } },
+        P.list.filter((p) => !p.hidden || Store.s.bongUnlocked).map((p) => h('option', { value: p.id, selected: p.id === this.persona().id }, `${p.emoji} ${p.name}`)));
+      wrap.appendChild(h('div', { class: 'field' }, h('label', {}, 'Commentary'), sel));
+      if (CB.LDR && t.mode === 'ldr') wrap.appendChild(CB.LDR.gameExtras(this));
+      setTimeout(() => this.refreshGamePanel(), 0);
+      return wrap;
+    },
+    refreshGamePanel() {
+      const t = this.table, st = $('#game-status'), mv = $('#moves');
+      if (!st || !mv) return;
+      const g = t.game, status = g.status();
+      let text;
+      if (t.over) text = status === 'mate' ? `Checkmate · ${g.result()}` : `Draw (${status}) · ½-½`;
+      else if (t.pending) text = `${this.oppName || 'Opponent'} played ${t.pending.san}: make it on the board`;
+      else if (t.thinking) text = `${this.oppName || 'Opponent'} is thinking…`;
+      else text = `${g.turn === 'w' ? 'White' : 'Black'} to move${status === 'check' ? ' · CHECK' : ''}`;
+      st.textContent = text;
+      mv.innerHTML = '';
+      const hist = g.history;
+      let n = C.parseFEN(g.startFEN).full, i = 0;
+      if (hist.length && hist[0].before.turn === 'b') { mv.appendChild(h('span', { class: 'mn' }, n + '.')); mv.appendChild(h('span', {}, '…')); mv.appendChild(h('span', {}, hist[0].san)); i = 1; n++; }
+      for (; i < hist.length; i += 2) {
+        mv.appendChild(h('span', { class: 'mn' }, n++ + '.'));
+        mv.appendChild(h('span', {}, hist[i].san));
+        mv.appendChild(h('span', {}, hist[i + 1] ? hist[i + 1].san : ''));
+      }
+      mv.scrollTop = mv.scrollHeight;
+    },
+    giveHint() {
+      const t = this.table;
+      if (t.over || t.pending || t.thinking || t.setup) return;
+      if (!t.isUser(t.game.turn)) return;
+      const m = E.bestMove(t.game.pos, 7);
+      if (!m) return;
+      t.setHint(m);
+      this.say('hint');
+    },
+    async resign() {
+      const t = this.table;
+      if (t.over) return;
+      const ok = await modal('Resign?', 'Give up this game?', [{ label: 'Keep playing', value: false }, { label: 'Resign', value: true, primary: true }]);
+      if (!ok) return;
+      t.over = true; t.pending = null; t.thinking = false; t.token++;
+      this.say(t.mode === 'face' ? 'draw' : 'lose');
+      if (CB.LDR && t.mode === 'ldr') CB.LDR.sendResign(this);
+      t.changed();
+    },
+
+    renderPrompt() {
+      const bar = $('#prompt'); if (!bar) return;
+      const t = this.table; bar.innerHTML = '';
+      let text = '', btn = null;
+      if (this.promptOverride) { text = this.promptOverride.text; btn = this.promptOverride.btn; }
+      else if (t.setup) { text = `Place the pieces on the glowing squares · ${t.setupMissing()} to go`; btn = h('button', { class: 'btn tiny', onclick: () => t.fillSetup() }, 'Place all (demo)'); }
+      else if (this.playView !== 'game' && !t.game.history.length) text = 'Tap a piece to lift it, tap a square to put it down. That is what the board feels through its NFC readers.';
+      else if (t.over) { text = 'Game over · ' + t.game.result(); btn = h('button', { class: 'btn tiny', onclick: () => this.rematch() }, 'Rematch'); }
+      else if (t.pending) {
+        text = `${this.oppName || 'Opponent'}: ${S.sanToWords(t.pending.san)}. Lift the ${t.pending.by === 'friend' ? 'pink' : 'cyan'} spinning piece and put it on the glowing square.`;
+        btn = h('button', { class: 'btn tiny', onclick: () => t.executePending() }, 'Do it for me');
+      } else if (t.thinking) text = `${this.oppName || 'Opponent'} is thinking…`;
+      else if (t.held != null) text = `Put the ${C.NAMES[t.phys[t.held].toLowerCase()]} on a green square (orange takes). Tap it again to put it back.`;
+      else if (t.removed) text = 'Captured piece off the board. Now move your piece onto the orange square.';
+      else text = `${t.game.turn === 'w' ? 'White' : 'Black'} to move.${t.mode !== 'face' && t.game.turn !== t.userColor ? '' : ' Lift a piece.'}`;
+      bar.appendChild(h('span', {}, text));
+      if (btn) bar.appendChild(btn);
+    },
+    rematch() {
+      const t = this.table;
+      if (t.mode === 'bot') this.startGame('bot', { brain: Store.s.botBrain, level: Store.s.botLevel, color: t.userColor === 'w' ? 'b' : 'w', persona: this.gamePersona });
+      else if (t.mode === 'ldr' && CB.LDR) CB.LDR.rematch(this);
+      else this.startGame(t.mode);
+    },
+
+    // ---- Board tab: the hardware ----
+    renderBoard() {
+      const wrap = h('div', {});
+      const L = this.link;
+      wrap.appendChild(h('div', { class: 'panel-title' }, 'Your board'));
+      wrap.appendChild(h('div', { id: 'hw', class: 'hw' }, 'Reading the board…'));
+      this.refreshHardware();
+      // console
+      const out = h('pre', { id: 'console-out', class: 'console' }, L && L.kind === 'demo' ? 'Demo board. Commands answer like the real one.\n' : '');
+      const input = h('input', { type: 'text', placeholder: 'command, e.g. status', id: 'console-in', onkeydown: (e) => { if (e.key === 'Enter') { this.runCmd(e.target.value); e.target.value = ''; } } });
+      const quick = ['status', 'selftest', 'stats', 'board', 'scan on', 'scan off', 'learn', 'new', 'led walk', 'led game', 'help'];
+      wrap.appendChild(h('div', { class: 'panel-title small' }, 'Console'));
+      wrap.appendChild(h('div', { class: 'row wrap' }, quick.map((c) => h('button', { class: 'btn tiny', onclick: () => this.runCmd(c) }, c))));
+      wrap.appendChild(input);
+      wrap.appendChild(out);
+      // lights
+      wrap.appendChild(h('div', { class: 'panel-title small' }, 'Lights'));
+      wrap.appendChild(h('div', { class: 'row wrap' },
+        h('button', { class: 'btn tiny', onclick: () => this.ledShow('walk') }, 'Boot sweep'),
+        h('button', { class: 'btn tiny', onclick: () => this.ledShow('rainbow') }, 'Rainbow'),
+        h('button', { class: 'btn tiny', onclick: () => this.ledShow('legend') }, 'Colour legend'),
+        h('button', { class: 'btn tiny', onclick: () => this.ledShow(null) }, 'Off')));
+      // wifi + update
+      wrap.appendChild(h('div', { class: 'panel-title small' }, 'Wi-Fi'));
+      const ssid = h('input', { type: 'text', placeholder: 'home network name', autocomplete: 'off' });
+      const pass = h('input', { type: 'password', placeholder: 'password', autocomplete: 'new-password' });
+      wrap.appendChild(h('div', { class: 'row wrap' }, ssid, pass, h('button', { class: 'btn', onclick: async () => { toast(await L.setWifi(ssid.value.trim(), pass.value)); pass.value = ''; } }, 'Join')));
+      wrap.appendChild(h('div', { class: 'panel-title small' }, 'Firmware update over Wi-Fi'));
+      const file = h('input', { type: 'file', accept: '.bin' });
+      const bar = h('div', { class: 'progress' }, h('div', {}));
+      wrap.appendChild(h('div', { class: 'row wrap' }, file, h('button', { class: 'btn', onclick: async () => {
+        if (!file.files[0]) return toast('Pick chessboard.bin first');
+        try { await L.ota(file.files[0], (f) => { bar.firstChild.style.width = (f * 100).toFixed(0) + '%'; }); toast('Uploaded. The board restarts with the new firmware.'); } catch (e) { toast(e.message); }
+      } }, 'Upload')));
+      wrap.appendChild(bar);
+      wrap.appendChild(h('button', { class: 'btn', onclick: () => CB.Onboarding.start(this) }, 'Run the setup again'));
+      return wrap;
+    },
+    async refreshHardware() {
+      const box = $('#hw'); if (!box || !this.link) return;
+      try {
+        const s = await this.link.state();
+        box.innerHTML = '';
+        box.appendChild(h('div', { class: 'kv' }, h('span', {}, 'Board'), h('b', {}, this.link.kind === 'demo' ? 'Demo (simulated)' : (s.ap || 'Chess board'))));
+        box.appendChild(h('div', { class: 'kv' }, h('span', {}, 'Firmware'), h('b', {}, s.fw)));
+        box.appendChild(h('div', { class: 'kv' }, h('span', {}, 'Own Wi-Fi'), h('b', {}, s.ap || '')));
+        box.appendChild(h('div', { class: 'kv' }, h('span', {}, 'Home Wi-Fi'), h('b', {}, s.home ? `${s.home} · ${s.ip}` : 'not set')));
+        box.appendChild(h('div', { class: 'kv' }, h('span', {}, 'Readers'), h('b', {}, `${s.readers} of 64`)));
+        const tiles = h('div', { class: 'tiles' });
+        for (const t of s.tiles || []) tiles.appendChild(h('div', { class: 'tile' + (t.present ? ' ok' : '') }, h('b', {}, t.name), h('span', {}, t.present ? `${t.ma} mA` : 'absent')));
+        box.appendChild(tiles);
+      } catch (e) { box.textContent = 'No answer from the board: ' + e.message; }
+    },
+    async runCmd(line) {
+      const out = $('#console-out'); if (!out) return;
+      out.textContent += '> ' + line + '\n';
+      try { out.textContent += (await this.link.cmd(line)) + '\n'; } catch (e) { out.textContent += 'error: ' + e.message + '\n'; }
+      out.scrollTop = out.scrollHeight;
+      if (line.startsWith('led walk')) this.ledShow('walk');
+    },
+    poll() {
+      clearInterval(this.pollTimer);
+      this.pollTimer = setInterval(async () => {
+        try { await this.link.state(); this.online = true; } catch (e) { this.online = false; }
+        this.updateConn();
+        if (this.tab === 'board') this.refreshHardware();
+      }, 3000);
+    },
+    updateConn() {
+      const c = $('#conn'); if (!c || !this.link) return;
+      if (this.link.kind === 'demo') { c.textContent = '● DEMO BOARD'; c.className = 'conn demo'; }
+      else { c.textContent = (this.online === false ? '○ OFFLINE · ' : '● ') + (this.link.name || 'BOARD'); c.className = 'conn ' + (this.online === false ? 'off' : 'on'); }
+    },
+
+    // LED shows on the virtual board (and the real one gets "led walk")
+    ledShow(kind) {
+      clearInterval(this.showTimer); this.ledOverride = null;
+      if (!kind) { this.sync(); return; }
+      if (this.link && this.link.kind === 'real' && kind === 'walk') this.link.cmd('led walk').catch(() => {});
+      const t0 = Date.now();
+      const frame = () => {
+        const k = (Date.now() - t0) / 1000, L = {};
+        if (kind === 'walk') {
+          const n = Math.floor(k * 20);
+          for (let s = 0; s < 64; s++) { const order = (s >> 3) % 2 ? (s >> 3) * 8 + 7 - (s & 7) : s; if (Math.abs(order - n % 80) < 4) L[s] = { color: 'source', level: 1 - Math.abs(order - n % 80) / 4 }; }
+          if (k > 4.2) { clearInterval(this.showTimer); this.ledOverride = null; this.sync(); return; }
+        } else if (kind === 'rainbow') { for (let s = 0; s < 64; s += (s % 9 === 0 ? 1 : 3)) L[s] = { effect: 'chase', speed: 0.7, phase: s / 64 }; }
+        else if (kind === 'legend') {
+          const legend = ['place', 'source', 'target', 'take', 'danger', 'check', 'hint', 'bot', 'friend', 'wrong', 'gold'];
+          legend.forEach((c, i) => { L[16 + i + (i >= 8 ? 0 : 0)] = { color: c, effect: c === 'bot' || c === 'friend' ? 'spin' : c === 'wrong' ? 'flash' : 'breathe' }; });
+        }
+        this.ledOverride = L; this.view.setLeds(L);
+      };
+      frame();
+      this.showTimer = setInterval(frame, 50);
+      if (kind === 'legend') toast('Row 3–4: place · lifted · can go · can take · in danger · check · hint · bot · friend · wrong · draw', 6000);
+    },
+
+    // ---- Settings ----
+    renderSettings() {
+      const s = Store.s, wrap = h('div', {});
+      const redraw = () => this.render();
+      const toggle = (key, label, after) => h('label', { class: 'toggle' }, h('input', { type: 'checkbox', checked: !!s[key], onchange: (e) => { Store.set(key, e.target.checked); if (after) after(e.target.checked); } }), h('span', {}, label));
+      wrap.appendChild(h('div', { class: 'panel-title' }, 'Commentary'));
+      wrap.appendChild(this.personaPicker(s.persona, (id) => { Store.set('persona', id); this.gamePersona = id; redraw(); }));
+      wrap.appendChild(h('div', { class: 'field' }, h('label', {}, 'Chattiness'),
+        h('div', { class: 'seg' }, ...[[0, 'Only when needed'], [1, 'Big moments'], [2, 'Every move']].map(([v, l]) => h('button', { class: s.chattiness === v ? 'on' : '', onclick: () => { Store.set('chattiness', v); redraw(); } }, l)))));
+      wrap.appendChild(toggle('bleep', 'Bleep the swears'));
+      wrap.appendChild(toggle('voice', 'Voice on (this phone speaks; the board speaker joins when its clips exist)', (v) => S.setMuted(!v)));
+      const voices = S.voices().filter((v) => /^en/i.test(v.lang));
+      if (voices.length) wrap.appendChild(h('div', { class: 'field' }, h('label', {}, 'Voice'), h('select', { onchange: (e) => Store.set('voiceName', e.target.value) }, h('option', { value: '' }, 'Default'), voices.map((v) => h('option', { value: v.name, selected: v.name === s.voiceName }, v.name)))));
+      wrap.appendChild(h('div', { class: 'field' }, h('label', {}, `Volume ${Math.round(s.volume * 100)}%`), h('input', { type: 'range', min: 0, max: 1, step: 0.05, value: s.volume, onchange: (e) => { Store.set('volume', +e.target.value); redraw(); } })));
+
+      wrap.appendChild(h('div', { class: 'panel-title' }, 'Board'));
+      wrap.appendChild(h('div', { class: 'field' }, h('label', {}, `LED brightness ${Math.round(s.brightness * 100)}%`), h('input', { type: 'range', min: 0.1, max: 1, step: 0.05, value: s.brightness, oninput: (e) => { Store.set('brightness', +e.target.value); this.view.brightness = +e.target.value; } })));
+      wrap.appendChild(h('div', { class: 'field' }, h('label', {}, 'Pieces on screen'),
+        h('div', { class: 'seg' }, ...[['glyph', 'Classic'], ['components', 'Components (the real pieces, from above)']].map(([v, l]) => h('button', { class: s.pieceSet === v ? 'on' : '', onclick: () => { Store.set('pieceSet', v); this.view.pieceSet = v; this.view.drawPieces(); redraw(); } }, l)))));
+      wrap.appendChild(toggle('showDanger', 'Show my pieces in danger (amber)', (v) => { this.table.showDanger = v; this.sync(); }));
+      wrap.appendChild(toggle('autoQueen', 'Always promote to a queen', (v) => { this.table.autoQueen = v; }));
+      wrap.appendChild(toggle('autoOpp', "Demo: move the opponent's pieces for me", (v) => { this.table.autoOpp = v; }));
+      wrap.appendChild(h('div', { class: 'field' }, h('label', {}, 'Remind me when it is my move after'),
+        h('div', { class: 'seg' }, ...[[0, 'Never'], [30, '30 s'], [60, '1 min'], [180, '3 min']].map(([v, l]) => h('button', { class: s.idleReminder === v ? 'on' : '', onclick: () => { Store.set('idleReminder', v); redraw(); } }, l)))));
+
+      wrap.appendChild(h('div', { class: 'panel-title' }, 'You'));
+      const txt = (key, label) => h('div', { class: 'field' }, h('label', {}, label), h('input', { type: 'text', value: s[key], onchange: (e) => Store.set(key, e.target.value.trim()) }));
+      wrap.appendChild(txt('playerName', 'Your name'));
+      wrap.appendChild(txt('boardName', "Board's name"));
+      if (CB.Claude) wrap.appendChild(CB.Claude.settings(this));
+
+      wrap.appendChild(h('div', { class: 'panel-title' }, 'Help'));
+      wrap.appendChild(h('div', { class: 'row wrap' },
+        h('button', { class: 'btn', onclick: () => CB.Tour.start(this) }, '▶ Replay the tour'),
+        h('button', { class: 'btn', onclick: () => CB.Onboarding.start(this) }, 'Set up a board'),
+        h('button', { class: 'btn', onclick: () => this.showChangelog() }, "What's new"),
+        h('button', { class: 'btn', onclick: async () => { if (await modal('Reset everything?', 'Settings, progress and saved games are deleted from this browser.', [{ label: 'Cancel', value: false }, { label: 'Reset', value: true, primary: true }])) { Store.reset(); location.reload(); } } }, 'Reset app')));
+      wrap.appendChild(h('p', { class: 'dim small' }, `Chess Board app v${VERSION}`));
+      return wrap;
+    },
+
+    showChangelog() {
+      const body = h('div', { class: 'changelog' }, (CB.CHANGELOG || []).map(([v, items]) => h('div', {}, h('b', {}, 'v' + v), h('ul', {}, items.map((i) => h('li', {}, i))))));
+      modal("What's new", body);
+    },
+    copy(text, msg) {
+      (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(() => toast(msg)).catch(() => modal('Copy this', h('textarea', { class: 'pgn', readonly: true }, text)));
+    },
+  };
+
+  CB.App = App;
+  if (typeof window !== 'undefined') window.addEventListener('DOMContentLoaded', () => App.init());
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chess board</title>
+<style>
+:root { --bg:#000; --fg:#fff; --dim:#8a8a8a; --line:#3a3a3a; --ok:#9fe870; --bad:#ff6b5e; --warn:#ffc94d; --tgt:#6ab8ff; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:13px/1.45 "Roboto Mono", ui-monospace, Consolas, monospace; }
+header { display:flex; flex-wrap:wrap; gap:6px 24px; align-items:baseline; padding:14px 20px; border-bottom:1px solid var(--line); }
+header h1 { font-size:15px; font-weight:500; letter-spacing:.12em; margin:0; }
+header .meta { color:var(--dim); }
+#conn.bad { color:var(--bad); }
+main { display:grid; grid-template-columns:minmax(300px, 560px) minmax(280px, 1fr); gap:20px; padding:20px; }
+@media (max-width: 860px) { main { grid-template-columns:1fr; } }
+.panel { border:1px solid var(--line); padding:12px 14px; margin-bottom:16px; }
+.panel h2 { font-size:11px; font-weight:500; letter-spacing:.14em; color:var(--dim); margin:0 0 10px; text-transform:uppercase; }
+.boardwrap { display:grid; grid-template-columns:22px 1fr; grid-template-rows:1fr 20px; }
+.ranks { display:grid; grid-template-rows:repeat(8,1fr); color:var(--dim); font-size:11px; align-items:center; }
+.files { grid-column:2; display:grid; grid-template-columns:repeat(8,1fr); color:var(--dim); font-size:11px; text-align:center; padding-top:3px; }
+#board { display:grid; grid-template-columns:repeat(8,1fr); aspect-ratio:1; border:2px solid var(--fg); }
+.sq { position:relative; display:flex; align-items:center; justify-content:center; font-size:min(5.6vw,44px); cursor:pointer; user-select:none; }
+.sq.l { background:#e9e9e9; color:#000; }
+.sq.d { background:#111; color:#fff; }
+.sq .nm { position:absolute; top:2px; left:4px; font-size:9px; opacity:.55; }
+.sq .rd { position:absolute; bottom:4px; right:4px; width:6px; height:6px; border-radius:50%; }
+.rd.ok { background:var(--ok); } .rd.bad { background:var(--bad); } .rd.off { background:#555; }
+.sq.tgt::after { content:""; position:absolute; inset:30%; border-radius:50%; background:var(--tgt); opacity:.55; }
+.sq.lift { outline:3px solid var(--tgt); outline-offset:-3px; }
+.sq.chk { box-shadow:inset 0 0 0 4px var(--bad); }
+.sq.dng { box-shadow:inset 0 0 0 3px var(--warn); }
+.sq.last { box-shadow:inset 0 0 0 3px #7d7d7d; }
+.sq.wrong .pc { color:var(--bad); }
+.sq.sel { outline:2px dashed var(--fg); outline-offset:-4px; }
+.pc.w { color:#fff; -webkit-text-stroke:1.2px #000; }
+.sq.d .pc.w { -webkit-text-stroke:1.2px #000; }
+.pc.b { color:#000; -webkit-text-stroke:1.2px #fff; }
+.sq.l .pc.b { -webkit-text-stroke:0; }
+.pc.u { color:var(--warn); font-size:.7em; }
+.legend { display:flex; flex-wrap:wrap; gap:4px 14px; color:var(--dim); margin-top:10px; font-size:11px; }
+.legend i { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:5px; vertical-align:middle; }
+table { border-collapse:collapse; width:100%; }
+td, th { text-align:left; padding:2px 8px 2px 0; font-weight:400; }
+th { color:var(--dim); }
+.kv td:first-child { color:var(--dim); width:42%; }
+.good { color:var(--ok); } .badt { color:var(--bad); }
+#detail { min-height:5.5em; }
+pre { white-space:pre-wrap; margin:0; max-height:340px; overflow:auto; background:#0b0b0b; border:1px solid var(--line); padding:8px; }
+input, button { font:inherit; background:#000; color:var(--fg); border:1px solid var(--line); padding:5px 8px; }
+button { cursor:pointer; } button:hover { border-color:var(--fg); }
+.row { display:flex; gap:6px; flex-wrap:wrap; margin-top:6px; }
+.row input[type=text], .row input[type=password] { flex:1; min-width:120px; }
+.quick button { padding:3px 7px; font-size:12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>CHESSBOARD // 8×8 // 64 SQ</h1>
+  <span class="meta" id="fw">-</span>
+  <span class="meta" id="conn">connecting…</span>
+</header>
+<main>
+<section>
+  <div class="panel">
+    <h2>Board</h2>
+    <div class="boardwrap">
+      <div class="ranks" id="ranks"></div>
+      <div id="board"></div>
+      <div class="files" id="files"></div>
+    </div>
+    <div class="legend">
+      <span><i style="background:var(--ok)"></i>reader ok</span>
+      <span><i style="background:var(--bad)"></i>reader not answering</span>
+      <span><i style="background:#555"></i>tile absent</span>
+      <span><i style="background:var(--tgt)"></i>lifted / can go</span>
+      <span><i style="background:var(--warn)"></i>in danger / unknown tag</span>
+    </div>
+  </div>
+  <div class="panel">
+    <h2>Square</h2>
+    <div id="detail" class="meta">Click a square.</div>
+  </div>
+</section>
+<section>
+  <div class="panel">
+    <h2>Game</h2>
+    <table class="kv">
+      <tr><td>phase</td><td id="phase">-</td></tr>
+      <tr><td>to move / status</td><td id="status">-</td></tr>
+      <tr><td>FEN</td><td id="fen" style="word-break:break-all">-</td></tr>
+      <tr><td>pieces learned</td><td id="pieces">-</td></tr>
+    </table>
+  </div>
+  <div class="panel">
+    <h2>Hardware</h2>
+    <table class="kv">
+      <tr><td>readers working</td><td id="readers">-</td></tr>
+      <tr><td>scan</td><td id="scan">-</td></tr>
+      <tr><td>bus errors</td><td id="buserr">-</td></tr>
+      <tr><td>uptime</td><td id="uptime">-</td></tr>
+    </table>
+    <table style="margin-top:8px"><thead><tr><th>tile</th><th>state</th><th>readers</th><th>LED mA</th></tr></thead><tbody id="tiles"></tbody></table>
+  </div>
+  <div class="panel">
+    <h2>Console</h2>
+    <div class="row quick">
+      <button data-c="status">status</button><button data-c="selftest">selftest</button>
+      <button data-c="stats">stats</button><button data-c="board">board</button>
+      <button data-c="scan on">scan on</button><button data-c="scan off">scan off</button>
+      <button data-c="learn">learn</button><button data-c="new">new game</button>
+      <button data-c="led walk">led walk</button><button data-c="led game">led game</button>
+      <button data-c="help">help</button>
+    </div>
+    <form class="row" id="cmdf"><input type="text" id="cmd" placeholder="command, e.g. poll a1 20" autocomplete="off"><button>run</button></form>
+    <pre id="out" style="margin-top:8px">-</pre>
+  </div>
+  <div class="panel">
+    <h2>Wi-Fi</h2>
+    <table class="kv">
+      <tr><td>board's own network</td><td id="ap">-</td></tr>
+      <tr><td>home network</td><td id="home">-</td></tr>
+    </table>
+    <form class="row" id="wifif">
+      <input type="text" id="ssid" placeholder="home network name" autocomplete="off">
+      <input type="password" id="pass" placeholder="password">
+      <button>join</button>
+    </form>
+  </div>
+  <div class="panel">
+    <h2>Firmware update</h2>
+    <form class="row" id="otaf"><input type="file" id="bin" accept=".bin"><button>upload</button></form>
+    <div class="meta" id="otamsg" style="margin-top:6px">Pick chessboard.bin from the build folder. The board restarts into it and goes back to the old one if it crashes within 20 s.</div>
+  </div>
+</section>
+</main>
+<script>
+const GLYPH = {K:'♚',Q:'♛',R:'♜',B:'♝',N:'♞',P:'♟',k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'};
+const NAME = {K:'white king',Q:'white queen',R:'white rook',B:'white bishop',N:'white knight',P:'white pawn',
+              k:'black king',q:'black queen',r:'black rook',b:'black bishop',n:'black knight',p:'black pawn'};
+const PHASE = ['waiting for the pieces to be set up','playing','game over'];
+const STATUS = ['','check','checkmate','stalemate','draw (50 moves)'];
+const $ = id => document.getElementById(id);
+const sqName = s => 'abcdefgh'[s % 8] + (Math.floor(s / 8) + 1);
+const tileOf = s => (s % 8 < 4 ? 0 : 1) + (Math.floor(s / 8) < 4 ? 0 : 2);   // A1-D4, E1-H4, A5-D8, E5-H8
+const bit = (hex, s) => (BigInt('0x' + hex) >> BigInt(s)) & 1n;
+let state = null, sel = -1, cells = [];
+
+(function build() {
+  for (let r = 8; r >= 1; r--) $('ranks').insertAdjacentHTML('beforeend', `<div>${String(r).padStart(2,'0')}</div>`);
+  for (const f of 'ABCDEFGH') $('files').insertAdjacentHTML('beforeend', `<div>${f}</div>`);
+  for (let r = 7; r >= 0; r--) for (let f = 0; f < 8; f++) {
+    const s = r * 8 + f, el = document.createElement('div');
+    el.className = 'sq ' + ((f + r) % 2 ? 'l' : 'd');
+    el.innerHTML = `<span class="nm">${sqName(s)}</span><span class="pc"></span><span class="rd off"></span>`;
+    el.onclick = () => { sel = s; draw(); };
+    $('board').appendChild(el); cells[s] = el;
+  }
+})();
+
+function tileIndex(name) { return ['A1-D4','E1-H4','A5-D8','E5-H8'].indexOf(name); }
+
+function draw() {
+  const st = state; if (!st) return;
+  const present = [0,0,0,0];
+  st.tiles.forEach(t => { const i = tileIndex(t.name); if (i >= 0) present[i] = t.present; });
+  for (let s = 0; s < 64; s++) {
+    const q = st.sq[s], el = cells[s], pc = el.children[1], rd = el.children[2];
+    const p = q.p;
+    pc.textContent = GLYPH[p] || (p === '?' ? '?' : '');
+    pc.className = 'pc ' + (p === '?' ? 'u' : (p >= 'a' && p <= 'z') ? 'b' : 'w');
+    rd.className = 'rd ' + (!present[tileOf(s)] ? 'off' : q.ok ? 'ok' : 'bad');
+    const c = el.classList;
+    c.toggle('tgt', !!bit(st.targets, s));
+    c.toggle('lift', st.lifted === s);
+    c.toggle('chk', st.check === s);
+    c.toggle('dng', !!bit(st.danger, s) && st.check !== s);
+    c.toggle('last', (st.last[0] === s || st.last[1] === s) && st.check !== s);
+    c.toggle('wrong', !!bit(st.wrong, s));
+    c.toggle('sel', sel === s);
+  }
+  $('phase').textContent = PHASE[st.phase] || st.phase;
+  const side = (st.fen.split(' ')[1] === 'b') ? 'black' : 'white';
+  $('status').textContent = side + (STATUS[st.status] ? ' · ' + STATUS[st.status] : '');
+  $('fen').textContent = st.fen;
+  $('pieces').textContent = st.pieces + ' of 32';
+  $('readers').innerHTML = `<span class="${st.readers ? 'good' : 'badt'}">${st.readers}</span> of ${16 * present.filter(Boolean).length}`;
+  $('scan').textContent = (st.scan ? 'on' : 'off') + ', round ' + st.rounds;
+  $('buserr').textContent = st.buserr;
+  const u = st.uptime; $('uptime').textContent = `${Math.floor(u/3600)}h ${Math.floor(u/60)%60}m ${u%60}s`;
+  $('tiles').innerHTML = st.tiles.map(t => {
+    const i = tileIndex(t.name);
+    const ok = st.sq.filter((q, s) => tileOf(s) === i && q.ok).length;
+    return `<tr><td>${t.name}</td><td class="${t.present ? 'good' : ''}">${t.present ? 'present' : 'absent'}</td><td>${t.present ? ok + '/16' : '-'}</td><td>${t.ma}</td></tr>`;
+  }).join('');
+  $('fw').textContent = st.fw;
+  $('ap').textContent = st.ap + '  ·  192.168.4.1';
+  $('home').textContent = st.home ? (st.home + (st.ip ? '  ·  ' + st.ip : '  ·  joining…')) : 'none';
+  if (sel >= 0) {
+    const q = st.sq[sel];
+    const what = NAME[q.p] || (q.p === '?' ? 'unknown tag (not learned)' : 'empty');
+    $('detail').innerHTML = `<table class="kv">
+      <tr><td>square</td><td>${sqName(sel)} · tile ${['A1-D4','E1-H4','A5-D8','E5-H8'][tileOf(sel)]}</td></tr>
+      <tr><td>piece</td><td>${what}</td></tr>
+      <tr><td>tag UID</td><td>${q.uid || '-'}</td></tr>
+      <tr><td>reader</td><td class="${q.ok ? 'good' : 'badt'}">${q.ok ? 'ok' : 'not working'} (id 0x${q.id.toString(16).padStart(2,'0')})</td></tr>
+      <tr><td>polls / tags / errors</td><td>${q.polls} / ${q.tags} / ${q.err}</td></tr></table>`;
+  }
+}
+
+async function poll() {
+  try {
+    const r = await fetch('/api/state', {cache:'no-store'});
+    state = await r.json();
+    $('conn').textContent = 'live'; $('conn').className = 'meta';
+    draw();
+  } catch (e) {
+    $('conn').textContent = 'no answer from the board'; $('conn').className = 'meta bad';
+  }
+  setTimeout(poll, 500);
+}
+poll();
+
+async function run(c) {
+  $('out').textContent = '> ' + c + '\n…';
+  try {
+    const r = await fetch('/api/cmd', {method:'POST', body:c});
+    $('out').textContent = '> ' + c + '\n' + await r.text();
+  } catch (e) { $('out').textContent = '> ' + c + '\n(no answer)'; }
+}
+document.querySelectorAll('.quick button').forEach(b => b.onclick = () => run(b.dataset.c));
+$('cmdf').onsubmit = e => { e.preventDefault(); const c = $('cmd').value.trim(); if (c) run(c); };
+$('wifif').onsubmit = async e => {
+  e.preventDefault();
+  const r = await fetch('/api/wifi', {method:'POST', body:$('ssid').value + '\n' + $('pass').value});
+  $('pass').value = '';
+  $('out').textContent = await r.text();
+};
+$('otaf').onsubmit = e => {
+  e.preventDefault();
+  const f = $('bin').files[0]; if (!f) return;
+  const x = new XMLHttpRequest();
+  x.open('POST', '/api/ota');
+  x.upload.onprogress = ev => { $('otamsg').textContent = 'uploading ' + Math.round(100 * ev.loaded / ev.total) + ' %'; };
+  x.onload = () => { $('otamsg').textContent = x.status === 200 ? 'done, the board is restarting…' : 'failed: ' + x.responseText; };
+  x.onerror = () => { $('otamsg').textContent = 'upload failed'; };
+  x.send(f);
+};
+</script>
+</body>
+</html>

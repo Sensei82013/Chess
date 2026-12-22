@@ -4,6 +4,8 @@
 #include "audio.h"
 #include "bus.h"
 #include "console.h"
+#include "net.h"
+#include "web.h"
 #include "scanner.h"
 #include "store.h"
 
@@ -20,4 +22,6 @@ void app_main(void)
     printf("%d readers working, %u pieces known. Type 'help'.\n", scanner_working_readers(),
            app.pieces.count);
     console_start();
+    net_start();
+    web_start();
 }
