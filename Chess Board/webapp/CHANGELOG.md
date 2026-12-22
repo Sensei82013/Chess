@@ -2,6 +2,12 @@
 
 Every push to main is a version. The app shows the same list under "What's new".
 
+## v1.3.1 (2026-12-22)
+
+- A copy hosted as a Claude artifact (a sandboxed page that blocks calls to other sites) now says it is a demo: Settings → Claude shows a notice, and a failed Claude call says the hosted copy can't reach the Claude API instead of "no internet connection".
+- `claude:search` meta tag describing the page.
+- The setup and dialog cards no longer show scrollbars when their content rounds one pixel over (seen in the artifact view on Windows).
+
 ## v1.3.0 (2026-12-22)
 
 - **Bot Lover against Claude.** Claude Sonnet 5.5 by default (Opus 5.5 and Haiku 5.5 in Settings). The built-in engine lists up to six candidate moves with scores and its own pick at the chosen strength; Claude chooses one and writes a short spoken line in the game's commentary voice (Full Bongcloud swears inside `[bleep:…]`, so the bleep setting still works). The board lights the move in cyan and says it.

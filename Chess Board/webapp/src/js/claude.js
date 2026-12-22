@@ -134,8 +134,11 @@
     clientKey = key;
     return client;
   }
+  // a copy hosted as a Claude artifact can't reach other sites (its page blocks them)
+  const hosted = () => typeof location !== 'undefined' && /claude/i.test(location.hostname || '');
   function describe(err) {
     if (!err) return 'unknown error';
+    if (hosted() && !err.status) return "this hosted copy can't reach the Claude API; open the app file or the board's page";
     if (err.status === 401) return 'the API key was not accepted';
     if (err.status === 403) return 'the key has no access to this model';
     if (err.status === 404) return 'model not found';
@@ -258,6 +261,7 @@
     wrap.appendChild(h('p', { class: 'dim small' },
       'To play Claude in Bot Lover and ask it for help in Tutoring, paste a Claude API key. Create one in the Claude Console (platform.claude.com, API keys). ' +
       'The key stays in this browser and goes only to the Claude API; each Claude move or explanation is one small request billed to that key.'));
+    if (hosted()) wrap.appendChild(h('div', { class: 'notice' }, "This hosted copy can't reach the Claude API or a real board: it is a demo. Open chessboard.html on your computer or phone, or the board's own page, to play Claude."));
     const status = h('div', { class: 'dim small', id: 'claude-status' }, enabled() ? 'A key is saved.' : 'No key saved.');
     const input = h('input', { type: 'password', autocomplete: 'off', placeholder: 'sk-ant-…', value: s.apiKey || '',
       onchange: (e) => { Store.set('apiKey', e.target.value.trim()); client = null; status.textContent = enabled() ? 'Key saved.' : 'No key saved.'; } });
@@ -282,6 +286,6 @@
     return wrap;
   }
 
-  CB.Claude = { opponent, settings, enabled, candidates, buildRequest, parseReply, system, userText, modelName, modelLabel, MODELS, SDK_URL, describe,
+  CB.Claude = { opponent, settings, enabled, candidates, buildRequest, parseReply, system, userText, modelName, modelLabel, MODELS, SDK_URL, describe, hosted,
     mateLine, buildCoachRequest, coach, _client: null };
 })();
