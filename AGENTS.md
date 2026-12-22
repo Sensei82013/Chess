@@ -1443,9 +1443,18 @@ Bongcloud, 1.e4 e5 2.Ke2**, or unlocks it in settings). Plus a chattiness settin
   explains. **Open: the API key.** For testing the app takes a personal key, kept
   only in the browser; boards given to friends need a small proxy that holds the
   user's key with per-board limits.
-- **Long distance transport:** demo = two browser tabs on one machine; real options:
-  the **Lichess Board API** (OAuth `board:play`, rapid/classical/correspondence; a
-  friend without a board plays on Lichess) or a small relay server. Not chosen.
+- **Long distance transport:** the game runs over a small session protocol that
+  doesn't care how messages travel (`ldr-core.js`: hello / welcome / move with a ply
+  number / sync, plus nudge, emoji, resign, rematch; the longer agreeing move list
+  wins, so either side can reload and catch up). Built in v1.1: a **pretend friend**
+  (the engine at a human pace, to try it alone) and a **second tab** on the same
+  device (BroadcastChannel). Real options: the **Lichess Board API** (OAuth
+  `board:play`, rapid/classical/correspondence; a friend without a board plays on
+  Lichess) or a small relay server. Not chosen.
+- **Real board in Long Distance and Bot Lover (v1.1):** the app sends the opponent's
+  move to the board as `hint <uci>` (blue on the board today). **Firmware to-do:** a
+  command that lights a move in the opponent's colour (pink for a friend, cyan for
+  the bot) and accepts it as the game's next move once the pieces have been moved.
 - **Ideas taken from other boards' apps** (ChessUp, GoChess, Square Off, Chessnut,
   DGT): colour-coded move help for beginners, AI levels, puzzles, online play through
   Chess.com/Lichess, PGN export; their reviews complain about lost games when the
@@ -1454,7 +1463,9 @@ Bongcloud, 1.e4 e5 2.Ke2**, or unlocks it in settings). Plus a chattiness settin
 - **Versions:** each push is a version `vX.Y.Z` (shown in the app, in
   `webapp/CHANGELOG.md`, git tag `webapp-vX.Y.Z`); each goes through a pull request
   that is merged to main after the tests pass (`webapp/tests/`, run by CI on every
-  push together with the firmware host tests).
+  push together with the firmware host tests). Shipped: v1.0.0 (setup, tour, Bot
+  Lover with the engine, Face to Face, personalities, Board tab), v1.0.1 (CI test
+  runner), v1.1.0 (Long Distance Relationship).
 
 ## Project layout
 

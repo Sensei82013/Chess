@@ -2,6 +2,17 @@
 
 Every push to main is a version. The app shows the same list under "What's new".
 
+## v1.1.0 (2026-12-22)
+
+- **Long Distance Relationship.** Invite a friend with a code like `ROOK-4821` (or a link and a QR), or join with one.
+- The friend's moves light up pink on your board and the speaker calls them out; you make them on the board, and your moves go back.
+- Two ways to try it now: a **pretend friend** (the engine, at a human pace) or a **second tab** on the same device. Lichess, for a friend anywhere, comes next.
+- Nudges (the friend's board chimes and ripples pink) and emoji reactions that ripple across the lights.
+- Reminders when it is your move (off, 1 min for demos, 15 min, 1 h, 4 h, daily) with quiet hours that keep it to the lights.
+- Games survive a reload or a sleeping phone: the session protocol resyncs the move lists, and a friend's move you had not played yet stays pending.
+- With a real board connected, the opponent's move is sent to its LEDs (`hint <move>`).
+- Tests for the session protocol (join, both directions, duplicates, gaps, resume after a reload), the pretend friend, reminders and ripples.
+
 ## v1.0.1 (2026-12-22)
 
 - Tests run in Node on CI as they do in the browser (the build tests read the files through Node, not fetch).

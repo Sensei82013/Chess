@@ -14,7 +14,7 @@
       playerName: 'You', boardName: 'ChessBoard', avatar: '♞', ledTheme: 'classic',
       botLevel: 4, botBrain: 'engine', botColor: 'w', apiKey: '', model: 'claude-sonnet-5-5',
       bongUnlocked: false, autoOpp: false, idleReminder: 60,
-      friendName: 'Alex', reminderHours: 4, quietFrom: 22, quietTo: 8,
+      friendName: 'Alex', reminderMins: 240, quietFrom: 22, quietTo: 8,
     },
     progress: { xp: 0, streak: 0, lastDay: '', hearts: 5, heartsAt: 0, lessons: {}, missed: [] },
     games: [],

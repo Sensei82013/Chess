@@ -6,7 +6,7 @@
 <h3>Chess Board app tests <span id="sum"></span></h3>
 <label><input type="checkbox" id="full"> include slow tests</label>
 <pre id="out"></pre>
-<script src="manifest.js"></script>
+<script>document.write('<script src="manifest.js?v=' + Date.now() + '"><\/script>');</script>
 <script>
   const out = document.getElementById('out');
   const full = new URLSearchParams(location.search).has('full');
