@@ -1437,12 +1437,17 @@ Bongcloud, 1.e4 e5 2.Ke2**, or unlocks it in settings). Plus a chattiness settin
   names, files, ranks, "to", "takes", check, mate, and each persona's canned lines),
   so "Knight to g4" is stitched from words; free-form AI lines are spoken by the
   phone (speech synthesis) until the board can stream text-to-speech audio.
-- **AI:** a built-in engine (offline, strength levels) always works; with Claude
-  Sonnet (`claude-sonnet-5-5`) the bot picks from the legal moves (with the engine's
-  candidates and the chosen strength) and talks in the chosen persona, and the tutor
-  explains. **Open: the API key.** For testing the app takes a personal key, kept
-  only in the browser; boards given to friends need a small proxy that holds the
-  user's key with per-board limits.
+- **AI:** a built-in engine (offline, strength levels) always works. **Claude (v1.3):**
+  the engine lists up to six scored candidates plus its own pick at the chosen
+  strength; Claude (default `claude-sonnet-5-5`; Opus 5.5 / Haiku 5.5 selectable)
+  picks one and writes a spoken line in the game's persona, as JSON (structured
+  output), low effort, one stateless request per move, server-side refusal fallback
+  on Sonnet and Opus. Any failure falls back to the engine's move. In Tutoring it
+  gives leading hints and explains a solved mate from the engine's proven line.
+  Calls go from the browser through the official SDK (`@anthropic-ai/sdk`, pinned,
+  loaded from jsDelivr on first use) with the player's own key, stored only in that
+  browser. **Open: boards given to friends** need a small proxy that holds the
+  user's key with per-board limits (a key in a friend's browser isn't acceptable).
 - **Long distance transport:** the game runs over a small session protocol that
   doesn't care how messages travel (`ldr-core.js`: hello / welcome / move with a ply
   number / sync, plus nudge, emoji, resign, rematch; the longer agreeing move list
@@ -1465,7 +1470,8 @@ Bongcloud, 1.e4 e5 2.Ke2**, or unlocks it in settings). Plus a chattiness settin
   that is merged to main after the tests pass (`webapp/tests/`, run by CI on every
   push together with the firmware host tests). Shipped: v1.0.0 (setup, tour, Bot
   Lover with the engine, Face to Face, personalities, Board tab), v1.0.1 (CI test
-  runner), v1.1.0 (Long Distance Relationship), v1.2.0 (Tutoring).
+  runner), v1.1.0 (Long Distance Relationship), v1.2.0 (Tutoring), v1.3.0 (Claude in
+  Bot Lover and Tutoring).
 - **Tutoring as built (v1.2):** 3 units, 11 lessons, 49 puzzles (`lessons.js`), each a
   forced mate in n. Any move that keeps the forced mate on counts (the engine's mate
   prover judges it), so there is no single fixed answer; the defence answers with the
@@ -2119,3 +2125,4 @@ waiting on a decision or not started go into *Backlog*.
 - **2026-12-21:** **Base joined by magnets only** (user: remove the puzzle tabs), with 2 more magnet pairs in each half floor seam; all 4 corners are now 243 mm. **Magnet fixtures under L2–L5** (user): a column under each of the 16 extra targets, with a pocket deep enough for only one magnet (user). **O-ring slits on the d4/e4/d5/e5 posts** (user): their rings cut straight through the post's inner corner instead of crossing over the link post PCB, so those 4 take 31 × 2 mm rings.
 - **2026-12-21:** First firmware run on Tile 1 (A1-D4) over USB, then Wi-Fi, a web dashboard and OTA added (user: flash over Wi-Fi "so I don't have to use the toothpicks"). Found: all 16 readers silent, and J2's bad joint cuts the power too. Every ESP32 output is logged (user: in case the USB-C breaks).
 - **2026-12-22:** **Web app started** (user): onboarding with Wi-Fi setup, a skippable tutorial, game modes Long Distance Relationship, Bot Lover (Claude Sonnet) and Tutoring (Duolingo-style), and commentary personalities named Tesla-style (Library → Full Bongcloud). Versioned `vX.Y.Z`, each merged to main through a PR after the tests and CI pass. See *Web app*.
+- **2026-12-22:** Web app v1.1 (Long Distance Relationship over a pretend friend or a second tab), v1.2 (Tutoring: 11 Duolingo-style lessons, 49 proven puzzles) and v1.3 (Claude Sonnet 5.5 as the Bot Lover opponent and the tutor's coach, with the player's own API key) shipped, each merged to main after CI.

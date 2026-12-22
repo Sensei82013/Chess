@@ -121,7 +121,7 @@
         if (this.link && this.link.kind === 'real') this.link.cmd('hint ' + C.uci(m)).catch(() => {});
         const words = S.sanToWords(entry.san);
         let extra = '';
-        if (m.capture && Math.random() < 0.5) extra = P.line(this.persona().id, 'theyCapture', { piece: capName, name: this.oppName }) || '';
+        if (m.capture && !comment && Math.random() < 0.5) extra =P.line(this.persona().id, 'theyCapture', { piece: capName, name: this.oppName }) || '';
         if (comment) extra = (extra ? extra + ' ' : '') + comment;
         const line = this.say('oppMove', { move: words, name: this.oppName }, extra);
         if (!line) this.speakLine(words + '.');
@@ -210,8 +210,9 @@
       if (mode === 'bot') {
         const level = opts.level || s.botLevel;
         const L = E.LEVELS[level];
-        oppName = opts.brain === 'claude' ? 'Sonnet' : 'the bot';
-        this.oppLabel = opts.brain === 'claude' ? 'Claude Sonnet' : `Bot · ${L.name} (~${L.elo})`;
+        const claude = opts.brain === 'claude' && CB.Claude;
+        oppName = claude ? CB.Claude.modelName(s.model) : 'the bot';
+        this.oppLabel = claude ? `${CB.Claude.modelLabel(s.model)} · plays like ${L.elo}` : `Bot · ${L.name} (~${L.elo})`;
         opponent = opts.brain === 'claude' && CB.Claude ? CB.Claude.opponent(this, level) : async (pos) => {
           const t0 = Date.now();
           const move = E.bestMove(pos, level);
@@ -297,7 +298,12 @@
       wrap.appendChild(h('div', { class: 'field' }, h('label', {}, 'Opponent'),
         h('div', { class: 'seg' },
           h('button', { class: st.brain === 'engine' ? 'on' : '', onclick: () => { Store.set('botBrain', 'engine'); redraw(); } }, 'Built-in engine (offline)'),
-          h('button', { class: st.brain === 'claude' ? 'on' : '', disabled: !hasClaude, onclick: () => { Store.set('botBrain', 'claude'); redraw(); } }, hasClaude ? 'Claude Sonnet' : 'Claude Sonnet (v1.3)'))));
+          h('button', { class: st.brain === 'claude' ? 'on' : '', disabled: !hasClaude, onclick: () => { Store.set('botBrain', 'claude'); redraw(); } }, hasClaude ? CB.Claude.modelLabel(s.model) : 'Claude Sonnet (v1.3)'))));
+      if (st.brain === 'claude' && hasClaude && !CB.Claude.enabled()) {
+        wrap.appendChild(h('div', { class: 'notice' }, 'Claude needs an API key: add one in Settings → Claude. Until then the built-in engine plays its moves.',
+          h('div', {}, h('button', { class: 'btn tiny', onclick: () => this.setTab('settings') }, 'Open Settings'))));
+      }
+      if (st.brain === 'claude') wrap.appendChild(h('p', { class: 'dim small' }, 'The engine suggests candidate moves; Claude picks one at the strength below and talks in the commentary voice you choose. Needs internet.'));
       const L = E.LEVELS[st.level];
       wrap.appendChild(h('div', { class: 'field' }, h('label', {}, `Strength: ${st.level} · ${L.name} (about ${L.elo})`),
         h('input', { type: 'range', min: 1, max: 8, value: st.level, oninput: (e) => { Store.set('botLevel', +e.target.value); redraw(); } })));
