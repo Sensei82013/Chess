@@ -2,6 +2,15 @@
 (function () {
   const CB = globalThis.CB = globalThis.CB || {};
   CB.CHANGELOG = [
+    ['1.1.0', [
+      'Long Distance Relationship: invite a friend with a code like ROOK-4821 (or a link and QR), or join with one.',
+      'Their moves light up pink on your board and the speaker calls them out; you make them, and yours go back.',
+      'Try it now with a pretend friend (the engine at a human pace) or a second tab. Lichess, for friends anywhere, is next.',
+      'Nudge your friend (their board chimes and ripples pink) and send emoji that ripple across their lights.',
+      'Reminders when it is your move, from every minute to daily, with quiet hours that keep it to the lights.',
+      'A game survives a reload or a sleeping phone; a move your friend made that you had not played yet stays lit.',
+      'With a real board connected, the opponent’s move shows on its LEDs.',
+    ]],
     ['1.0.1', [
       'Tests run in Node on CI as they do in the browser; a new test compiles every script in the built page.',
     ]],

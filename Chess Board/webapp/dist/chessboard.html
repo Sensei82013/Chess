@@ -150,6 +150,15 @@ details summary { cursor: pointer; color: var(--dim); }
 footer { border-top: 1px solid var(--line); padding: 8px 16px; font-size: 11px; color: var(--dim); display: flex; justify-content: space-between; letter-spacing: .08em; }
 footer button { background: none; border: 0; color: var(--dim); cursor: pointer; letter-spacing: .08em; padding: 0; }
 
+/* Long Distance Relationship */
+.ldr-extras { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 10px; }
+.ldr-extras .kv b { color: var(--friend); }
+.btn.emoji { padding: 4px 8px; font-size: 16px; border-color: var(--line); }
+.lobby { text-align: center; }
+.lobby .qr { width: 170px; margin: 10px auto; }
+.big-code { font-size: 30px; letter-spacing: .12em; color: var(--friend); border: 1px solid var(--friend); padding: 10px; margin: 10px 0; }
+.code-in { text-transform: uppercase; letter-spacing: .1em; font-size: 18px; }
+
 @media (max-width: 860px) {
   main.layout { grid-template-columns: 1fr; padding: 10px; gap: 12px; }
   .board-wrap { max-width: 100%; }
@@ -1193,7 +1202,7 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
       playerName: 'You', boardName: 'ChessBoard', avatar: '♞', ledTheme: 'classic',
       botLevel: 4, botBrain: 'engine', botColor: 'w', apiKey: '', model: 'claude-sonnet-5-5',
       bongUnlocked: false, autoOpp: false, idleReminder: 60,
-      friendName: 'Alex', reminderHours: 4, quietFrom: 22, quietTo: 8,
+      friendName: 'Alex', reminderMins: 240, quietFrom: 22, quietTo: 8,
     },
     progress: { xp: 0, streak: 0, lastDay: '', hearts: 5, heartsAt: 0, lessons: {}, missed: [] },
     games: [],
@@ -1263,11 +1272,13 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
     emit(ev, ...a) { (this.handlers[ev] || []).forEach((fn) => fn(...a)); }
     changed() { this.emit('change'); }
 
-    newGame({ mode = 'face', userColor = 'w', fen = C.START, opponent = null, oppName = 'Opponent', oppKind = 'bot', quiet = false } = {}) {
+    // moves: replay these first (a game resumed after a reload, or resynced with a friend)
+    newGame({ mode = 'face', userColor = 'w', fen = C.START, moves = [], opponent = null, oppName = 'Opponent', oppKind = 'bot', quiet = false } = {}) {
       this.mode = mode; this.userColor = userColor; this.opponent = opponent; this.oppName = oppName; this.oppKind = oppKind;
       this.game.reset(fen);
+      for (const m of moves) if (!this.game.play(m)) break;
       this.phys = this.game.pos.b.slice();
-      this.held = null; this.removed = null; this.pending = null; this.hint = null; this.over = false;
+      this.held = null; this.removed = null; this.pending = null; this.hint = null; this.over = this.game.over();
       this.thinking = false; this.setup = null; this.token = (this.token || 0) + 1;
       if (!quiet) this.emit('start');
       this.changed();
@@ -1977,6 +1988,15 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
 (function () {
   const CB = globalThis.CB = globalThis.CB || {};
   CB.CHANGELOG = [
+    ['1.1.0', [
+      'Long Distance Relationship: invite a friend with a code like ROOK-4821 (or a link and QR), or join with one.',
+      'Their moves light up pink on your board and the speaker calls them out; you make them, and yours go back.',
+      'Try it now with a pretend friend (the engine at a human pace) or a second tab. Lichess, for friends anywhere, is next.',
+      'Nudge your friend (their board chimes and ripples pink) and send emoji that ripple across their lights.',
+      'Reminders when it is your move, from every minute to daily, with quiet hours that keep it to the lights.',
+      'A game survives a reload or a sleeping phone; a move your friend made that you had not played yet stays lit.',
+      'With a real board connected, the opponent’s move shows on its LEDs.',
+    ]],
     ['1.0.1', [
       'Tests run in Node on CI as they do in the browser; a new test compiles every script in the built page.',
     ]],
@@ -2296,6 +2316,526 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
 })();
 </script>
 <script>
+/* js/ldr-core.js */
+/* Long Distance Relationship, the parts with no DOM: invite codes, the game
+ * session between two boards, the transports it runs over, a pretend friend for
+ * playing alone, reminder timing and the LED ripples for nudges and emoji.
+ *
+ * Protocol (JSON messages, any transport that delivers to the other side):
+ *   hello {name, have}            guest -> host, also after a reload
+ *   welcome {name, hostColor, fen, moves}   host -> guest
+ *   ping {have}                   host -> guest after the host reloads
+ *   move {ply, uci}               either way; ply counts from 1
+ *   sync? {}   sync {moves}       when a side sees a gap; the longer list wins
+ *   nudge {}  emoji {e}  resign {}  rematch {color}  bye {}
+ */
+(function () {
+  const CB = globalThis.CB = globalThis.CB || {};
+  const C = CB.Chess;
+
+  // ---- invite codes: a piece word and 4 digits, easy to say on the phone ----
+  const WORDS = ['KNIGHT', 'ROOK', 'BISHOP', 'QUEEN', 'KING', 'PAWN', 'CASTLE', 'GAMBIT', 'FORK', 'PIN'];
+  function makeCode(rand = Math.random) {
+    return WORDS[Math.floor(rand() * WORDS.length)] + '-' + String(Math.floor(rand() * 10000)).padStart(4, '0');
+  }
+  function normCode(text) {
+    const m = String(text || '').toUpperCase().replace(/[^A-Z0-9]/g, '').match(/^([A-Z]+)(\d{4})$/);
+    return m && WORDS.includes(m[1]) ? m[1] + '-' + m[2] : null;
+  }
+
+  // ---- transports ----
+  // A pair of in-memory ends, for tests (and as the model for the others).
+  function memoryPair(delay = 0) {
+    const a = { onmessage: null }, b = { onmessage: null };
+    const deliver = (to, msg) => setTimeout(() => to.onmessage && to.onmessage(JSON.parse(JSON.stringify(msg))), delay);
+    a.send = (m) => deliver(b, m); b.send = (m) => deliver(a, m);
+    a.close = b.close = () => {};
+    return [a, b];
+  }
+  // Two tabs or windows of this browser on the same device.
+  function channel(code) {
+    const bc = new BroadcastChannel('chessboard-ldr-' + code);
+    const t = { onmessage: null, kind: 'tabs' };
+    bc.onmessage = (e) => t.onmessage && t.onmessage(e.data);
+    t.send = (m) => bc.postMessage(m);
+    t.close = () => bc.close();
+    return t;
+  }
+
+  // ---- a pretend friend: plays the other side with the engine, like a person would ----
+  class PretendFriend {
+    constructor({ name = 'Alex', level = 3, speed = 1, rand = Math.random } = {}) {
+      this.kind = 'pretend'; this.name = name; this.level = level; this.speed = speed; this.rand = rand;
+      this.onmessage = null; this.game = null; this.color = null; this.timers = [];
+      this.later(() => this.out({ t: 'hello', name, have: 0 }), 1200);
+    }
+    later(fn, ms) { this.timers.push(setTimeout(fn, ms * this.speed)); }
+    out(msg) { setTimeout(() => { if (!this.closed && this.onmessage) this.onmessage(msg); }, 0); }
+    close() { this.timers.forEach(clearTimeout); this.timers = []; this.closed = true; }
+    send(msg) {
+      if (this.closed) return;
+      if (msg.t === 'welcome' || msg.t === 'sync') {
+        if (msg.t === 'welcome' && !this.game) { this.color = C.other(msg.hostColor); this.game = new C.Game(msg.fen || C.START); }
+        if (!this.game) return;
+        const have = this.game.history.length, list = msg.moves || [];
+        for (let i = have; i < list.length; i++) this.game.play(list[i]);
+        this.maybeMove();
+      } else if (msg.t === 'ping') this.out({ t: 'hello', name: this.name, have: this.game ? this.game.history.length : 0 });
+      else if (msg.t === 'move' && this.game) {
+        if (msg.ply !== this.game.history.length + 1) return this.out({ t: 'sync?' });
+        const e = this.game.play(msg.uci);
+        if (!e) return;
+        if (e.move.capture && this.rand() < 0.4) this.later(() => this.out({ t: 'emoji', e: this.rand() < 0.5 ? '😱' : '😤' }), 700);
+        this.maybeMove();
+      } else if (msg.t === 'nudge') {
+        this.later(() => this.out({ t: 'emoji', e: '😅' }), 600);
+        this.hurry = true;
+      } else if (msg.t === 'resign') this.later(() => this.out({ t: 'emoji', e: '👏' }), 800);
+      else if (msg.t === 'rematch') {
+        this.color = C.other(msg.color); this.game = new C.Game();
+        this.maybeMove();
+      }
+    }
+    maybeMove() {
+      const g = this.game;
+      if (!g || g.over() || g.turn !== this.color || this.busy) return;
+      this.busy = true;
+      const think = this.hurry ? 900 : 2500 + this.rand() * 5000;
+      this.hurry = false;
+      this.later(() => {
+        this.busy = false;
+        if (this.closed) return;
+        if (g !== this.game || g.turn !== this.color) return this.maybeMove();
+        const m = CB.Engine.bestMove(g.pos, this.level, this.rand);
+        if (!m) return;
+        const e = g.play(m);
+        this.out({ t: 'move', ply: g.history.length, uci: C.uci(e.move) });
+        if (e.san.includes('#')) this.later(() => this.out({ t: 'emoji', e: '🔥' }), 900);
+      }, think);
+    }
+  }
+
+  // ---- the session: keeps both sides' move lists in step ----
+  class Session {
+    constructor(transport, { role, code, name, color = 'w', fen = C.START, moves = [], friend = '' }) {
+      this.t = transport; this.role = role; this.code = code; this.name = name; this.friend = friend;
+      this.color = color;          // my colour; the host's choice decides the guest's
+      this.fen = fen; this.moves = moves.slice();
+      this.handlers = {}; this.joined = false; this.lastSeen = 0;
+      transport.onmessage = (m) => this.receive(m);
+    }
+    on(ev, fn) { (this.handlers[ev] = this.handlers[ev] || []).push(fn); return this; }
+    emit(ev, ...a) { (this.handlers[ev] || []).forEach((fn) => fn(...a)); }
+    send(msg) { this.t.send(msg); }
+    start() {
+      if (this.role === 'host') this.send({ t: 'ping', have: this.moves.length });
+      else this.send({ t: 'hello', name: this.name, have: this.moves.length });
+    }
+    close() { try { this.send({ t: 'bye' }); } catch (e) { /* */ } this.t.close(); }
+
+    sendMove(uci) {
+      this.moves.push(uci);
+      this.send({ t: 'move', ply: this.moves.length, uci });
+    }
+    nudge() { this.send({ t: 'nudge' }); }
+    emoji(e) { this.send({ t: 'emoji', e }); }
+    resign() { this.send({ t: 'resign' }); }
+    rematch() {
+      this.color = C.other(this.color); this.moves = []; this.fen = C.START;
+      this.send({ t: 'rematch', color: this.color });
+      this.emit('rematch', this.color);
+    }
+
+    // their list extends ours: adopt it; ours extends theirs: send ours
+    merge(list) {
+      const mine = this.moves, n = Math.min(mine.length, list.length);
+      for (let i = 0; i < n; i++) if (mine[i] !== list[i]) { this.emit('conflict', list); return; }
+      if (list.length > mine.length) { this.moves = list.slice(); this.emit('resync', this.moves.slice()); }
+      else if (mine.length > list.length) this.send({ t: 'sync', moves: mine });
+    }
+
+    receive(m) {
+      if (!m || !m.t) return;
+      this.lastSeen = Date.now();
+      switch (m.t) {
+        case 'hello':
+          if (this.role !== 'host') return;
+          this.friend = m.name || this.friend || 'Friend';
+          this.send({ t: 'welcome', name: this.name, hostColor: this.color, fen: this.fen, moves: this.moves });
+          if (!this.joined) { this.joined = true; this.emit('joined', this.friend, this.color); }
+          break;
+        case 'welcome': {
+          if (this.role !== 'guest') return;
+          this.friend = m.name || 'Friend';
+          const fresh = !this.joined;
+          this.color = C.other(m.hostColor); this.fen = m.fen || C.START;
+          this.joined = true;
+          if (fresh && !this.moves.length) { this.moves = (m.moves || []).slice(); this.emit('joined', this.friend, this.color, this.moves.slice()); }
+          else { if (fresh) this.emit('joined', this.friend, this.color, this.moves.slice()); this.merge(m.moves || []); }
+          break;
+        }
+        case 'ping':
+          if (this.role === 'guest') this.send({ t: 'hello', name: this.name, have: this.moves.length });
+          break;
+        case 'move':
+          if (m.ply === this.moves.length + 1) { this.moves.push(m.uci); this.emit('move', m.uci, m.ply); }
+          else if (m.ply <= this.moves.length && this.moves[m.ply - 1] === m.uci) { /* already have it */ }
+          else this.send({ t: 'sync?' });
+          break;
+        case 'sync?': this.send({ t: 'sync', moves: this.moves }); break;
+        case 'sync': this.merge(m.moves || []); break;
+        case 'nudge': this.emit('nudge'); break;
+        case 'emoji': this.emit('emoji', String(m.e || '').slice(0, 4)); break;
+        case 'resign': this.emit('resign'); break;
+        case 'rematch':
+          this.color = C.other(m.color); this.moves = []; this.fen = C.START;
+          this.emit('rematch', this.color, true);
+          break;
+        case 'bye': this.emit('left'); break;
+        default: break;
+      }
+    }
+  }
+
+  // ---- reminders: "an occasional speaker reminder" when it is your move ----
+  function inQuiet(hour, from, to) {
+    if (from === to) return false;
+    return from < to ? hour >= from && hour < to : hour >= from || hour < to;
+  }
+  // When is the next reminder due? Returns {at, quiet}. cadenceMin 0 = off.
+  function nextReminder(since, lastReminder, cadenceMin, quietFrom, quietTo, now = Date.now()) {
+    if (!cadenceMin) return null;
+    const step = cadenceMin * 60000;
+    const at = Math.max(since, lastReminder || 0) + step;
+    const hour = new Date(Math.max(at, now)).getHours();
+    return { at, quiet: inQuiet(hour, quietFrom, quietTo) };
+  }
+
+  // ---- LED ripples for nudges and emoji ----
+  const EMOJI = { '❤️': 'friend', '😂': 'gold', '😱': 'bot', '👏': 'target', '🔥': 'take', '😤': 'check', '😅': 'gold', '♟️': 'source' };
+  const REACTIONS = ['❤️', '👏', '😂', '😱', '🔥', '😤'];
+  // A ring that grows out of the centre square: t in seconds, about 1.6 s end to end.
+  function ripple(center, t, color = 'friend') {
+    const L = {}, cx = center & 7, cy = center >> 3, r = t * 5;
+    if (t < 0 || r > 9) return L;
+    for (let s = 0; s < 64; s++) {
+      const d = Math.max(Math.abs((s & 7) - cx), Math.abs((s >> 3) - cy));
+      const k = 1 - Math.abs(d - r) / 1.2;
+      if (k > 0) L[s] = { color, level: Math.min(1, k) * (1 - r / 10) };
+    }
+    return L;
+  }
+
+  CB.LDRCore = { WORDS, makeCode, normCode, memoryPair, channel, PretendFriend, Session, inQuiet, nextReminder, ripple, EMOJI, REACTIONS };
+})();
+</script>
+<script>
+/* js/ldr.js */
+/* Long Distance Relationship: invite a friend, join with a code, play across
+ * the world. The friend's moves light up pink on your board and the speaker says
+ * them; reminders, nudges and emoji reactions that ripple across the lights. */
+(function () {
+  const CB = globalThis.CB;
+  const { h, $, toast, modal } = CB.UI;
+  const C = CB.Chess, Core = CB.LDRCore, Store = CB.Store, S = CB.Speech;
+  const SAVE = 'chessboard.ldr.';        // + code + '.' + role, in localStorage
+  const MINE = 'chessboard.ldr.mine';    // this tab's game, in sessionStorage
+
+  const store = (kind) => { try { return globalThis[kind]; } catch (e) { return null; } };
+  const lsGet = (k) => { try { return JSON.parse(store('localStorage').getItem(k) || 'null'); } catch (e) { return null; } };
+  const lsSet = (k, v) => { try { store('localStorage').setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } };
+  const ssGet = (k) => { try { return store('sessionStorage').getItem(k); } catch (e) { return null; } };
+  const ssSet = (k, v) => { try { store('sessionStorage').setItem(k, v); } catch (e) { /* */ } };
+
+  const TRANSPORTS = [
+    { id: 'pretend', label: 'Pretend friend', note: 'Works alone: the engine plays your friend, at a human pace.' },
+    { id: 'tabs', label: 'Second tab', note: 'Open the invite in another tab or window on this device and play both sides.' },
+    { id: 'lichess', label: 'Lichess (soon)', note: 'Your friend plays from anywhere, on their board or on lichess.org.', soon: true },
+  ];
+  const CADENCE = [[0, 'Off'], [1, '1 min (demo)'], [15, '15 min'], [60, '1 hour'], [240, '4 hours'], [1440, 'Daily']];
+
+  const LDR = {
+    app: null, session: null, info: null, waiter: null, queue: [], view: 'menu', joinCode: '', anim: null,
+
+    init(app) {
+      this.app = app;
+      const t = app.table;
+      t.on('move', (e, by) => {
+        if (t.mode !== 'ldr' || !this.session || by !== 'user') return;
+        this.session.sendMove(C.uci(e.move));
+        this.info.since = Date.now(); this.info.lastRem = 0;
+        this.save();
+      });
+      t.on('pendingDone', () => { if (t.mode === 'ldr' && this.info) { this.info.since = Date.now(); this.info.pend = false; this.save(); } });
+      t.on('over', () => { if (t.mode === 'ldr' && this.info) { this.info.over = true; this.save(); } });
+      const code = Core.normCode(new URLSearchParams(location.search).get('ldr'));
+      if (code) { this.joinCode = code; this.view = 'join'; app.playView = 'setup-ldr'; app.setTab('play'); }
+      const mine = ssGet(MINE);
+      if (mine && !code) { const saved = lsGet(SAVE + mine); if (saved && !saved.info.over) this.resume(saved); }
+      setInterval(() => this.tick(), 10000);
+      globalThis.addEventListener && globalThis.addEventListener('beforeunload', () => { if (this.session && this.session.t.kind === 'tabs') this.session.t.send({ t: 'bye' }); });
+    },
+
+    // ---- sessions ----
+    transport(kind, code, friend) {
+      if (kind === 'tabs') return Core.channel(code);
+      return new Core.PretendFriend({ name: friend || 'Alex', level: Math.max(2, Math.min(5, Store.s.botLevel - 1)) });
+    },
+    open({ kind, role, code, name, color, friend, moves = [], fen }) {
+      if (this.session) this.session.t.close();
+      const s = new Core.Session(this.transport(kind, code, friend), { role, code, name, color, friend, moves, fen });
+      s.kind = kind;
+      this.session = s;
+      s.on('joined', (who, myColor, list) => {
+        if (this.info && this.info.code === code && this.app.table.mode === 'ldr' && this.app.playView === 'game') { toast(`💌 ${who} is back`); return; }
+        this.begin(list || s.moves);
+        toast(`💌 ${who} joined. You play ${myColor === 'w' ? 'White' : 'Black'}.`, 4000);
+      });
+      s.on('move', (uci) => this.friendMove(uci));
+      s.on('resync', (list) => { toast('Caught up with ' + s.friend); this.begin(list, true); });
+      s.on('conflict', () => toast('The two boards disagree about the game. Start a rematch to reset.', 6000));
+      s.on('nudge', () => {
+        this.app.say('nudge', { name: s.friend }) || this.app.speakLine(`${s.friend} sends a nudge.`);
+        if (Store.s.voice) S.chime('nudge', 0.1 * Store.s.volume);
+        this.rippleShow(27, 'friend', 2);
+      });
+      s.on('emoji', (e) => {
+        toast(`${s.friend}: ${e}`, 3000);
+        const last = this.app.table.game.lastMove();
+        this.rippleShow(last ? last.move.to : 27, Core.EMOJI[e] || 'friend', 1);
+      });
+      s.on('resign', () => {
+        const t = this.app.table;
+        if (t.over) return;
+        t.over = true; t.pending = null; t.thinking = false; t.token++;
+        this.info.over = true; this.save();
+        this.app.speakLine(`${s.friend} resigned. ` + (CB.Personas.line(this.app.persona().id, 'win') || 'You win.'));
+        if (Store.s.voice) S.chime('win', 0.12 * Store.s.volume);
+        t.changed();
+      });
+      s.on('rematch', (myColor, fromFriend) => {
+        if (fromFriend) toast(`💌 ${s.friend} wants a rematch. You play ${myColor === 'w' ? 'White' : 'Black'}.`, 4000);
+        this.begin([]);
+      });
+      s.on('left', () => toast(`${s.friend} closed the game. It waits here until they come back.`, 4000));
+      return s;
+    },
+    host(opts) {
+      const code = Core.makeCode();
+      let color = opts.color === 'random' ? (Math.random() < 0.5 ? 'w' : 'b') : opts.color;
+      this.info = null;
+      this.open({ kind: opts.kind, role: 'host', code, name: opts.name, color, friend: opts.kind === 'pretend' ? opts.friend : '' });
+      this.lobby = { code, kind: opts.kind, role: 'host' };
+      this.view = 'lobby'; this.app.render();
+    },
+    join(code, name) {
+      this.info = null;
+      const s = this.open({ kind: 'tabs', role: 'guest', code, name, color: 'b' });
+      this.lobby = { code, kind: 'tabs', role: 'guest' };
+      this.view = 'lobby'; this.app.render();
+      s.start();
+      clearInterval(this.helloTimer);
+      this.helloTimer = setInterval(() => { if (s.joined || this.session !== s) clearInterval(this.helloTimer); else s.start(); }, 2000);
+    },
+    resume(saved) {
+      const i = saved.info;
+      const s = this.open({ kind: i.kind, role: i.role, code: i.code, name: i.name, color: i.color, friend: i.friend, moves: saved.moves, fen: i.fen });
+      this.info = Object.assign({}, i);
+      // the friend's last move had not been made on this board yet: it is pending again
+      if (i.pend && saved.moves.length) this.begin(saved.moves.slice(0, -1), true, saved.moves.slice(-1));
+      else this.begin(saved.moves, true);
+      s.joined = true;   // the game is already on: a later 'joined' only means they are back
+      s.start();
+    },
+    begin(moves, quiet = false, queued = []) {
+      const s = this.session;
+      this.queue = queued.slice(); this.waiter = null;
+      const prev = this.info && this.info.code === s.code ? this.info : {};
+      this.info = Object.assign({ since: Date.now(), lastRem: 0, started: Date.now() }, prev, {
+        code: s.code, role: s.role, kind: s.kind, name: s.name, friend: s.friend || prev.friend || 'Friend', color: s.color, fen: s.fen, over: false, pend: queued.length > 0,
+      });
+      this.lobby = null; this.view = 'menu';
+      this.app.startGame('ldr', { friend: this.info.friend, color: s.color, fen: s.fen, moves, quiet, opponent: () => this.waitFriend() });
+      ssSet(MINE, s.code + '.' + s.role);
+      this.save();
+    },
+    waitFriend() {
+      const t = this.app.table;
+      if (this.queue.length) return Promise.resolve({ move: this.queue.shift() });
+      return new Promise((resolve) => { this.waiter = { token: t.token, resolve }; });
+    },
+    friendMove(uci) {
+      const t = this.app.table;
+      this.info.since = Date.now(); this.info.lastRem = 0; this.info.pend = true;
+      if (this.waiter && this.waiter.token === t.token && t.thinking) { const w = this.waiter; this.waiter = null; w.resolve({ move: uci }); }
+      else this.queue.push(uci);
+      this.save();
+    },
+    save() {
+      if (!this.session || !this.info) return;
+      lsSet(SAVE + this.info.code + '.' + this.info.role, { info: this.info, moves: this.session.moves, at: Date.now() });
+    },
+    saved() {
+      const out = [], ls = store('localStorage');
+      if (!ls) return out;
+      for (let i = 0; i < ls.length; i++) {
+        const k = ls.key(i);
+        if (k && k.startsWith(SAVE) && k !== MINE) { const v = lsGet(k); if (v && v.info && !v.info.over) out.push(v); }
+      }
+      return out.sort((a, b) => b.at - a.at);
+    },
+
+    // ---- reminders, nudges, ripples ----
+    tick() {
+      const t = this.app.table, i = this.info;
+      if (!i || t.mode !== 'ldr' || t.over || t.thinking || t.setup) return;
+      const myTurn = t.pending || t.game.turn === t.userColor;
+      if (!myTurn) return;
+      const s = Store.s, r = Core.nextReminder(i.since, i.lastRem, s.reminderMins, s.quietFrom, s.quietTo);
+      if (!r || Date.now() < r.at) return;
+      i.lastRem = Date.now(); this.save();
+      const last = t.game.lastMove();
+      this.rippleShow(last ? last.move.to : 27, 'friend', 1);
+      if (!r.quiet) { this.app.say('yourMove', { name: i.friend }, `${i.friend} is waiting.`); if (s.voice) S.chime('nudge', 0.08 * s.volume); }
+    },
+    nudge() {
+      if (!this.app.table.thinking) return toast('It is your move: nothing to nudge about');
+      const now = Date.now();
+      if (now - (this.lastNudge || 0) < 30000) return toast('Nudged already. Give them a moment.');
+      this.lastNudge = now;
+      this.session.nudge();
+      toast(`👋 Nudged ${this.info.friend}: their board chimes and ripples pink`);
+    },
+    react(e) { this.session.emoji(e); toast(`Sent ${e}`); this.rippleShow(27, Core.EMOJI[e] || 'friend', 1); },
+    rippleShow(center, color, times = 1) {
+      const app = this.app, t = app.table, t0 = Date.now(), len = 1.7;
+      cancelAnimationFrame(this.anim);
+      const step = () => {
+        const k = (Date.now() - t0) / 1000;
+        if (k > len * times) { t.extraLeds = null; app.view.setLeds(app.ledOverride || t.leds()); return; }
+        t.extraLeds = Core.ripple(center, k % len, color);
+        app.view.setLeds(app.ledOverride || t.leds());
+        this.anim = requestAnimationFrame(step);
+      };
+      step();
+    },
+
+    // ---- hooks the app calls ----
+    sendResign() { if (this.session) { this.session.resign(); if (this.info) { this.info.over = true; this.save(); } } },
+    rematch() { if (this.session) this.session.rematch(); },
+
+    gameExtras(app) {
+      const i = this.info, s = Store.s, t = app.table;
+      if (!i) return h('div', {});
+      const via = { pretend: 'pretend friend', tabs: 'second tab', lichess: 'Lichess' }[i.kind] || i.kind;
+      const box = h('div', { class: 'ldr-extras' });
+      box.appendChild(h('div', { class: 'kv' }, h('span', {}, 'Playing'), h('b', {}, `${i.friend} · ${via} · ${i.code}`)));
+      box.appendChild(h('div', { class: 'row wrap' },
+        h('button', { class: 'btn', title: 'Their board chimes and ripples pink', onclick: () => this.nudge() }, '👋 Nudge'),
+        ...Core.REACTIONS.map((e) => h('button', { class: 'btn emoji', title: 'Send ' + e, onclick: () => this.react(e) }, e))));
+      box.appendChild(h('div', { class: 'field' }, h('label', {}, 'Remind me it is my move'),
+        h('div', { class: 'seg' }, ...CADENCE.map(([v, l]) => h('button', { class: s.reminderMins === v ? 'on' : '', onclick: () => { Store.set('reminderMins', v); app.render(); } }, l)))));
+      const hour = (key) => h('select', { onchange: (e) => Store.set(key, +e.target.value) }, Array.from({ length: 24 }, (_, k) => h('option', { value: k, selected: s[key] === k }, String(k).padStart(2, '0') + ':00')));
+      box.appendChild(h('div', { class: 'field' }, h('label', {}, 'Quiet hours: lights only, no voice'), h('div', { class: 'row' }, hour('quietFrom'), h('span', {}, 'to'), hour('quietTo'))));
+      if (i.role === 'host' && i.kind === 'tabs') box.appendChild(h('button', { class: 'btn tiny', onclick: () => app.copy(this.link(i.code), 'Invite link copied') }, 'Copy invite link'));
+      return box;
+    },
+
+    link(code) { return location.href.split(/[?#]/)[0] + '?ldr=' + code; },
+
+    renderSetup(app) {
+      const wrap = h('div', {});
+      const back = () => { if (this.view === 'menu') { app.playView = 'modes'; } else { if (this.view === 'lobby' && this.session && !this.info) { this.session.t.close(); this.session = null; } this.view = 'menu'; } app.render(); };
+      wrap.appendChild(h('div', { class: 'row' }, h('button', { class: 'btn tiny', onclick: back }, '← Back'), h('div', { class: 'panel-title' }, '💌 Long Distance Relationship')));
+      const v = this.view;
+      if (v === 'host') wrap.appendChild(this.hostForm(app));
+      else if (v === 'join') wrap.appendChild(this.joinForm(app));
+      else if (v === 'lobby') wrap.appendChild(this.lobbyView(app));
+      else {
+        wrap.appendChild(h('p', { class: 'dim' }, 'Your friend moves a piece on their board and it lights up pink on yours, with the speaker calling it out. You make their move on your board, then yours goes back to them. No clock: play over a coffee or over a week.'));
+        if (this.session && this.info && !this.info.over) {
+          wrap.appendChild(h('button', { class: 'mode-card c-friend', onclick: () => this.begin(this.session.moves, true) },
+            h('div', { class: 'mode-emoji' }, '▶'), h('div', {}, h('div', { class: 'mode-name' }, `Back to the game with ${this.info.friend}`), h('div', { class: 'mode-blurb' }, `${this.session.moves.length} moves so far · ${this.info.code}`))));
+        } else {
+          for (const g of this.saved().slice(0, 3)) {
+            wrap.appendChild(h('button', { class: 'mode-card c-friend', onclick: () => this.resume(g) },
+              h('div', { class: 'mode-emoji' }, '▶'), h('div', {}, h('div', { class: 'mode-name' }, `Resume with ${g.info.friend}`), h('div', { class: 'mode-blurb' }, `${g.moves.length} moves · ${g.info.code} · ${new Date(g.at).toLocaleString()}`))));
+          }
+        }
+        wrap.appendChild(h('button', { class: 'mode-card c-friend', onclick: () => { this.view = 'host'; app.render(); } },
+          h('div', { class: 'mode-emoji' }, '✉️'), h('div', {}, h('div', { class: 'mode-name' }, 'Invite a friend'), h('div', { class: 'mode-blurb' }, 'Get a code and a link to send them.'))));
+        wrap.appendChild(h('button', { class: 'mode-card c-bot', onclick: () => { this.view = 'join'; app.render(); } },
+          h('div', { class: 'mode-emoji' }, '🔑'), h('div', {}, h('div', { class: 'mode-name' }, 'Join with a code'), h('div', { class: 'mode-blurb' }, 'Your friend sent you something like ROOK-4821.'))));
+      }
+      return wrap;
+    },
+
+    hostForm(app) {
+      const s = Store.s, st = this.form = this.form || { kind: 'pretend', color: 'w', friend: s.friendName, name: s.playerName === 'You' ? '' : s.playerName };
+      const box = h('div', {});
+      const redraw = () => app.render();
+      box.appendChild(h('div', { class: 'field' }, h('label', {}, 'Your friend is'),
+        h('div', { class: 'seg' }, ...TRANSPORTS.map((x) => h('button', { class: st.kind === x.id ? 'on' : '', disabled: !!x.soon, onclick: () => { st.kind = x.id; redraw(); } }, x.label))),
+        h('p', { class: 'dim small' }, TRANSPORTS.find((x) => x.id === st.kind).note)));
+      box.appendChild(h('div', { class: 'field' }, h('label', {}, 'Your name (your friend hears it)'), h('input', { type: 'text', value: st.name, placeholder: 'your name', oninput: (e) => { st.name = e.target.value; } })));
+      if (st.kind === 'pretend') box.appendChild(h('div', { class: 'field' }, h('label', {}, "Friend's name"), h('input', { type: 'text', value: st.friend, oninput: (e) => { st.friend = e.target.value; } })));
+      box.appendChild(h('div', { class: 'field' }, h('label', {}, 'You play'),
+        h('div', { class: 'seg' }, ...[['w', 'White'], ['b', 'Black'], ['random', 'Random']].map(([c, l]) => h('button', { class: st.color === c ? 'on' : '', onclick: () => { st.color = c; redraw(); } }, l)))));
+      box.appendChild(h('button', { class: 'btn primary wide', onclick: () => {
+        const typed = (st.name || '').trim(), friend = (st.friend || '').trim() || 'Alex';
+        const name = typed && typed.toLowerCase() !== 'you' ? typed : 'your friend';
+        if (typed) Store.set('playerName', typed);
+        if (st.kind === 'pretend') Store.set('friendName', friend);
+        this.host({ kind: st.kind, color: st.color, name, friend });
+      } }, 'Create the invite'));
+      return box;
+    },
+
+    joinForm(app) {
+      const code = h('input', { type: 'text', value: this.joinCode, placeholder: 'ROOK-4821', autocapitalize: 'characters', class: 'code-in' });
+      const name = h('input', { type: 'text', value: Store.s.playerName === 'You' ? '' : Store.s.playerName, placeholder: 'your name' });
+      const go = () => {
+        const c = Core.normCode(code.value);
+        if (!c) return toast('That code looks wrong: a word and 4 digits, like ROOK-4821');
+        const n = name.value.trim() || 'your friend';
+        if (name.value.trim()) Store.set('playerName', name.value.trim());
+        this.joinCode = c;
+        this.join(c, n);
+      };
+      return h('div', {},
+        h('div', { class: 'field' }, h('label', {}, 'Invite code'), code),
+        h('div', { class: 'field' }, h('label', {}, 'Your name'), name),
+        h('p', { class: 'dim small' }, 'No board? No problem: play on this screen. Tap a piece to lift it and a square to put it down.'),
+        h('button', { class: 'btn primary wide', onclick: go }, 'Join the game'));
+    },
+
+    lobbyView(app) {
+      const l = this.lobby, s = this.session;
+      if (!l || !s) { this.view = 'menu'; return h('div', {}); }
+      const box = h('div', { class: 'lobby' });
+      if (l.role === 'guest') {
+        box.appendChild(h('div', { class: 'big-code' }, l.code));
+        box.appendChild(h('p', {}, 'Connecting to your friend…'));
+        box.appendChild(h('p', { class: 'dim small' }, 'In this version the invite only reaches another tab of this browser. Lichess, for friends anywhere, comes next.'));
+        return box;
+      }
+      box.appendChild(h('div', { class: 'big-code' }, l.code));
+      if (l.kind === 'tabs') {
+        const url = this.link(l.code);
+        box.appendChild(h('div', { class: 'qr', html: CB.QR.svg(url) }));
+        box.appendChild(h('div', { class: 'row wrap' },
+          h('button', { class: 'btn primary', onclick: () => window.open(url, '_blank') }, 'Open the friend’s side in a new tab'),
+          h('button', { class: 'btn', onclick: () => app.copy(url, 'Invite link copied') }, 'Copy link')));
+        box.appendChild(h('p', { class: 'dim small' }, 'Waiting for your friend to join. Each tab is one board: move in one, watch it light up pink in the other.'));
+      } else box.appendChild(h('p', {}, `Waiting for ${s.friend || 'your friend'} to pick up…`));
+      return box;
+    },
+  };
+
+  CB.LDR = LDR;
+})();
+</script>
+<script>
 /* js/app.js */
 /* The app: tabs (Play, Learn, Board, Settings), the board, the speaker line
  * under it, and the glue between the table, the commentary and the board link. */
@@ -2303,7 +2843,7 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
   const CB = globalThis.CB;
   const { h, $, toast, modal } = CB.UI;
   const C = CB.Chess, E = CB.Engine, S = CB.Speech, P = CB.Personas, Store = CB.Store;
-  const VERSION = '1.0.1';
+  const VERSION = '1.1.0';
 
   const MODES = [
     { id: 'bot', name: 'Bot Lover', color: 'bot', emoji: '🤖', blurb: 'Play an AI. It tells you its moves with the lights and a voice: "Knight to g4."' },
@@ -2340,7 +2880,8 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
       this.link = params.get('board') ? new CB.Link.RealLink(params.get('board').replace(/\/$/, '')) : await CB.Link.detect();
       this.updateConn();
       if (this.link.kind === 'real') this.poll();
-      if (params.has('demo')) { Store.data.onboarded = true; Store.data.tourDone = true; }
+      // ?demo skips the setup; an invite link (?ldr=CODE) goes straight to the game: a friend may have no board
+      if (params.has('demo') || params.has('ldr')) { Store.data.onboarded = true; Store.data.tourDone = true; }
       if (!Store.data.onboarded) CB.Onboarding.start(this);
       else if (!Store.data.tourDone) CB.Tour.offer(this);
       if (CB.LDR) CB.LDR.init(this);
@@ -2406,6 +2947,8 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
         };
         setTimeout(quick, 40);
       } else {
+        // a real board shows the opponent's move on its own LEDs (firmware: hint <uci>)
+        if (this.link && this.link.kind === 'real') this.link.cmd('hint ' + C.uci(m)).catch(() => {});
         const words = S.sanToWords(entry.san);
         let extra = '';
         if (m.capture && Math.random() < 0.5) extra = P.line(this.persona().id, 'theyCapture', { piece: capName, name: this.oppName }) || '';
@@ -2505,12 +3048,12 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
         };
       } else if (mode === 'ldr') {
         oppName = opts.friend || s.friendName; oppKind = 'friend'; this.oppLabel = '💌 ' + oppName;
-        opponent = null;
+        opponent = opts.opponent || null;
       } else {
         oppName = ''; this.oppLabel = 'Face to Face';
       }
       this.oppName = oppName;
-      this.table.newGame({ mode, userColor, fen: opts.fen, opponent, oppName, oppKind });
+      this.table.newGame({ mode, userColor, fen: opts.fen, moves: opts.moves, opponent, oppName, oppKind, quiet: opts.quiet });
       this.view.setFlip(s.flip !== (userColor === 'b'));
       this.setTab('play');
       this.armIdle();

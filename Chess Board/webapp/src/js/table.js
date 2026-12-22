@@ -21,11 +21,13 @@
     emit(ev, ...a) { (this.handlers[ev] || []).forEach((fn) => fn(...a)); }
     changed() { this.emit('change'); }
 
-    newGame({ mode = 'face', userColor = 'w', fen = C.START, opponent = null, oppName = 'Opponent', oppKind = 'bot', quiet = false } = {}) {
+    // moves: replay these first (a game resumed after a reload, or resynced with a friend)
+    newGame({ mode = 'face', userColor = 'w', fen = C.START, moves = [], opponent = null, oppName = 'Opponent', oppKind = 'bot', quiet = false } = {}) {
       this.mode = mode; this.userColor = userColor; this.opponent = opponent; this.oppName = oppName; this.oppKind = oppKind;
       this.game.reset(fen);
+      for (const m of moves) if (!this.game.play(m)) break;
       this.phys = this.game.pos.b.slice();
-      this.held = null; this.removed = null; this.pending = null; this.hint = null; this.over = false;
+      this.held = null; this.removed = null; this.pending = null; this.hint = null; this.over = this.game.over();
       this.thinking = false; this.setup = null; this.token = (this.token || 0) + 1;
       if (!quiet) this.emit('start');
       this.changed();

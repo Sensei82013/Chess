@@ -41,7 +41,8 @@
       this.link = params.get('board') ? new CB.Link.RealLink(params.get('board').replace(/\/$/, '')) : await CB.Link.detect();
       this.updateConn();
       if (this.link.kind === 'real') this.poll();
-      if (params.has('demo')) { Store.data.onboarded = true; Store.data.tourDone = true; }
+      // ?demo skips the setup; an invite link (?ldr=CODE) goes straight to the game: a friend may have no board
+      if (params.has('demo') || params.has('ldr')) { Store.data.onboarded = true; Store.data.tourDone = true; }
       if (!Store.data.onboarded) CB.Onboarding.start(this);
       else if (!Store.data.tourDone) CB.Tour.offer(this);
       if (CB.LDR) CB.LDR.init(this);
@@ -107,6 +108,8 @@
         };
         setTimeout(quick, 40);
       } else {
+        // a real board shows the opponent's move on its own LEDs (firmware: hint <uci>)
+        if (this.link && this.link.kind === 'real') this.link.cmd('hint ' + C.uci(m)).catch(() => {});
         const words = S.sanToWords(entry.san);
         let extra = '';
         if (m.capture && Math.random() < 0.5) extra = P.line(this.persona().id, 'theyCapture', { piece: capName, name: this.oppName }) || '';
@@ -206,12 +209,12 @@
         };
       } else if (mode === 'ldr') {
         oppName = opts.friend || s.friendName; oppKind = 'friend'; this.oppLabel = '💌 ' + oppName;
-        opponent = null;
+        opponent = opts.opponent || null;
       } else {
         oppName = ''; this.oppLabel = 'Face to Face';
       }
       this.oppName = oppName;
-      this.table.newGame({ mode, userColor, fen: opts.fen, opponent, oppName, oppKind });
+      this.table.newGame({ mode, userColor, fen: opts.fen, moves: opts.moves, opponent, oppName, oppKind, quiet: opts.quiet });
       this.view.setFlip(s.flip !== (userColor === 'b'));
       this.setTab('play');
       this.armIdle();
