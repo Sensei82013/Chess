@@ -2,6 +2,9 @@
 (function () {
   const CB = globalThis.CB = globalThis.CB || {};
   CB.CHANGELOG = [
+    ['1.0.1', [
+      'Tests run in Node on CI as they do in the browser; a new test compiles every script in the built page.',
+    ]],
     ['1.0.0', [
       'First version: the board drawn like the real PCB, with 4 LEDs glowing round every square.',
       'Setup: assemble, power, connect by the Wi-Fi sticker QR, home Wi-Fi, names, set up the pieces with the lights.',

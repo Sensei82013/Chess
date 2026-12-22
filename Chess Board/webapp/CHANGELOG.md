@@ -2,6 +2,11 @@
 
 Every push to main is a version. The app shows the same list under "What's new".
 
+## v1.0.1 (2026-12-22)
+
+- Tests run in Node on CI as they do in the browser (the build tests read the files through Node, not fetch).
+- A new test compiles every script in the built page, so a syntax error in a UI module fails CI.
+
 ## v1.0.0 (2026-12-22)
 
 - First version: the board drawn like the real PCB, with 4 LEDs glowing round every square (brightness flows round the ring).
