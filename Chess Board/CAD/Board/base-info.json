@@ -3,11 +3,11 @@
   "pieces": {
     "quad_SW": {
       "size_mm": [
-        253.8,
-        253.8,
+        243.0,
+        243.0,
         56.0
       ],
-      "volume_cm3": 1135.4,
+      "volume_cm3": 1150.5,
       "fits_P1P": true,
       "solids": 1,
       "valid": true
@@ -15,21 +15,21 @@
     "quad_SE": {
       "size_mm": [
         243.0,
-        253.8,
+        243.0,
         56.0
       ],
-      "volume_cm3": 1135.3,
+      "volume_cm3": 1153.4,
       "fits_P1P": true,
       "solids": 1,
       "valid": true
     },
     "quad_NW": {
       "size_mm": [
-        253.8,
+        243.0,
         243.0,
         56.0
       ],
-      "volume_cm3": 1135.2,
+      "volume_cm3": 1153.3,
       "fits_P1P": true,
       "solids": 1,
       "valid": true
@@ -40,7 +40,7 @@
         243.0,
         56.0
       ],
-      "volume_cm3": 1120.5,
+      "volume_cm3": 1141.6,
       "fits_P1P": true,
       "solids": 1,
       "valid": true
@@ -5138,6 +5138,23 @@
     "height_under_tile": 17.5
   },
   "floor_mm": 8.0,
+  "magnet_fixtures": {
+    "targets": 16,
+    "magnets": 16,
+    "pocket_depth": 3.1,
+    "magnet_top_z": 49.8,
+    "pocket_d": 6.0
+  },
+  "centre_post_rings": {
+    "posts": [
+      "d4",
+      "e4",
+      "d5",
+      "e5"
+    ],
+    "ring": "31 x 2 mm",
+    "cut": 14.5
+  },
   "link_post": {
     "pcb_bottom_z": 46.4,
     "pcb_top_z": 48.0,
@@ -5147,14 +5164,13 @@
     "hooks": 4
   },
   "joinery": {
-    "puzzle_tab_gap_mm": 0.15,
     "magnet": "6 x 3 mm disc",
     "magnet_hole_d_mm": 5.9,
-    "magnet_holes": 16,
-    "floor_tabs": 8,
+    "magnet_holes": 32,
+    "puzzle_tabs": 0,
     "insert": "M4 x 8.1 (min OD 5.5)",
     "insert_hole_d_mm": 5.75,
     "insert_hole_depth_mm": 9.5
   },
-  "total_volume_cm3": 4526.4
+  "total_volume_cm3": 4598.8
 }

@@ -147,7 +147,7 @@ Top and bottom of each tile, plus an angled view of the controller tile.
 | NFC 2×2 test board | Built and reading tags. B2 resets with its field on (open item) |
 | Piece PCBAs | All six designed on 17 mm boards, DRC clean |
 | Piece bodies | Saber style modelled at three heights. Not printed yet; their PCB seat still needs resizing from 13 mm to the 17 mm boards |
-| Base | 4 corner prints with a solid floor. Not printed and test-fitted yet |
+| Base | 4 corner prints with a solid floor, held together by magnets, plus a small link guide. Not printed and test-fitted yet |
 | Firmware | Builds, host tests pass. Not yet run on a tile |
 
 **Open items** (from AGENTS.md *Active tasks*):
@@ -158,11 +158,6 @@ Top and bottom of each tile, plus an angled view of the controller tile.
 4. LEDs on the other three tiles: done, waiting for your OK to close.
 5. A1-D4 USB-C: glance at J2 in JLC's placement preview when ordering, then test USB on the first
    board with the new connector.
-
-**Not in this repo yet:** the centre lift guide made on 2026-12-20 (`tools/make_link_guide.py`,
-`CAD/Board/link_guide.step`, its preview and the README and AGENTS.md notes for it). It is a small
-fifth print that presses onto the link PCB's pin strips and keeps a lifted tile from sliding +5V
-onto a signal pad. It exists only on the design PC until it is committed.
 
 ## Repo map
 
@@ -179,13 +174,33 @@ onto a signal pad. It exists only on the design PC until it is committed.
 
 ## The base
 
-The four PCB tiles sit in a 3D-printed, carved-wood-style base that prints as **4 corners**, with a solid floor and an octagonal post under every square. Details: [Chess Board/CAD/Board](Chess%20Board/CAD/Board/README.md).
+The four PCB tiles sit in a 3D-printed, carved-wood-style base. Details: [Chess Board/CAD/Board](Chess%20Board/CAD/Board/README.md).
+
+- **4 corner prints**, one under each tile, each 243 mm square so it fits a 256 mm printer bed.
+  They have a solid floor and an octagonal post under every square to carry the tile inside its coil.
+- **Held together by magnets only**, no puzzle tabs: 6 × 3 mm discs pressed into the seam faces,
+  in the frame and in the floor. The link PCB at the centre clips onto all four corners and ties
+  them together there.
+- **Clear silicone O-rings** round the top of each post catch the LED light and spread it round the
+  octagon. On the four centre posts the ring cuts straight through a slit in the post, so it never
+  crosses the link PCB and the PCB can be lifted out with the rings in place.
+- **Magnet columns** under the four extra magnet-target inductors on each tile (16 in all), one magnet
+  each, so the tiles are pulled down at their junctions as well as at the centre.
+- **Link guide:** a small fifth print that presses onto the link PCB's pin strips. Collars round
+  each tile's magnet-target inductor keep a lifted tile from sliding +5V onto a signal pad. Still
+  unplug USB before lifting a tile.
+- A finger opening at the h8 corner to lift the first tile, and thin sound slits hidden in the fluting
+  for the speaker.
 
 | One tile left out | The 4 printed corners |
 |---|---|
 | ![Support posts under the tiles](Chess%20Board/CAD/Board/preview-open.png) | ![The 4 corners, pulled apart](Chess%20Board/CAD/Board/preview-pieces.png) |
 | **Finger opening at h8, to lift the first tile** | **Center post with the link PCB** |
 | ![Finger opening on the h8 corner](Chess%20Board/CAD/Board/preview-finger-opening.png) | ![Link PCB held by all 4 corners](Chess%20Board/CAD/Board/preview-centre-post-pcb.png) |
+| **Centre O-rings through slits, clear of the link PCB** | **Link guide on the pin strips** |
+| ![O-rings on the centre posts](Chess%20Board/CAD/Board/preview-ring-slits-pcb.png) | ![Link guide](Chess%20Board/CAD/Board/preview-link-guide.png) |
+| **Magnet column under an extra target** | |
+| ![Magnet column](Chess%20Board/CAD/Board/preview-magnet-fixture.png) | |
 
 ## Say hi
 

@@ -4,7 +4,11 @@ param([switch]$NoRender, [switch]$NoFusion)
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 $proj = Split-Path -Parent $here
 & "C:\Program Files\FreeCAD 0.21\bin\python.exe" (Join-Path $here "make_base.py") $proj
+if ($LASTEXITCODE -eq 0) {
+    & "C:\Program Files\FreeCAD 0.21\bin\python.exe" (Join-Path $here "make_link_guide.py")
+}
 if (-not $NoRender) {
+    & python (Join-Path $here "make_oring_preview.py")
     & python (Join-Path $here "render_base.py") (Join-Path $proj "CAD\Board")
 }
 # Ask the ChessPieceSync add-in in Fusion to push the changed base parts to the
