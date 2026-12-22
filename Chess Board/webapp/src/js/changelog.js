@@ -2,6 +2,13 @@
 (function () {
   const CB = globalThis.CB = globalThis.CB || {};
   CB.CHANGELOG = [
+    ['1.3.0', [
+      'Bot Lover can now be played against Claude (Sonnet 5.5 by default; Opus 5.5 or Haiku 5.5 in Settings).',
+      'The engine lists candidate moves, Claude picks one at the strength you set and talks in your commentary voice; the board lights and says its move.',
+      'If Claude can\'t answer (no key, no internet, an error), the built-in engine moves for it and the game goes on.',
+      'Tutoring: "Ask Claude" gives a coaching hint without giving the move away, and "Why it works" explains a mate you solved.',
+      'Settings → Claude: paste your own API key (kept in this browser only), pick the model, check the key.',
+    ]],
     ['1.2.0', [
       'Tutoring, built like Duolingo: a path of 11 short lessons in 3 units (first mates, famous patterns, mate in two).',
       'Each puzzle starts with the lights guiding the set-up: pieces go on the glowing squares, red ones come off.',

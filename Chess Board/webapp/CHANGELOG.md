@@ -2,6 +2,15 @@
 
 Every push to main is a version. The app shows the same list under "What's new".
 
+## v1.3.0 (2026-12-22)
+
+- **Bot Lover against Claude.** Claude Sonnet 5.5 by default (Opus 5.5 and Haiku 5.5 in Settings). The built-in engine lists up to six candidate moves with scores and its own pick at the chosen strength; Claude chooses one and writes a short spoken line in the game's commentary voice (Full Bongcloud swears inside `[bleep:…]`, so the bleep setting still works). The board lights the move in cyan and says it.
+- Each move is one stateless request through the official SDK (`@anthropic-ai/sdk` 1.25.0, loaded from jsDelivr the first time Claude plays): JSON output with a schema, low effort (medium at the top two strengths), and the server-side refusal fallback on Sonnet and Opus.
+- Anything that goes wrong (no key, no internet, a 401, a refusal, an illegal move) falls back to the engine's move with one notice, so the game never stalls.
+- **Tutoring with Claude:** "💬 Ask Claude" during a puzzle gives a leading hint without naming the move (counts as a hint), and "💬 Why it works" after solving explains the mate. Claude gets the engine's proven mating line, so it explains rather than calculates.
+- **Settings → Claude:** paste your own API key (stays in this browser, sent only to the Claude API), pick the model, "Check key" (lists models, free), "Forget key".
+- Tests use a fake client (nothing billed): request shape, fallbacks per model, voices, reply parsing, every fallback path, the coach.
+
 ## v1.2.0 (2026-12-22)
 
 - **Tutoring**, built like Duolingo's chess course: a path of 11 lessons in 3 units (first mates, famous patterns, mate in two), 4–5 puzzles each, 49 in all. A lesson opens when the one before it has a star.

@@ -142,6 +142,21 @@
       pr.missed = pr.missed.slice(0, 30);
       Store.save();
     },
+    // Claude explains (needs a key; the built-in hints work without one)
+    async askClaude(kind) {
+      const p = this.p, l = this.lesson, t = this.app.table;
+      if (!p || this.asking) return;
+      clearTimeout(this.nextTimer);   // stay on this puzzle while Claude talks
+      this.asking = true; this.render();
+      try {
+        const played = t.game.history.map((e) => e.san);
+        const line = CB.Claude.mateLine(C.parseFEN(p.fen), p.n);
+        const text = await CB.Claude.coach({ kind, persona: this.app.persona(), fen: p.fen, n: p.n, line, played, title: l.title, tip: l.tip });
+        if (this.p === p) { if (kind === 'hint') { p.hintLevel = Math.max(p.hintLevel, 1); l.hints++; } this.coach('none', {}, '', text); }
+      } catch (err) { toast("Claude couldn't answer: " + err.message + '.', 4000); }
+      this.asking = false;
+      if (this.p === p) this.render();
+    },
     solved() {
       const p = this.p, l = this.lesson, pr = Store.data.progress;
       p.phase = 'solved';
@@ -337,6 +352,8 @@
         t.setup && h('button', { class: 'btn', onclick: () => t.fillSetup() }, 'Place all (demo)'),
         p && p.phase === 'play' && h('button', { class: 'btn', onclick: () => this.hint() }, p.hintLevel ? '💡 Bigger hint' : '💡 Hint'),
         p && p.phase === 'play' && p.misses > 0 && !p.shown && h('button', { class: 'btn', onclick: () => { this.showAnswer(); t.changed(); this.render(); } }, 'Show me'),
+        p && p.phase === 'play' && CB.Claude && CB.Claude.enabled() && h('button', { class: 'btn', disabled: !!this.asking, onclick: () => this.askClaude('hint') }, this.asking ? '💬 Asking…' : '💬 Ask Claude'),
+        p && p.phase === 'solved' && CB.Claude && CB.Claude.enabled() && h('button', { class: 'btn', disabled: !!this.asking, onclick: () => this.askClaude('why') }, this.asking ? '💬 Asking…' : '💬 Why it works'),
         p && p.phase === 'solved' && h('button', { class: 'btn primary', onclick: () => this.next() }, l.i + 1 < l.puzzles.length ? 'Next puzzle →' : 'Finish →')));
       wrap.appendChild(h('p', { class: 'dim small' }, `Puzzle ${l.i + 1} of ${l.puzzles.length}. Any move that keeps the mate going counts.`));
       return wrap;
