@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  webapp:
+    name: Web app tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Every source file parses
+        run: for f in "Chess Board/webapp/src/js/"*.js "Chess Board/webapp/tests/"*.js; do node --check "$f" || exit 1; done
+      - name: dist/chessboard.html is built from src
+        run: python3 "Chess Board/webapp/build.py" --check
+      - name: Tests (including the slow ones)
+        run: node "Chess Board/webapp/tests/run.js" --full
+
+  firmware:
+    name: Firmware host tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Core tests (chess rules, tracker, LEDs)
+        run: python3 "Chess Board/firmware/chessboard/tests/run.py"

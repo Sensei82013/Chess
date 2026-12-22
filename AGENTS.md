@@ -78,6 +78,11 @@ an agent should work. Don't log every small tweak, only changes to intent.
   individual piece (32 total) is **at all times**. It must stay
   **aesthetically pleasing to the player**. Chosen method: **per-square
   NFC**. See *Piece tracking* under *Design decisions*.
+- **Web app (user, 2026-12-22):** onboarding that sets up Wi-Fi, a skippable
+  tutorial, three game modes, **Long Distance Relationship** (play a friend's board
+  anywhere in the world), **Bot Lover** (play Claude Sonnet, which tells you its
+  moves with LEDs and voice) and **Tutoring** (Duolingo-style checkmate lessons), and
+  commentary personalities from kind to unhinged. See *Web app*.
 
 ## Design decisions
 
@@ -1283,9 +1288,24 @@ README has build, flash, first-tile bring-up and what is unproven). One ESP32-S3
 (WROOM-1-N16R8) on the master tile runs everything. **Done:** tile and reader
 start-up and scan, tag -> piece table (`learn` from the starting position), full
 chess rules and move detection, LED hints with a per-tile current budget, capped
-tones, USB console. **Not done:** Wi-Fi/web app, remote play, engine opponent,
-voice clips, OTA. It builds without warnings and the host tests pass
-(`python tests/run.py`); **it has never run on hardware.**
+tones, USB console, and (2026-12-21) **Wi-Fi, a web dashboard and OTA**: the board
+always runs its own network `ChessBoard-XXXX` (last 4 hex of the softAP MAC, WPA2
+test password `chessboard`, 192.168.4.1) and joins the home Wi-Fi saved in NVS
+(`wifi` console command or `POST /api/wifi`, hostname `chessboard`); HTTP API
+`GET /api/state` (JSON: tiles, readers, game, 64 squares), `POST /api/cmd` (runs any
+console command, returns its output), `POST /api/ota` (new app into the other OTA
+slot, rollback if it doesn't mark itself good within 20 s); `ota.ps1` sends a build
+over Wi-Fi. **Not done:** remote play, engine opponent, voice clips; the web app is
+being built separately (*Web app*). It builds without warnings and the host tests
+pass (`python tests/run.py`).
+**First run on Tile 1 (A1-D4), 2026-12-21:** it boots, PSRAM is found, the
+expander answers, Wi-Fi and the dashboard work (seen on the user's phone), but
+**all 16 readers answer "NO ANSWER"** (suspects shared by all 16: RD_CS_N /
+LINK_RDCS through U5 to U4's E2, U4, RD_RESET on U3 GPB0, the readers' 3.3 V), and
+**the USB-C J2 has a bad solder joint that carries power too**: the board runs only
+while J2 is pressed, so Wi-Fi OTA can't replace the cable until J2 is reflowed (user
+reflows it 2026-12-22). Every boot and console output is logged to
+`firmware/chessboard/lab/2026-12-21/serial-log.txt`.
 `components/core/tile_map_gen.c` is generated from the tile schematics
 (`python tools/gen_tile_map.py`): **rerun it after changing the LED chain, U3's
 address straps, U4's outputs, or adding LEDs to a tile.**
@@ -1356,6 +1376,86 @@ Facts the hardware fixes:
    per LED at full white, ≤ 70 % grey level with all three colours on); power
    down idle readers.
 
+## Web app (started 2026-12-22)
+
+User, 2026-12-22: "start iterating on the web app. First get the fundamentals of
+functionality": an **onboarding** that sets up Wi-Fi as the board gets connected (a
+QR code or link to a site that finds the board, then steps to connect it and set up
+Wi-Fi), a **one-time tutorial** that can be skipped or replayed (how the pieces and
+LEDs work, and the game modes), the **game modes** and **commentary levels** below.
+"Own this to the fullest ... don't stop iterating until you hit the limits";
+"make sure each version is labeled like v1.0.1"; "constantly push to github and
+merge to main. Watch out for regressions on every push."
+
+### Game modes (names are the user's)
+
+| Mode | What happens |
+|---|---|
+| **Long Distance Relationship** | One player moves a piece and it shows up on the opponent's board somewhere else in the world: the LEDs show the friend's move (from-square to to-square) and the speaker gives "an occasional reminder" when it's your turn. App extras: invite link/code, reminder cadence and quiet hours, nudges and emoji reactions that ripple across the friend's LEDs; a friend without a board plays in the web app |
+| **Bot Lover** | The player plays an AI ("like Claude with Sonnet"): the player moves, the AI tells the player where to move its pieces with the LEDs and a speaker voice, "Knight to g4" |
+| **Tutoring** | The player sets up pieces in different layouts and the AI guides them through the checkmate. Built like **Duolingo's lessons** (Duolingo Chess, launched 2025, teaches with short puzzles, 4–6 per lesson, guided by a coach, Oscar; hints; the opponent "reacts" to a mistake; after repeated misses it shows the answer; aims for ~1500 Elo): a path of units, short lessons, hearts, XP, a daily streak, levels per lesson, review of missed puzzles. The board's LEDs guide the setup (each square to fill glows; green when the right piece is on it) |
+| Face to Face (agent) | Two players on the same board, the basic game (the firmware already does this) |
+
+### Commentary (user: "different levels of commentary with each game mode, from kind to aggressive"; name them like Tesla does, e.g. FSD's Sloth / Chill / Standard / Hurry / **Mad Max**, "have fun")
+
+Agent's names, kind to aggressive, chosen per game: **Library** (silent: only "your
+move", check and mate), **Zen Garden** (calm, few words), **Grandma's Porch** (warm,
+encouraging, chatty), **Play-by-Play** (a sportscaster calling each move; default),
+**Park Hustler** (park-chess trash talk, PG-13), **Full Bongcloud** (unhinged: cusses
+at every capture, check and blunder, screams when its pieces are taken, after the
+user's example of Michael Reeves's robot vacuum that cusses when it hits something;
+swears bleeped unless "Bleep" is switched off; **hidden until the player plays the
+Bongcloud, 1.e4 e5 2.Ke2**, or unlocks it in settings). Plus a chattiness setting
+(every move / big moments / only when asked).
+
+### Decisions and architecture (agent, 2026-12-22; open points marked)
+
+- **One single-file app** (`Chess Board/webapp/`, built into `dist/chessboard.html`):
+  the board serves it (works in the setup captive portal with no internet) and the
+  same file can be hosted on the web. **Demo mode** simulates a board (tap to lift
+  and place pieces, the LEDs drawn as on the PCB: 4 per square at the octagon's
+  diagonal corners), so it can be tried without hardware; with a real board it uses
+  `/api/state` and `/api/cmd`.
+- **Onboarding paths:** (1) a **Wi-Fi QR sticker** on the board (joins
+  `ChessBoard-XXXX`; phones join from the camera) → the board's captive portal opens
+  the app → pick the home network from a scan → the board joins it and shows
+  `http://chessboard.local`; (2) **Improv Wi-Fi** (open standard, used by ESPHome)
+  over USB (Web Serial) or Bluetooth (Web Bluetooth) from Chrome/Edge; (3) a hosted
+  **"find my board"** page using the Philips Hue idea (the board reports its local IP
+  to a small service; the page lists boards on the same public IP). An HTTPS page
+  can't fetch a plain-http local board (mixed content), so the hosted page hands the
+  user over to `http://chessboard.local` by a link. **Firmware to-do:** `/api/wifi/scan`,
+  captive-portal DNS, mDNS `chessboard.local`, Improv. **Open: where the hosted page
+  lives** (GitHub Pages on this public repo, or the user's site) and so what the
+  box's QR code points to.
+- **LED language** (matches `ledfx.c`): place here dim white, wrong red, lifted piece
+  white, legal target green, capture orange, check bright red, in danger amber, hint
+  blue; added for the modes: **bot's move cyan**, **friend's move pink**, setup done
+  green sweep, win a rainbow spin. Brightness "flows" round each square's 4 LEDs
+  (spin speed = urgency), and never all on at once.
+- **Voice:** the board's speaker says a fixed vocabulary from clips in flash (piece
+  names, files, ranks, "to", "takes", check, mate, and each persona's canned lines),
+  so "Knight to g4" is stitched from words; free-form AI lines are spoken by the
+  phone (speech synthesis) until the board can stream text-to-speech audio.
+- **AI:** a built-in engine (offline, strength levels) always works; with Claude
+  Sonnet (`claude-sonnet-5-5`) the bot picks from the legal moves (with the engine's
+  candidates and the chosen strength) and talks in the chosen persona, and the tutor
+  explains. **Open: the API key.** For testing the app takes a personal key, kept
+  only in the browser; boards given to friends need a small proxy that holds the
+  user's key with per-board limits.
+- **Long distance transport:** demo = two browser tabs on one machine; real options:
+  the **Lichess Board API** (OAuth `board:play`, rapid/classical/correspondence; a
+  friend without a board plays on Lichess) or a small relay server. Not chosen.
+- **Ideas taken from other boards' apps** (ChessUp, GoChess, Square Off, Chessnut,
+  DGT): colour-coded move help for beginners, AI levels, puzzles, online play through
+  Chess.com/Lichess, PGN export; their reviews complain about lost games when the
+  phone sleeps and apps that stop in the background, which this design avoids
+  because the board itself keeps the game.
+- **Versions:** each push is a version `vX.Y.Z` (shown in the app, in
+  `webapp/CHANGELOG.md`, git tag `webapp-vX.Y.Z`); each goes through a pull request
+  that is merged to main after the tests pass (`webapp/tests/`, run by CI on every
+  push together with the firmware host tests).
+
 ## Project layout
 
 **Every KiCad project lives in `PCBs/`, sorted into the official product, test
@@ -1403,6 +1503,7 @@ Chess/
     ├── firmware/
     │   ├── nfc_test_2x2/                  ← STM32G070 bring-up firmware for the 2×2 test board (tag → LED, UID on the VCP)
     │   └── chessboard/                    ← THE PRODUCT FIRMWARE, ESP32-S3 (ESP-IDF; see *Firmware* and its README)
+    ├── webapp/                            ← THE WEB APP (see *Web app*): src/, build.py → dist/chessboard.html, tests/, CHANGELOG.md
     ├── _build/                            ← rebuildable cache: preview meshes (STL) and render scratch, not CAD
     └── tools/                             ← generators, paths.py, per-part tweaks (pieces.json)
         ├── spi_route/                     ←   the SPI bus router used on A1-D4 (see KICAD_SKILLS.md)
@@ -1615,6 +1716,8 @@ waiting on a decision or not started go into *Backlog*.
    preview for J2 when ordering, and confirm the 0.6 mm pegs and 0.6 × 1.4 / 1.7 mm slots pass JLC's drill check; (b) the new USB
    fan-out has not been plugged in: check on the first board that VBUS, CC and D+/D− still work and the shell sits flush.
    **The A1-D4 the user has and will test soon has R31 = 33 Ω, not the 220 Ω now in the files** (2026-12-19): unplug USB before lifting a tile.
+6. **Tile 1 bring-up** (2026-12-21): the user reflows J2 (2026-12-22); then retest, move flashing to Wi-Fi OTA (`ota.ps1`), and find why all 16 readers answer "NO ANSWER" (see *Firmware*).
+7. **Web app** (2026-12-22): keep iterating in versions (see *Web app*). Open for the user: where the hosted setup page lives (what the box QR points to), the Claude API key for boards given away (proxy), and the long-distance transport (Lichess Board API or a relay).
 
 ### Backlog
 
@@ -1993,3 +2096,5 @@ waiting on a decision or not started go into *Backlog*.
 - **2026-12-19:** **R31 on A1-D4 changed from 33 to 220 Ω** (user), so +5V bridged onto MOSI during a live lift can't push a damaging current into the ESP32. Board, schematic, `tile_netlist`, JLC tables and A1-D4's order files updated (backup `*.before-r31-20261219-*`); Gerbers and CPL unchanged, DRC/ERC unchanged, parity 0. The user's already built A1-D4 keeps 33 Ω and will be tested that way.
 - **2026-12-20:** **Link guide added** (user: a guide at the centre so a tile can only lift one way and +5V can't reach the SPI pads): a small printed part on the link post PCB with a collar round each tile's L1 and a centre pivot; it also traps the post magnets. The 4 corners are unchanged. Unplugging USB first stays the rule.
 - **2026-12-21:** **Base joined by magnets only** (user: remove the puzzle tabs), with 2 more magnet pairs in each half floor seam; all 4 corners are now 243 mm. **Magnet fixtures under L2–L5** (user): a column under each of the 16 extra targets, with a pocket deep enough for only one magnet (user). **O-ring slits on the d4/e4/d5/e5 posts** (user): their rings cut straight through the post's inner corner instead of crossing over the link post PCB, so those 4 take 31 × 2 mm rings.
+- **2026-12-21:** First firmware run on Tile 1 (A1-D4) over USB, then Wi-Fi, a web dashboard and OTA added (user: flash over Wi-Fi "so I don't have to use the toothpicks"). Found: all 16 readers silent, and J2's bad joint cuts the power too. Every ESP32 output is logged (user: in case the USB-C breaks).
+- **2026-12-22:** **Web app started** (user): onboarding with Wi-Fi setup, a skippable tutorial, game modes Long Distance Relationship, Bot Lover (Claude Sonnet) and Tutoring (Duolingo-style), and commentary personalities named Tesla-style (Library → Full Bongcloud). Versioned `vX.Y.Z`, each merged to main through a PR after the tests and CI pass. See *Web app*.

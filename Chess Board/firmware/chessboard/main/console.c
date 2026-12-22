@@ -7,6 +7,7 @@
 #include "bus.h"
 #include "esp_console.h"
 #include "esp_rom_sys.h"
+#include "net.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "scanner.h"
@@ -408,6 +409,24 @@ static int cmd_beep(int argc, char **argv)
     return 0;
 }
 
+static int cmd_wifi(int argc, char **argv)
+{
+    if (argc == 2 && !strcmp(argv[1], "forget")) {
+        net_set_home("", "");
+    } else if (argc == 2 || argc == 3) {
+        net_set_home(argv[1], argc == 3 ? argv[2] : "");
+        printf("joining %s\n", argv[1]);
+    } else if (argc != 1) {
+        printf("use: wifi [<ssid> [password]] | wifi forget\n");
+        return 1;
+    }
+    char ap[33], home[33], ip[16];
+    net_info(ap, sizeof ap, home, sizeof home, ip, sizeof ip);
+    printf("own network %s (password %s) at 192.168.4.1; home network %s%s%s\n", ap, NET_AP_PASSWORD,
+           home[0] ? home : "none", ip[0] ? " at " : "", ip);
+    return 0;
+}
+
 /* Every command runs with the board task held off. */
 #define COMMANDS(X) \
     X(status,   "tiles, readers, settings, game") \
@@ -433,7 +452,8 @@ static int cmd_beep(int argc, char **argv)
     X(bright,   "0..100: LED brightness") \
     X(budget,   "LED mA per tile") \
     X(volume,   "0..100") \
-    X(beep,     "<n>: play a sound")
+    X(beep,     "<n>: play a sound") \
+    X(wifi,     "[<ssid> [password]] | forget: home Wi-Fi")
 
 #define WRAP(name, help) \
     static int locked_##name(int argc, char **argv) \
