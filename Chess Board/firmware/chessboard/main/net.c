@@ -1,11 +1,14 @@
 #include "net.h"
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include "esp_event.h"
 #include "esp_log.h"
 #include "esp_mac.h"
 #include "esp_netif.h"
 #include "esp_wifi.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
 #include "nvs.h"
 
 static const char *TAG = "net";
@@ -16,6 +19,7 @@ static char ap_ssid[24];
 static char home_ssid[33];
 static char home_ip[16];
 static bool have_home;
+static volatile bool scanning;      /* hold the reconnect loop while a scan runs */
 
 static void on_event(void *arg, esp_event_base_t base, int32_t id, void *data)
 {
@@ -23,11 +27,11 @@ static void on_event(void *arg, esp_event_base_t base, int32_t id, void *data)
         esp_wifi_connect();
     } else if (base == WIFI_EVENT && id == WIFI_EVENT_STA_DISCONNECTED) {
         home_ip[0] = 0;
-        if (have_home) esp_wifi_connect();     /* keep trying; the AP stays up meanwhile */
+        if (have_home && !scanning) esp_wifi_connect();   /* keep trying; the AP stays up meanwhile */
     } else if (base == IP_EVENT && id == IP_EVENT_STA_GOT_IP) {
         const ip_event_got_ip_t *e = data;
         snprintf(home_ip, sizeof home_ip, IPSTR, IP2STR(&e->ip_info.ip));
-        printf("wifi: joined %s, dashboard at http://%s/\n", home_ssid, home_ip);
+        printf("wifi: joined %s, the app at http://%s/\n", home_ssid, home_ip);
     }
 }
 
@@ -89,7 +93,7 @@ void net_start(void)
     snprintf((char *)sta.sta.password, sizeof sta.sta.password, "%s", pass);
     ESP_ERROR_CHECK(esp_wifi_set_config(WIFI_IF_STA, &sta));
     ESP_ERROR_CHECK(esp_wifi_start());
-    printf("wifi: access point %s (password %s), dashboard at http://192.168.4.1/\n", ap_ssid,
+    printf("wifi: access point %s (password %s), the app at http://192.168.4.1/\n", ap_ssid,
            NET_AP_PASSWORD);
     if (have_home) printf("wifi: joining %s\n", home_ssid);
     ESP_LOGI(TAG, "started");
@@ -112,4 +116,54 @@ void net_info(char *a, size_t al, char *s, size_t sl, char *ip, size_t il)
     snprintf(a, al, "%s", ap_ssid);
     snprintf(s, sl, "%s", home_ssid);
     snprintf(ip, il, "%s", home_ip);
+}
+
+static int by_rssi(const void *a, const void *b)
+{
+    return ((const wifi_ap_record_t *)b)->rssi - ((const wifi_ap_record_t *)a)->rssi;
+}
+
+int net_scan(net_ap_t *out, int max)
+{
+    /* A station that is still trying to join can't scan: pause it meanwhile. */
+    bool pause = have_home && !home_ip[0];
+    scanning = true;
+    if (pause) esp_wifi_disconnect();
+    wifi_scan_config_t sc = {.show_hidden = false};
+    esp_err_t err = ESP_FAIL;
+    for (int i = 0; i < 6; i++) {
+        err = esp_wifi_scan_start(&sc, true);      /* blocks for ~2 s */
+        if (err != ESP_ERR_WIFI_STATE) break;
+        vTaskDelay(pdMS_TO_TICKS(300));
+    }
+    int k = -1;
+    if (err == ESP_OK) {
+        uint16_t n = 0;
+        esp_wifi_scan_get_ap_num(&n);
+        wifi_ap_record_t *recs = calloc(n ? n : 1, sizeof *recs);
+        if (recs) {
+            esp_wifi_scan_get_ap_records(&n, recs);
+            qsort(recs, n, sizeof *recs, by_rssi);
+            k = 0;
+            for (int i = 0; i < n && k < max; i++) {
+                const char *s = (const char *)recs[i].ssid;
+                bool dup = !s[0] || !strncmp(s, "ChessBoard-", 11);     /* hidden, or a board */
+                for (int j = 0; j < k && !dup; j++) dup = !strcmp(out[j].ssid, s);
+                if (dup) continue;
+                snprintf(out[k].ssid, sizeof out[k].ssid, "%s", s);
+                out[k].rssi = recs[i].rssi;
+                out[k].secure = recs[i].authmode != WIFI_AUTH_OPEN;
+                k++;
+            }
+            free(recs);
+        } else {
+            esp_wifi_clear_ap_list();
+        }
+    } else {
+        printf("wifi: scan failed: %s\n", esp_err_to_name(err));
+    }
+    scanning = false;
+    if (pause) esp_wifi_connect();
+    if (k >= 0) printf("wifi: scan found %d networks\n", k);
+    return k;
 }

@@ -4,6 +4,7 @@
 #include "audio.h"
 #include "bus.h"
 #include "console.h"
+#include "dns.h"
 #include "net.h"
 #include "web.h"
 #include "scanner.h"
@@ -23,5 +24,6 @@ void app_main(void)
            app.pieces.count);
     console_start();
     net_start();
+    dns_start();
     web_start();
 }

@@ -1295,7 +1295,11 @@ test password `chessboard`, 192.168.4.1) and joins the home Wi-Fi saved in NVS
 `GET /api/state` (JSON: tiles, readers, game, 64 squares), `POST /api/cmd` (runs any
 console command, returns its output), `POST /api/ota` (new app into the other OTA
 slot, rollback if it doesn't mark itself good within 20 s); `ota.ps1` sends a build
-over Wi-Fi. **Not done:** remote play, engine opponent, voice clips; the web app is
+over Wi-Fi. Since 2026-12-22 (web app v1.4, built and host-tested, not run on the
+board yet): `/` serves the web app, the first dashboard moved to `/dash`,
+`GET /api/wifi/scan`, unknown paths redirect to the app, and a DNS on the board's
+own network answers every name with 192.168.4.1 so phones open the app as a
+"sign in to network" page. **Not done:** remote play, engine opponent, voice clips; the web app is
 being built separately (*Web app*). It builds without warnings and the host tests
 pass (`python tests/run.py`).
 **First run on Tile 1 (A1-D4), 2026-12-21:** it boots, PSRAM is found, the
@@ -1424,8 +1428,12 @@ Bongcloud, 1.e4 e5 2.Ke2**, or unlocks it in settings). Plus a chattiness settin
   **"find my board"** page using the Philips Hue idea (the board reports its local IP
   to a small service; the page lists boards on the same public IP). An HTTPS page
   can't fetch a plain-http local board (mixed content), so the hosted page hands the
-  user over to `http://chessboard.local` by a link. **Firmware to-do:** `/api/wifi/scan`,
-  captive-portal DNS, mDNS `chessboard.local`, Improv. **Open: where the hosted page
+  user over to `http://chessboard.local` by a link. **In the firmware since v1.4
+  (built, not yet run on the board):** the board serves the app itself at `/`
+  (gzipped copy written by `webapp/build.py` into `firmware/chessboard/main/web/`;
+  **rebuild the firmware after every app version**), `GET /api/wifi/scan`, and a
+  captive-portal DNS on its own network. **Firmware to-do:** mDNS `chessboard.local`
+  (needs the managed `espressif/mdns` component, a download), Improv. **Open: where the hosted page
   lives** (GitHub Pages on this public repo, or the user's site) and so what the
   box's QR code points to.
 - **LED language** (matches `ledfx.c`): place here dim white, wrong red, lifted piece
