@@ -2,6 +2,14 @@
 
 Every push to main is a version. The app shows the same list under "What's new".
 
+## v1.7.6 (2026-12-23)
+
+From the user: no bad joints by eye, nothing warm; "did we miss any capacitors, resistors that are not included in this version?" (the expander, decoder and buffer were never on the 2x2 test board).
+
+- Checked against the ST25R100, MCP23S17, 74HC154 and 74LVC125A datasheets and every LCSC part in Tile 1's order: nothing the chips need is missing, the parts fitted are the right ones, and each reader cell matches the test board's value for value. The one thing missing is a pull resistor on the tile's MISO line (rev B).
+- **Firmware `diag`** now leaves the tile's MISO high or low with the expander and reads it back with nothing selected and with the reader selected, also with every reader held in reset. On Tile 1 the line is pulled low within microseconds by something static. This corrects v1.7.5's note that no reader drives MISO: that test pulled up the far side of the buffer, so it could not tell.
+- **`diag <square> hold`** keeps one reader selected with every level steady, and prints what a meter should read on U5, U4 and that reader's supply; `diag off` lets go.
+
 ## v1.7.5 (2026-12-23)
 
 From the user: the pieces and tags on Tile 1 aren't seen ("Not sure if the ESP32 is even able to register them"), and the game-mode icons are "a little too compact ... just a couple more (like 2-3) vertical and horizontal".

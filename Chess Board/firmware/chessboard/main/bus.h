@@ -39,6 +39,9 @@ bool bus_send_leds(int tile, const uint8_t *buf, size_t len);
 uint32_t bus_error_count(void);
 /* Wiring checks without a meter: chip-select rise times, expander pins, one
  * reader read every way (console: diag) */
-void bus_diag(int tile, int code);            /* expander read-backs that failed */
+void bus_diag(int tile, int code);
+void bus_hold(int tile, int code);     /* one reader selected, held for a meter */
+void bus_release(void);
+bool bus_is_held(void);            /* expander read-backs that failed */
 
 #endif

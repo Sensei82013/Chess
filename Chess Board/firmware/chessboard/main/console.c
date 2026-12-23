@@ -156,11 +156,35 @@ static int cmd_reg(int argc, char **argv)
 
 static int cmd_diag(int argc, char **argv)
 {
-    int sq = argc == 2 ? arg_square(argv[1]) : 0;
+    if (argc == 2 && !strcmp(argv[1], "off")) {
+        printf(bus_is_held() ? "released\n" : "nothing was held\n");
+        bus_release();
+        return 0;
+    }
+    int sq = argc >= 2 ? arg_square(argv[1]) : 0;
     if (sq < 0) return 1;
     int tile, code;
     tile_map_locate(sq, &tile, &code);
     if (tile < 0) return 1;
+    if (argc == 3 && !strcmp(argv[2], "hold")) {
+        if (!scan_must_be_off()) return 1;
+        bus_hold(tile, code);
+        if (!bus_is_held()) { printf("could not select that reader's tile\n"); return 1; }
+        /* reader n is row-major from the tile's NW square; U4 pins 1-11 = Y0-Y10,
+         * 13-17 = Y11-Y15 */
+        int f = sq % 8 % 4, r = sq / 8 % 4, n = (3 - r) * 4 + f + 1;
+        int ypin = code <= 10 ? code + 1 : code + 2;
+        printf("holding square %c%d selected (reader U%d01, decoder output Y%d) until 'diag off'.\n"
+               "LEDs are paused. With a meter, black probe on ground (the USB-C shell), expect:\n"
+               "  U5 pin 9 and pin 8 (reader select in and out)  0 V\n"
+               "  U4 pin 19 (E2) and pin 18 (E1)                 0 V\n"
+               "  U4 pin %-2d (Y%-2d, this reader's BSS)           0 V\n"
+               "  any other U4 output, e.g. pin %-2d              3.3 V\n"
+               "  U4 pin 24, U5 pin 14 (their supply)            3.3 V\n"
+               "  reader U%d01's capacitors C%d27, C%d15 (supply) 3.3 V\n",
+               'a' + sq % 8, sq / 8 + 1, n, code, ypin, code, ypin == 1 ? 2 : 1, n, n, n);
+        return 0;
+    }
     bus_diag(tile, code);
     return 0;
 }
@@ -477,7 +501,7 @@ static int cmd_wifi(int argc, char **argv)
     X(stats,    "per-reader poll counts") \
     X(reg,      "<sq> <reg> [val]: read/write a reader register") \
     X(dump,     "<sq>: all reader registers") \
-    X(diag,     "[sq]: check the bus wiring (chip selects, expander pins, one reader)") \
+    X(diag,     "[sq] [hold] | off: check the bus wiring; hold keeps one reader selected for a meter") \
     X(field,    "<sq> on|off") \
     X(poll,     "<sq> [n]: read the tag n times") \
     X(fields,   "1..4: fields on at once") \

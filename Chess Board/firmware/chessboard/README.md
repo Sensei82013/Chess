@@ -96,16 +96,27 @@ built A1-D4 has R31 = 33 Ω (the files now say 220 Ω), so a bridge there can ki
    select comes back up after being held low (R13/R14 pull them up in ~10 us; an open
    joint stays low), (2) the expander's real pin levels for all 16 decoder codes,
    (3) the reader's identity register in SPI modes 0-3 at 1 MHz and 100 kHz, before and
-   after a reset, (4) the same read with MISO pulled up.
-   **Tile 1, 2026-12-23:** both chip selects rise in 11-12 us (IO9 and its path to R13
-   are connected), the expander's pins are right for every code with reset low, every
-   read is 00 in every mode and speed, and 00 also with MISO pulled up: U5 passes a low
-   tile MISO, so no reader drives it. Everything the expander shares with the readers
-   works (SCLK, MOSI, MISO through U5, reset), so the fault is in what only the readers
-   use: **U5's chip-select channel (pin 9 in, pin 8 out) to U4's E2 (pin 19), the decoder
-   U4 (74HC154, at the b3/c3/b2/c2 corner) and its BSS outputs, or the readers' +3V3**.
-   Look at U4 and U5 under a loupe (bridges, lifted pins, orientation), then measure
-   U4 pin 19 (low while a reader is read) and a reader's VDD_IO.
+   after a reset, (4) the tile's MISO line left high or low by the expander, then read
+   with nothing selected (the control) and with the reader selected, (5) the same with
+   every reader held in reset. `diag <square> hold` keeps one reader selected, with every
+   level on its select path steady, and prints what a meter should read on U5, U4 and
+   that reader's supply capacitors; `diag off` lets go (needs `scan off`; LEDs pause).
+   **Tile 1, 2026-12-23:** both chip selects rise in 10-12 us (IO9 and its path to R13
+   are connected), the expander's pins are right for every code with reset low, and
+   every reader read is 00 in every mode and speed. Everything the expander shares with
+   the readers works (SCLK, MOSI, MISO through U5, +3V3, reset), so the fault is in what
+   only the readers use: **U5's chip-select channel (pin 9 in, pin 8 out) to U4's E2
+   (pin 19), the decoder U4 (74HC154, at the b3/c3/b2/c2 corner) and its BSS outputs, or
+   the readers themselves** (their supply or solder joints under the QFNs). Test (4)
+   also shows the tile's MISO pulled to 0 within microseconds whenever no chip drives it,
+   in or out of reset, so a static path pulls it low (a healthy ST25R100 leaves MISO
+   floating and its own 10k pull-downs are off by default). That pull is strong enough
+   to beat leakage but weak enough for the expander to drive FF over it. Checked against
+   the datasheets (ST25R100 DS14139, MCP23S17, 74HC154, 74LVC125A) and the parts JLC
+   fitted (every LCSC number in the order): nothing the chips need is missing, and each
+   reader cell matches the 2x2 test board's value for value. Next: a meter on the
+   `diag a1 hold` levels, and with power off the resistance from U5 pin 12 (tile MISO)
+   to ground (megohms when healthy).
 3. `scan off`, then `poll a1 20` with a tag on a1. Repeat per square; this also
    proves the decoder table. `field a1 on` leaves a field up for measurements.
 4. `scan on`: squares print as tags come and go. `board`, `stats`.
