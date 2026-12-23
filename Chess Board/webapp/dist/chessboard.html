@@ -1820,7 +1820,7 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
     onboarded: false,
     tourDone: false,
     settings: {
-      persona: 'pbp', chattiness: 2, bleep: true, voice: true, voiceName: '', naturalVoice: false, volume: 0.9,
+      persona: 'pbp', chattiness: 2, bleep: true, voice: true, voiceName: '', naturalVoice: false, speaker: 'board', volume: 0.9,
       brightness: 0.9, pieceSet: 'pixel', flip: false, autoQueen: true, showDanger: true,
       playerName: 'You', boardName: 'CHESSBOARD', ledTheme: 'classic', winShow: 'classic',
       botLevel: 4, botBrain: 'engine', botColor: 'w', apiKey: '', model: 'claude-sonnet-5-5',
@@ -2603,7 +2603,7 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
   class RealLink {
     constructor(base = '') { this.base = base; this.kind = 'real'; this.name = 'Chess board'; this.last = null; }
     async state() {
-      const r = await timeout(2500, fetch(this.base + '/api/state', { cache: 'no-store' }));
+      const r = await timeout(2500, fetch(this.base + '/api/state?app=1', { cache: 'no-store' }));   // ?app: the app does the talking
       if (!r.ok) throw new Error('HTTP ' + r.status);
       this.last = await r.json();
       this.name = this.last.ap || this.name;
@@ -2613,6 +2613,16 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
       const r = await timeout(15000, fetch(this.base + '/api/cmd', { method: 'POST', body: line }));
       return r.text();
     }
+    // The board's speaker says it if every sentence is one of its clips; false = say it yourself
+    async say(voice, text) {
+      try {
+        const body = (voice || '') + '\n' + String(text).replace(/["\\\n\r]/g, ' ').slice(0, 1500);
+        const r = await timeout(1500, fetch(this.base + '/api/say', { method: 'POST', body }));
+        if (!r.ok) return false;
+        return !!(await r.json()).said;
+      } catch (e) { return false; }
+    }
+    async voicePack(file, onProgress) { return this.upload('/api/voice', file, onProgress); }
     async setWifi(ssid, pass) {
       const r = await timeout(8000, fetch(this.base + '/api/wifi', { method: 'POST', body: ssid + '\n' + (pass || '') }));
       return r.text();
@@ -2622,10 +2632,11 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
       if (!r.ok) throw new Error('scan not supported by this firmware yet');
       return r.json();
     }
-    async ota(file, onProgress) {
+    async ota(file, onProgress) { return this.upload('/api/ota', file, onProgress); }
+    upload(path, file, onProgress) {
       return new Promise((resolve, reject) => {
         const x = new XMLHttpRequest();
-        x.open('POST', this.base + '/api/ota');
+        x.open('POST', this.base + path);
         x.upload.onprogress = (e) => onProgress && e.lengthComputable && onProgress(e.loaded / e.total);
         x.onload = () => (x.status < 300 ? resolve(x.responseText) : reject(new Error(x.responseText || 'HTTP ' + x.status)));
         x.onerror = () => reject(new Error('upload failed'));
@@ -2853,6 +2864,12 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
 (function () {
   const CB = globalThis.CB = globalThis.CB || {};
   CB.CHANGELOG = [
+    ['1.6.0', [
+      'Natural voices: switch them on in Settings and each personality speaks with its own free, open-source voice (Kokoro), right in your browser. The first time it downloads the voices; after that it works offline.',
+      'The board talks: it says the moves ("Knight takes g4, check") and its personality\'s lines on its own speaker, in the same voices. Anything it has no recording for, this device says.',
+      'Settings: choose who speaks, the board or this device.',
+      'With no phone around, the board calls out the moves by itself.',
+    ]],
     ['1.5.0', [
       'No more emoji: every icon and piece is a simple 8-bit drawing, and the pieces are flat and plain.',
       'The board on screen has the real tiles\' outline: chamfered corners, the notches, the silver mounting holes and the slits.',
@@ -4741,7 +4758,7 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
   const { h, $, toast, modal } = CB.UI;
   const Pix = CB.Pix, X = CB.Secrets;
   const C = CB.Chess, E = CB.Engine, S = CB.Speech, P = CB.Personas, Store = CB.Store;
-  const VERSION = '1.5.0';
+  const VERSION = '1.6.0';
 
   const MODES = [
     { id: 'bot', name: 'Bot Lover', color: 'bot', icon: 'bot', blurb: 'Play an AI. It tells you its moves with the lights and a voice: "Knight to g4."' },
@@ -4850,7 +4867,15 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
       this.lastLine = { text: line, icon: p.icon, name: p.name };
       const box = $('#speaker-text');
       if (box) { box.textContent = S.display(line, Store.s.bleep); $('#speaker-icon').innerHTML = Pix.svg(p.icon, { px: 18 }); $('#speaker').classList.add('on'); }
-      S.say(line, Object.assign({}, p.voice, { voice: Store.s.voiceName, volume: Store.s.volume, bleep: Store.s.bleep, natural: Store.s.naturalVoice }));
+      const phone = () => S.say(line, Object.assign({}, p.voice, { voice: Store.s.voiceName, volume: Store.s.volume, bleep: Store.s.bleep, natural: Store.s.naturalVoice }));
+      // a real board says it on its own speaker when it has the clips (its voice pack)
+      const L = this.link;
+      if (Store.s.voice && Store.s.speaker !== 'device' && L && L.kind === 'real' && L.say && L.last && L.last.voicePack) {
+        if (this.boardVoice !== p.id) { this.boardVoice = p.id; L.cmd('voice ' + p.id).catch(() => {}); }
+        L.say(p.id, line).then((said) => { if (!said) phone(); });
+        return;
+      }
+      phone();
     },
 
     onMove(entry, by, before, comment) {
@@ -5225,6 +5250,17 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
         try { await L.ota(file.files[0], (f) => { bar.firstChild.style.width = (f * 100).toFixed(0) + '%'; }); toast('Uploaded. The board restarts with the new firmware.'); } catch (e) { toast(e.message); }
       } }, 'Upload')));
       wrap.appendChild(bar);
+      if (L.voicePack) {
+        wrap.appendChild(h('div', { class: 'panel-title small' }, 'The board’s voices'));
+        wrap.appendChild(h('p', { class: 'dim small' }, L.last && L.last.voicePack ? `Installed; speaking as ${(P.byId[L.last.voice] || {}).name || L.last.voice}.` : 'None installed yet: the board only beeps.'));
+        const vf = h('input', { type: 'file', accept: '.bin' });
+        const vbar = h('div', { class: 'progress' }, h('div', {}));
+        wrap.appendChild(h('div', { class: 'row wrap' }, vf, h('button', { class: 'btn', onclick: async () => {
+          if (!vf.files[0]) return toast('Pick voice.bin first');
+          try { toast(await L.voicePack(vf.files[0], (f) => { vbar.firstChild.style.width = (f * 100).toFixed(0) + '%'; })); } catch (e) { toast(e.message); }
+        } }, 'Upload')));
+        wrap.appendChild(vbar);
+      }
       wrap.appendChild(h('button', { class: 'btn', onclick: () => CB.Onboarding.start(this) }, 'Run the setup again'));
       return wrap;
     },
@@ -5316,13 +5352,16 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
       wrap.appendChild(h('div', { class: 'field' }, h('label', {}, 'Chattiness'),
         h('div', { class: 'seg' }, ...[[0, 'Only when needed'], [1, 'Big moments'], [2, 'Every move']].map(([v, l]) => h('button', { class: s.chattiness === v ? 'on' : '', onclick: () => { Store.set('chattiness', v); redraw(); } }, l)))));
       wrap.appendChild(toggle('bleep', 'Bleep the swears'));
-      wrap.appendChild(toggle('voice', 'Voice on (this phone speaks; the board speaker joins when its clips exist)', (v) => S.setMuted(!v)));
+      wrap.appendChild(toggle('voice', 'Voice on', (v) => S.setMuted(!v)));
       const voices = S.voices().filter((v) => S.voiceScore(v) >= 0).sort((a, b) => S.voiceScore(b) - S.voiceScore(a));
       if (voices.length) {
         wrap.appendChild(h('div', { class: 'field' }, h('label', {}, 'Voice'), h('select', { onchange: (e) => Store.set('voiceName', e.target.value) }, h('option', { value: '' }, 'Automatic: the best one for each personality'), voices.map((v) => h('option', { value: v.name, selected: v.name === s.voiceName }, v.name + (S.voiceScore(v) >= 140 ? ' (natural)' : ''))))));
         if (S.voiceScore(voices[0]) < 140 && !s.naturalVoice) wrap.appendChild(h('p', { class: 'dim small' }, 'This browser only has basic voices. Turn on natural voices below, or use Microsoft Edge, which has natural ones built in.'));
       }
       wrap.appendChild(this.naturalVoiceField(redraw));
+      wrap.appendChild(h('div', { class: 'field' }, h('label', {}, 'Who speaks'),
+        h('div', { class: 'seg' }, ...[['board', 'The board'], ['device', 'This device']].map(([v, l]) => h('button', { class: (s.speaker || 'board') === v ? 'on' : '', onclick: () => { Store.set('speaker', v); redraw(); } }, l)))));
+      wrap.appendChild(h('p', { class: 'dim small' }, 'The board says moves and the lines it knows in each personality’s voice (it always bleeps); anything else comes from this device.'));
       wrap.appendChild(h('div', { class: 'field' }, h('label', {}, `Volume ${Math.round(s.volume * 100)}%`), h('input', { type: 'range', min: 0, max: 1, step: 0.05, value: s.volume, onchange: (e) => { Store.set('volume', +e.target.value); redraw(); } })));
 
       wrap.appendChild(h('div', { class: 'panel-title' }, 'Board'));

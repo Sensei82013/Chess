@@ -9,6 +9,7 @@
 #include "web.h"
 #include "scanner.h"
 #include "store.h"
+#include "voice.h"
 
 void app_main(void)
 {
@@ -18,6 +19,7 @@ void app_main(void)
     ESP_ERROR_CHECK(bus_init());
     audio_init();
     audio_set_volume(app.settings.volume);
+    voice_init();
     app_start();
     audio_play(SND_READY);
     printf("%d readers working, %u pieces known. Type 'help'.\n", scanner_working_readers(),

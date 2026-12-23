@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Board voice clips</title>
+<style>
+  body { background: #000; color: #eee; font: 14px/1.5 "Roboto Mono", monospace; margin: 24px; }
+  button { font: inherit; background: #eee; color: #000; border: 0; padding: 6px 14px; cursor: pointer; }
+  #log { white-space: pre-wrap; margin-top: 16px; color: #aaa; }
+  .bar { height: 6px; background: #333; margin: 12px 0; width: 480px; } .bar div { height: 100%; background: #eee; width: 0; }
+</style>
+</head>
+<body>
+<h3>Board voice clips</h3>
+<p>Renders every clip the board's speaker can say, in each personality's Kokoro voice, and sends them
+to <code>firmware/chessboard/tools/voice/voice_server.py</code> (start it first). Then run
+<code>make_voice_pack.py</code>. Serve this page from the web app's folder so it shares the app's
+cached model.</p>
+<button id="go">Render all</button> <span id="state"></span>
+<div class="bar"><div id="bar"></div></div>
+<div id="log"></div>
+<script>globalThis.CB = globalThis.CB || {};</script>
+<script src="../src/js/speech.js"></script>
+<script src="../src/js/personas.js"></script>
+<script>
+(() => {
+  const S = CB.Speech, P = CB.Personas;
+  const SERVER = 'http://127.0.0.1:8791';
+  const PIECES = ['king', 'queen', 'rook', 'bishop', 'knight', 'pawn'];
+  const FILES = 'abcdefgh'.split('');
+  const DIGITS = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'];
+  // Letters said alone come out as the article "uh", so they get their phonemes
+  const LETTER_PH = { a: 'ˈeɪ', b: 'bˈiː', c: 'sˈiː', d: 'dˈiː', e: 'ˈiː', f: 'ˈɛf', g: 'dʒˈiː', h: 'ˈeɪtʃ' };
+
+  // The board's words: [key the firmware matches, text (or {ph}) Kokoro reads]
+  function words() {
+    const w = [];
+    const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+    for (const p of PIECES) {
+      w.push([p, cap(p) + '.']);
+      w.push([p + ' to', cap(p) + ' to']);
+      w.push([p + ' takes', cap(p) + ' takes']);
+      w.push([p + ' from', cap(p) + ' from']);
+    }
+    for (const f of FILES) {
+      w.push([f, { ph: LETTER_PH[f] }]);
+      w.push([f + ' pawn takes', { ph: LETTER_PH[f] + ' pˈɔːn tˈeɪks' }]);
+    }
+    DIGITS.forEach((d, i) => w.push([String(i + 1), d + '.']));
+    for (const f of FILES) for (let r = 1; r <= 8; r++) w.push([f + r, f + r + '.']);
+    for (const x of ['to', 'takes', 'from']) w.push([x, x]);
+    w.push(['castles kingside', 'Castles kingside.'], ['castles queenside', 'Castles queenside.'],
+      ['promotes to', 'promotes to'], ['en passant', { ph: 'ˌɑn pɑsˈɑnt' }],
+      ['check', 'Check!'], ['checkmate', 'Checkmate!'], ['stalemate', 'Stalemate.'], ['draw', 'Draw.'],
+      ['your move', 'Your move.'], ['white wins', 'White wins.'], ['black wins', 'Black wins.'],
+      ['new game', 'New game.']);
+    for (const cw of S.CLIP_WORDS) if (!w.some(([k]) => k === cw)) w.push([cw, cw + '.']);
+    return w;
+  }
+
+  // Every line with nothing to fill in, split round its bleeps
+  function lines(p) {
+    const out = [];
+    for (const [event, list] of Object.entries(p.lines || {})) {
+      for (const line of list) {
+        if (/\{/.test(line)) continue;
+        out.push({ event, line, parts: S.segments(line) });
+      }
+    }
+    return out;
+  }
+
+  const log = (t) => { document.getElementById('log').textContent = t + '\n' + document.getElementById('log').textContent.slice(0, 4000); };
+  async function send(q, pcm) {
+    const qs = new URLSearchParams(q).toString();
+    const r = await fetch(SERVER + '/clip?' + qs, { method: 'POST', body: pcm.buffer });
+    if (!r.ok) throw new Error('server: ' + r.status);
+  }
+
+  async function render(tts, what, voice, speed) {
+    let out;
+    if (typeof what === 'string') out = await tts.generate(what, { voice, speed });
+    else {
+      const { input_ids } = tts.tokenizer(what.ph, { truncation: true });
+      out = await tts.generate_from_ids(input_ids, { voice, speed });
+    }
+    const pcm = out.audio;
+    for (let i = 0; i < pcm.length; i++) if (!isFinite(pcm[i])) pcm[i] = 0;
+    return { pcm, rate: out.sampling_rate };
+  }
+
+  async function run() {
+    const N = S.Natural;
+    document.getElementById('state').textContent = 'loading Kokoro…';
+    if (!(await N.load())) throw new Error('Kokoro did not load: ' + N.error);
+    await fetch(SERVER + '/reset', { method: 'POST' });
+    const W = words();
+    const jobs = [];
+    for (const p of P.list) {
+      const voice = p.voice.kokoro, speed = Math.min(1.25, Math.max(0.8, p.voice.rate || 1));
+      for (const [key, text] of W) jobs.push({ p, voice, speed, kind: 'word', key, event: '', parts: [{ text }] });
+      for (const l of lines(p)) jobs.push({ p, voice, speed, kind: 'line', key: l.line, event: l.event, parts: l.parts });
+    }
+    window.__voiceJobs = jobs.length;
+    let done = 0;
+    const t0 = performance.now();
+    for (const j of jobs) {
+      const n = j.parts.length;
+      for (let i = 0; i < n; i++) {
+        const part = j.parts[i];
+        const q = { voice: j.p.id, kind: j.kind, key: j.key, event: j.event, part: i, parts: n };
+        if (part.bleep) { await send(Object.assign(q, { text: '[bleep]', rate: 24000 }), new Float32Array(0)); continue; }
+        const what = typeof part.text === 'string' ? part.text.trim() : part.text;
+        if (typeof what === 'string' && !/[a-z0-9]/i.test(what)) { await send(Object.assign(q, { text: '', rate: 24000 }), new Float32Array(0)); continue; }
+        const { pcm, rate } = await render(N.tts, what, j.voice, j.speed);
+        await send(Object.assign(q, { text: typeof what === 'string' ? what : what.ph, rate }), pcm);
+      }
+      done++;
+      window.__voiceDone = done;
+      document.getElementById('bar').style.width = (100 * done / jobs.length) + '%';
+      document.getElementById('state').textContent = `${done} / ${jobs.length} clips, ${Math.round((performance.now() - t0) / 1000)} s`;
+      if (done % 50 === 0) log(`${j.p.id}: ${typeof j.key === 'string' ? j.key : ''}`);
+    }
+    window.__voiceFinished = true;
+    document.getElementById('state').textContent = `done: ${jobs.length} clips in ${Math.round((performance.now() - t0) / 1000)} s`;
+  }
+  window.renderVoicePack = () => run().catch((e) => { window.__voiceError = e.message; log('error: ' + e.message); });
+  document.getElementById('go').onclick = window.renderVoicePack;
+})();
+</script>
+</body>
+</html>

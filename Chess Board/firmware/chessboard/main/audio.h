@@ -16,8 +16,19 @@ typedef enum {
     SND_COUNT,
 } sound_t;
 
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+
+/* A voice clip: IMA ADPCM in flash at `off` (4-byte state, then nibbles).
+ * samples 0 means a pause of `off` milliseconds. */
+typedef struct { uint32_t off, samples; } audio_clip_t;
+
 void audio_init(void);
 void audio_play(sound_t s);          /* queued, returns at once */
 void audio_set_volume(int percent);  /* 0..100 of the capped maximum */
+void audio_set_rate(int hz);         /* the voice pack's rate; tones follow it */
+void audio_set_reader(bool (*read)(uint32_t off, void *buf, size_t len));
+bool audio_say(const audio_clip_t *clips, int n);   /* queued; false if the queue is full */
 
 #endif

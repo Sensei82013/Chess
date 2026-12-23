@@ -2,6 +2,12 @@
 (function () {
   const CB = globalThis.CB = globalThis.CB || {};
   CB.CHANGELOG = [
+    ['1.6.0', [
+      'Natural voices: switch them on in Settings and each personality speaks with its own free, open-source voice (Kokoro), right in your browser. The first time it downloads the voices; after that it works offline.',
+      'The board talks: it says the moves ("Knight takes g4, check") and its personality\'s lines on its own speaker, in the same voices. Anything it has no recording for, this device says.',
+      'Settings: choose who speaks, the board or this device.',
+      'With no phone around, the board calls out the moves by itself.',
+    ]],
     ['1.5.0', [
       'No more emoji: every icon and piece is a simple 8-bit drawing, and the pieces are flat and plain.',
       'The board on screen has the real tiles\' outline: chamfered corners, the notches, the silver mounting holes and the slits.',

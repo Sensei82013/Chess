@@ -114,7 +114,15 @@
       this.lastLine = { text: line, icon: p.icon, name: p.name };
       const box = $('#speaker-text');
       if (box) { box.textContent = S.display(line, Store.s.bleep); $('#speaker-icon').innerHTML = Pix.svg(p.icon, { px: 18 }); $('#speaker').classList.add('on'); }
-      S.say(line, Object.assign({}, p.voice, { voice: Store.s.voiceName, volume: Store.s.volume, bleep: Store.s.bleep, natural: Store.s.naturalVoice }));
+      const phone = () => S.say(line, Object.assign({}, p.voice, { voice: Store.s.voiceName, volume: Store.s.volume, bleep: Store.s.bleep, natural: Store.s.naturalVoice }));
+      // a real board says it on its own speaker when it has the clips (its voice pack)
+      const L = this.link;
+      if (Store.s.voice && Store.s.speaker !== 'device' && L && L.kind === 'real' && L.say && L.last && L.last.voicePack) {
+        if (this.boardVoice !== p.id) { this.boardVoice = p.id; L.cmd('voice ' + p.id).catch(() => {}); }
+        L.say(p.id, line).then((said) => { if (!said) phone(); });
+        return;
+      }
+      phone();
     },
 
     onMove(entry, by, before, comment) {
@@ -489,6 +497,17 @@
         try { await L.ota(file.files[0], (f) => { bar.firstChild.style.width = (f * 100).toFixed(0) + '%'; }); toast('Uploaded. The board restarts with the new firmware.'); } catch (e) { toast(e.message); }
       } }, 'Upload')));
       wrap.appendChild(bar);
+      if (L.voicePack) {
+        wrap.appendChild(h('div', { class: 'panel-title small' }, 'The board’s voices'));
+        wrap.appendChild(h('p', { class: 'dim small' }, L.last && L.last.voicePack ? `Installed; speaking as ${(P.byId[L.last.voice] || {}).name || L.last.voice}.` : 'None installed yet: the board only beeps.'));
+        const vf = h('input', { type: 'file', accept: '.bin' });
+        const vbar = h('div', { class: 'progress' }, h('div', {}));
+        wrap.appendChild(h('div', { class: 'row wrap' }, vf, h('button', { class: 'btn', onclick: async () => {
+          if (!vf.files[0]) return toast('Pick voice.bin first');
+          try { toast(await L.voicePack(vf.files[0], (f) => { vbar.firstChild.style.width = (f * 100).toFixed(0) + '%'; })); } catch (e) { toast(e.message); }
+        } }, 'Upload')));
+        wrap.appendChild(vbar);
+      }
       wrap.appendChild(h('button', { class: 'btn', onclick: () => CB.Onboarding.start(this) }, 'Run the setup again'));
       return wrap;
     },
@@ -580,13 +599,16 @@
       wrap.appendChild(h('div', { class: 'field' }, h('label', {}, 'Chattiness'),
         h('div', { class: 'seg' }, ...[[0, 'Only when needed'], [1, 'Big moments'], [2, 'Every move']].map(([v, l]) => h('button', { class: s.chattiness === v ? 'on' : '', onclick: () => { Store.set('chattiness', v); redraw(); } }, l)))));
       wrap.appendChild(toggle('bleep', 'Bleep the swears'));
-      wrap.appendChild(toggle('voice', 'Voice on (this phone speaks; the board speaker joins when its clips exist)', (v) => S.setMuted(!v)));
+      wrap.appendChild(toggle('voice', 'Voice on', (v) => S.setMuted(!v)));
       const voices = S.voices().filter((v) => S.voiceScore(v) >= 0).sort((a, b) => S.voiceScore(b) - S.voiceScore(a));
       if (voices.length) {
         wrap.appendChild(h('div', { class: 'field' }, h('label', {}, 'Voice'), h('select', { onchange: (e) => Store.set('voiceName', e.target.value) }, h('option', { value: '' }, 'Automatic: the best one for each personality'), voices.map((v) => h('option', { value: v.name, selected: v.name === s.voiceName }, v.name + (S.voiceScore(v) >= 140 ? ' (natural)' : ''))))));
         if (S.voiceScore(voices[0]) < 140 && !s.naturalVoice) wrap.appendChild(h('p', { class: 'dim small' }, 'This browser only has basic voices. Turn on natural voices below, or use Microsoft Edge, which has natural ones built in.'));
       }
       wrap.appendChild(this.naturalVoiceField(redraw));
+      wrap.appendChild(h('div', { class: 'field' }, h('label', {}, 'Who speaks'),
+        h('div', { class: 'seg' }, ...[['board', 'The board'], ['device', 'This device']].map(([v, l]) => h('button', { class: (s.speaker || 'board') === v ? 'on' : '', onclick: () => { Store.set('speaker', v); redraw(); } }, l)))));
+      wrap.appendChild(h('p', { class: 'dim small' }, 'The board says moves and the lines it knows in each personality’s voice (it always bleeps); anything else comes from this device.'));
       wrap.appendChild(h('div', { class: 'field' }, h('label', {}, `Volume ${Math.round(s.volume * 100)}%`), h('input', { type: 'range', min: 0, max: 1, step: 0.05, value: s.volume, onchange: (e) => { Store.set('volume', +e.target.value); redraw(); } })));
 
       wrap.appendChild(h('div', { class: 'panel-title' }, 'Board'));

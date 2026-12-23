@@ -8,6 +8,8 @@
 #include "dnswire.h"
 #include "tile_map.h"
 #include "tracker.h"
+#include "voicepack.h"
+#include <math.h>
 
 static int failures, checks;
 #define CHECK(x) do { checks++; if (!(x)) { failures++; \
@@ -367,6 +369,159 @@ static void test_dns(void)
     CHECK(dns_answer(cut, 8, sizeof cut, ip) == 0);
 }
 
+/* ---- voice pack ---- */
+
+typedef struct { int voice; const char *key, *event; int kind; } tclip_t;
+
+static void put16(uint8_t *p, unsigned v) { p[0] = (uint8_t)v; p[1] = (uint8_t)(v >> 8); }
+static void put32(uint8_t *p, uint32_t v) { for (int i = 0; i < 4; i++) p[i] = (uint8_t)(v >> (8 * i)); }
+
+/* A small pack like make_voice_pack.py writes: every clip is 2 samples */
+static size_t build_pack(uint8_t *out, const char *const *voices, int nv, const tclip_t *c, int nc)
+{
+    uint32_t tables = VP_HEADER_SIZE + nv * VP_VOICE_SIZE + nc * VP_CLIP_SIZE;
+    char strings[2048];
+    uint32_t slen = 1, koff[64], eoff[64];
+    strings[0] = 0;
+    for (int i = 0; i < nc; i++) {
+        char norm[160];
+        vpack_norm(c[i].key, norm, sizeof norm);
+        koff[i] = slen;
+        strcpy(strings + slen, norm);
+        slen += (uint32_t)strlen(norm) + 1;
+        eoff[i] = 0xFFFFFFFFu;
+        if (c[i].event) { eoff[i] = slen; strcpy(strings + slen, c[i].event); slen += (uint32_t)strlen(c[i].event) + 1; }
+    }
+    uint32_t data_off = tables + slen;
+    memset(out, 0, data_off + nc * 5);
+    memcpy(out, "CBV1", 4);
+    put16(out + 4, 1); put16(out + 6, 16000); put16(out + 8, (unsigned)nv);
+    put32(out + 12, (uint32_t)nc); put32(out + 16, tables); put32(out + 20, slen);
+    put32(out + 24, data_off); put32(out + 28, (uint32_t)nc * 5);
+    for (int v = 0; v < nv; v++) {
+        uint8_t *p = out + VP_HEADER_SIZE + v * VP_VOICE_SIZE;
+        strncpy((char *)p, voices[v], 16);
+        uint32_t first = 0, count = 0;
+        for (int i = 0; i < nc; i++) if (c[i].voice == v) { if (!count) first = (uint32_t)i; count++; }
+        put32(p + 16, first); put32(p + 20, count);
+    }
+    for (int i = 0; i < nc; i++) {
+        uint8_t *p = out + VP_HEADER_SIZE + nv * VP_VOICE_SIZE + i * VP_CLIP_SIZE;
+        put32(p, koff[i]); put32(p + 4, eoff[i]); put32(p + 8, (uint32_t)i * 5); put32(p + 12, 2);
+        p[16] = (uint8_t)c[i].kind;
+    }
+    memcpy(out + tables, strings, slen);
+    return data_off + nc * 5;
+}
+
+static void test_voice_norm(void)
+{
+    char b[96];
+    vpack_norm("Let\xE2\x80\x99s go!", b, sizeof b);            CHECK(!strcmp(b, "lets go"));
+    vpack_norm("What a [bleep:damn] move!", b, sizeof b);       CHECK(!strcmp(b, "what a bleep move"));
+    vpack_norm("[bleep:heck]!", b, sizeof b);                   CHECK(!strcmp(b, "bleep"));
+    vpack_norm("  Knight takes g4, check  ", b, sizeof b);      CHECK(!strcmp(b, "knight takes g4 check"));
+    vpack_norm("Rook's \xE2\x80\x94 \xC3\x89t\xC3\xA9...", b, sizeof b); CHECK(!strcmp(b, "rooks t"));
+    vpack_norm("abcdef", b, 4);                                 CHECK(!strcmp(b, "abc"));
+}
+
+static void test_voice_resolve(void)
+{
+    static const char *const V[] = {"pbp", "zen"};
+    static const tclip_t C[] = {
+        {0, "knight to", 0, VP_KIND_WORD}, {0, "knight", 0, VP_KIND_WORD}, {0, "takes", 0, VP_KIND_WORD},
+        {0, "g4", 0, VP_KIND_WORD}, {0, "check", 0, VP_KIND_WORD}, {0, "e pawn takes", 0, VP_KIND_WORD},
+        {0, "d5", 0, VP_KIND_WORD}, {0, "promotes to", 0, VP_KIND_WORD}, {0, "queen", 0, VP_KIND_WORD},
+        {0, "Let\xE2\x80\x99s go!", "start", VP_KIND_LINE}, {0, "Oh no. That hurt.", "theyCapture", VP_KIND_LINE},
+        {0, "What a [bleep:damn] move!", "blunder", VP_KIND_LINE}, {0, "Here we go.", "start", VP_KIND_LINE},
+        {1, "knight to", 0, VP_KIND_WORD},
+    };
+    static uint8_t pack[4096];
+    size_t len = build_pack(pack, V, 2, C, (int)(sizeof C / sizeof C[0]));
+    vpack_t v;
+    CHECK(vpack_index_size(pack, len) > 0);
+    CHECK(vpack_open(&v, pack, len));
+    CHECK(v.rate == 16000 && v.voices == 2 && v.clips == 14);
+    CHECK(vpack_voice(&v, "zen") == 1 && vpack_voice(&v, "opera") == -1);
+    CHECK(!strcmp(vpack_voice_id(&v, 0), "pbp"));
+    CHECK(!vpack_index_size((const uint8_t *)"CBV2xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", 36));
+
+    int32_t it[VP_MAX_ITEMS];
+    int n = vpack_resolve(&v, 0, "Knight to g4.", it, VP_MAX_ITEMS);
+    CHECK(n == 3 && it[0] == 0 && it[1] == -VP_GAP_WORD_MS && it[2] == 3);
+    n = vpack_resolve(&v, 0, "Knight takes g4, check", it, VP_MAX_ITEMS);
+    CHECK(n == 7 && it[0] == 1 && it[2] == 2 && it[4] == 3 && it[6] == 4);
+    n = vpack_resolve(&v, 0, "e pawn takes d5, promotes to queen, check", it, VP_MAX_ITEMS);
+    CHECK(n == 9 && it[0] == 5 && it[2] == 6 && it[4] == 7 && it[6] == 8 && it[8] == 4);
+    n = vpack_resolve(&v, 0, "Knight to g4. Let's go!", it, VP_MAX_ITEMS);
+    CHECK(n == 5 && it[2] == 3 && it[3] == -VP_GAP_SENTENCE_MS && it[4] == 9);
+    n = vpack_resolve(&v, 0, "Oh no. That hurt.", it, VP_MAX_ITEMS);           /* one line, two sentences */
+    CHECK(n == 1 && it[0] == 10);
+    n = vpack_resolve(&v, 0, "What a [bleep:damn] move!", it, VP_MAX_ITEMS);
+    CHECK(n == 1 && it[0] == 11);
+    CHECK(vpack_resolve(&v, 0, "Knight to g4. Something new.", it, VP_MAX_ITEMS) == -1);
+    CHECK(vpack_resolve(&v, 1, "Knight to g4.", it, VP_MAX_ITEMS) == -1);     /* zen has no g4 */
+    CHECK(vpack_resolve(&v, 0, "...", it, VP_MAX_ITEMS) == -1);
+    CHECK(vpack_resolve(&v, 0, "Knight to g4.", it, 2) == -1);                /* no room */
+    int e = vpack_event(&v, 0, "start", 0), f = vpack_event(&v, 0, "start", 1);
+    CHECK(e == 9 && f == 12);
+    CHECK(vpack_event(&v, 0, "win", 3) == -1 && vpack_event(&v, 1, "start", 0) == -1);
+    vp_clip_t c;
+    CHECK(vpack_clip(&v, 13, &c) && c.samples == 2 && !strcmp(vpack_str(&v, c.key), "knight to"));
+}
+
+static void test_move_words(void)
+{
+    static const struct { const char *fen, *move, *words; } T[] = {
+        {"rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", "e2e4", "Pawn to e4"},
+        {"rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", "g1f3", "Knight to f3"},
+        {"4k3/8/8/8/8/5N2/8/1N2K3 w - - 0 1", "b1d2", "Knight from b to d2"},
+        {"4k3/8/8/8/8/8/8/R3K3 w Q - 0 1", "e1c1", "Castles queenside"},
+        {"4k3/8/8/8/8/8/8/4K2R w K - 0 1", "e1g1", "Castles kingside"},
+        {"1n2k3/P7/8/8/8/8/8/4K3 w - - 0 1", "a7b8q", "a pawn takes b8, promotes to queen, check"},
+        {"rnbqkbnr/pppp1ppp/8/4p3/6P1/5P2/PPPPP2P/RNBQKBNR b KQkq - 0 2", "d8h4", "Queen to h4, checkmate"},
+        {"4k3/8/8/3p4/4P3/8/8/4K3 w - - 0 1", "e4d5", "e pawn takes d5"},
+        {"4k3/8/8/R7/8/8/8/R3K3 w - - 0 1", "a1a3", "Rook from 1 to a3"},
+    };
+    for (unsigned i = 0; i < sizeof T / sizeof T[0]; i++) {
+        position_t p, q;
+        move_t m;
+        char buf[80];
+        CHECK(chess_from_fen(&p, T[i].fen));
+        CHECK(chess_parse_move(&p, T[i].move, &m));
+        q = p;
+        chess_make(&q, m);
+        chess_move_words(&p, m, chess_status(&q), buf, sizeof buf);
+        if (strcmp(buf, T[i].words)) printf("  move words: got \"%s\", want \"%s\"\n", buf, T[i].words);
+        CHECK(!strcmp(buf, T[i].words));
+    }
+}
+
+static void test_adpcm(void)
+{
+    enum { N = 1600 };
+    static int16_t in[N], out[N];
+    static uint8_t code[N / 2];
+    for (int i = 0; i < N; i++) in[i] = (int16_t)(10000 * sin(6.2831853 * 440 * i / 16000.0));
+    adpcm_t e = {0, 0}, d = {0, 0};
+    adpcm_encode(&e, in, N, code);
+    int phase = 0;
+    adpcm_decode(&d, code, 701, out, &phase);           /* in two parts, odd split */
+    adpcm_decode(&d, code + 350, N - 701, out + 701, &phase);
+    double sig = 0, err = 0;
+    for (int i = 100; i < N; i++) { sig += (double)in[i] * in[i]; err += (double)(in[i] - out[i]) * (in[i] - out[i]); }
+    CHECK(10 * log10(sig / err) > 20);
+    CHECK(d.pred == e.pred && d.index == e.index);
+    /* the same codes through make_voice_pack.py's decoder (tools/voice) */
+    static const uint8_t V[] = {0x17, 0x3c, 0x80, 0xf2, 0x45, 0x9e, 0x07, 0x7a};
+    static const int16_t WANT[] = {11, 17, 2, 16, 18, 17, 24, 2, 36, 77, 5, -25, 111, 130, 42, 285};
+    int16_t got[16];
+    adpcm_t s = {0, 0};
+    phase = 0;
+    adpcm_decode(&s, V, 16, got, &phase);
+    CHECK(!memcmp(got, WANT, sizeof got));
+}
+
 int main(void)
 {
     test_perft();
@@ -381,6 +536,10 @@ int main(void)
     test_tile_map();
     test_leds();
     test_dns();
+    test_voice_norm();
+    test_voice_resolve();
+    test_move_words();
+    test_adpcm();
     printf("%d checks, %d failures\n", checks, failures);
     return failures ? 1 : 0;
 }

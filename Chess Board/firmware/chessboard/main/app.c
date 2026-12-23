@@ -9,6 +9,7 @@
 #include "freertos/semphr.h"
 #include "freertos/task.h"
 #include "scanner.h"
+#include "voice.h"
 
 #define LED_FRAME_MS     33
 #define LED_REFRESH_MS   1000     /* resend an unchanged frame this often */
@@ -67,6 +68,8 @@ static void announce(game_event_t ev)
     case EV_GAME_START:
         printf("game: ready, %s to move\n", app.game.pos.side ? "black" : "white");
         audio_play(SND_GAME_START);
+        /* with no app open the board talks for itself */
+        if (!voice_app_active() && !voice_event("start")) voice_say(NULL, "New game.");
         return;
     case EV_TAKEBACK:
         printf("game: move taken back\n");
@@ -87,6 +90,12 @@ static void announce(game_event_t ev)
                    ev.status == CHESS_STALEMATE || ev.status == CHESS_DRAW_50 ? SND_DRAW :
                    ev.status == CHESS_CHECK ? SND_CHECK :
                    (ev.move.flags & MF_CAPTURE) ? SND_CAPTURE : SND_MOVE);
+        if (!voice_app_active() && app.game.depth) {
+            voice_move(&app.game.history[app.game.depth - 1], ev.move, ev.status);
+            if (ev.status == CHESS_CHECKMATE) voice_say(NULL, app.game.pos.side ? "White wins." : "Black wins.");
+            else if (ev.status == CHESS_STALEMATE) voice_say(NULL, "Stalemate.");
+            else if (ev.status == CHESS_DRAW_50) voice_say(NULL, "Draw.");
+        }
         break;
     }
     chess_to_fen(&app.game.pos, text, sizeof text);
