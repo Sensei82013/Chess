@@ -2557,7 +2557,10 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
     }
 
     setPieces(arr) { this.pieces = arr.slice(); this.drawPieces(); }
-    setHeld(sq) { this.held = sq; this.drawPieces(); }
+    // held: the square of the player's own lifted piece. inHand: an opponent's piece the
+    // player took off to capture it ({sq, piece}): drawn lifted and faded on its square, so
+    // it doesn't look as if it vanished.
+    setHeld(sq, inHand = null) { this.held = sq; this.inHand = inHand; this.drawPieces(); }
 
     drawPieces() {
       this.pieceG.innerHTML = '';
@@ -2567,10 +2570,18 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
         const [cx, cy] = this.center(s);
         const white = p === p.toUpperCase(), t = p.toLowerCase();
         const lifted = this.held === s;
-        const g = el('g', { class: 'piece' + (lifted ? ' lifted' : ''), transform: `translate(${cx},${cy + (lifted ? -6 : 0)})` }, this.pieceG);
+        const g = el('g', { class: 'piece' + (lifted ? ' lifted' : ''), transform: `translate(${cx},${cy + (lifted ? -6 : 0)})`, 'data-sq': s, 'data-p': p }, this.pieceG);
         if (lifted) g.setAttribute('filter', 'url(#lift)');
         if (this.pieceSet === 'components') CB.PieceArt.draw(g, t, white, el);
         else if (this.pieceSet === 'ghost') ghost(g, t, white, C.isDark(s), el);
+        else CB.Pix.piece(g, t, white, el, 32);
+      }
+      const ih = this.inHand;
+      if (ih && ih.piece && !this.pieces[ih.sq]) {
+        const [cx, cy] = this.center(ih.sq), p = ih.piece, white = p === p.toUpperCase(), t = p.toLowerCase();
+        const g = el('g', { class: 'piece lifted in-hand', transform: `translate(${cx},${cy - 6})`, opacity: 0.55, filter: 'url(#lift)', 'data-sq': ih.sq, 'data-p': p }, this.pieceG);
+        if (this.pieceSet === 'components') CB.PieceArt.draw(g, t, white, el);
+        else if (this.pieceSet === 'ghost') ghost(g, t, white, C.isDark(ih.sq), el);
         else CB.Pix.piece(g, t, white, el, 32);
       }
     }
@@ -2959,6 +2970,10 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
 (function () {
   const CB = globalThis.CB = globalThis.CB || {};
   CB.CHANGELOG = [
+    ['1.7.4', [
+      'Fixed: picking up a piece you can capture made it vanish from the screen. It now shows in your hand until you take it or put it back.',
+      'Every update is now checked by tests that click through the app like a person.',
+    ]],
     ['1.7.3', [
       'After the light check (and the power-on ripple) the lights fade in from dark, then start breathing.',
       'Eye button on the Wi-Fi password and the API key: tap to see what you typed.',
@@ -4884,7 +4899,7 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
   const { h, $, toast, modal } = CB.UI;
   const Pix = CB.Pix, X = CB.Secrets;
   const C = CB.Chess, E = CB.Engine, S = CB.Speech, P = CB.Personas, Store = CB.Store;
-  const VERSION = '1.7.3';
+  const VERSION = '1.7.4';
 
   const MODES = [
     { id: 'bot', name: 'Bot Lover', color: 'bot', icon: 'bot', blurb: 'Play an AI. It tells you its moves with the lights and a voice: "Knight to g4."' },
@@ -4966,7 +4981,7 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
     sync() {
       const t = this.table;
       this.view.setPieces(t.phys);
-      this.view.setHeld(t.held);
+      this.view.setHeld(t.held, t.removed);
       this.view.setLeds(this.ledOverride || t.leds());
       this.renderPrompt();
       if (this.tab === 'play' && this.playView === 'game') this.refreshGamePanel();
@@ -5332,7 +5347,10 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
         btn = h('button', { class: 'btn tiny', onclick: () => t.executePending() }, 'Do it for me');
       } else if (t.thinking) text = `${this.oppName || 'Opponent'} is thinking…`;
       else if (t.held != null) text = `Put the ${C.NAMES[t.phys[t.held].toLowerCase()]} on a green square (orange takes). Tap it again to put it back.`;
-      else if (t.removed) text = 'Captured piece off the board. Now move your piece onto the orange square.';
+      else if (t.removed) {
+        const r = t.removed, side = C.colorOf(r.piece) === 'w' ? 'White' : 'Black', at = C.sqName(r.sq);
+        text = `You picked up ${side}'s ${C.NAMES[r.piece.toLowerCase()]} from ${at}. To take it, move your piece onto ${at} (orange). Or tap ${at} to put it back.`;
+      }
       else text = `${t.game.turn === 'w' ? 'White' : 'Black'} to move.${t.mode !== 'face' && t.game.turn !== t.userColor ? '' : ' Lift a piece.'}`;
       bar.appendChild(h('span', {}, text));
       if (btn) bar.appendChild(btn);

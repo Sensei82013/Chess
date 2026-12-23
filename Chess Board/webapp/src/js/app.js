@@ -87,7 +87,7 @@
     sync() {
       const t = this.table;
       this.view.setPieces(t.phys);
-      this.view.setHeld(t.held);
+      this.view.setHeld(t.held, t.removed);
       this.view.setLeds(this.ledOverride || t.leds());
       this.renderPrompt();
       if (this.tab === 'play' && this.playView === 'game') this.refreshGamePanel();
@@ -453,7 +453,10 @@
         btn = h('button', { class: 'btn tiny', onclick: () => t.executePending() }, 'Do it for me');
       } else if (t.thinking) text = `${this.oppName || 'Opponent'} is thinking…`;
       else if (t.held != null) text = `Put the ${C.NAMES[t.phys[t.held].toLowerCase()]} on a green square (orange takes). Tap it again to put it back.`;
-      else if (t.removed) text = 'Captured piece off the board. Now move your piece onto the orange square.';
+      else if (t.removed) {
+        const r = t.removed, side = C.colorOf(r.piece) === 'w' ? 'White' : 'Black', at = C.sqName(r.sq);
+        text = `You picked up ${side}'s ${C.NAMES[r.piece.toLowerCase()]} from ${at}. To take it, move your piece onto ${at} (orange). Or tap ${at} to put it back.`;
+      }
       else text = `${t.game.turn === 'w' ? 'White' : 'Black'} to move.${t.mode !== 'face' && t.game.turn !== t.userColor ? '' : ' Lift a piece.'}`;
       bar.appendChild(h('span', {}, text));
       if (btn) bar.appendChild(btn);
