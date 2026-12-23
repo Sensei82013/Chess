@@ -35,7 +35,7 @@
   }
 
   test('QR symbols are well formed (sizes 1-10)', () => {
-    const texts = ['hi', 'http://chessboard.local', Q.wifi('ChessBoard-4911', 'chessboard'), 'x'.repeat(100), 'y'.repeat(180)];
+    const texts = ['hi', 'http://chessboard.local', Q.wifi('CHESSBOARD', 'chessboard'), 'x'.repeat(100), 'y'.repeat(180)];
     const versions = new Set();
     for (const t of texts) for (const e of ['L', 'M']) { const q = Q.encode(t, e); checkSymbol(q); versions.add(q.version); }
     ok(versions.size >= 4, 'several versions used: ' + [...versions]);

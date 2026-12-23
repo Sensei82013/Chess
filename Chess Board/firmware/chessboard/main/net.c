@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <strings.h>
 #include "esp_event.h"
 #include "esp_log.h"
 #include "esp_mac.h"
@@ -74,9 +75,7 @@ void net_start(void)
     ESP_ERROR_CHECK(esp_event_handler_register(WIFI_EVENT, ESP_EVENT_ANY_ID, on_event, NULL));
     ESP_ERROR_CHECK(esp_event_handler_register(IP_EVENT, IP_EVENT_STA_GOT_IP, on_event, NULL));
 
-    uint8_t mac[6];
-    esp_read_mac(mac, ESP_MAC_WIFI_SOFTAP);
-    snprintf(ap_ssid, sizeof ap_ssid, "ChessBoard-%02X%02X", mac[4], mac[5]);
+    snprintf(ap_ssid, sizeof ap_ssid, "%s", NET_AP_NAME);
     wifi_config_t ap = {.ap = {.channel = 6, .max_connection = 4, .authmode = WIFI_AUTH_WPA2_PSK}};
     ap.ap.ssid_len = strlen(ap_ssid);
     memcpy(ap.ap.ssid, ap_ssid, ap.ap.ssid_len);
@@ -147,7 +146,7 @@ int net_scan(net_ap_t *out, int max)
             k = 0;
             for (int i = 0; i < n && k < max; i++) {
                 const char *s = (const char *)recs[i].ssid;
-                bool dup = !s[0] || !strncmp(s, "ChessBoard-", 11);     /* hidden, or a board */
+                bool dup = !s[0] || !strncasecmp(s, "CHESSBOARD", 10);   /* hidden, or a board (old ones too) */
                 for (int j = 0; j < k && !dup; j++) dup = !strcmp(out[j].ssid, s);
                 if (dup) continue;
                 snprintf(out[k].ssid, sizeof out[k].ssid, "%s", s);

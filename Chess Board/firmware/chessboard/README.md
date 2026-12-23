@@ -19,7 +19,7 @@ been built and is waiting for bring-up).
 - Speaker: tones for move, capture, check, mate, take-back and illegal move.
   Volume is capped for the 0.7 W speaker.
 - A text console on the master's USB-C.
-- Wi-Fi: its own network `ChessBoard-XXXX` (password `chessboard`, address
+- Wi-Fi: its own network `CHESSBOARD` (password `chessboard`, address
   192.168.4.1) always, plus the home network once given one (`wifi` command or
   the app). On its own network a tiny DNS answers every name with the board,
   so a phone that joins it opens the app by itself (captive portal).
@@ -69,6 +69,23 @@ built A1-D4 has R31 = 33 Ω (the files now say 220 Ω), so a bridge there can ki
 6. `volume 30`, `beep 4`. Raise the volume cap (`FULL_SCALE_MAX`, `main/audio.c`)
    only after checking by ear and with the amp's supply current.
 7. With the full board: set up the pieces, `learn`, and play.
+
+## Checks with the web app, once the board works
+
+Run these when the readers answer. Each one is something the app relies on that
+only real hardware can show.
+
+- **Tile sensing:** with USB unplugged, take one tile out, plug USB back in and open the
+  app's setup. The assemble step must show that tile missing (red, blinking) within a few
+  seconds, and clear it within ~5 s of the tile going back in (unplug USB again first).
+  Repeat for E1-H4, E5-H8 and A5-D8. `status` should agree.
+- **Network name:** the board shows up as `CHESSBOARD`; the box QR (`WIFI:T:WPA;S:CHESSBOARD;P:chessboard;;`)
+  joins it from a phone camera; the captive portal opens the app.
+- **Wi-Fi scan:** the home network list in setup has no `CHESSBOARD` entries.
+- **Pieces in setup:** the pieces step fills in as pieces go down, then `learn` runs.
+- **Tutorial on the board:** each tour position is asked for as a checklist; the board's
+  moves come back to the app (lift e2: the app shows it lifted; e2-e4: the step completes).
+- **Red flash:** a piece put on a square it can't reach flashes red in the app too.
 
 ## Unproven until there is hardware
 
