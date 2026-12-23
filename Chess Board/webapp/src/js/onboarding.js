@@ -138,7 +138,7 @@
       setTimeout(() => { this.app.ledShow('walk'); CB.Speech.chime('start', 0.15); }, 300);
       return h('div', {},
         h('h2', {}, 'Check the lights'),
-        h('p', {}, 'Watch the board: a light sweeps across every square and it chimes. Every square lit up means every tile’s lights work.'),
+        h('p', {}, 'Watch the board: a light sweeps across every square, row by row, and it chimes. Every square lit up means every tile’s lights work.'),
         h('details', {}, h('summary', {}, 'Nothing happened?'),
           h('ul', {}, h('li', {}, 'Try another cable or charger; laptop ports may not give enough power.'),
             h('li', {}, 'Some squares stayed dark? Unplug, check that tile sits flat on the centre post, plug in again.'),
@@ -214,7 +214,8 @@
       if (this.real && t.setup) t.setup.own = true;   // read here, not by the mirror
       if (this.real) {
         // follow the real pieces: a tag on a square counts; known tags must be the right piece
-        if (L.cmd) L.cmd('new').catch(() => {});
+        // the light check (or an old firmware's endless walk) gives way to the setup lights
+        if (L.cmd) L.cmd('led game').then(() => L.cmd('new')).catch(() => {});
         const poll = async () => {
           try {
             const s = await L.state();

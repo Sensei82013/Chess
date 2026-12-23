@@ -2,6 +2,12 @@
 (function () {
   const CB = globalThis.CB = globalThis.CB || {};
   CB.CHANGELOG = [
+    ['1.7.1', [
+      'Check the lights: the board sweeps its lights across every square in under 4 seconds, like the app, and then hands them back.',
+      'Set up the pieces: every square that needs a piece glows on the board, even when it starts empty.',
+      'The board\'s speaker is a lot louder.',
+      'Tapping a voice plays it and picks it; its play button does both too.',
+    ]],
     ['1.7.0', [
       'Power-on ripple: when the board gets power, red rings ripple out from the USB-C socket across all four tiles. If they stop short or keep starting over, the plug isn\'t fully in.',
       'The board on screen shows the same ripple: at start-up in the demo, while you connect, in the tutorial, and under Board, Lights.',

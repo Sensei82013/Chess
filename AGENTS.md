@@ -1377,7 +1377,13 @@ Facts the hardware fixes:
    the MAX98357A on 5 V can drive well over 1 W into 8 Ω (GAIN_SLOT is left
    unconnected, which is the 9 dB gain setting). Scale the I2S samples so the
    web app's top volume stays within the speaker's rating; check by ear and
-   with the amp's supply current on the first board.
+   with the amp's supply current on the first board. **Tile 1 was far too quiet**
+   (user, 2026-12-23: "super quiet, can you make it like 10 times louder? or do we
+   need a bigger speaker?"): the caps are now 0.9 of full scale for speech (the
+   pack, high-passed at 300 Hz and levelled to ~-12 dBFS RMS behind a soft limiter,
+   averages ~0.2 W at volume 100) and 0.62 for tones (0.61 W sine); new boards start
+   at volume 80. About 25x the power of volume 50 before, roughly 2.5-3x as loud to
+   the ear; a true 10x louder needs a bigger speaker. Not yet judged by ear.
 5. **LEDs** (all four tiles, 63 each; `tile_map_gen.c` regenerated 2026-12-05): set U3 GPB1 (LED_EN) high, send the frame as SPI bytes
    (SK6812: 4 SPI bits per LED bit at 3.2 MHz: `1000` = 0, `1100` = 1; GRB, MSB
    first) with every chip select high, clear LED_EN; latch = data low > 80 µs.
@@ -1480,7 +1486,11 @@ same.
 - **LED language** (matches `ledfx.c`): place here dim white, wrong red, lifted piece
   white, legal target green, capture orange, check bright red, in danger amber, hint
   blue; added for the modes: **bot's move cyan**, **friend's move pink**, setup done
-  green sweep, win a rainbow spin. **Power on: red rings ripple out from the USB-C
+  green sweep, win a rainbow spin. **Light check** (setup's "Check the lights"): a white
+  band over every square, row by row, in 3.6 s, as fast on the board as in the app
+  (user, 2026-12-23; `led sweep`, `ledfx_sweep()`); `led walk` (one LED every 0.7 s,
+  forever) is only the LED map check. **Setting up**: every square still waiting for its
+  piece glows, also on an empty board (it used to stay dark). **Power on: red rings ripple out from the USB-C
   socket** (user, 2026-12-23: "a ripple of red LEDs emerging from the USB port
   outwards", to check the cable is in properly; `ledfx_ripple()`, mirrored on screen by
   `ripple.js`). Brightness "flows" round each square's 4 LEDs (spin speed = urgency),
@@ -1539,7 +1549,8 @@ same.
   Bot Lover and Tutoring), v1.4.0 (the board serves the app), v1.5.0 (8-bit look,
   edge-cut board, CHESSBOARD, automatic tile check, board tutorial on real pieces,
   Bot Lover sides, secrets, voice choice), v1.6.0 (Kokoro natural voices in the app
-  and on the board), v1.7.0 (power-on ripple on the board and on screen).
+  and on the board), v1.7.0 (power-on ripple on the board and on screen), v1.7.1 (fast
+  light check, set-up lights on an empty board, louder speaker, voice pick plays it).
 - **Checks once the board works:** listed in `firmware/chessboard/README.md` ("Checks
   with the web app"), first of all **tile sensing**: unplug USB, take a tile out, plug
   in, and the setup must show that tile missing.
@@ -1814,7 +1825,7 @@ waiting on a decision or not started go into *Backlog*.
    preview for J2 when ordering, and confirm the 0.6 mm pegs and 0.6 × 1.4 / 1.7 mm slots pass JLC's drill check; (b) the new USB
    fan-out has not been plugged in: check on the first board that VBUS, CC and D+/D− still work and the shell sits flush.
    **The A1-D4 the user has and will test soon has R31 = 33 Ω, not the 220 Ω now in the files** (2026-12-19): unplug USB before lifting a tile.
-6. **Tile 1 bring-up** (2026-12-21): the user reflows J2 (2026-12-22); then retest, move flashing to Wi-Fi OTA (`ota.ps1`), and find why all 16 readers answer "NO ANSWER" (see *Firmware*).
+6. **Tile 1 bring-up** (2026-12-21): J2 reflowed by the user (2026-12-23); v1.7.0 (new flash layout, power-on ripple) and the voice pack flashed over USB the same day, both verified; the board reports 11 voices loaded, joins the home Wi-Fi and serves the app. Left: confirm the ripple and the voice by eye and ear, move flashing to Wi-Fi OTA (`ota.ps1`), and find why all 16 readers answer "NO ANSWER" (see *Firmware*).
 7. **Web app** (2026-12-22): keep iterating in versions (see *Web app*). Open for the user: where the hosted setup page lives, the Claude API key for boards given away (proxy), the long-distance transport (Lichess Board API or a relay). Kokoro voices done in v1.6.0: on Tile 1, USB-flash the new partition table, upload `voice\voice.bin`, and listen.
 
 ### Backlog
@@ -2197,6 +2208,7 @@ waiting on a decision or not started go into *Backlog*.
 - **2026-12-21:** First firmware run on Tile 1 (A1-D4) over USB, then Wi-Fi, a web dashboard and OTA added (user: flash over Wi-Fi "so I don't have to use the toothpicks"). Found: all 16 readers silent, and J2's bad joint cuts the power too. Every ESP32 output is logged (user: in case the USB-C breaks).
 - **2026-12-22:** **Web app started** (user): onboarding with Wi-Fi setup, a skippable tutorial, game modes Long Distance Relationship, Bot Lover (Claude Sonnet) and Tutoring (Duolingo-style), and commentary personalities named Tesla-style (Library → Full Bongcloud). Versioned `vX.Y.Z`, each merged to main through a PR after the tests and CI pass. See *Web app*.
 - **2026-12-22:** Web app v1.1 (Long Distance Relationship over a pretend friend or a second tab), v1.2 (Tutoring: 11 Duolingo-style lessons, 49 proven puzzles) and v1.3 (Claude Sonnet 5.5 as the Bot Lover opponent and the tutor's coach, with the player's own API key) shipped, each merged to main after CI.
+- **2026-12-23:** From the user's first setup run on Tile 1: the light check is a 3.6 s sweep on the board too (the old `led walk` took minutes and never ended, which also hid the set-up lights); an empty board lights its 32 starting squares while setting up; the speaker is much louder (speech cap 0.9, louder voice pack, volume 100 on Tile 1); tapping a voice picks it and plays it. Web app v1.7.1, flashed to Tile 1 with the new voice pack.
 - **2026-12-23:** Power-on ripple (user: an LED "Power On" sequence to check the USB cable is in properly, "a ripple of red LEDs emerging from the USB port outwards"): three red rings run out from J2's socket across all four tiles for 2.4 s at every power-up, within the LED budget; `led ripple` replays it. The app's board shows the same ripple. Web app v1.7.0.
 - **2026-12-23:** Kokoro natural voices (user: "try all"): in the app (download on demand, WebGPU) and on the board (a voice pack of 1,780 clips in the personalities' voices, 16 kHz ADPCM, played by the firmware's new voice module). The board's partition table changed (app slots 2 MB, voice storage 11.9 MB at 0x420000), so Tile 1 needs one USB flash. Web app v1.6.0.
 - **2026-12-22:** Web app v1.5 from the user's notes: no emoji (8-bit drawings only), flat pieces, board drawn from the edge cuts, no scrollbars, QR codes without background, "Connect your device", one network name **CHESSBOARD** (firmware too), automatic tile check, a tutorial about the board (not chess) with "Next step" and real-board set-ups, a colour pick in Bot Lover so the bot roots for its side, hidden unlockables (designers' list in `webapp/SECRETS.md`), and better voice choice; Kokoro-82M recommended for natural voices.

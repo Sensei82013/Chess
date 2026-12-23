@@ -22,8 +22,9 @@ static uint8_t shown[SQUARE_COUNT];
 static uint8_t *led_buf, *led_sent[TILE_COUNT];
 static uint32_t led_sent_at[TILE_COUNT];
 static led_frame_t frame;
-static uint32_t ripple_at;
-static bool ripple_on;
+/* a light show running over the LEDs: it ends by itself and hands them back */
+static enum { SHOW_NONE, SHOW_RIPPLE, SHOW_SWEEP } show;
+static uint32_t show_at;
 
 uint32_t app_millis(void)
 {
@@ -133,15 +134,22 @@ static void walk_frame(uint32_t now)
 
 void app_ripple(void)
 {
-    ripple_at = app_millis();
-    ripple_on = true;
+    show_at = app_millis();
+    show = SHOW_RIPPLE;
+}
+
+void app_sweep(void)
+{
+    show_at = app_millis();
+    show = SHOW_SWEEP;
 }
 
 static void update_leds(uint32_t now)
 {
-    /* the power-on ripple goes over whatever the LEDs show, then hands them back */
-    if (ripple_on && !ledfx_ripple(now - ripple_at, &frame)) ripple_on = false;
-    if (!ripple_on) switch (app.led_mode) {
+    /* a light show goes over whatever the LEDs show, then hands them back */
+    if (show == SHOW_RIPPLE && !ledfx_ripple(now - show_at, &frame)) show = SHOW_NONE;
+    if (show == SHOW_SWEEP && !ledfx_sweep(now - show_at, &frame)) show = SHOW_NONE;
+    if (show == SHOW_NONE) switch (app.led_mode) {
     case LEDS_OFF:
         memset(&frame, 0, sizeof frame);
         break;

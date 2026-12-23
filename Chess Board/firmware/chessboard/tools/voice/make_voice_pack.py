@@ -164,7 +164,8 @@ def main():
         clips.setdefault(k, {"voice": r["voice"], "kind": r["kind"], "key": r["key"], "event": r["event"],
                              "parts": {}, "n": r["parts"]})["parts"][r["part"]] = r
     src_rate = rows[0]["rate"] if rows else 24000
-    hp = butter(2, 140, "highpass", fs=src_rate, output="sos")
+    # a 13 mm speaker plays nothing below a few hundred Hz: bass only costs headroom
+    hp = butter(2, 300, "highpass", fs=src_rate, output="sos")
 
     audio = {}
     for k, c in clips.items():
@@ -206,11 +207,14 @@ def main():
                 segs.append(y)
             segs.append(np.zeros(int(rate * 0.04)))
         y = np.concatenate(segs[:-1]) if segs else np.zeros(1)
-        # level: speech at about -16 dBFS RMS, peaks limited
+        # level: loud for a small speaker (about -12 dBFS RMS once limited): linear up
+        # to 0.6, a soft knee above it, peaks at 0.88 (ADPCM overshoots a little).
+        # Was -16 dBFS into a gentle tanh until 2026-12-23: too quiet on the board.
         speech = y[np.abs(y) > 1e-4]
         rms = float(np.sqrt(np.mean(speech ** 2))) if len(speech) else 1.0
-        y = y * (10 ** (-16 / 20) / max(rms, 1e-6))
-        y = np.tanh(y * 1.1) / np.tanh(1.1) * 0.88     # headroom: ADPCM overshoots a little
+        y = y * (10 ** (-10 / 20) / max(rms, 1e-6))
+        mag, knee = np.abs(y), 0.6
+        y = np.sign(y) * np.where(mag < knee, mag, knee + (1 - knee) * np.tanh((mag - knee) / (1 - knee))) * 0.88
         pcm = np.clip(np.round(y * 32767), -32768, 32767).astype(np.int16)
         c = clips[k]
         voices.setdefault(c["voice"], []).append(len(encoded))

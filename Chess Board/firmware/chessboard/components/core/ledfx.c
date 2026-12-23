@@ -54,10 +54,8 @@ void ledfx_render(const board_view_t *v, const uint8_t seen[64], uint32_t now,
     memset(f, 0, sizeof *f);
 
     if (v->phase == GAME_SETUP) {
-        /* Nothing on the board at all: stay dark rather than light 32 squares */
-        int any = 0;
-        for (int s = 0; s < 64; s++) any |= seen[s];
-        if (!any) return;
+        /* every square still waiting for its piece glows, even on an empty board */
+        (void)seen;
         FOR_EACH_SQUARE(v->missing, s) breathe(f, s, C_PLACE, now, 2400);
         FOR_EACH_SQUARE(v->wrong, s) breathe(f, s, C_WRONG, now, 800);
         return;
@@ -89,6 +87,26 @@ void ledfx_render(const board_view_t *v, const uint8_t seen[64], uint32_t now,
     } else if (v->missing) {
         FOR_EACH_SQUARE(v->missing, s) breathe(f, s, C_PLACE, now, 1200);
     }
+}
+
+/* -------------------------------------------------------------- light check */
+
+static const rgb_t C_SWEEP = {150, 150, 150};
+#define SWEEP_PER_MS  0.020f    /* squares per ms */
+#define SWEEP_HALF    4.0f      /* the band fades over 4 squares each side */
+
+bool ledfx_sweep(uint32_t t_ms, led_frame_t *f)
+{
+    memset(f, 0, sizeof *f);
+    if (t_ms >= LEDFX_SWEEP_MS) return false;
+    float pos = SWEEP_PER_MS * (float)t_ms - SWEEP_HALF;
+    for (int s = 0; s < SQUARE_COUNT; s++) {
+        int r = SQ_RANK(s), file = SQ_FILE(s);
+        float order = (float)(r * 8 + (r & 1 ? 7 - file : file));   /* a1-h1, h2-a2, ... */
+        float d = order > pos ? order - pos : pos - order;
+        if (d < SWEEP_HALF) solid(f, s, C_SWEEP, (int)(255.0f * (1.0f - d / SWEEP_HALF)));
+    }
+    return true;
 }
 
 /* ----------------------------------------------------------- power-on ripple */

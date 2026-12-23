@@ -101,7 +101,7 @@ built A1-D4 has R31 = 33 Ω (the files now say 220 Ω), so a bridge there can ki
    LED data or power. `led walk`: lights one LED at a time and names it; check
    square and corner. `led fill 40 40 40` for all; `budget` sets the current limit
    per tile.
-6. `volume 30`, `beep 4`. Raise the volume cap (`FULL_SCALE_MAX`, `main/audio.c`)
+6. `volume 30`, `beep 4`. Raise the volume caps (`TONE_FULL_SCALE`, `SPEECH_FULL_SCALE`, `main/audio.c`)
    only after checking by ear and with the amp's supply current.
 7. With the full board: set up the pieces, `learn`, and play.
 

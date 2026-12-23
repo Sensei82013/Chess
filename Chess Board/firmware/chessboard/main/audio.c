@@ -14,10 +14,13 @@
 #define BLOCK     256
 
 /* MAX98357A with GAIN_SLOT open (9 dB) turns a full-scale sample into 5.1 V
- * peak: 1.6 W as a sine in 8 ohm, more than the speaker's 0.7 W. At 0.46 of
- * full scale even a square wave stays under 0.7 W. Raise only after checking
- * by ear and with the amp's supply current on the first board. */
-#define FULL_SCALE_MAX 0.46f
+ * peak: 1.6 W as a sine in 8 ohm, more than the speaker's 0.7 W (1.0 W max).
+ * Tones are sines: at 0.62 of full scale one is 0.61 W.
+ * Speech may peak at 0.9 (4.6 V, just under the 5 V rail): the pack holds it at
+ * about -12 dBFS RMS behind a soft limiter, so it averages ~0.25 W at volume 100.
+ * (Until 2026-12-23 both were capped at 0.46, and Tile 1 was far too quiet.) */
+#define TONE_FULL_SCALE   0.62f
+#define SPEECH_FULL_SCALE 0.90f
 
 typedef struct { uint16_t hz, ms; } note_t;        /* hz 0 = rest */
 
@@ -54,7 +57,7 @@ static void write_note(note_t n)
 {
     int16_t buf[BLOCK * 2];
     int total = RATE * n.ms / 1000, fade = RATE / 200;      /* 5 ms edges: no clicks */
-    float amp = 32767.0f * FULL_SCALE_MAX * volume / 100.0f;
+    float amp = 32767.0f * TONE_FULL_SCALE * volume / 100.0f;
     for (int done = 0; done < total;) {
         int count = total - done < BLOCK ? total - done : BLOCK;
         for (int i = 0; i < count; i++) {
@@ -84,14 +87,18 @@ static void write_clip(audio_clip_t c)
     if (!reader || !reader(c.off, head, 4)) return;
     adpcm_t st = {.pred = (int16_t)(head[0] | head[1] << 8), .index = (int8_t)(head[2] > 88 ? 88 : head[2])};
     uint32_t pos = c.off + 4, left = c.samples;
-    float gain = FULL_SCALE_MAX * volume / 100.0f / 0.88f;   /* the pack peaks at 0.88 */
+    float gain = SPEECH_FULL_SCALE * volume / 100.0f / 0.97f;   /* decoded, the pack peaks at ~0.97 */
     int phase = 0;
     while (left) {
         int ns = left > BLOCK * 2 ? BLOCK * 2 : (int)left;  /* even, so each chunk starts on a byte */
         size_t bytes = ((size_t)ns + 1) / 2;
         if (!reader(pos, in, bytes)) return;
         adpcm_decode(&st, in, ns, pcm, &phase);
-        for (int i = 0; i < ns; i++) out[2 * i] = out[2 * i + 1] = (int16_t)(pcm[i] * gain);
+        for (int i = 0; i < ns; i++) {
+            float v = pcm[i] * gain;                       /* ADPCM can overshoot: clamp */
+            int16_t s = (int16_t)(v > 32767.0f ? 32767.0f : v < -32767.0f ? -32767.0f : v);
+            out[2 * i] = out[2 * i + 1] = s;
+        }
         size_t written;
         i2s_channel_write(tx, out, (size_t)ns * 4, &written, portMAX_DELAY);
         pos += bytes;
