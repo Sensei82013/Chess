@@ -16,8 +16,14 @@ been built and is waiting for bring-up).
   setting the pieces up again.
 - LEDs: legal moves of a lifted piece, pieces in danger, check, wrong or missing
   pieces, a suggested move (`hint`), within a current budget per tile.
-- Speaker: tones for move, capture, check, mate, take-back and illegal move.
-  Volume is capped for the 0.7 W speaker.
+- Speaker: tones for move, capture, check, mate, take-back and illegal move,
+  and a **voice** (below). Volume is capped for the 0.7 W speaker.
+- Voice: clips rendered with Kokoro-82M (Apache 2.0) on a PC, one voice per
+  personality, in the flash partition `storage`. The board says moves ("Knight
+  takes g4, check"), check, mate and each personality's lines that have no
+  blanks to fill. With no app open it calls the moves itself; with the app open
+  the app decides (`POST /api/say`, below) and speaks anything the board has no
+  clips for on the phone. Swears are always bleeped on the board.
 - A text console on the master's USB-C.
 - Wi-Fi: its own network `CHESSBOARD` (password `chessboard`, address
   192.168.4.1) always, plus the home network once given one (`wifi` command or
@@ -30,10 +36,14 @@ been built and is waiting for bring-up).
   - `GET /api/state`, `POST /api/cmd` (any console command),
     `GET /api/wifi/scan` (networks in reach, strongest first),
     `POST /api/wifi` ("ssid\npassword"), `POST /api/ota` (new firmware; it rolls
-    back if it doesn't stay up 20 s); unknown paths redirect to the app
-- Over-the-air updates: `ota.ps1` sends a build over Wi-Fi.
+    back if it doesn't stay up 20 s), `POST /api/say` ("voice\ntext": answers
+    `{"said":true}` if the board had every clip), `POST /api/voice` (a new voice
+    pack); unknown paths redirect to the app. `GET /api/state?app=1` tells the
+    board the app is open, so it leaves the talking to the app
+- Over-the-air updates: `ota.ps1` sends a build over Wi-Fi; `voice.ps1` the
+  voice pack.
 
-Not done yet: remote play, an engine opponent, voice clips, mDNS
+Not done yet: remote play, an engine opponent, mDNS
 (`chessboard.local`; the home router may already resolve `chessboard`),
 threefold repetition and insufficient-material draws.
 
@@ -52,6 +62,27 @@ handle the space in `Chess Board`. The tests need gcc, clang or
 
 If a firmware ever stops the USB port: bridge JP1 (GPIO0 to GND) while plugging
 in. Never burn the eFuses that disable USB-Serial/JTAG or USB download.
+
+## The voice pack
+
+**The partition table changed on 2026-12-23** (app slots 4 MB to 2 MB, `storage`
+8 MB at 0x820000 to 11.9 MB at 0x420000, so all 11 voices fit at 16 kHz). A board
+flashed before that needs one USB flash (`.\build.ps1 -Flash`); OTA can't change
+the table. On the old table, pack with `--size 0x7E0000` (it picks a lower rate).
+
+Making it (once, or after the personalities' lines change):
+
+1. `python tools\voice\voice_server.py` (saves clips to `tools\voice\out\`)
+2. Serve `webapp\` (the app's preview server, port 8790) and open
+   `http://localhost:8790/tools/voice-pack.html`, press *Render all* (Kokoro in the
+   browser, ~30 minutes with a graphics chip for ~1,900 clips; keep the page in
+   view).
+3. `python tools\voice\make_voice_pack.py` writes `voice\voice.bin` (IMA ADPCM)
+   and `voice\voice.json`.
+4. `.\voice.ps1` sends it over Wi-Fi, or USB:
+   `python -m esptool --chip esp32s3 write_flash 0x420000 voice\voice.bin`
+
+Console: `voice` (status), `voice zen` (switch), `say Knight to g4. Check!`.
 
 ## First tile bring-up (type `help` for all commands)
 
@@ -126,5 +157,7 @@ Rerun it after the LED chain changes and when the other three tiles get LEDs
 | `main/st25r100.c`, `scanner.c` | Reader driver and the scan |
 | `main/app.c` | The board task: scan, follow the game, draw |
 | `main/audio.c`, `store.c`, `console.c` | Sound, saved settings and pieces (NVS), USB console |
+| `main/voice.c`, `components/core/voicepack.c` | The voice pack: index, matching text to clips, ADPCM, moves in words |
+| `tools/voice/` | Voice pack tools: clip server, packer (the renderer is `webapp/tools/voice-pack.html`) |
 | `main/net.c`, `dns.c`, `web.c`, `web/` | Wi-Fi (access point + home network, scan), captive-portal DNS, web server, the dashboard page and the app's gzipped copy |
 | `tests/`, `tools/` | Host tests, tile map generator |

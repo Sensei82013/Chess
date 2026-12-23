@@ -17,6 +17,7 @@
 #include "net.h"
 #include "scanner.h"
 #include "st25r100.h"
+#include "voice.h"
 
 static const char *TAG = "web";
 
@@ -141,6 +142,8 @@ static esp_err_t get_scan(httpd_req_t *req)
 static esp_err_t get_state(httpd_req_t *req)
 {
     sbuf_t b = {.cap = 12288};
+    char q[24];
+    if (httpd_req_get_url_query_str(req, q, sizeof q) == ESP_OK && strstr(q, "app")) voice_app_seen();
     b.buf = malloc(b.cap);
     if (!b.buf) return httpd_resp_send_500(req);
 
@@ -149,6 +152,7 @@ static esp_err_t get_state(httpd_req_t *req)
     const esp_app_desc_t *d = esp_app_get_description();
     sb_printf(&b, "{\"fw\":\"%s %s %s\",\"uptime\":%lld,\"ap\":\"%s\",\"home\":\"%s\",\"ip\":\"%s\",",
               d->version, d->date, d->time, esp_timer_get_time() / 1000000, ap, home, ip);
+    sb_printf(&b, "\"voice\":\"%s\",\"voicePack\":%d,", voice_get(), voice_ready());
 
     app_lock();
     sb_printf(&b, "\"tiles\":[");
@@ -234,6 +238,50 @@ static esp_err_t post_wifi(httpd_req_t *req)
                                            : "home network forgotten\n");
 }
 
+/* Says a line on the board's speaker. Body: the voice id, a newline, the text.
+ * Answers {"said":true} or {"said":false} (the app then speaks it itself). */
+static esp_err_t post_say(httpd_req_t *req)
+{
+    char *body = malloc(1600);
+    if (!body) return httpd_resp_send_500(req);
+    if (read_body(req, body, 1600) < 0) { free(body); return httpd_resp_send_500(req); }
+    char *text = strchr(body, '\n');
+    const char *id = "";
+    if (text) { *text++ = 0; id = body; } else text = body;
+    bool said = voice_say(id, text);
+    free(body);
+    httpd_resp_set_type(req, "application/json");
+    return httpd_resp_sendstr(req, said ? "{\"said\":true}" : "{\"said\":false}");
+}
+
+/* A new voice pack (tools/voice/make_voice_pack.py) into the "storage" partition */
+static esp_err_t post_voice(httpd_req_t *req)
+{
+    if (!voice_write_begin(req->content_len)) {
+        httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "no room for that pack\n");
+        return ESP_FAIL;
+    }
+    printf("voice: receiving a %u byte pack\n", (unsigned)req->content_len);
+    char *buf = malloc(4096);
+    bool ok = buf != NULL;
+    size_t got = 0;
+    while (ok && got < req->content_len) {
+        int r = httpd_req_recv(req, buf, 4096);
+        if (r == HTTPD_SOCK_ERR_TIMEOUT) continue;
+        if (r <= 0 || !voice_write(buf, (size_t)r)) ok = false;
+        else got += (size_t)r;
+    }
+    free(buf);
+    ok = voice_write_end() && ok;
+    char info[200];
+    voice_info(info, sizeof info);
+    printf("voice: %s\n", ok ? info : "the upload failed");
+    httpd_resp_set_type(req, "text/plain");
+    if (!ok) { httpd_resp_send_err(req, HTTPD_500_INTERNAL_SERVER_ERROR, "the voice pack did not load\n"); return ESP_FAIL; }
+    strncat(info, "\n", sizeof info - strlen(info) - 1);
+    return httpd_resp_sendstr(req, info);
+}
+
 static void reboot_later(void *arg)
 {
     vTaskDelay(pdMS_TO_TICKS(500));
@@ -298,7 +346,7 @@ void web_start(void)
     cfg.stack_size = 10240;
     cfg.recv_wait_timeout = 15;
     cfg.lru_purge_enable = true;
-    cfg.max_uri_handlers = 12;
+    cfg.max_uri_handlers = 14;
     httpd_handle_t srv = NULL;
     if (httpd_start(&srv, &cfg) != ESP_OK) {
         ESP_LOGE(TAG, "web server did not start");
@@ -312,6 +360,8 @@ void web_start(void)
         {.uri = "/api/cmd", .method = HTTP_POST, .handler = post_cmd},
         {.uri = "/api/wifi", .method = HTTP_POST, .handler = post_wifi},
         {.uri = "/api/ota", .method = HTTP_POST, .handler = post_ota},
+        {.uri = "/api/say", .method = HTTP_POST, .handler = post_say},
+        {.uri = "/api/voice", .method = HTTP_POST, .handler = post_voice},
     };
     for (size_t i = 0; i < sizeof uris / sizeof uris[0]; i++) httpd_register_uri_handler(srv, &uris[i]);
     httpd_register_err_handler(srv, HTTPD_404_NOT_FOUND, to_app);

@@ -10,7 +10,7 @@
   class RealLink {
     constructor(base = '') { this.base = base; this.kind = 'real'; this.name = 'Chess board'; this.last = null; }
     async state() {
-      const r = await timeout(2500, fetch(this.base + '/api/state', { cache: 'no-store' }));
+      const r = await timeout(2500, fetch(this.base + '/api/state?app=1', { cache: 'no-store' }));   // ?app: the app does the talking
       if (!r.ok) throw new Error('HTTP ' + r.status);
       this.last = await r.json();
       this.name = this.last.ap || this.name;
@@ -20,6 +20,16 @@
       const r = await timeout(15000, fetch(this.base + '/api/cmd', { method: 'POST', body: line }));
       return r.text();
     }
+    // The board's speaker says it if every sentence is one of its clips; false = say it yourself
+    async say(voice, text) {
+      try {
+        const body = (voice || '') + '\n' + String(text).replace(/["\\\n\r]/g, ' ').slice(0, 1500);
+        const r = await timeout(1500, fetch(this.base + '/api/say', { method: 'POST', body }));
+        if (!r.ok) return false;
+        return !!(await r.json()).said;
+      } catch (e) { return false; }
+    }
+    async voicePack(file, onProgress) { return this.upload('/api/voice', file, onProgress); }
     async setWifi(ssid, pass) {
       const r = await timeout(8000, fetch(this.base + '/api/wifi', { method: 'POST', body: ssid + '\n' + (pass || '') }));
       return r.text();
@@ -29,10 +39,11 @@
       if (!r.ok) throw new Error('scan not supported by this firmware yet');
       return r.json();
     }
-    async ota(file, onProgress) {
+    async ota(file, onProgress) { return this.upload('/api/ota', file, onProgress); }
+    upload(path, file, onProgress) {
       return new Promise((resolve, reject) => {
         const x = new XMLHttpRequest();
-        x.open('POST', this.base + '/api/ota');
+        x.open('POST', this.base + path);
         x.upload.onprogress = (e) => onProgress && e.lengthComputable && onProgress(e.loaded / e.total);
         x.onload = () => (x.status < 300 ? resolve(x.responseText) : reject(new Error(x.responseText || 'HTTP ' + x.status)));
         x.onerror = () => reject(new Error('upload failed'));

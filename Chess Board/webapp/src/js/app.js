@@ -42,6 +42,7 @@
       Store.load();
       const s = Store.s;
       S.setMuted(!s.voice);
+      if (s.naturalVoice && !/claude/i.test(location.hostname || '')) setTimeout(() => S.Natural.load(), 1500);   // from the browser's cache after the first time
       this.table = new CB.Table();
       this.table.autoQueen = s.autoQueen; this.table.showDanger = s.showDanger; this.table.autoOpp = s.autoOpp;
       this.view = new CB.BoardView($('#board'), { flip: s.flip, pieceSet: s.pieceSet, brightness: s.brightness, onSquare: (sq) => this.onSquare(sq) });
@@ -113,7 +114,15 @@
       this.lastLine = { text: line, icon: p.icon, name: p.name };
       const box = $('#speaker-text');
       if (box) { box.textContent = S.display(line, Store.s.bleep); $('#speaker-icon').innerHTML = Pix.svg(p.icon, { px: 18 }); $('#speaker').classList.add('on'); }
-      S.say(line, Object.assign({}, p.voice, { voice: Store.s.voiceName, volume: Store.s.volume, bleep: Store.s.bleep }));
+      const phone = () => S.say(line, Object.assign({}, p.voice, { voice: Store.s.voiceName, volume: Store.s.volume, bleep: Store.s.bleep, natural: Store.s.naturalVoice }));
+      // a real board says it on its own speaker when it has the clips (its voice pack)
+      const L = this.link;
+      if (Store.s.voice && Store.s.speaker !== 'device' && L && L.kind === 'real' && L.say && L.last && L.last.voicePack) {
+        if (this.boardVoice !== p.id) { this.boardVoice = p.id; L.cmd('voice ' + p.id).catch(() => {}); }
+        L.say(p.id, line).then((said) => { if (!said) phone(); });
+        return;
+      }
+      phone();
     },
 
     onMove(entry, by, before, comment) {
@@ -488,6 +497,17 @@
         try { await L.ota(file.files[0], (f) => { bar.firstChild.style.width = (f * 100).toFixed(0) + '%'; }); toast('Uploaded. The board restarts with the new firmware.'); } catch (e) { toast(e.message); }
       } }, 'Upload')));
       wrap.appendChild(bar);
+      if (L.voicePack) {
+        wrap.appendChild(h('div', { class: 'panel-title small' }, 'The board’s voices'));
+        wrap.appendChild(h('p', { class: 'dim small' }, L.last && L.last.voicePack ? `Installed; speaking as ${(P.byId[L.last.voice] || {}).name || L.last.voice}.` : 'None installed yet: the board only beeps.'));
+        const vf = h('input', { type: 'file', accept: '.bin' });
+        const vbar = h('div', { class: 'progress' }, h('div', {}));
+        wrap.appendChild(h('div', { class: 'row wrap' }, vf, h('button', { class: 'btn', onclick: async () => {
+          if (!vf.files[0]) return toast('Pick voice.bin first');
+          try { toast(await L.voicePack(vf.files[0], (f) => { vbar.firstChild.style.width = (f * 100).toFixed(0) + '%'; })); } catch (e) { toast(e.message); }
+        } }, 'Upload')));
+        wrap.appendChild(vbar);
+      }
       wrap.appendChild(h('button', { class: 'btn', onclick: () => CB.Onboarding.start(this) }, 'Run the setup again'));
       return wrap;
     },
@@ -579,12 +599,16 @@
       wrap.appendChild(h('div', { class: 'field' }, h('label', {}, 'Chattiness'),
         h('div', { class: 'seg' }, ...[[0, 'Only when needed'], [1, 'Big moments'], [2, 'Every move']].map(([v, l]) => h('button', { class: s.chattiness === v ? 'on' : '', onclick: () => { Store.set('chattiness', v); redraw(); } }, l)))));
       wrap.appendChild(toggle('bleep', 'Bleep the swears'));
-      wrap.appendChild(toggle('voice', 'Voice on (this phone speaks; the board speaker joins when its clips exist)', (v) => S.setMuted(!v)));
+      wrap.appendChild(toggle('voice', 'Voice on', (v) => S.setMuted(!v)));
       const voices = S.voices().filter((v) => S.voiceScore(v) >= 0).sort((a, b) => S.voiceScore(b) - S.voiceScore(a));
       if (voices.length) {
         wrap.appendChild(h('div', { class: 'field' }, h('label', {}, 'Voice'), h('select', { onchange: (e) => Store.set('voiceName', e.target.value) }, h('option', { value: '' }, 'Automatic: the best one for each personality'), voices.map((v) => h('option', { value: v.name, selected: v.name === s.voiceName }, v.name + (S.voiceScore(v) >= 140 ? ' (natural)' : ''))))));
-        if (S.voiceScore(voices[0]) < 140) wrap.appendChild(h('p', { class: 'dim small' }, 'This browser only has basic voices. Microsoft Edge has natural-sounding ones built in (the "Online (Natural)" voices), and so do Chrome and Safari on most phones.'));
+        if (S.voiceScore(voices[0]) < 140 && !s.naturalVoice) wrap.appendChild(h('p', { class: 'dim small' }, 'This browser only has basic voices. Turn on natural voices below, or use Microsoft Edge, which has natural ones built in.'));
       }
+      wrap.appendChild(this.naturalVoiceField(redraw));
+      wrap.appendChild(h('div', { class: 'field' }, h('label', {}, 'Who speaks'),
+        h('div', { class: 'seg' }, ...[['board', 'The board'], ['device', 'This device']].map(([v, l]) => h('button', { class: (s.speaker || 'board') === v ? 'on' : '', onclick: () => { Store.set('speaker', v); redraw(); } }, l)))));
+      wrap.appendChild(h('p', { class: 'dim small' }, 'The board says moves and the lines it knows in each personality’s voice (it always bleeps); anything else comes from this device.'));
       wrap.appendChild(h('div', { class: 'field' }, h('label', {}, `Volume ${Math.round(s.volume * 100)}%`), h('input', { type: 'range', min: 0, max: 1, step: 0.05, value: s.volume, onchange: (e) => { Store.set('volume', +e.target.value); redraw(); } })));
 
       wrap.appendChild(h('div', { class: 'panel-title' }, 'Board'));
@@ -625,6 +649,32 @@
     },
 
     // Hidden: for the people building the board
+    // Natural voices (Kokoro): a switch, a progress bar while the model downloads, and the result
+    naturalVoiceField(redraw) {
+      const s = Store.s, N = S.Natural;
+      const box = h('div', { class: 'field natural' });
+      const status = h('div', { class: 'small' });
+      const bar = h('div', { class: 'lesson-bar' }, h('div', { style: { width: '0%' } }));
+      const show = () => {
+        bar.style.display = N.status === 'loading' ? '' : 'none';
+        bar.firstChild.style.width = Math.round(N.progress * 100) + '%';
+        status.className = 'small' + (N.status === 'failed' ? ' warn' : ' dim');
+        status.textContent = !s.naturalVoice ? 'Free and open source (Kokoro-82M). The first time it downloads about 330 MB on a computer with a graphics chip (fast), or 90 MB otherwise (slower: lines start a few seconds late). After that it loads from this browser and works offline.'
+          : N.status === 'loading' ? `Downloading the voices… ${Math.round(N.progress * 100)}%`
+          : N.status === 'ready' ? 'Ready' + (N.device === 'webgpu' ? ' (graphics chip)' : ' (no graphics chip here, so lines start a few seconds late)') + '. Each personality has its own voice; tap a play button above to hear one.'
+          : N.status === 'failed' ? `Couldn't load them (${N.error}). The browser's voices speak instead.` + (/claude/i.test(location.hostname || '') ? ' This hosted copy can’t download them; open the app file or the board’s page.' : '')
+          : 'Starting…';
+      };
+      const off = N.on(() => { if (!box.isConnected) return off(); show(); });
+      box.appendChild(h('label', { class: 'toggle' }, h('input', { type: 'checkbox', checked: !!s.naturalVoice, onchange: (e) => {
+        Store.set('naturalVoice', e.target.checked);
+        if (e.target.checked) N.load().then((ok) => { if (ok) this.speakLine(P.line(this.persona().id, 'start') || 'Natural voices are ready.'); });
+        show();
+      } }), h('span', {}, 'Natural voices')));
+      box.appendChild(bar); box.appendChild(status);
+      show();
+      return box;
+    },
     async workshop() {
       const pick = await modal('Workshop', `Secrets found: ${X.found().length} of ${X.LIST.length}.`, [{ label: 'Close', value: '' }, { label: 'Lock all', value: 'lock' }, { label: 'Unlock all', value: 'unlock', primary: true }]);
       if (pick === 'unlock') { X.unlockAll(); toast('Everything unlocked'); }

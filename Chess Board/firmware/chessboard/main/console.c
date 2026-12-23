@@ -7,6 +7,7 @@
 #include "bus.h"
 #include "esp_console.h"
 #include "esp_rom_sys.h"
+#include "voice.h"
 #include "net.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
@@ -409,6 +410,26 @@ static int cmd_beep(int argc, char **argv)
     return 0;
 }
 
+static int cmd_voice(int argc, char **argv)
+{
+    if (argc == 2 && !voice_set(argv[1])) printf("no voice called %s\n", argv[1]);
+    char info[200];
+    voice_info(info, sizeof info);
+    printf("%s\n", info);
+    return 0;
+}
+
+static int cmd_say(int argc, char **argv)
+{
+    char text[240] = "";
+    for (int i = 1; i < argc; i++) {
+        if (i > 1) strncat(text, " ", sizeof text - strlen(text) - 1);
+        strncat(text, argv[i], sizeof text - strlen(text) - 1);
+    }
+    if (!voice_say(NULL, text)) { printf("the voice has no clips for that\n"); return 1; }
+    return 0;
+}
+
 static int cmd_wifi(int argc, char **argv)
 {
     if (argc == 2 && !strcmp(argv[1], "forget")) {
@@ -453,6 +474,8 @@ static int cmd_wifi(int argc, char **argv)
     X(budget,   "LED mA per tile") \
     X(volume,   "0..100") \
     X(beep,     "<n>: play a sound") \
+    X(voice,    "[<id>]: the speaker's voice (a personality)") \
+    X(say,      "<words>: e.g. say Knight to g4. Check!") \
     X(wifi,     "[<ssid> [password]] | forget: home Wi-Fi")
 
 #define WRAP(name, help) \

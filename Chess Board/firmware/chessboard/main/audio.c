@@ -1,6 +1,7 @@
 #include "audio.h"
 #include <math.h>
 #include <stdint.h>
+#include <stdlib.h>
 #include <string.h>
 #include "driver/gpio.h"
 #include "driver/i2s_std.h"
@@ -8,8 +9,8 @@
 #include "freertos/queue.h"
 #include "freertos/task.h"
 #include "pins.h"
+#include "voicepack.h"
 
-#define RATE      22050
 #define BLOCK     256
 
 /* MAX98357A with GAIN_SLOT open (9 dB) turns a full-scale sample into 5.1 V
@@ -36,9 +37,18 @@ static const note_t *const SOUNDS[SND_COUNT] = {
     [SND_ILLEGAL] = ILLEGAL,
 };
 
+typedef struct {
+    uint8_t is_speech;
+    uint8_t sound;
+    uint16_t n;
+    audio_clip_t *clips;
+} msg_t;
+
 static i2s_chan_handle_t tx;
 static QueueHandle_t queue;
 static volatile int volume = 50;
+static int RATE = 16000;
+static bool (*reader)(uint32_t off, void *buf, size_t len);
 
 static void write_note(note_t n)
 {
@@ -61,23 +71,56 @@ static void write_note(note_t n)
     }
 }
 
+/* One clip from flash: read, decode, scale to the volume, write */
+static void write_clip(audio_clip_t c)
+{
+    if (!c.samples) {
+        write_note((note_t){0, (uint16_t)(c.off > 2000 ? 2000 : c.off)});
+        return;
+    }
+    static uint8_t in[BLOCK];
+    static int16_t pcm[BLOCK * 2], out[BLOCK * 4];
+    uint8_t head[4];
+    if (!reader || !reader(c.off, head, 4)) return;
+    adpcm_t st = {.pred = (int16_t)(head[0] | head[1] << 8), .index = (int8_t)(head[2] > 88 ? 88 : head[2])};
+    uint32_t pos = c.off + 4, left = c.samples;
+    float gain = FULL_SCALE_MAX * volume / 100.0f / 0.88f;   /* the pack peaks at 0.88 */
+    int phase = 0;
+    while (left) {
+        int ns = left > BLOCK * 2 ? BLOCK * 2 : (int)left;  /* even, so each chunk starts on a byte */
+        size_t bytes = ((size_t)ns + 1) / 2;
+        if (!reader(pos, in, bytes)) return;
+        adpcm_decode(&st, in, ns, pcm, &phase);
+        for (int i = 0; i < ns; i++) out[2 * i] = out[2 * i + 1] = (int16_t)(pcm[i] * gain);
+        size_t written;
+        i2s_channel_write(tx, out, (size_t)ns * 4, &written, portMAX_DELAY);
+        pos += bytes;
+        left -= (uint32_t)ns;
+    }
+}
+
 static void audio_task(void *arg)
 {
-    sound_t s;
+    msg_t m;
     bool on = false;
     for (;;) {
-        if (xQueueReceive(queue, &s, on ? pdMS_TO_TICKS(300) : portMAX_DELAY) != pdTRUE) {
+        if (xQueueReceive(queue, &m, on ? pdMS_TO_TICKS(300) : portMAX_DELAY) != pdTRUE) {
             gpio_set_level(PIN_AMP_SD, 0);
             on = false;
             continue;
         }
-        if (!volume) continue;
+        if (!volume) { free(m.clips); continue; }
         if (!on) {
             gpio_set_level(PIN_AMP_SD, 1);
             write_note((note_t){0, 20});                    /* let the amp wake */
             on = true;
         }
-        for (const note_t *n = SOUNDS[s]; n->ms; n++) write_note(*n);
+        if (m.is_speech) {
+            for (int i = 0; i < m.n; i++) write_clip(m.clips[i]);
+            free(m.clips);
+        } else {
+            for (const note_t *n = SOUNDS[m.sound]; n->ms; n++) write_note(*n);
+        }
         write_note((note_t){0, 40});
     }
 }
@@ -99,13 +142,36 @@ void audio_init(void)
     ESP_ERROR_CHECK(i2s_channel_init_std_mode(tx, &cfg));
     ESP_ERROR_CHECK(i2s_channel_enable(tx));
 
-    queue = xQueueCreate(6, sizeof(sound_t));
+    queue = xQueueCreate(8, sizeof(msg_t));
     xTaskCreate(audio_task, "audio", 4096, NULL, 6, NULL);
 }
 
 void audio_play(sound_t s)
 {
-    if (queue && s < SND_COUNT) xQueueSend(queue, &s, 0);
+    msg_t m = {.is_speech = 0, .sound = (uint8_t)s};
+    if (queue && s < SND_COUNT) xQueueSend(queue, &m, 0);
+}
+
+void audio_set_reader(bool (*read)(uint32_t off, void *buf, size_t len)) { reader = read; }
+
+bool audio_say(const audio_clip_t *clips, int n)
+{
+    if (!queue || n <= 0) return false;
+    msg_t m = {.is_speech = 1, .n = (uint16_t)n, .clips = malloc(sizeof *clips * (size_t)n)};
+    if (!m.clips) return false;
+    memcpy(m.clips, clips, sizeof *clips * (size_t)n);
+    if (xQueueSend(queue, &m, 0) != pdTRUE) { free(m.clips); return false; }
+    return true;
+}
+
+/* Call before anything plays (voice_init does, at start-up) */
+void audio_set_rate(int hz)
+{
+    if (hz < 8000 || hz > 48000 || hz == RATE || !tx) return;
+    i2s_std_clk_config_t clk = I2S_STD_CLK_DEFAULT_CONFIG((uint32_t)hz);
+    i2s_channel_disable(tx);
+    if (i2s_channel_reconfig_std_clock(tx, &clk) == ESP_OK) RATE = hz;
+    i2s_channel_enable(tx);
 }
 
 void audio_set_volume(int percent)

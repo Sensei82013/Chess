@@ -33,7 +33,7 @@ def main():
         exe = os.path.join(tmp, "test_core.exe" if os.name == "nt" else "test_core")
         cmd = compiler() + ["-std=gnu11", "-O2", "-Wall", "-Wextra", "-Werror",
                             "-Wno-missing-field-initializers",
-                            "-I", os.path.join(CORE, "include"), "-o", exe] + sources
+                            "-I", os.path.join(CORE, "include"), "-o", exe] + sources + ["-lm"]
         subprocess.run(cmd, check=True)
         sys.exit(subprocess.run([exe]).returncode)
 

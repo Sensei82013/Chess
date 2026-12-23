@@ -1,0 +1,3 @@
+# rendered clips (rebuildable with voice-pack.html + voice_server.py)
+out/
+voice/*.bin

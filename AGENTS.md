@@ -1300,8 +1300,14 @@ over Wi-Fi. Since 2026-12-22 (web app v1.4, built and host-tested, not run on th
 board yet): `/` serves the web app, the first dashboard moved to `/dash`,
 `GET /api/wifi/scan`, unknown paths redirect to the app, and a DNS on the board's
 own network answers every name with 192.168.4.1 so phones open the app as a
-"sign in to network" page. **Not done:** remote play, engine opponent, voice clips; the web app is
-being built separately (*Web app*). It builds without warnings and the host tests
+"sign in to network" page. **Voice (2026-12-23, built and host-tested, not run on the board yet):**
+clips rendered with Kokoro-82M in each personality's voice (the moves' words and every line with
+no blanks), packed as 16 kHz IMA ADPCM into the `storage` partition (`tools/voice/`, README *The
+voice pack*); the board says moves, check and mate on its own when no app polls
+(`/api/state?app=1`), and `POST /api/say` lets the app use it. **The partition table changed
+(user OK'd "try all", 2026-12-23): app slots 4 MB to 2 MB, `storage` 11.9 MB at 0x420000** (was
+8 MB at 0x820000), so all 11 voices fit at 16 kHz; a board flashed before needs one USB flash.
+**Not done:** remote play, engine opponent; the web app is being built separately (*Web app*). It builds without warnings and the host tests
 pass (`python tests/run.py`).
 **First run on Tile 1 (A1-D4), 2026-12-21:** it boots, PSRAM is found, the
 expander answers, Wi-Fi and the dashboard work (seen on the user's phone), but
@@ -1477,19 +1483,22 @@ same.
   green sweep, win a rainbow spin. Brightness "flows" round each square's 4 LEDs
   (spin speed = urgency), and never all on at once.
 - **Voice:** the board's speaker says a fixed vocabulary from clips in flash (piece
-  names, files, ranks, "to", "takes", check, mate, and each persona's canned lines),
-  so "Knight to g4" is stitched from words; free-form AI lines are spoken by the
-  phone (speech synthesis) until the board can stream text-to-speech audio.
+  names, squares, "Knight to", "takes", check, mate, and each persona's lines with no
+  blanks to fill), so "Knight to g4" is stitched from clips; anything else (filled-in
+  lines, Claude's words) is spoken by the phone. Built in v1.6 (below).
   **Voices (user, 2026-12-22: "the actual voices need tweaking: search online for good
   open-source AI voices"):** since v1.5 the app ranks the browser's voices (neural /
   "Online (Natural)" / Premium first) and matches one to each personality, with gentle
-  pitch and speed. **Agent's recommendation, not done:** **Kokoro-82M** (Apache 2.0
-  code and weights, 54 voices, small enough for a CPU) for both the board's clips
-  (pre-rendered on a PC, one voice per personality, stored in flash) and an optional
-  "natural voice" in the app (`kokoro-js`, runs in the browser over WebGPU/WASM, a
-  model download of tens of MB on first use). Piper is GPL-3.0 with a licence per
-  voice; Chatterbox (MIT) is reported unmaintained since 2026-08; Coqui XTTS weights
-  are non-commercial. Both Kokoro steps need a download: ask the user first.
+  pitch and speed. **Kokoro-82M (Apache 2.0) in both places since v1.6 (user,
+  2026-12-23: "try all")**: Settings → Natural voices downloads it into the browser
+  (`kokoro-js@1.2.1`; full model on WebGPU, ~3x real time, 8-bit model on the CPU
+  without a GPU; fp16 gave NaN audio), and the same voices are rendered into the
+  board's voice pack. One Kokoro voice per personality (`voice.kokoro` in
+  `personas.js`: Library bf_isabella, Zen af_nicole, Grandma af_heart, Play-by-Play
+  am_michael, Hustler am_fenrir, Bongcloud am_puck, and the hidden ones). Settings →
+  Who speaks: the board (when it has the clips) or this device. Piper is GPL-3.0 with
+  a licence per voice; Chatterbox is reported unmaintained; Coqui XTTS weights are
+  non-commercial.
 - **AI:** a built-in engine (offline, strength levels) always works. **Claude (v1.3):**
   the engine lists up to six scored candidates plus its own pick at the chosen
   strength; Claude (default `claude-sonnet-5-5`; Opus 5.5 / Haiku 5.5 selectable)
@@ -1526,7 +1535,8 @@ same.
   runner), v1.1.0 (Long Distance Relationship), v1.2.0 (Tutoring), v1.3.0 (Claude in
   Bot Lover and Tutoring), v1.4.0 (the board serves the app), v1.5.0 (8-bit look,
   edge-cut board, CHESSBOARD, automatic tile check, board tutorial on real pieces,
-  Bot Lover sides, secrets, voice choice).
+  Bot Lover sides, secrets, voice choice), v1.6.0 (Kokoro natural voices in the app
+  and on the board).
 - **Checks once the board works:** listed in `firmware/chessboard/README.md` ("Checks
   with the web app"), first of all **tile sensing**: unplug USB, take a tile out, plug
   in, and the setup must show that tile missing.
@@ -1802,7 +1812,7 @@ waiting on a decision or not started go into *Backlog*.
    fan-out has not been plugged in: check on the first board that VBUS, CC and D+/D− still work and the shell sits flush.
    **The A1-D4 the user has and will test soon has R31 = 33 Ω, not the 220 Ω now in the files** (2026-12-19): unplug USB before lifting a tile.
 6. **Tile 1 bring-up** (2026-12-21): the user reflows J2 (2026-12-22); then retest, move flashing to Wi-Fi OTA (`ota.ps1`), and find why all 16 readers answer "NO ANSWER" (see *Firmware*).
-7. **Web app** (2026-12-22): keep iterating in versions (see *Web app*). Open for the user: where the hosted setup page lives, the Claude API key for boards given away (proxy), the long-distance transport (Lichess Board API or a relay), and whether to add Kokoro natural voices (needs a download).
+7. **Web app** (2026-12-22): keep iterating in versions (see *Web app*). Open for the user: where the hosted setup page lives, the Claude API key for boards given away (proxy), the long-distance transport (Lichess Board API or a relay). Kokoro voices done in v1.6.0: on Tile 1, USB-flash the new partition table, upload `voice\voice.bin`, and listen.
 
 ### Backlog
 
@@ -2184,4 +2194,5 @@ waiting on a decision or not started go into *Backlog*.
 - **2026-12-21:** First firmware run on Tile 1 (A1-D4) over USB, then Wi-Fi, a web dashboard and OTA added (user: flash over Wi-Fi "so I don't have to use the toothpicks"). Found: all 16 readers silent, and J2's bad joint cuts the power too. Every ESP32 output is logged (user: in case the USB-C breaks).
 - **2026-12-22:** **Web app started** (user): onboarding with Wi-Fi setup, a skippable tutorial, game modes Long Distance Relationship, Bot Lover (Claude Sonnet) and Tutoring (Duolingo-style), and commentary personalities named Tesla-style (Library → Full Bongcloud). Versioned `vX.Y.Z`, each merged to main through a PR after the tests and CI pass. See *Web app*.
 - **2026-12-22:** Web app v1.1 (Long Distance Relationship over a pretend friend or a second tab), v1.2 (Tutoring: 11 Duolingo-style lessons, 49 proven puzzles) and v1.3 (Claude Sonnet 5.5 as the Bot Lover opponent and the tutor's coach, with the player's own API key) shipped, each merged to main after CI.
+- **2026-12-23:** Kokoro natural voices (user: "try all"): in the app (download on demand, WebGPU) and on the board (a voice pack of 1,780 clips in the personalities' voices, 16 kHz ADPCM, played by the firmware's new voice module). The board's partition table changed (app slots 2 MB, voice storage 11.9 MB at 0x420000), so Tile 1 needs one USB flash. Web app v1.6.0.
 - **2026-12-22:** Web app v1.5 from the user's notes: no emoji (8-bit drawings only), flat pieces, board drawn from the edge cuts, no scrollbars, QR codes without background, "Connect your device", one network name **CHESSBOARD** (firmware too), automatic tile check, a tutorial about the board (not chess) with "Next step" and real-board set-ups, a colour pick in Bot Lover so the bot roots for its side, hidden unlockables (designers' list in `webapp/SECRETS.md`), and better voice choice; Kokoro-82M recommended for natural voices.

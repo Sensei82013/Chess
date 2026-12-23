@@ -2,6 +2,16 @@
 
 Every push to main is a version. The app shows the same list under "What's new".
 
+## v1.6.0 (2026-12-23)
+
+Natural voices, in the app and on the board (the user: "try all"):
+
+- **Natural voices in the app** (Settings → Natural voices): Kokoro-82M (Apache 2.0) runs in the browser through `kokoro-js@1.2.1` (jsDelivr) and the model from Hugging Face, downloaded on demand and then cached. With WebGPU the full-precision model (326 MB) makes a line about 3x faster than it plays (measured on an Intel laptop: 3.4 s of speech in 1.1 s); without a GPU the 8-bit model (92 MB) runs on the CPU, about 2x slower than real time. Half precision gave NaN audio on WebGPU, so it isn't used. Long lines are rendered a sentence ahead of playback. The desktop app's browser refuses one cache entry over ~300 MB, so big model files are cached in parts (`chunkedCaches()` in `speech.js`). Each personality has its own Kokoro voice (`voice.kokoro` in `personas.js`). Audio unlocks on the first tap, so the bot's later lines still play. Any failure falls back to the browser's voices.
+- **The board's voice**: `webapp/tools/voice-pack.html` renders, in each personality's voice, the board's words (pieces, every square, "Knight to", "e pawn takes", castles, check, mate...) and every line with no blanks to fill: 1,780 clips. `firmware/chessboard/tools/voice/` saves and packs them (trimmed, high-passed, levelled, IMA ADPCM at 16 kHz). The firmware (`voice.c`, `voicepack.c`) matches text to clips: each sentence must be one of the voice's lines or a run of its words, otherwise the board stays silent and the app speaks. `POST /api/say`, `POST /api/voice`, console `voice` / `say`. With no app polling, the board announces moves and the game start itself.
+- **The app routes speech to the board** when it has a voice pack (Settings → Who speaks: the board / this device), and can upload a new pack (Board tab).
+- **Partition table**: app slots 4 MB to 2 MB, voice storage 8 MB to 11.9 MB at 0x420000, so all 11 voices fit at 16 kHz. Needs one USB flash.
+- Tests: 84 web (natural-voice settings, sentence split, the board speaker link), 4 new host test groups in the firmware (text matching, move wording against the app's, ADPCM against the packer's, the pack reader).
+
 ## v1.5.0 (2026-12-22)
 
 From the user's notes on v1.4:

@@ -1,0 +1,19 @@
+{
+ "rate": 10000,
+ "bytes": 7557672,
+ "voices": {
+  "library": 142,
+  "zen": 169,
+  "grandma": 175,
+  "pbp": 167,
+  "hustler": 170,
+  "bongcloud": 168,
+  "holyhell": 153,
+  "speedrun": 154,
+  "stable": 149,
+  "opera": 153,
+  "nightowl": 147
+ },
+ "seconds": 1501.3,
+ "adpcm_rel_error": 0.082
+}

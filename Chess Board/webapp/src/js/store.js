@@ -9,7 +9,7 @@
     onboarded: false,
     tourDone: false,
     settings: {
-      persona: 'pbp', chattiness: 2, bleep: true, voice: true, voiceName: '', volume: 0.9,
+      persona: 'pbp', chattiness: 2, bleep: true, voice: true, voiceName: '', naturalVoice: false, speaker: 'board', volume: 0.9,
       brightness: 0.9, pieceSet: 'pixel', flip: false, autoQueen: true, showDanger: true,
       playerName: 'You', boardName: 'CHESSBOARD', ledTheme: 'classic', winShow: 'classic',
       botLevel: 4, botBrain: 'engine', botColor: 'w', apiKey: '', model: 'claude-sonnet-5-5',

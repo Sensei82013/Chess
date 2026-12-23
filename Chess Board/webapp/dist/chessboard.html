@@ -217,6 +217,8 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
   .wizard { max-height: 72vh; }
   .tour-wrap { left: 8px; right: 8px; bottom: 8px; width: auto; }
 }
+.small.warn { color: var(--danger); }
+.field.natural .lesson-bar { margin: 6px 0; }
 </style>
 </head>
 <body>
@@ -795,6 +797,15 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
 
   // ---- Phone voice (browser only) ----
   let audio = null, queue = Promise.resolve(), muted = false;
+  // Browsers start audio only after a tap; open the audio on the first one, so a voice
+  // line that arrives later (the bot's move, a friend's) still plays
+  if (globalThis.document && document.addEventListener) {
+    const unlock = () => {
+      try { audio = audio || new (globalThis.AudioContext || globalThis.webkitAudioContext)(); if (audio.state === 'suspended') audio.resume(); } catch (e) { /* */ }
+    };
+    document.addEventListener('pointerdown', unlock, { once: true, capture: true });
+    document.addEventListener('keydown', unlock, { once: true, capture: true });
+  }
   const synth = () => (typeof speechSynthesis !== 'undefined' ? speechSynthesis : null);
 
   function beep(ms = 260, freq = 1000, vol = 0.25) {
@@ -857,7 +868,153 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
     return chooseVoice(s.getVoices(), want, name);
   }
 
-  function sayOne(text, opt) {
+  // ---- Natural voices: Kokoro-82M (Apache 2.0), run in the browser ----
+  // The library (2 MB) comes from jsDelivr and the model from Hugging Face the first time;
+  // the browser caches both, so later visits load from disk and work offline. With a
+  // graphics chip (WebGPU) the full-precision model (~330 MB) runs about 3x faster than
+  // real time; without one the 8-bit model (~90 MB) runs on the CPU, about 2x slower
+  // than real time (measured on an Intel laptop). Half precision gave NaN audio on
+  // WebGPU, so it isn't used. Anything that fails falls back to the browser's voices.
+  const KOKORO_URL = 'https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/dist/kokoro.web.js';
+  const KOKORO_MODEL = 'onnx-community/Kokoro-82M-v1.0-ONNX';
+  // Some browsers (the desktop app's, at least) refuse one cache entry over ~300 MB, so
+  // the 326 MB GPU model would download again on every visit. This stores big files in
+  // parts under the library's own cache and puts them back together when it asks.
+  const PART = 96e6;
+  function chunkedCaches() {
+    const cs = globalThis.caches;
+    if (!cs || cs.__cbChunked) return;
+    const open = cs.open.bind(cs);
+    cs.open = async (name) => {
+      const c = await open(name);
+      if (name !== 'transformers-cache') return c;
+      return {
+        keys: (...a) => c.keys(...a), delete: (...a) => c.delete(...a),
+        async match(key) {
+          const k = String(key && key.url || key);
+          const hit = await c.match(k);
+          if (hit) return hit;
+          const man = await c.match(k + '?cbparts');
+          if (!man) return undefined;
+          const { n, headers } = await man.json();
+          const parts = [];
+          for (let i = 0; i < n; i++) { const r = await c.match(k + '?cbpart=' + i); if (!r) return undefined; parts.push(await r.blob()); }
+          return new Response(new Blob(parts), { headers });
+        },
+        async put(key, res) {
+          const k = String(key && key.url || key);
+          const buf = new Uint8Array(await res.arrayBuffer());
+          if (buf.length <= 2 * PART) return c.put(k, new Response(buf, { headers: res.headers }));
+          const n = Math.ceil(buf.length / PART);
+          for (let i = 0; i < n; i++) await c.put(k + '?cbpart=' + i, new Response(buf.subarray(i * PART, (i + 1) * PART)));
+          const headers = {}; res.headers.forEach((v, h) => { headers[h] = v; });
+          return c.put(k + '?cbparts', new Response(JSON.stringify({ n, headers })));   // (the cache ignores #fragments, so parts go in the query)
+        },
+      };
+    };
+    cs.__cbChunked = true;
+  }
+
+  const Natural = {
+    status: 'off', progress: 0, error: '', tts: null, device: '', listeners: new Set(), cache: new Map(),
+    on(fn) { this.listeners.add(fn); return () => this.listeners.delete(fn); },
+    emit() { for (const fn of this.listeners) { try { fn(this); } catch (e) { /* */ } } },
+    ready() { return this.status === 'ready' && !!this.tts; },
+    load() {
+      if (this.loading) return this.loading;
+      this.status = 'loading'; this.progress = 0; this.error = ''; this.emit();
+      const files = {};
+      const progress_callback = (p) => {
+        if (p && p.status === 'progress' && p.total) {
+          files[p.file] = [p.loaded || 0, p.total];
+          let got = 0, all = 0;
+          for (const [g, t] of Object.values(files)) { got += g; all += t; }
+          this.progress = all ? got / all : 0; this.emit();
+        }
+      };
+      this.loading = (async () => {
+        try {
+          chunkedCaches();
+          const lib = await import(KOKORO_URL);
+          let gpu = false;
+          try { gpu = !!(globalThis.navigator && navigator.gpu && await navigator.gpu.requestAdapter()); } catch (e) { gpu = false; }
+          this.device = gpu ? 'webgpu' : 'wasm';
+          try {
+            this.tts = await lib.KokoroTTS.from_pretrained(KOKORO_MODEL, gpu ? { dtype: 'fp32', device: 'webgpu', progress_callback } : { dtype: 'q8', device: 'wasm', progress_callback });
+          } catch (e) {
+            if (!gpu) throw e;
+            this.device = 'wasm';
+            this.tts = await lib.KokoroTTS.from_pretrained(KOKORO_MODEL, { dtype: 'q8', device: 'wasm', progress_callback });
+          }
+          await this.tts.generate('Ready.', { voice: 'af_heart' });   // compiles the GPU shaders once, not on the first real line
+          this.status = 'ready'; this.progress = 1;
+        } catch (e) {
+          this.status = 'failed'; this.error = (e && e.message) || String(e); this.tts = null; this.loading = null;
+        }
+        this.emit();
+        return this.ready();
+      })();
+      return this.loading;
+    },
+    // One sentence as an AudioBuffer (cached)
+    async render(text, voice, speed) {
+      const key = voice + '|' + speed + '|' + text;
+      let buf = this.cache.get(key);
+      if (buf) return buf;
+      audio = audio || new (globalThis.AudioContext || globalThis.webkitAudioContext)();
+      const out = await this.tts.generate(text, { voice, speed });
+      const pcm = out.audio;
+      for (let i = 0; i < pcm.length; i++) { const v = pcm[i]; pcm[i] = isFinite(v) ? Math.max(-1, Math.min(1, v)) : 0; }
+      buf = audio.createBuffer(1, pcm.length, out.sampling_rate);
+      buf.copyToChannel(pcm, 0);
+      this.cache.set(key, buf);
+      if (this.cache.size > 120) this.cache.delete(this.cache.keys().next().value);
+      return buf;
+    },
+    // Speak text, a sentence at a time: the next sentence renders while this one plays
+    async speak(text, voice = 'af_heart', speed = 1, volume = 1) {
+      const parts = splitSentences(text);
+      let next = this.render(parts[0], voice, speed);
+      for (let i = 0; i < parts.length; i++) {
+        const buf = await next;
+        if (i + 1 < parts.length) next = this.render(parts[i + 1], voice, speed);
+        await this.play(buf, volume);
+      }
+    },
+    async play(buf, volume) {
+      if (audio.state === 'suspended') { try { await audio.resume(); } catch (e) { /* */ } }
+      return new Promise((res) => {
+        const src = audio.createBufferSource(), g = audio.createGain();
+        g.gain.value = volume;
+        src.buffer = buf; src.connect(g); g.connect(audio.destination);
+        src.onended = res;
+        this.playing = src;
+        src.start();
+        setTimeout(res, buf.duration * 1000 + 800);
+      });
+    },
+    stop() { try { if (this.playing) this.playing.stop(); } catch (e) { /* */ } this.playing = null; },
+  };
+
+  // Sentences, for rendering a long line in pieces (short ones stay whole)
+  function splitSentences(text) {
+    const out = [];
+    for (const s of String(text).split(/(?<=[.!?…])\s+/)) {
+      if (!s.trim()) continue;
+      if (out.length && (out[out.length - 1].length < 12 || s.length < 12)) out[out.length - 1] += ' ' + s;
+      else out.push(s);
+    }
+    return out.length ? out : [String(text)];
+  }
+
+  async function sayOne(text, opt) {
+    if (opt.natural && opt.kokoro && Natural.ready() && text.trim()) {
+      try { return await Natural.speak(text, opt.kokoro, Math.min(1.3, Math.max(0.75, opt.rate || 1)), opt.volume == null ? 1 : opt.volume); }
+      catch (e) { /* fall through to the browser voice */ }
+    }
+    return sayBrowser(text, opt);
+  }
+  function sayBrowser(text, opt) {
     return new Promise((res) => {
       const s = synth();
       if (!s || !text.trim()) return res();
@@ -882,10 +1039,10 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
     });
     return queue;
   }
-  function stop() { const s = synth(); if (s) s.cancel(); queue = Promise.resolve(); }
+  function stop() { const s = synth(); if (s) s.cancel(); Natural.stop(); queue = Promise.resolve(); }
   function setMuted(m) { muted = m; if (m) stop(); }
 
-  CB.Speech = { sanToWords, CLIP_WORDS, segments, display, say, stop, beep, chime, setMuted, chooseVoice, voiceScore, genderOf,
+  CB.Speech = { sanToWords, CLIP_WORDS, segments, display, say, stop, beep, chime, setMuted, chooseVoice, voiceScore, genderOf, Natural, KOKORO_URL, KOKORO_MODEL, splitSentences,
     voices: () => (synth() ? synth().getVoices() : []) };
 })();
 </script>
@@ -908,7 +1065,7 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
     {
       id: 'library', name: 'Library', rank: 0, icon: 'book',
       tagline: 'Shh. Only the essentials: your move, check, mate.',
-      voice: { rate: 0.95, pitch: 1, want: { gender: 'f', accent: 'GB' } }, chatty: 0,
+      voice: { rate: 0.95, pitch: 1, want: { gender: 'f', accent: 'GB' }, kokoro: 'bf_isabella' }, chatty: 0,
       lines: {
         start: ['Game on.'], yourMove: ['Your move.'], oppMove: ['{move}.'], theyCheck: ['Check.'], youCheck: ['Check.'],
         win: ['Checkmate. You win.'], lose: ['Checkmate.'], draw: ['Draw.'], wrong: ['Not there.'],
@@ -926,7 +1083,7 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
     {
       id: 'zen', name: 'Zen Garden', rank: 1, icon: 'stones',
       tagline: 'Calm, few words. Breathe in, push a pawn.',
-      voice: { rate: 0.88, pitch: 0.95, want: { gender: 'f', accent: 'GB' } }, chatty: 1,
+      voice: { rate: 0.88, pitch: 0.95, want: { gender: 'f', accent: 'GB' }, kokoro: 'af_nicole' }, chatty: 1,
       lines: {
         start: ['Let the game unfold.', 'Begin, gently.', 'An empty mind sees every square.'],
         yourMove: ['When you are ready.', 'Your move. No hurry.'],
@@ -962,7 +1119,7 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
     {
       id: 'grandma', name: "Grandma's Porch", rank: 2, icon: 'cookie',
       tagline: 'Warm, proud of you, slightly too many cookies.',
-      voice: { rate: 0.95, pitch: 1.05, want: { gender: 'f', accent: 'US' } }, chatty: 2,
+      voice: { rate: 0.95, pitch: 1.05, want: { gender: 'f', accent: 'US' }, kokoro: 'af_heart' }, chatty: 2,
       lines: {
         start: ["Oh good, a game! Sit down, sweetheart.", "Let's have a nice game, dear.", "I made cookies. Let's play."],
         yourMove: ["Your turn, honey.", "Take your time, dear."],
@@ -1001,7 +1158,7 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
     {
       id: 'pbp', name: 'Play-by-Play', rank: 3, icon: 'mic',
       tagline: 'A sportscaster calling every move. The default.',
-      voice: { rate: 1.08, pitch: 1, want: { gender: 'm', accent: 'US' } }, chatty: 2,
+      voice: { rate: 1.08, pitch: 1, want: { gender: 'm', accent: 'US' }, kokoro: 'am_michael' }, chatty: 2,
       lines: {
         start: ["And we're underway!", "Welcome to the board, folks. Let's play some chess.", "Pieces are set, the crowd goes quiet."],
         yourMove: ["Your move.", "Over to you."],
@@ -1040,7 +1197,7 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
     {
       id: 'hustler', name: 'Park Hustler', rank: 4, icon: 'hat',
       tagline: 'Washington Square energy. Trash talk, PG-13.',
-      voice: { rate: 1.1, pitch: 0.95, want: { gender: 'm', accent: 'US' } }, chatty: 3,
+      voice: { rate: 1.1, pitch: 0.95, want: { gender: 'm', accent: 'US' }, kokoro: 'am_fenrir' }, chatty: 3,
       lines: {
         start: ["Five bucks a game. Let's go.", "Sit down, sit down. Touch move, I'm watching.", "You sure you wanna do this?"],
         yourMove: ["Your move, chief.", "Clock's ticking, buddy.", "Today, please."],
@@ -1079,7 +1236,7 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
     {
       id: 'bongcloud', name: 'Full Bongcloud', rank: 5, icon: 'cloud', secret: 'bongcloud',
       tagline: 'Unhinged. Screams when hit, cusses at everything. Bleeped by default.',
-      voice: { rate: 1.2, pitch: 1.08, want: { gender: 'm', accent: 'AU' } }, chatty: 3,
+      voice: { rate: 1.2, pitch: 1.08, want: { gender: 'm', accent: 'AU' }, kokoro: 'am_puck' }, chatty: 3,
       lines: {
         start: ["Let's [bleep:freaking] GO!", "Oh, we're doing this? WE'RE DOING THIS.", "King to e2 or I riot."],
         yourMove: ["MOVE. MOVE A PIECE.", "Any day now, [bleep:dammit]!", "I'm aging over here!"],
@@ -1118,7 +1275,7 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
     {
       id: 'holyhell', name: "Holy Hell", rank: 3, icon: 'burst', secret: 'holyhell',
       tagline: "Speaks in chess memes. Holy hell.",
-      voice: { rate: 1.12, pitch: 1.05, want: { gender: 'm', accent: 'US' } }, chatty: 2,
+      voice: { rate: 1.12, pitch: 1.05, want: { gender: 'm', accent: 'US' }, kokoro: 'af_bella' }, chatty: 2,
       lines: {
         start: ["New game just dropped.", "Holy hell, a game!"],
         oppMove: ["{move}. Actual zombie.", "{move}. Call the exorcist."],
@@ -1151,7 +1308,7 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
     {
       id: 'speedrun', name: "Speedrunner", rank: 3, icon: 'clock', secret: 'speedrun',
       tagline: "Counts splits and world records.",
-      voice: { rate: 1.22, pitch: 1, want: { gender: 'f', accent: 'US' } }, chatty: 2,
+      voice: { rate: 1.22, pitch: 1, want: { gender: 'f', accent: 'US' }, kokoro: 'af_sarah' }, chatty: 2,
       lines: {
         start: ["Timer starts on the first move. Good luck.", "Any percent, no resets. Go."],
         oppMove: ["{move}. Losing time.", "{move}. Not on the route."],
@@ -1184,7 +1341,7 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
     {
       id: 'stable', name: "Stable Hand", rank: 2, icon: 'horseshoe', secret: 'stable',
       tagline: "Loves the knights. Only the knights.",
-      voice: { rate: 1.0, pitch: 1, want: { gender: 'm', accent: 'GB' } }, chatty: 2,
+      voice: { rate: 1.0, pitch: 1, want: { gender: 'm', accent: 'GB' }, kokoro: 'bm_george' }, chatty: 2,
       lines: {
         start: ["Saddle up! The knights are ready.", "Let us hear those hooves."],
         oppMove: ["{move}. No horse? Disappointing.", "{move}."],
@@ -1216,7 +1373,7 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
     {
       id: 'opera', name: "Opera Box", rank: 1, icon: 'monocle', secret: 'opera',
       tagline: "A gentleman in an opera box, 1858. Splendid.",
-      voice: { rate: 0.93, pitch: 0.95, want: { gender: 'm', accent: 'GB' } }, chatty: 2,
+      voice: { rate: 0.93, pitch: 0.95, want: { gender: 'm', accent: 'GB' }, kokoro: 'bm_fable' }, chatty: 2,
       lines: {
         start: ["Ah, the curtain rises. Splendid.", "Shall we, old sport?"],
         oppMove: ["{move}. How very modern.", "{move}. Most irregular."],
@@ -1248,7 +1405,7 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
     {
       id: 'nightowl', name: "Night Owl", rank: 0, icon: 'moon', secret: 'nightowl',
       tagline: "Whispers. It is very late.",
-      voice: { rate: 0.88, pitch: 0.92, want: { gender: 'f', accent: 'US' } }, chatty: 1,
+      voice: { rate: 0.88, pitch: 0.92, want: { gender: 'f', accent: 'US' }, kokoro: 'af_aoede' }, chatty: 1,
       lines: {
         start: ["Shh. One more game.", "It is late. Let us play quietly."],
         oppMove: ["{move}. Shh."],
@@ -1663,7 +1820,7 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
     onboarded: false,
     tourDone: false,
     settings: {
-      persona: 'pbp', chattiness: 2, bleep: true, voice: true, voiceName: '', volume: 0.9,
+      persona: 'pbp', chattiness: 2, bleep: true, voice: true, voiceName: '', naturalVoice: false, speaker: 'board', volume: 0.9,
       brightness: 0.9, pieceSet: 'pixel', flip: false, autoQueen: true, showDanger: true,
       playerName: 'You', boardName: 'CHESSBOARD', ledTheme: 'classic', winShow: 'classic',
       botLevel: 4, botBrain: 'engine', botColor: 'w', apiKey: '', model: 'claude-sonnet-5-5',
@@ -2446,7 +2603,7 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
   class RealLink {
     constructor(base = '') { this.base = base; this.kind = 'real'; this.name = 'Chess board'; this.last = null; }
     async state() {
-      const r = await timeout(2500, fetch(this.base + '/api/state', { cache: 'no-store' }));
+      const r = await timeout(2500, fetch(this.base + '/api/state?app=1', { cache: 'no-store' }));   // ?app: the app does the talking
       if (!r.ok) throw new Error('HTTP ' + r.status);
       this.last = await r.json();
       this.name = this.last.ap || this.name;
@@ -2456,6 +2613,16 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
       const r = await timeout(15000, fetch(this.base + '/api/cmd', { method: 'POST', body: line }));
       return r.text();
     }
+    // The board's speaker says it if every sentence is one of its clips; false = say it yourself
+    async say(voice, text) {
+      try {
+        const body = (voice || '') + '\n' + String(text).replace(/["\\\n\r]/g, ' ').slice(0, 1500);
+        const r = await timeout(1500, fetch(this.base + '/api/say', { method: 'POST', body }));
+        if (!r.ok) return false;
+        return !!(await r.json()).said;
+      } catch (e) { return false; }
+    }
+    async voicePack(file, onProgress) { return this.upload('/api/voice', file, onProgress); }
     async setWifi(ssid, pass) {
       const r = await timeout(8000, fetch(this.base + '/api/wifi', { method: 'POST', body: ssid + '\n' + (pass || '') }));
       return r.text();
@@ -2465,10 +2632,11 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
       if (!r.ok) throw new Error('scan not supported by this firmware yet');
       return r.json();
     }
-    async ota(file, onProgress) {
+    async ota(file, onProgress) { return this.upload('/api/ota', file, onProgress); }
+    upload(path, file, onProgress) {
       return new Promise((resolve, reject) => {
         const x = new XMLHttpRequest();
-        x.open('POST', this.base + '/api/ota');
+        x.open('POST', this.base + path);
         x.upload.onprogress = (e) => onProgress && e.lengthComputable && onProgress(e.loaded / e.total);
         x.onload = () => (x.status < 300 ? resolve(x.responseText) : reject(new Error(x.responseText || 'HTTP ' + x.status)));
         x.onerror = () => reject(new Error('upload failed'));
@@ -2696,6 +2864,12 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
 (function () {
   const CB = globalThis.CB = globalThis.CB || {};
   CB.CHANGELOG = [
+    ['1.6.0', [
+      'Natural voices: switch them on in Settings and each personality speaks with its own free, open-source voice (Kokoro), right in your browser. The first time it downloads the voices; after that it works offline.',
+      'The board talks: it says the moves ("Knight takes g4, check") and its personality\'s lines on its own speaker, in the same voices. Anything it has no recording for, this device says.',
+      'Settings: choose who speaks, the board or this device.',
+      'With no phone around, the board calls out the moves by itself.',
+    ]],
     ['1.5.0', [
       'No more emoji: every icon and piece is a simple 8-bit drawing, and the pieces are flat and plain.',
       'The board on screen has the real tiles\' outline: chamfered corners, the notches, the silver mounting holes and the slits.',
@@ -4584,7 +4758,7 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
   const { h, $, toast, modal } = CB.UI;
   const Pix = CB.Pix, X = CB.Secrets;
   const C = CB.Chess, E = CB.Engine, S = CB.Speech, P = CB.Personas, Store = CB.Store;
-  const VERSION = '1.5.0';
+  const VERSION = '1.6.0';
 
   const MODES = [
     { id: 'bot', name: 'Bot Lover', color: 'bot', icon: 'bot', blurb: 'Play an AI. It tells you its moves with the lights and a voice: "Knight to g4."' },
@@ -4621,6 +4795,7 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
       Store.load();
       const s = Store.s;
       S.setMuted(!s.voice);
+      if (s.naturalVoice && !/claude/i.test(location.hostname || '')) setTimeout(() => S.Natural.load(), 1500);   // from the browser's cache after the first time
       this.table = new CB.Table();
       this.table.autoQueen = s.autoQueen; this.table.showDanger = s.showDanger; this.table.autoOpp = s.autoOpp;
       this.view = new CB.BoardView($('#board'), { flip: s.flip, pieceSet: s.pieceSet, brightness: s.brightness, onSquare: (sq) => this.onSquare(sq) });
@@ -4692,7 +4867,15 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
       this.lastLine = { text: line, icon: p.icon, name: p.name };
       const box = $('#speaker-text');
       if (box) { box.textContent = S.display(line, Store.s.bleep); $('#speaker-icon').innerHTML = Pix.svg(p.icon, { px: 18 }); $('#speaker').classList.add('on'); }
-      S.say(line, Object.assign({}, p.voice, { voice: Store.s.voiceName, volume: Store.s.volume, bleep: Store.s.bleep }));
+      const phone = () => S.say(line, Object.assign({}, p.voice, { voice: Store.s.voiceName, volume: Store.s.volume, bleep: Store.s.bleep, natural: Store.s.naturalVoice }));
+      // a real board says it on its own speaker when it has the clips (its voice pack)
+      const L = this.link;
+      if (Store.s.voice && Store.s.speaker !== 'device' && L && L.kind === 'real' && L.say && L.last && L.last.voicePack) {
+        if (this.boardVoice !== p.id) { this.boardVoice = p.id; L.cmd('voice ' + p.id).catch(() => {}); }
+        L.say(p.id, line).then((said) => { if (!said) phone(); });
+        return;
+      }
+      phone();
     },
 
     onMove(entry, by, before, comment) {
@@ -5067,6 +5250,17 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
         try { await L.ota(file.files[0], (f) => { bar.firstChild.style.width = (f * 100).toFixed(0) + '%'; }); toast('Uploaded. The board restarts with the new firmware.'); } catch (e) { toast(e.message); }
       } }, 'Upload')));
       wrap.appendChild(bar);
+      if (L.voicePack) {
+        wrap.appendChild(h('div', { class: 'panel-title small' }, 'The board’s voices'));
+        wrap.appendChild(h('p', { class: 'dim small' }, L.last && L.last.voicePack ? `Installed; speaking as ${(P.byId[L.last.voice] || {}).name || L.last.voice}.` : 'None installed yet: the board only beeps.'));
+        const vf = h('input', { type: 'file', accept: '.bin' });
+        const vbar = h('div', { class: 'progress' }, h('div', {}));
+        wrap.appendChild(h('div', { class: 'row wrap' }, vf, h('button', { class: 'btn', onclick: async () => {
+          if (!vf.files[0]) return toast('Pick voice.bin first');
+          try { toast(await L.voicePack(vf.files[0], (f) => { vbar.firstChild.style.width = (f * 100).toFixed(0) + '%'; })); } catch (e) { toast(e.message); }
+        } }, 'Upload')));
+        wrap.appendChild(vbar);
+      }
       wrap.appendChild(h('button', { class: 'btn', onclick: () => CB.Onboarding.start(this) }, 'Run the setup again'));
       return wrap;
     },
@@ -5158,12 +5352,16 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
       wrap.appendChild(h('div', { class: 'field' }, h('label', {}, 'Chattiness'),
         h('div', { class: 'seg' }, ...[[0, 'Only when needed'], [1, 'Big moments'], [2, 'Every move']].map(([v, l]) => h('button', { class: s.chattiness === v ? 'on' : '', onclick: () => { Store.set('chattiness', v); redraw(); } }, l)))));
       wrap.appendChild(toggle('bleep', 'Bleep the swears'));
-      wrap.appendChild(toggle('voice', 'Voice on (this phone speaks; the board speaker joins when its clips exist)', (v) => S.setMuted(!v)));
+      wrap.appendChild(toggle('voice', 'Voice on', (v) => S.setMuted(!v)));
       const voices = S.voices().filter((v) => S.voiceScore(v) >= 0).sort((a, b) => S.voiceScore(b) - S.voiceScore(a));
       if (voices.length) {
         wrap.appendChild(h('div', { class: 'field' }, h('label', {}, 'Voice'), h('select', { onchange: (e) => Store.set('voiceName', e.target.value) }, h('option', { value: '' }, 'Automatic: the best one for each personality'), voices.map((v) => h('option', { value: v.name, selected: v.name === s.voiceName }, v.name + (S.voiceScore(v) >= 140 ? ' (natural)' : ''))))));
-        if (S.voiceScore(voices[0]) < 140) wrap.appendChild(h('p', { class: 'dim small' }, 'This browser only has basic voices. Microsoft Edge has natural-sounding ones built in (the "Online (Natural)" voices), and so do Chrome and Safari on most phones.'));
+        if (S.voiceScore(voices[0]) < 140 && !s.naturalVoice) wrap.appendChild(h('p', { class: 'dim small' }, 'This browser only has basic voices. Turn on natural voices below, or use Microsoft Edge, which has natural ones built in.'));
       }
+      wrap.appendChild(this.naturalVoiceField(redraw));
+      wrap.appendChild(h('div', { class: 'field' }, h('label', {}, 'Who speaks'),
+        h('div', { class: 'seg' }, ...[['board', 'The board'], ['device', 'This device']].map(([v, l]) => h('button', { class: (s.speaker || 'board') === v ? 'on' : '', onclick: () => { Store.set('speaker', v); redraw(); } }, l)))));
+      wrap.appendChild(h('p', { class: 'dim small' }, 'The board says moves and the lines it knows in each personality’s voice (it always bleeps); anything else comes from this device.'));
       wrap.appendChild(h('div', { class: 'field' }, h('label', {}, `Volume ${Math.round(s.volume * 100)}%`), h('input', { type: 'range', min: 0, max: 1, step: 0.05, value: s.volume, onchange: (e) => { Store.set('volume', +e.target.value); redraw(); } })));
 
       wrap.appendChild(h('div', { class: 'panel-title' }, 'Board'));
@@ -5204,6 +5402,32 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
     },
 
     // Hidden: for the people building the board
+    // Natural voices (Kokoro): a switch, a progress bar while the model downloads, and the result
+    naturalVoiceField(redraw) {
+      const s = Store.s, N = S.Natural;
+      const box = h('div', { class: 'field natural' });
+      const status = h('div', { class: 'small' });
+      const bar = h('div', { class: 'lesson-bar' }, h('div', { style: { width: '0%' } }));
+      const show = () => {
+        bar.style.display = N.status === 'loading' ? '' : 'none';
+        bar.firstChild.style.width = Math.round(N.progress * 100) + '%';
+        status.className = 'small' + (N.status === 'failed' ? ' warn' : ' dim');
+        status.textContent = !s.naturalVoice ? 'Free and open source (Kokoro-82M). The first time it downloads about 330 MB on a computer with a graphics chip (fast), or 90 MB otherwise (slower: lines start a few seconds late). After that it loads from this browser and works offline.'
+          : N.status === 'loading' ? `Downloading the voices… ${Math.round(N.progress * 100)}%`
+          : N.status === 'ready' ? 'Ready' + (N.device === 'webgpu' ? ' (graphics chip)' : ' (no graphics chip here, so lines start a few seconds late)') + '. Each personality has its own voice; tap a play button above to hear one.'
+          : N.status === 'failed' ? `Couldn't load them (${N.error}). The browser's voices speak instead.` + (/claude/i.test(location.hostname || '') ? ' This hosted copy can’t download them; open the app file or the board’s page.' : '')
+          : 'Starting…';
+      };
+      const off = N.on(() => { if (!box.isConnected) return off(); show(); });
+      box.appendChild(h('label', { class: 'toggle' }, h('input', { type: 'checkbox', checked: !!s.naturalVoice, onchange: (e) => {
+        Store.set('naturalVoice', e.target.checked);
+        if (e.target.checked) N.load().then((ok) => { if (ok) this.speakLine(P.line(this.persona().id, 'start') || 'Natural voices are ready.'); });
+        show();
+      } }), h('span', {}, 'Natural voices')));
+      box.appendChild(bar); box.appendChild(status);
+      show();
+      return box;
+    },
     async workshop() {
       const pick = await modal('Workshop', `Secrets found: ${X.found().length} of ${X.LIST.length}.`, [{ label: 'Close', value: '' }, { label: 'Lock all', value: 'lock' }, { label: 'Unlock all', value: 'unlock', primary: true }]);
       if (pick === 'unlock') { X.unlockAll(); toast('Everything unlocked'); }
