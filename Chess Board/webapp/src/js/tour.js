@@ -61,6 +61,8 @@
     steps() {
       const app = this.app, t = app.table;
       return [
+        { title: 'It wakes up with a ripple', fen: C.START, text: 'Each time the board gets power, red rings ripple out from the USB-C socket across all four tiles: the cable is good and every tile answered. If the ripple stops short, or keeps starting over, push the plug in fully or try another cable.',
+          enter() { app.ledOverride = null; app.sync(); app.ledShow('ripple'); } },
         { title: 'Lights under every square', fen: C.START, text: 'Each square has LEDs hidden under the board, shining through the slits. Brightness flows around the ring; the faster it spins, the more it wants your attention.',
           enter() { app.ledOverride = { [sq('c3')]: { color: 'target', effect: 'breathe' }, [sq('d4')]: { color: 'bot', effect: 'spin' }, [sq('e5')]: { color: 'friend', effect: 'spin', speed: 0.6 }, [sq('f6')]: { color: 'check', effect: 'spin', speed: 2 } }; app.sync(); } },
         { title: 'Pick up a piece', fen: C.START, interactive: true, text: () => (this.real ? 'Lift the pawn on e2. The board feels it leave through the NFC reader under the square.' : 'Lift the pawn on e2 (tap it). The board feels it leave through the NFC reader under the square.'),

@@ -2298,6 +2298,41 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
 })();
 </script>
 <script>
+/* js/ripple.js */
+/* The board's power-on ripple: red rings run out from the USB-C socket across the
+ * board when it gets power. The same numbers as ledfx_ripple() in the firmware
+ * (components/core/ledfx.c), so the app shows what the board does. DOM-free. */
+(function () {
+  const CB = globalThis.CB = globalThis.CB || {};
+  // mm from a1's south-west corner, x east, y north
+  const LED_OFFSET = 16.25;                  // an LED's footprint centre from its square's centre, each axis
+  const USB = [-24, 207.8 - 24];             // J2's mouth: A1-D4's west edge, 207.8 mm up from the south edge
+  const SPEED = 0.30, FRONT = 20, TAIL = 40, GAP = 90, FAR = 470;   // mm per ms, mm
+  const RINGS = [255, 140, 70];
+  const MS = 2400;
+  const DX = [-1, 1, 1, -1], DY = [1, 1, -1, -1];   // NW NE SE SW
+
+  function ledMm(sq, corner) {
+    return [25 + 50 * (sq & 7) + LED_OFFSET * DX[corner & 3], 25 + 50 * (sq >> 3) + LED_OFFSET * DY[corner & 3]];
+  }
+
+  // 0..255 for one LED (square 0..63, corner 0..3 = NW NE SE SW) t ms after power-on
+  function level(sq, corner, t) {
+    if (t < 0 || t >= MS) return 0;
+    const [x, y] = ledMm(sq, corner), d = Math.hypot(x - USB[0], y - USB[1]), crest = SPEED * t;
+    let v = 0;
+    RINGS.forEach((peak, i) => {
+      const ahead = d - (crest - GAP * i), u = ahead > 0 ? ahead / FRONT : -ahead / TAIL;
+      if (u < 1) v = Math.max(v, peak * (1 - u) * (1 - u));
+    });
+    v *= 1 - 0.35 * Math.min(1, d / FAR);
+    return v >= 1 ? Math.floor(v) : 0;
+  }
+
+  CB.Ripple = { MS, USB, ledMm, level, color: [255, 0, 0] };
+})();
+</script>
+<script>
 /* js/board-view.js */
 /* The board drawn like the real PCB tiles: 50 mm squares, 24 mm border with
  * A-H / 01-08, octagon rims round every coil, and the 4 LEDs per square at the
@@ -2528,9 +2563,29 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
     setLeds(map) { this.leds = {}; for (const k in map) if (map[k]) this.leds[k] = map[k]; }
     setLed(sq, spec) { if (spec) this.leds[sq] = spec; else delete this.leds[sq]; }
     clearLeds() { this.leds = {}; }
+    // The power-on ripple (CB.Ripple): red rings from the USB-C socket, over everything else
+    ripple() { this.rippleAt = performance.now(); }
+
+    drawRipple(ms) {
+      const R = CB.Ripple, fill = this.gradient(R.color), css = `rgb(${R.color.join(',')})`;
+      for (let s = 0; s < 64; s++) {
+        const sq = this.sq[s], lv = [0, 1, 2, 3].map((k) => R.level(s, this.flip ? (k + 2) % 4 : k, ms) / 255);
+        sq.on = true;
+        sq.glows.forEach((c, k) => {
+          if (c.getAttribute('fill') !== fill) c.setAttribute('fill', fill);
+          c.setAttribute('opacity', (lv[k] * this.brightness).toFixed(3));
+        });
+        sq.rim.setAttribute('stroke', css);
+        sq.rim.setAttribute('opacity', (((lv[0] + lv[1] + lv[2] + lv[3]) / 4) * this.brightness * 0.9).toFixed(3));
+      }
+    }
 
     loop(now) {
       const t = (now - this.start) / 1000;
+      if (this.rippleAt != null) {
+        if (now - this.rippleAt < CB.Ripple.MS) { this.drawRipple(now - this.rippleAt); this.raf = requestAnimationFrame(this.loop); return; }
+        this.rippleAt = null;
+      }
       for (let s = 0; s < 64; s++) {
         const spec = this.leds[s], sq = this.sq[s];
         if (!spec) {
@@ -2864,6 +2919,10 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
 (function () {
   const CB = globalThis.CB = globalThis.CB || {};
   CB.CHANGELOG = [
+    ['1.7.0', [
+      'Power-on ripple: when the board gets power, red rings ripple out from the USB-C socket across all four tiles. If they stop short or keep starting over, the plug isn\'t fully in.',
+      'The board on screen shows the same ripple: at start-up in the demo, while you connect, in the tutorial, and under Board, Lights.',
+    ]],
     ['1.6.0', [
       'Natural voices: switch them on in Settings and each personality speaks with its own free, open-source voice (Kokoro), right in your browser. The first time it downloads the voices; after that it works offline.',
       'The board talks: it says the moves ("Knight takes g4, check") and its personality\'s lines on its own speaker, in the same voices. Anything it has no recording for, this device says.',
@@ -2968,7 +3027,7 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
       this.stopTimer();
       const steps = this.steps(), step = steps[this.i];
       // steps that use the board itself leave it bright and tappable
-      const see = step === this.lights || step === this.pieces;
+      const see = step === this.lights || step === this.pieces || step === this.connect;
       const ov = $('#overlay'); ov.className = 'wizard-wrap' + (see ? ' see' : ''); ov.innerHTML = '';
       const body = step.call(this);
       const dots = h('div', { class: 'dots' }, steps.map((_, k) => h('span', { class: k === this.i ? 'on' : k < this.i ? 'done' : '' })));
@@ -3001,6 +3060,7 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
       return h('div', {},
         h('h2', {}, 'Connect your device'),
         h('p', {}, 'Plug the board in first: the USB-C socket on the A1-D4 edge, with a 5 V / 3 A charger. It makes its own Wi-Fi network, ', h('code', {}, ssid), ', until it knows yours.'),
+        this.rippleNote(),
         h('div', { class: 'methods' },
           h('div', { class: 'method' }, h('b', {}, '1 · QR code'),
             h('div', { class: 'row' }, qr, h('div', { class: 'small' }, 'Point a phone camera at this code (it’s on the box and in the manual too). The phone joins ', h('code', {}, ssid), ' and this app opens on it by itself.'))),
@@ -3050,6 +3110,8 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
       return h('div', {},
         h('h2', {}, 'Your four tiles'),
         h('p', {}, 'Tile A1-D4, the one with the USB-C socket, checks the other three through the centre post.'),
+        this.real && h('p', { class: 'small' }, 'When it was plugged in, red rings should have rippled out from the USB-C socket across every tile. ',
+          h('button', { class: 'btn tiny ghost', onclick: () => this.app.ledShow('ripple') }, 'Ripple again')),
         pic, msg,
         L.kind === 'demo' && h('button', { class: 'btn tiny ghost', onclick: () => { const miss = L.missing.has('E5-H8'); L.setTilePresent('E5-H8', miss); this.tiles = null; poll(); } }, 'Demo: unplug or replug E5-H8'),
         h('details', {}, h('summary', {}, 'How it goes together'),
@@ -3058,6 +3120,12 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
             h('li', {}, 'Each tile drops into its corner. A1-D4, with the USB-C socket, goes in the south-west, on White’s left.'),
             h('li', {}, 'No tools: magnets pull each tile down onto the spring pins of the centre post.'))),
         h('div', { class: 'row end' }, h('button', { class: 'btn ghost', onclick: () => this.back() }, 'Back'), anyway, next));
+    },
+    // What the board does when it gets power, with the same ripple on the screen's board
+    rippleNote() {
+      setTimeout(() => this.app.ledShow('ripple'), 300);
+      return h('p', { class: 'small' }, 'When it has power, red rings ripple out from the USB-C socket across the board. If they stop short or keep starting over, push the plug in until it clicks, or try another cable or charger. ',
+        h('button', { class: 'btn tiny ghost', onclick: () => this.app.ledShow('ripple') }, 'Show me'));
     },
     tilesOk() { return !!this.tiles && this.tiles.every((t) => t.present); },
 
@@ -3267,6 +3335,8 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
     steps() {
       const app = this.app, t = app.table;
       return [
+        { title: 'It wakes up with a ripple', fen: C.START, text: 'Each time the board gets power, red rings ripple out from the USB-C socket across all four tiles: the cable is good and every tile answered. If the ripple stops short, or keeps starting over, push the plug in fully or try another cable.',
+          enter() { app.ledOverride = null; app.sync(); app.ledShow('ripple'); } },
         { title: 'Lights under every square', fen: C.START, text: 'Each square has LEDs hidden under the board, shining through the slits. Brightness flows around the ring; the faster it spins, the more it wants your attention.',
           enter() { app.ledOverride = { [sq('c3')]: { color: 'target', effect: 'breathe' }, [sq('d4')]: { color: 'bot', effect: 'spin' }, [sq('e5')]: { color: 'friend', effect: 'spin', speed: 0.6 }, [sq('f6')]: { color: 'check', effect: 'spin', speed: 2 } }; app.sync(); } },
         { title: 'Pick up a piece', fen: C.START, interactive: true, text: () => (this.real ? 'Lift the pawn on e2. The board feels it leave through the NFC reader under the square.' : 'Lift the pawn on e2 (tap it). The board feels it leave through the NFC reader under the square.'),
@@ -4758,7 +4828,7 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
   const { h, $, toast, modal } = CB.UI;
   const Pix = CB.Pix, X = CB.Secrets;
   const C = CB.Chess, E = CB.Engine, S = CB.Speech, P = CB.Personas, Store = CB.Store;
-  const VERSION = '1.6.0';
+  const VERSION = '1.7.0';
 
   const MODES = [
     { id: 'bot', name: 'Bot Lover', color: 'bot', icon: 'bot', blurb: 'Play an AI. It tells you its moves with the lights and a voice: "Knight to g4."' },
@@ -4823,6 +4893,7 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
       this.link = params.get('board') ? new CB.Link.RealLink(params.get('board').replace(/\/$/, '')) : await CB.Link.detect();
       this.updateConn();
       if (this.link.kind === 'real') this.poll();
+      else setTimeout(() => this.view.ripple(), 500);   // the demo board powers on like the real one
       // ?demo skips the setup; an invite link (?ldr=CODE) goes straight to the game: a friend may have no board
       if (params.has('demo') || params.has('ldr')) { Store.data.onboarded = true; Store.data.tourDone = true; }
       if (!Store.data.onboarded) CB.Onboarding.start(this);
@@ -5233,6 +5304,7 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
       // lights
       wrap.appendChild(h('div', { class: 'panel-title small' }, 'Lights'));
       wrap.appendChild(h('div', { class: 'row wrap' },
+        h('button', { class: 'btn tiny', onclick: () => this.ledShow('ripple') }, 'Power-on ripple'),
         h('button', { class: 'btn tiny', onclick: () => this.ledShow('walk') }, 'Boot sweep'),
         h('button', { class: 'btn tiny', onclick: () => this.ledShow('rainbow') }, 'Rainbow'),
         h('button', { class: 'btn tiny', onclick: () => this.ledShow('legend') }, 'Colour legend'),
@@ -5285,6 +5357,7 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
       try { out.textContent += (await this.link.cmd(line)) + '\n'; } catch (e) { out.textContent += 'error: ' + e.message + '\n'; }
       out.scrollTop = out.scrollHeight;
       if (line.startsWith('led walk')) this.ledShow('walk');
+      if (line.startsWith('led ripple')) this.view.ripple();
     },
     poll() {
       clearInterval(this.pollTimer);
@@ -5306,6 +5379,11 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
     ledShow(kind) {
       clearInterval(this.showTimer); this.ledOverride = null;
       if (!kind) { this.sync(); return; }
+      if (kind === 'ripple') {   // red rings from the USB-C socket, as at power-on
+        this.sync(); this.view.ripple();
+        if (this.link && this.link.kind === 'real') this.link.cmd('led ripple').catch(() => {});
+        return;
+      }
       if (this.link && this.link.kind === 'real' && kind === 'walk') this.link.cmd('led walk').catch(() => {});
       const t0 = Date.now();
       const frame = () => {

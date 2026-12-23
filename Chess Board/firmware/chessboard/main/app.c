@@ -22,6 +22,8 @@ static uint8_t shown[SQUARE_COUNT];
 static uint8_t *led_buf, *led_sent[TILE_COUNT];
 static uint32_t led_sent_at[TILE_COUNT];
 static led_frame_t frame;
+static uint32_t ripple_at;
+static bool ripple_on;
 
 uint32_t app_millis(void)
 {
@@ -129,9 +131,17 @@ static void walk_frame(uint32_t now)
     }
 }
 
+void app_ripple(void)
+{
+    ripple_at = app_millis();
+    ripple_on = true;
+}
+
 static void update_leds(uint32_t now)
 {
-    switch (app.led_mode) {
+    /* the power-on ripple goes over whatever the LEDs show, then hands them back */
+    if (ripple_on && !ledfx_ripple(now - ripple_at, &frame)) ripple_on = false;
+    if (!ripple_on) switch (app.led_mode) {
     case LEDS_OFF:
         memset(&frame, 0, sizeof frame);
         break;
@@ -206,5 +216,6 @@ void app_start(void)
     app.scanning = true;
     scanner_set_fields(app.settings.fields);
     scanner_start();
+    app_ripple();                     /* red rings out from the USB-C socket: power is good */
     xTaskCreatePinnedToCore(board_task, "board", 8192, NULL, 5, NULL, 1);
 }

@@ -32,7 +32,7 @@
       this.stopTimer();
       const steps = this.steps(), step = steps[this.i];
       // steps that use the board itself leave it bright and tappable
-      const see = step === this.lights || step === this.pieces;
+      const see = step === this.lights || step === this.pieces || step === this.connect;
       const ov = $('#overlay'); ov.className = 'wizard-wrap' + (see ? ' see' : ''); ov.innerHTML = '';
       const body = step.call(this);
       const dots = h('div', { class: 'dots' }, steps.map((_, k) => h('span', { class: k === this.i ? 'on' : k < this.i ? 'done' : '' })));
@@ -65,6 +65,7 @@
       return h('div', {},
         h('h2', {}, 'Connect your device'),
         h('p', {}, 'Plug the board in first: the USB-C socket on the A1-D4 edge, with a 5 V / 3 A charger. It makes its own Wi-Fi network, ', h('code', {}, ssid), ', until it knows yours.'),
+        this.rippleNote(),
         h('div', { class: 'methods' },
           h('div', { class: 'method' }, h('b', {}, '1 · QR code'),
             h('div', { class: 'row' }, qr, h('div', { class: 'small' }, 'Point a phone camera at this code (it’s on the box and in the manual too). The phone joins ', h('code', {}, ssid), ' and this app opens on it by itself.'))),
@@ -114,6 +115,8 @@
       return h('div', {},
         h('h2', {}, 'Your four tiles'),
         h('p', {}, 'Tile A1-D4, the one with the USB-C socket, checks the other three through the centre post.'),
+        this.real && h('p', { class: 'small' }, 'When it was plugged in, red rings should have rippled out from the USB-C socket across every tile. ',
+          h('button', { class: 'btn tiny ghost', onclick: () => this.app.ledShow('ripple') }, 'Ripple again')),
         pic, msg,
         L.kind === 'demo' && h('button', { class: 'btn tiny ghost', onclick: () => { const miss = L.missing.has('E5-H8'); L.setTilePresent('E5-H8', miss); this.tiles = null; poll(); } }, 'Demo: unplug or replug E5-H8'),
         h('details', {}, h('summary', {}, 'How it goes together'),
@@ -122,6 +125,12 @@
             h('li', {}, 'Each tile drops into its corner. A1-D4, with the USB-C socket, goes in the south-west, on White’s left.'),
             h('li', {}, 'No tools: magnets pull each tile down onto the spring pins of the centre post.'))),
         h('div', { class: 'row end' }, h('button', { class: 'btn ghost', onclick: () => this.back() }, 'Back'), anyway, next));
+    },
+    // What the board does when it gets power, with the same ripple on the screen's board
+    rippleNote() {
+      setTimeout(() => this.app.ledShow('ripple'), 300);
+      return h('p', { class: 'small' }, 'When it has power, red rings ripple out from the USB-C socket across the board. If they stop short or keep starting over, push the plug in until it clicks, or try another cable or charger. ',
+        h('button', { class: 'btn tiny ghost', onclick: () => this.app.ledShow('ripple') }, 'Show me'));
     },
     tilesOk() { return !!this.tiles && this.tiles.every((t) => t.present); },
 

@@ -1480,8 +1480,11 @@ same.
 - **LED language** (matches `ledfx.c`): place here dim white, wrong red, lifted piece
   white, legal target green, capture orange, check bright red, in danger amber, hint
   blue; added for the modes: **bot's move cyan**, **friend's move pink**, setup done
-  green sweep, win a rainbow spin. Brightness "flows" round each square's 4 LEDs
-  (spin speed = urgency), and never all on at once.
+  green sweep, win a rainbow spin. **Power on: red rings ripple out from the USB-C
+  socket** (user, 2026-12-23: "a ripple of red LEDs emerging from the USB port
+  outwards", to check the cable is in properly; `ledfx_ripple()`, mirrored on screen by
+  `ripple.js`). Brightness "flows" round each square's 4 LEDs (spin speed = urgency),
+  and never all on at once.
 - **Voice:** the board's speaker says a fixed vocabulary from clips in flash (piece
   names, squares, "Knight to", "takes", check, mate, and each persona's lines with no
   blanks to fill), so "Knight to g4" is stitched from clips; anything else (filled-in
@@ -1536,7 +1539,7 @@ same.
   Bot Lover and Tutoring), v1.4.0 (the board serves the app), v1.5.0 (8-bit look,
   edge-cut board, CHESSBOARD, automatic tile check, board tutorial on real pieces,
   Bot Lover sides, secrets, voice choice), v1.6.0 (Kokoro natural voices in the app
-  and on the board).
+  and on the board), v1.7.0 (power-on ripple on the board and on screen).
 - **Checks once the board works:** listed in `firmware/chessboard/README.md` ("Checks
   with the web app"), first of all **tile sensing**: unplug USB, take a tile out, plug
   in, and the setup must show that tile missing.
@@ -2194,5 +2197,6 @@ waiting on a decision or not started go into *Backlog*.
 - **2026-12-21:** First firmware run on Tile 1 (A1-D4) over USB, then Wi-Fi, a web dashboard and OTA added (user: flash over Wi-Fi "so I don't have to use the toothpicks"). Found: all 16 readers silent, and J2's bad joint cuts the power too. Every ESP32 output is logged (user: in case the USB-C breaks).
 - **2026-12-22:** **Web app started** (user): onboarding with Wi-Fi setup, a skippable tutorial, game modes Long Distance Relationship, Bot Lover (Claude Sonnet) and Tutoring (Duolingo-style), and commentary personalities named Tesla-style (Library → Full Bongcloud). Versioned `vX.Y.Z`, each merged to main through a PR after the tests and CI pass. See *Web app*.
 - **2026-12-22:** Web app v1.1 (Long Distance Relationship over a pretend friend or a second tab), v1.2 (Tutoring: 11 Duolingo-style lessons, 49 proven puzzles) and v1.3 (Claude Sonnet 5.5 as the Bot Lover opponent and the tutor's coach, with the player's own API key) shipped, each merged to main after CI.
+- **2026-12-23:** Power-on ripple (user: an LED "Power On" sequence to check the USB cable is in properly, "a ripple of red LEDs emerging from the USB port outwards"): three red rings run out from J2's socket across all four tiles for 2.4 s at every power-up, within the LED budget; `led ripple` replays it. The app's board shows the same ripple. Web app v1.7.0.
 - **2026-12-23:** Kokoro natural voices (user: "try all"): in the app (download on demand, WebGPU) and on the board (a voice pack of 1,780 clips in the personalities' voices, 16 kHz ADPCM, played by the firmware's new voice module). The board's partition table changed (app slots 2 MB, voice storage 11.9 MB at 0x420000), so Tile 1 needs one USB flash. Web app v1.6.0.
 - **2026-12-22:** Web app v1.5 from the user's notes: no emoji (8-bit drawings only), flat pieces, board drawn from the edge cuts, no scrollbars, QR codes without background, "Connect your device", one network name **CHESSBOARD** (firmware too), automatic tile check, a tutorial about the board (not chess) with "Next step" and real-board set-ups, a colour pick in Bot Lover so the bot roots for its side, hidden unlockables (designers' list in `webapp/SECRETS.md`), and better voice choice; Kokoro-82M recommended for natural voices.

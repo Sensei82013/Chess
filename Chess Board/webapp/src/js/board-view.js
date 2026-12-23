@@ -227,9 +227,29 @@
     setLeds(map) { this.leds = {}; for (const k in map) if (map[k]) this.leds[k] = map[k]; }
     setLed(sq, spec) { if (spec) this.leds[sq] = spec; else delete this.leds[sq]; }
     clearLeds() { this.leds = {}; }
+    // The power-on ripple (CB.Ripple): red rings from the USB-C socket, over everything else
+    ripple() { this.rippleAt = performance.now(); }
+
+    drawRipple(ms) {
+      const R = CB.Ripple, fill = this.gradient(R.color), css = `rgb(${R.color.join(',')})`;
+      for (let s = 0; s < 64; s++) {
+        const sq = this.sq[s], lv = [0, 1, 2, 3].map((k) => R.level(s, this.flip ? (k + 2) % 4 : k, ms) / 255);
+        sq.on = true;
+        sq.glows.forEach((c, k) => {
+          if (c.getAttribute('fill') !== fill) c.setAttribute('fill', fill);
+          c.setAttribute('opacity', (lv[k] * this.brightness).toFixed(3));
+        });
+        sq.rim.setAttribute('stroke', css);
+        sq.rim.setAttribute('opacity', (((lv[0] + lv[1] + lv[2] + lv[3]) / 4) * this.brightness * 0.9).toFixed(3));
+      }
+    }
 
     loop(now) {
       const t = (now - this.start) / 1000;
+      if (this.rippleAt != null) {
+        if (now - this.rippleAt < CB.Ripple.MS) { this.drawRipple(now - this.rippleAt); this.raf = requestAnimationFrame(this.loop); return; }
+        this.rippleAt = null;
+      }
       for (let s = 0; s < 64; s++) {
         const spec = this.leds[s], sq = this.sq[s];
         if (!spec) {
