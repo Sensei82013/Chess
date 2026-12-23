@@ -15,7 +15,7 @@
     {
       id: 'library', name: 'Library', rank: 0, icon: 'book',
       tagline: 'Shh. Only the essentials: your move, check, mate.',
-      voice: { rate: 0.95, pitch: 1 }, chatty: 0,
+      voice: { rate: 0.95, pitch: 1, want: { gender: 'f', accent: 'GB' } }, chatty: 0,
       lines: {
         start: ['Game on.'], yourMove: ['Your move.'], oppMove: ['{move}.'], theyCheck: ['Check.'], youCheck: ['Check.'],
         win: ['Checkmate. You win.'], lose: ['Checkmate.'], draw: ['Draw.'], wrong: ['Not there.'],
@@ -33,7 +33,7 @@
     {
       id: 'zen', name: 'Zen Garden', rank: 1, icon: 'stones',
       tagline: 'Calm, few words. Breathe in, push a pawn.',
-      voice: { rate: 0.82, pitch: 0.9 }, chatty: 1,
+      voice: { rate: 0.88, pitch: 0.95, want: { gender: 'f', accent: 'GB' } }, chatty: 1,
       lines: {
         start: ['Let the game unfold.', 'Begin, gently.', 'An empty mind sees every square.'],
         yourMove: ['When you are ready.', 'Your move. No hurry.'],
@@ -69,7 +69,7 @@
     {
       id: 'grandma', name: "Grandma's Porch", rank: 2, icon: 'cookie',
       tagline: 'Warm, proud of you, slightly too many cookies.',
-      voice: { rate: 0.95, pitch: 1.2 }, chatty: 2,
+      voice: { rate: 0.95, pitch: 1.05, want: { gender: 'f', accent: 'US' } }, chatty: 2,
       lines: {
         start: ["Oh good, a game! Sit down, sweetheart.", "Let's have a nice game, dear.", "I made cookies. Let's play."],
         yourMove: ["Your turn, honey.", "Take your time, dear."],
@@ -108,7 +108,7 @@
     {
       id: 'pbp', name: 'Play-by-Play', rank: 3, icon: 'mic',
       tagline: 'A sportscaster calling every move. The default.',
-      voice: { rate: 1.05, pitch: 1 }, chatty: 2,
+      voice: { rate: 1.08, pitch: 1, want: { gender: 'm', accent: 'US' } }, chatty: 2,
       lines: {
         start: ["And we're underway!", "Welcome to the board, folks. Let's play some chess.", "Pieces are set, the crowd goes quiet."],
         yourMove: ["Your move.", "Over to you."],
@@ -147,7 +147,7 @@
     {
       id: 'hustler', name: 'Park Hustler', rank: 4, icon: 'hat',
       tagline: 'Washington Square energy. Trash talk, PG-13.',
-      voice: { rate: 1.15, pitch: 0.95 }, chatty: 3,
+      voice: { rate: 1.1, pitch: 0.95, want: { gender: 'm', accent: 'US' } }, chatty: 3,
       lines: {
         start: ["Five bucks a game. Let's go.", "Sit down, sit down. Touch move, I'm watching.", "You sure you wanna do this?"],
         yourMove: ["Your move, chief.", "Clock's ticking, buddy.", "Today, please."],
@@ -186,7 +186,7 @@
     {
       id: 'bongcloud', name: 'Full Bongcloud', rank: 5, icon: 'cloud', secret: 'bongcloud',
       tagline: 'Unhinged. Screams when hit, cusses at everything. Bleeped by default.',
-      voice: { rate: 1.25, pitch: 1.15 }, chatty: 3,
+      voice: { rate: 1.2, pitch: 1.08, want: { gender: 'm', accent: 'AU' } }, chatty: 3,
       lines: {
         start: ["Let's [bleep:freaking] GO!", "Oh, we're doing this? WE'RE DOING THIS.", "King to e2 or I riot."],
         yourMove: ["MOVE. MOVE A PIECE.", "Any day now, [bleep:dammit]!", "I'm aging over here!"],
@@ -225,7 +225,7 @@
     {
       id: 'holyhell', name: "Holy Hell", rank: 3, icon: 'burst', secret: 'holyhell',
       tagline: "Speaks in chess memes. Holy hell.",
-      voice: { rate: 1.15, pitch: 1.1 }, chatty: 2,
+      voice: { rate: 1.12, pitch: 1.05, want: { gender: 'm', accent: 'US' } }, chatty: 2,
       lines: {
         start: ["New game just dropped.", "Holy hell, a game!"],
         oppMove: ["{move}. Actual zombie.", "{move}. Call the exorcist."],
@@ -258,7 +258,7 @@
     {
       id: 'speedrun', name: "Speedrunner", rank: 3, icon: 'clock', secret: 'speedrun',
       tagline: "Counts splits and world records.",
-      voice: { rate: 1.25, pitch: 1.0 }, chatty: 2,
+      voice: { rate: 1.22, pitch: 1, want: { gender: 'f', accent: 'US' } }, chatty: 2,
       lines: {
         start: ["Timer starts on the first move. Good luck.", "Any percent, no resets. Go."],
         oppMove: ["{move}. Losing time.", "{move}. Not on the route."],
@@ -291,7 +291,7 @@
     {
       id: 'stable', name: "Stable Hand", rank: 2, icon: 'horseshoe', secret: 'stable',
       tagline: "Loves the knights. Only the knights.",
-      voice: { rate: 1.0, pitch: 1.05 }, chatty: 2,
+      voice: { rate: 1.0, pitch: 1, want: { gender: 'm', accent: 'GB' } }, chatty: 2,
       lines: {
         start: ["Saddle up! The knights are ready.", "Let us hear those hooves."],
         oppMove: ["{move}. No horse? Disappointing.", "{move}."],
@@ -323,7 +323,7 @@
     {
       id: 'opera', name: "Opera Box", rank: 1, icon: 'monocle', secret: 'opera',
       tagline: "A gentleman in an opera box, 1858. Splendid.",
-      voice: { rate: 0.92, pitch: 0.9 }, chatty: 2,
+      voice: { rate: 0.93, pitch: 0.95, want: { gender: 'm', accent: 'GB' } }, chatty: 2,
       lines: {
         start: ["Ah, the curtain rises. Splendid.", "Shall we, old sport?"],
         oppMove: ["{move}. How very modern.", "{move}. Most irregular."],
@@ -355,7 +355,7 @@
     {
       id: 'nightowl', name: "Night Owl", rank: 0, icon: 'moon', secret: 'nightowl',
       tagline: "Whispers. It is very late.",
-      voice: { rate: 0.85, pitch: 0.85 }, chatty: 1,
+      voice: { rate: 0.88, pitch: 0.92, want: { gender: 'f', accent: 'US' } }, chatty: 1,
       lines: {
         start: ["Shh. One more game.", "It is late. Let us play quietly."],
         oppMove: ["{move}. Shh."],

@@ -76,10 +76,43 @@
     return seq.reduce((p, [f, ms]) => p.then(() => beep(ms, f, vol)), Promise.resolve());
   }
 
-  function pickVoice(name) {
+  // ---- choosing a voice (pure: works on any list of {name, lang, localService}) ----
+  // Browsers ship robotic voices first. The good ones are the neural/cloud voices:
+  // Edge's "... Online (Natural)", Chrome's "Google ...", Apple's Premium/Enhanced.
+  const FEMALE = /\b(zira|aria|jenny|michelle|ana|libby|sonia|maisie|natasha|clara|emma|ava|samantha|allison|susan|karen|moira|tessa|fiona|victoria|serena|kate|joanna|salli|kimberly|ivy|kendra|amy|nicole|olivia|female|woman)\b/i;
+  const MALE = /\b(david|mark|guy|davis|tony|jason|eric|christopher|roger|steffan|andrew|brian|ryan|thomas|william|daniel|alex|fred|tom|aaron|arthur|oliver|gordon|rishi|evan|nathan|matthew|joey|justin|russell|male|man)\b/i;
+  function voiceScore(v) {
+    const n = v.name || '';
+    let s = 0;
+    if (/^en([-_]|$)/i.test(v.lang || '')) s += 100; else return -1;
+    if (/natural|neural/i.test(n)) s += 60;
+    else if (/online/i.test(n)) s += 45;
+    else if (/premium|enhanced|siri/i.test(n)) s += 50;
+    else if (/^google/i.test(n)) s += 40;
+    if (/compact|espeak|robot|novelty|whisper|bells|bubbles|zarvox|trinoids|albert|bad news|boing|cellos|organ|jester|superstar|wobble|hysterical/i.test(n)) s -= 80;
+    if (/en[-_](us|gb)/i.test(v.lang || '')) s += 5;
+    return s;
+  }
+  const genderOf = (v) => (FEMALE.test(v.name) ? 'f' : MALE.test(v.name) ? 'm' : '');
+  // The best voice for a personality's wish {gender: 'f'|'m', accent: 'GB'|'US'|'AU'...}
+  function chooseVoice(voices, want = {}, name = '') {
+    if (name) { const v = voices.find((x) => x.name === name); if (v) return v; }
+    let best = null, bestS = -1;
+    for (const v of voices) {
+      let s = voiceScore(v);
+      if (s < 0) continue;
+      if (want.gender && genderOf(v) === want.gender) s += 25;
+      if (want.accent && new RegExp('[-_]' + want.accent + '$', 'i').test(v.lang)) s += 12;
+      if (s > bestS) { best = v; bestS = s; }
+    }
+    return best || voices[0] || null;
+  }
+  // Big pitch shifts make every engine sound robotic: keep them gentle
+  const gentle = (x, lo, hi) => Math.min(hi, Math.max(lo, x || 1));
+
+  function pickVoice(name, want) {
     const s = synth(); if (!s) return null;
-    const voices = s.getVoices();
-    return voices.find((v) => v.name === name) || voices.find((v) => /^en(-|_)/i.test(v.lang)) || voices[0] || null;
+    return chooseVoice(s.getVoices(), want, name);
   }
 
   function sayOne(text, opt) {
@@ -87,8 +120,8 @@
       const s = synth();
       if (!s || !text.trim()) return res();
       const u = new SpeechSynthesisUtterance(text);
-      const v = pickVoice(opt.voice); if (v) u.voice = v;
-      u.rate = opt.rate || 1; u.pitch = opt.pitch || 1; u.volume = opt.volume == null ? 1 : opt.volume;
+      const v = pickVoice(opt.voice, opt.want); if (v) { u.voice = v; u.lang = v.lang; }
+      u.rate = gentle(opt.rate, 0.8, 1.25); u.pitch = gentle(opt.pitch, 0.9, 1.1); u.volume = opt.volume == null ? 1 : opt.volume;
       let done = false; const finish = () => { if (!done) { done = true; res(); } };
       u.onend = finish; u.onerror = finish;
       setTimeout(finish, 1500 + text.length * 120);   // some browsers never fire onend
@@ -110,6 +143,6 @@
   function stop() { const s = synth(); if (s) s.cancel(); queue = Promise.resolve(); }
   function setMuted(m) { muted = m; if (m) stop(); }
 
-  CB.Speech = { sanToWords, CLIP_WORDS, segments, display, say, stop, beep, chime, setMuted,
+  CB.Speech = { sanToWords, CLIP_WORDS, segments, display, say, stop, beep, chime, setMuted, chooseVoice, voiceScore, genderOf,
     voices: () => (synth() ? synth().getVoices() : []) };
 })();

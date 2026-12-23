@@ -117,6 +117,7 @@
       clearInterval(this.wait); this.offChange();
       this.doneStep = false; this.setupList = null;
       app.squareHook = null; app.ledOverride = null; t.setup = null;
+      if (!this.real && t.held != null) { t.held = null; t.changed(); }   // a demo piece left in the air goes back
       const [fenBoard, fenTurn] = st.fen ? st.fen.split(' ') : [];
       const need = st.fen && (this.i === 0 || Tour.placement(t.phys) !== fenBoard || Tour.placement(t.game.pos.b) !== fenBoard || t.game.pos.turn !== fenTurn);
       if (need) {

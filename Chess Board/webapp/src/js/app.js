@@ -580,8 +580,11 @@
         h('div', { class: 'seg' }, ...[[0, 'Only when needed'], [1, 'Big moments'], [2, 'Every move']].map(([v, l]) => h('button', { class: s.chattiness === v ? 'on' : '', onclick: () => { Store.set('chattiness', v); redraw(); } }, l)))));
       wrap.appendChild(toggle('bleep', 'Bleep the swears'));
       wrap.appendChild(toggle('voice', 'Voice on (this phone speaks; the board speaker joins when its clips exist)', (v) => S.setMuted(!v)));
-      const voices = S.voices().filter((v) => /^en/i.test(v.lang));
-      if (voices.length) wrap.appendChild(h('div', { class: 'field' }, h('label', {}, 'Voice'), h('select', { onchange: (e) => Store.set('voiceName', e.target.value) }, h('option', { value: '' }, 'Default'), voices.map((v) => h('option', { value: v.name, selected: v.name === s.voiceName }, v.name)))));
+      const voices = S.voices().filter((v) => S.voiceScore(v) >= 0).sort((a, b) => S.voiceScore(b) - S.voiceScore(a));
+      if (voices.length) {
+        wrap.appendChild(h('div', { class: 'field' }, h('label', {}, 'Voice'), h('select', { onchange: (e) => Store.set('voiceName', e.target.value) }, h('option', { value: '' }, 'Automatic: the best one for each personality'), voices.map((v) => h('option', { value: v.name, selected: v.name === s.voiceName }, v.name + (S.voiceScore(v) >= 140 ? ' (natural)' : ''))))));
+        if (S.voiceScore(voices[0]) < 140) wrap.appendChild(h('p', { class: 'dim small' }, 'This browser only has basic voices. Microsoft Edge has natural-sounding ones built in (the "Online (Natural)" voices), and so do Chrome and Safari on most phones.'));
+      }
       wrap.appendChild(h('div', { class: 'field' }, h('label', {}, `Volume ${Math.round(s.volume * 100)}%`), h('input', { type: 'range', min: 0, max: 1, step: 0.05, value: s.volume, onchange: (e) => { Store.set('volume', +e.target.value); redraw(); } })));
 
       wrap.appendChild(h('div', { class: 'panel-title' }, 'Board'));

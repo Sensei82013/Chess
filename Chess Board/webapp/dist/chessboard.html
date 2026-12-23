@@ -127,7 +127,9 @@ input[type=range] { width: 100%; accent-color: #fff; }
 
 /* Setup wizard and tour */
 .wizard-wrap { position: fixed; inset: 0; background: rgba(0, 0, 0, .55); display: flex; align-items: center; justify-content: flex-end; padding: 16px; z-index: 20; }
-.wizard { width: min(460px, 100%); max-height: calc(100vh - 32px); overflow: hidden auto; scrollbar-width: thin; }
+.wizard-wrap.see { background: none; pointer-events: none; }
+.wizard-wrap.see .wizard { pointer-events: auto; }
+.wizard { width: min(460px, 100%); max-height: calc(100vh - 32px); overflow: hidden auto; }
 .dots { display: flex; gap: 4px; } .dots span { width: 14px; height: 3px; background: var(--line); } .dots span.on { background: var(--fg); } .dots span.done { background: #777; }
 .choice { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
 .checks { margin: 8px 0; }
@@ -154,12 +156,13 @@ input[type=range] { width: 100%; accent-color: #fff; }
 .wifi.on { background: var(--fg); color: var(--bg); }
 .wifi.on .dim { color: #333; }
 .tour-wrap { position: fixed; left: 16px; bottom: 16px; z-index: 20; width: min(440px, calc(100vw - 32px)); }
+@media (min-width: 861px) { .tour-wrap { left: auto; right: 16px; bottom: auto; top: 120px; } }   /* over the side column, never over the board */
 .tour-title { font-size: 16px; font-weight: 500; margin-top: 6px; }
 .tour-modes { display: flex; flex-direction: column; gap: 6px; }
 .mini { border-left: 3px solid var(--c); padding: 4px 8px; display: flex; flex-direction: column; font-size: 12px; } .mini span { color: var(--dim); }
 
 .modal-wrap { position: fixed; inset: 0; background: rgba(0, 0, 0, .7); display: flex; align-items: center; justify-content: center; z-index: 40; padding: 16px; }
-.modal { width: min(480px, 100%); max-height: 85vh; overflow: hidden auto; scrollbar-width: thin; }
+.modal { width: min(480px, 100%); max-height: 85vh; overflow: hidden auto; }
 .pgn { height: 160px; }
 .changelog ul { margin: 4px 0 10px; padding-left: 18px; color: var(--dim); font-size: 12px; line-height: 1.5; }
 #toasts { position: fixed; top: 60px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; gap: 6px; z-index: 50; }
@@ -815,10 +818,43 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
     return seq.reduce((p, [f, ms]) => p.then(() => beep(ms, f, vol)), Promise.resolve());
   }
 
-  function pickVoice(name) {
+  // ---- choosing a voice (pure: works on any list of {name, lang, localService}) ----
+  // Browsers ship robotic voices first. The good ones are the neural/cloud voices:
+  // Edge's "... Online (Natural)", Chrome's "Google ...", Apple's Premium/Enhanced.
+  const FEMALE = /\b(zira|aria|jenny|michelle|ana|libby|sonia|maisie|natasha|clara|emma|ava|samantha|allison|susan|karen|moira|tessa|fiona|victoria|serena|kate|joanna|salli|kimberly|ivy|kendra|amy|nicole|olivia|female|woman)\b/i;
+  const MALE = /\b(david|mark|guy|davis|tony|jason|eric|christopher|roger|steffan|andrew|brian|ryan|thomas|william|daniel|alex|fred|tom|aaron|arthur|oliver|gordon|rishi|evan|nathan|matthew|joey|justin|russell|male|man)\b/i;
+  function voiceScore(v) {
+    const n = v.name || '';
+    let s = 0;
+    if (/^en([-_]|$)/i.test(v.lang || '')) s += 100; else return -1;
+    if (/natural|neural/i.test(n)) s += 60;
+    else if (/online/i.test(n)) s += 45;
+    else if (/premium|enhanced|siri/i.test(n)) s += 50;
+    else if (/^google/i.test(n)) s += 40;
+    if (/compact|espeak|robot|novelty|whisper|bells|bubbles|zarvox|trinoids|albert|bad news|boing|cellos|organ|jester|superstar|wobble|hysterical/i.test(n)) s -= 80;
+    if (/en[-_](us|gb)/i.test(v.lang || '')) s += 5;
+    return s;
+  }
+  const genderOf = (v) => (FEMALE.test(v.name) ? 'f' : MALE.test(v.name) ? 'm' : '');
+  // The best voice for a personality's wish {gender: 'f'|'m', accent: 'GB'|'US'|'AU'...}
+  function chooseVoice(voices, want = {}, name = '') {
+    if (name) { const v = voices.find((x) => x.name === name); if (v) return v; }
+    let best = null, bestS = -1;
+    for (const v of voices) {
+      let s = voiceScore(v);
+      if (s < 0) continue;
+      if (want.gender && genderOf(v) === want.gender) s += 25;
+      if (want.accent && new RegExp('[-_]' + want.accent + '$', 'i').test(v.lang)) s += 12;
+      if (s > bestS) { best = v; bestS = s; }
+    }
+    return best || voices[0] || null;
+  }
+  // Big pitch shifts make every engine sound robotic: keep them gentle
+  const gentle = (x, lo, hi) => Math.min(hi, Math.max(lo, x || 1));
+
+  function pickVoice(name, want) {
     const s = synth(); if (!s) return null;
-    const voices = s.getVoices();
-    return voices.find((v) => v.name === name) || voices.find((v) => /^en(-|_)/i.test(v.lang)) || voices[0] || null;
+    return chooseVoice(s.getVoices(), want, name);
   }
 
   function sayOne(text, opt) {
@@ -826,8 +862,8 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
       const s = synth();
       if (!s || !text.trim()) return res();
       const u = new SpeechSynthesisUtterance(text);
-      const v = pickVoice(opt.voice); if (v) u.voice = v;
-      u.rate = opt.rate || 1; u.pitch = opt.pitch || 1; u.volume = opt.volume == null ? 1 : opt.volume;
+      const v = pickVoice(opt.voice, opt.want); if (v) { u.voice = v; u.lang = v.lang; }
+      u.rate = gentle(opt.rate, 0.8, 1.25); u.pitch = gentle(opt.pitch, 0.9, 1.1); u.volume = opt.volume == null ? 1 : opt.volume;
       let done = false; const finish = () => { if (!done) { done = true; res(); } };
       u.onend = finish; u.onerror = finish;
       setTimeout(finish, 1500 + text.length * 120);   // some browsers never fire onend
@@ -849,7 +885,7 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
   function stop() { const s = synth(); if (s) s.cancel(); queue = Promise.resolve(); }
   function setMuted(m) { muted = m; if (m) stop(); }
 
-  CB.Speech = { sanToWords, CLIP_WORDS, segments, display, say, stop, beep, chime, setMuted,
+  CB.Speech = { sanToWords, CLIP_WORDS, segments, display, say, stop, beep, chime, setMuted, chooseVoice, voiceScore, genderOf,
     voices: () => (synth() ? synth().getVoices() : []) };
 })();
 </script>
@@ -872,7 +908,7 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
     {
       id: 'library', name: 'Library', rank: 0, icon: 'book',
       tagline: 'Shh. Only the essentials: your move, check, mate.',
-      voice: { rate: 0.95, pitch: 1 }, chatty: 0,
+      voice: { rate: 0.95, pitch: 1, want: { gender: 'f', accent: 'GB' } }, chatty: 0,
       lines: {
         start: ['Game on.'], yourMove: ['Your move.'], oppMove: ['{move}.'], theyCheck: ['Check.'], youCheck: ['Check.'],
         win: ['Checkmate. You win.'], lose: ['Checkmate.'], draw: ['Draw.'], wrong: ['Not there.'],
@@ -890,7 +926,7 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
     {
       id: 'zen', name: 'Zen Garden', rank: 1, icon: 'stones',
       tagline: 'Calm, few words. Breathe in, push a pawn.',
-      voice: { rate: 0.82, pitch: 0.9 }, chatty: 1,
+      voice: { rate: 0.88, pitch: 0.95, want: { gender: 'f', accent: 'GB' } }, chatty: 1,
       lines: {
         start: ['Let the game unfold.', 'Begin, gently.', 'An empty mind sees every square.'],
         yourMove: ['When you are ready.', 'Your move. No hurry.'],
@@ -926,7 +962,7 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
     {
       id: 'grandma', name: "Grandma's Porch", rank: 2, icon: 'cookie',
       tagline: 'Warm, proud of you, slightly too many cookies.',
-      voice: { rate: 0.95, pitch: 1.2 }, chatty: 2,
+      voice: { rate: 0.95, pitch: 1.05, want: { gender: 'f', accent: 'US' } }, chatty: 2,
       lines: {
         start: ["Oh good, a game! Sit down, sweetheart.", "Let's have a nice game, dear.", "I made cookies. Let's play."],
         yourMove: ["Your turn, honey.", "Take your time, dear."],
@@ -965,7 +1001,7 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
     {
       id: 'pbp', name: 'Play-by-Play', rank: 3, icon: 'mic',
       tagline: 'A sportscaster calling every move. The default.',
-      voice: { rate: 1.05, pitch: 1 }, chatty: 2,
+      voice: { rate: 1.08, pitch: 1, want: { gender: 'm', accent: 'US' } }, chatty: 2,
       lines: {
         start: ["And we're underway!", "Welcome to the board, folks. Let's play some chess.", "Pieces are set, the crowd goes quiet."],
         yourMove: ["Your move.", "Over to you."],
@@ -1004,7 +1040,7 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
     {
       id: 'hustler', name: 'Park Hustler', rank: 4, icon: 'hat',
       tagline: 'Washington Square energy. Trash talk, PG-13.',
-      voice: { rate: 1.15, pitch: 0.95 }, chatty: 3,
+      voice: { rate: 1.1, pitch: 0.95, want: { gender: 'm', accent: 'US' } }, chatty: 3,
       lines: {
         start: ["Five bucks a game. Let's go.", "Sit down, sit down. Touch move, I'm watching.", "You sure you wanna do this?"],
         yourMove: ["Your move, chief.", "Clock's ticking, buddy.", "Today, please."],
@@ -1043,7 +1079,7 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
     {
       id: 'bongcloud', name: 'Full Bongcloud', rank: 5, icon: 'cloud', secret: 'bongcloud',
       tagline: 'Unhinged. Screams when hit, cusses at everything. Bleeped by default.',
-      voice: { rate: 1.25, pitch: 1.15 }, chatty: 3,
+      voice: { rate: 1.2, pitch: 1.08, want: { gender: 'm', accent: 'AU' } }, chatty: 3,
       lines: {
         start: ["Let's [bleep:freaking] GO!", "Oh, we're doing this? WE'RE DOING THIS.", "King to e2 or I riot."],
         yourMove: ["MOVE. MOVE A PIECE.", "Any day now, [bleep:dammit]!", "I'm aging over here!"],
@@ -1082,7 +1118,7 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
     {
       id: 'holyhell', name: "Holy Hell", rank: 3, icon: 'burst', secret: 'holyhell',
       tagline: "Speaks in chess memes. Holy hell.",
-      voice: { rate: 1.15, pitch: 1.1 }, chatty: 2,
+      voice: { rate: 1.12, pitch: 1.05, want: { gender: 'm', accent: 'US' } }, chatty: 2,
       lines: {
         start: ["New game just dropped.", "Holy hell, a game!"],
         oppMove: ["{move}. Actual zombie.", "{move}. Call the exorcist."],
@@ -1115,7 +1151,7 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
     {
       id: 'speedrun', name: "Speedrunner", rank: 3, icon: 'clock', secret: 'speedrun',
       tagline: "Counts splits and world records.",
-      voice: { rate: 1.25, pitch: 1.0 }, chatty: 2,
+      voice: { rate: 1.22, pitch: 1, want: { gender: 'f', accent: 'US' } }, chatty: 2,
       lines: {
         start: ["Timer starts on the first move. Good luck.", "Any percent, no resets. Go."],
         oppMove: ["{move}. Losing time.", "{move}. Not on the route."],
@@ -1148,7 +1184,7 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
     {
       id: 'stable', name: "Stable Hand", rank: 2, icon: 'horseshoe', secret: 'stable',
       tagline: "Loves the knights. Only the knights.",
-      voice: { rate: 1.0, pitch: 1.05 }, chatty: 2,
+      voice: { rate: 1.0, pitch: 1, want: { gender: 'm', accent: 'GB' } }, chatty: 2,
       lines: {
         start: ["Saddle up! The knights are ready.", "Let us hear those hooves."],
         oppMove: ["{move}. No horse? Disappointing.", "{move}."],
@@ -1180,7 +1216,7 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
     {
       id: 'opera', name: "Opera Box", rank: 1, icon: 'monocle', secret: 'opera',
       tagline: "A gentleman in an opera box, 1858. Splendid.",
-      voice: { rate: 0.92, pitch: 0.9 }, chatty: 2,
+      voice: { rate: 0.93, pitch: 0.95, want: { gender: 'm', accent: 'GB' } }, chatty: 2,
       lines: {
         start: ["Ah, the curtain rises. Splendid.", "Shall we, old sport?"],
         oppMove: ["{move}. How very modern.", "{move}. Most irregular."],
@@ -1212,7 +1248,7 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
     {
       id: 'nightowl', name: "Night Owl", rank: 0, icon: 'moon', secret: 'nightowl',
       tagline: "Whispers. It is very late.",
-      voice: { rate: 0.85, pitch: 0.85 }, chatty: 1,
+      voice: { rate: 0.88, pitch: 0.92, want: { gender: 'f', accent: 'US' } }, chatty: 1,
       lines: {
         start: ["Shh. One more game.", "It is late. Let us play quietly."],
         oppMove: ["{move}. Shh."],
@@ -2660,6 +2696,18 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
 (function () {
   const CB = globalThis.CB = globalThis.CB || {};
   CB.CHANGELOG = [
+    ['1.5.0', [
+      'No more emoji: every icon and piece is a simple 8-bit drawing, and the pieces are flat and plain.',
+      'The board on screen has the real tiles\' outline: chamfered corners, the notches, the silver mounting holes and the slits.',
+      'Setup: "Connect your device", and the board\'s network is simply called CHESSBOARD. QR codes have no background.',
+      'Setup checks the four tiles by itself: a missing one flashes red, with how to fix it. No checkboxes.',
+      'The board stays bright and tappable while you check the lights and set up the pieces.',
+      'The tutorial is about how the board works, not chess rules ("I\'ll figure it out" skips it). A finished step shows "Next step"; on a real board you set each position up yourself, with a checklist.',
+      'Bot Lover: pick your colour before the game starts. The bot comments from its own side: it cheers its pieces and teases yours.',
+      'Voices: the app picks the most natural voice your browser has and matches one to each personality, with gentler pitch and speed.',
+      'Long Distance reactions and the Tutoring path use the new drawings too.',
+      'No scrollbars anywhere.',
+    ]],
     ['1.4.0', [
       'The board serves this app itself: open its address (or join its ChessBoard network) and the app is there, no internet needed.',
       'Joining the board\'s own network opens the app by itself, as a "sign in to network" page.',
@@ -2704,7 +2752,7 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
       'A two-minute tour of the lights and the game modes, skippable, replayable from Settings.',
       'Bot Lover with the built-in engine (8 strengths): it tells you its move with cyan lights and a voice.',
       'Face to Face for two players on one board.',
-      'Commentary personalities: Library, Zen Garden, Grandma’s Porch, Play-by-Play, Park Hustler, and one hidden.',
+      'Commentary personalities: Library, Zen Garden, Grandma’s Porch, Play-by-Play, Park Hustler.',
       'Board tab: hardware status, console, lights test, Wi-Fi and firmware update for a real board.',
     ]],
   ];
@@ -2745,7 +2793,9 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
     show() {
       this.stopTimer();
       const steps = this.steps(), step = steps[this.i];
-      const ov = $('#overlay'); ov.className = 'wizard-wrap'; ov.innerHTML = '';
+      // steps that use the board itself leave it bright and tappable
+      const see = step === this.lights || step === this.pieces;
+      const ov = $('#overlay'); ov.className = 'wizard-wrap' + (see ? ' see' : ''); ov.innerHTML = '';
       const body = step.call(this);
       const dots = h('div', { class: 'dots' }, steps.map((_, k) => h('span', { class: k === this.i ? 'on' : k < this.i ? 'done' : '' })));
       ov.appendChild(h('div', { class: 'wizard panel' },
@@ -3099,6 +3149,7 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
       clearInterval(this.wait); this.offChange();
       this.doneStep = false; this.setupList = null;
       app.squareHook = null; app.ledOverride = null; t.setup = null;
+      if (!this.real && t.held != null) { t.held = null; t.changed(); }   // a demo piece left in the air goes back
       const [fenBoard, fenTurn] = st.fen ? st.fen.split(' ') : [];
       const need = st.fen && (this.i === 0 || Tour.placement(t.phys) !== fenBoard || Tour.placement(t.game.pos.b) !== fenBoard || t.game.pos.turn !== fenTurn);
       if (need) {
@@ -4533,7 +4584,7 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
   const { h, $, toast, modal } = CB.UI;
   const Pix = CB.Pix, X = CB.Secrets;
   const C = CB.Chess, E = CB.Engine, S = CB.Speech, P = CB.Personas, Store = CB.Store;
-  const VERSION = '1.4.0';
+  const VERSION = '1.5.0';
 
   const MODES = [
     { id: 'bot', name: 'Bot Lover', color: 'bot', icon: 'bot', blurb: 'Play an AI. It tells you its moves with the lights and a voice: "Knight to g4."' },
@@ -5108,8 +5159,11 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
         h('div', { class: 'seg' }, ...[[0, 'Only when needed'], [1, 'Big moments'], [2, 'Every move']].map(([v, l]) => h('button', { class: s.chattiness === v ? 'on' : '', onclick: () => { Store.set('chattiness', v); redraw(); } }, l)))));
       wrap.appendChild(toggle('bleep', 'Bleep the swears'));
       wrap.appendChild(toggle('voice', 'Voice on (this phone speaks; the board speaker joins when its clips exist)', (v) => S.setMuted(!v)));
-      const voices = S.voices().filter((v) => /^en/i.test(v.lang));
-      if (voices.length) wrap.appendChild(h('div', { class: 'field' }, h('label', {}, 'Voice'), h('select', { onchange: (e) => Store.set('voiceName', e.target.value) }, h('option', { value: '' }, 'Default'), voices.map((v) => h('option', { value: v.name, selected: v.name === s.voiceName }, v.name)))));
+      const voices = S.voices().filter((v) => S.voiceScore(v) >= 0).sort((a, b) => S.voiceScore(b) - S.voiceScore(a));
+      if (voices.length) {
+        wrap.appendChild(h('div', { class: 'field' }, h('label', {}, 'Voice'), h('select', { onchange: (e) => Store.set('voiceName', e.target.value) }, h('option', { value: '' }, 'Automatic: the best one for each personality'), voices.map((v) => h('option', { value: v.name, selected: v.name === s.voiceName }, v.name + (S.voiceScore(v) >= 140 ? ' (natural)' : ''))))));
+        if (S.voiceScore(voices[0]) < 140) wrap.appendChild(h('p', { class: 'dim small' }, 'This browser only has basic voices. Microsoft Edge has natural-sounding ones built in (the "Online (Natural)" voices), and so do Chrome and Safari on most phones.'));
+      }
       wrap.appendChild(h('div', { class: 'field' }, h('label', {}, `Volume ${Math.round(s.volume * 100)}%`), h('input', { type: 'range', min: 0, max: 1, step: 0.05, value: s.volume, onchange: (e) => { Store.set('volume', +e.target.value); redraw(); } })));
 
       wrap.appendChild(h('div', { class: 'panel-title' }, 'Board'));

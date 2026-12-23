@@ -31,7 +31,9 @@
     show() {
       this.stopTimer();
       const steps = this.steps(), step = steps[this.i];
-      const ov = $('#overlay'); ov.className = 'wizard-wrap'; ov.innerHTML = '';
+      // steps that use the board itself leave it bright and tappable
+      const see = step === this.lights || step === this.pieces;
+      const ov = $('#overlay'); ov.className = 'wizard-wrap' + (see ? ' see' : ''); ov.innerHTML = '';
       const body = step.call(this);
       const dots = h('div', { class: 'dots' }, steps.map((_, k) => h('span', { class: k === this.i ? 'on' : k < this.i ? 'done' : '' })));
       ov.appendChild(h('div', { class: 'wizard panel' },

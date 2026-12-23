@@ -5,7 +5,7 @@
       const { fs, path } = CB.T.node;
       return { html: fs.readFileSync(path.join(CB.T.root, 'dist', 'chessboard.html'), 'utf8'), version: fs.readFileSync(path.join(CB.T.root, 'VERSION'), 'utf8').trim() };
     }
-    const [html, version] = await Promise.all([fetch('../dist/chessboard.html').then((r) => r.text()), fetch('../VERSION').then((r) => r.text())]);
+    const [html, version] = await Promise.all([fetch('../dist/chessboard.html', { cache: 'no-store' }).then((r) => r.text()), fetch('../VERSION', { cache: 'no-store' }).then((r) => r.text())]);
     return { html, version: version.trim() };
   }
   test('dist has every module, the version and no placeholders', async () => {

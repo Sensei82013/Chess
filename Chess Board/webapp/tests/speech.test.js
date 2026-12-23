@@ -24,4 +24,17 @@
     eq(S.display('Oh [bleep:hell] no', false), 'Oh hell no');
     eq(S.display('plain'), 'plain');
   });
+  test('picks a natural voice that fits the personality, robotic ones last', () => {
+    const S = CB.Speech;
+    const v = (name, lang) => ({ name, lang });
+    const list = [v('Microsoft David - English (United States)', 'en-US'), v('Microsoft Zira - English (United States)', 'en-US'),
+      v('Microsoft Sonia Online (Natural) - English (United Kingdom)', 'en-GB'), v('Microsoft Guy Online (Natural) - English (United States)', 'en-US'),
+      v('Google Deutsch', 'de-DE'), v('Bad News', 'en-US')];
+    eq(S.chooseVoice(list, { gender: 'f', accent: 'GB' }).name, list[2].name);
+    eq(S.chooseVoice(list, { gender: 'm', accent: 'US' }).name, list[3].name);
+    eq(S.chooseVoice(list, {}, 'Microsoft Zira - English (United States)').name, list[1].name, 'a chosen voice wins');
+    ok(S.voiceScore(list[4]) < 0 && S.voiceScore(list[5]) < S.voiceScore(list[0]));
+    eq(S.chooseVoice(list.slice(0, 2), { gender: 'f' }).name, list[1].name, 'basic voices still matched by gender');
+    for (const p of CB.Personas.list) ok(p.voice.want && p.voice.pitch >= 0.9 && p.voice.pitch <= 1.1, p.id + ' voice');
+  });
 })();

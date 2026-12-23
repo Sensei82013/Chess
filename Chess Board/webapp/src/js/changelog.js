@@ -2,6 +2,18 @@
 (function () {
   const CB = globalThis.CB = globalThis.CB || {};
   CB.CHANGELOG = [
+    ['1.5.0', [
+      'No more emoji: every icon and piece is a simple 8-bit drawing, and the pieces are flat and plain.',
+      'The board on screen has the real tiles\' outline: chamfered corners, the notches, the silver mounting holes and the slits.',
+      'Setup: "Connect your device", and the board\'s network is simply called CHESSBOARD. QR codes have no background.',
+      'Setup checks the four tiles by itself: a missing one flashes red, with how to fix it. No checkboxes.',
+      'The board stays bright and tappable while you check the lights and set up the pieces.',
+      'The tutorial is about how the board works, not chess rules ("I\'ll figure it out" skips it). A finished step shows "Next step"; on a real board you set each position up yourself, with a checklist.',
+      'Bot Lover: pick your colour before the game starts. The bot comments from its own side: it cheers its pieces and teases yours.',
+      'Voices: the app picks the most natural voice your browser has and matches one to each personality, with gentler pitch and speed.',
+      'Long Distance reactions and the Tutoring path use the new drawings too.',
+      'No scrollbars anywhere.',
+    ]],
     ['1.4.0', [
       'The board serves this app itself: open its address (or join its ChessBoard network) and the app is there, no internet needed.',
       'Joining the board\'s own network opens the app by itself, as a "sign in to network" page.',
@@ -46,7 +58,7 @@
       'A two-minute tour of the lights and the game modes, skippable, replayable from Settings.',
       'Bot Lover with the built-in engine (8 strengths): it tells you its move with cyan lights and a voice.',
       'Face to Face for two players on one board.',
-      'Commentary personalities: Library, Zen Garden, Grandma’s Porch, Play-by-Play, Park Hustler, and one hidden.',
+      'Commentary personalities: Library, Zen Garden, Grandma’s Porch, Play-by-Play, Park Hustler.',
       'Board tab: hardware status, console, lights test, Wi-Fi and firmware update for a real board.',
     ]],
   ];

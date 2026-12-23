@@ -2,6 +2,20 @@
 
 Every push to main is a version. The app shows the same list under "What's new".
 
+## v1.5.0 (2026-12-22)
+
+From the user's notes on v1.4:
+
+- **No emoji anywhere.** `pixel.js` draws every icon and the pieces as 8-bit sprites (rows of characters, rendered as crisp SVG in the text colour): modes, personalities, lock and Wi-Fi bars, hearts, stars, streak, XP, lesson badges, Long Distance reactions (sent as ids now; an older app's emoji are still understood). The default piece set is "8-bit": flat white with a black outline, or the reverse. A build test fails if an emoji gets back in.
+- **Board outline from the PCB edge cuts**: 10 mm chamfers on the outer corners, the 7 border notches, the 16 silver M4 pads, labels on the 9.5 mm row, the tile joins, and the slit dashes on every square. It turns with the board.
+- **Setup**: "Connect your device" with "1 · QR code" (no background: modules in the text colour, white on black here). The board's network is one plain name, **CHESSBOARD** (firmware too: `NET_AP_NAME`; two unconfigured boards in one room look like one network, so set them up one at a time). The tile step reads `/api/state` every 1.5 s, draws the four tiles from the edge cuts and flashes a missing one red with the fix (unplug USB, reseat, plug in); the demo can fake a missing tile. The pieces step on a real board follows the readers and runs `learn`. The lights and pieces steps no longer dim or block the board.
+- **Tutorial** ("How the board works"): offered as a tutorial on the board itself; "I'll figure it out" skips it. The lights text is the user's wording. A completed step shows "Next step" (no more auto-advance); the check step accepts any legal escape; the box sits beside the board on wide screens. On a real board each position is set up by the player from a checklist, and the board's moves come back through **`mirror.js`** (polls `/api/state`, turns a changed position into the legal move, mirrors the lifted piece and red flashes, sends set-ups to the board as `fen`).
+- **Bot Lover sides**: the colour must be picked before Start (Random says what it landed on); every personality has rival lines, so the bot cheers for its own colour and needles the player's; Claude is told the same.
+- **Voices**: `chooseVoice` ranks the browser's voices (neural/"Online (Natural)", Premium/Enhanced and Google voices first, novelty voices last) and matches each personality's wish (gender, accent); pitch and speed are kept gentle because big shifts sound robotic. Settings says when the browser only has basic voices.
+- Hidden extras for players to find (listed only in `SECRETS.md`, never in the app).
+- Scrollbars hidden everywhere.
+- Tests: sprites, secrets, mirror, voice choice, QR background, the no-emoji build check (82 in all).
+
 ## v1.4.0 (2026-12-22)
 
 Board side (firmware, built and host-tested; not yet run on the board, whose USB-C is being reflowed):
