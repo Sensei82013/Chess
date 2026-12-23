@@ -269,11 +269,14 @@
         const level = opts.level || s.botLevel;
         const L = E.LEVELS[level];
         const claude = opts.brain === 'claude' && CB.Claude;
+        const B = CB.Brain;
+        B.newGame();
+        const elo = !B.active() && L.fishOnly ? E.LEVELS[E.BUILTIN_MAX].elo : L.elo;
         oppName = claude ? CB.Claude.modelName(s.model) : 'the bot';
-        this.oppLabel = claude ? `${CB.Claude.modelLabel(s.model)} · plays like ${L.elo}` : `Bot · ${L.name} (~${L.elo})`;
+        this.oppLabel = claude ? `${CB.Claude.modelLabel(s.model)} · plays like ${elo}` : `${B.label()} · ${L.name} (~${elo})`;
         opponent = opts.brain === 'claude' && CB.Claude ? CB.Claude.opponent(this, level) : async (pos) => {
           const t0 = Date.now();
-          const move = E.bestMove(pos, level);
+          const move = await B.pick(pos, level, Math.random, this);
           const wait = 700 - (Date.now() - t0);
           if (wait > 0) await new Promise((r) => setTimeout(r, wait));
           return { move };
@@ -356,16 +359,19 @@
       const hasClaude = !!CB.Claude;
       wrap.appendChild(h('div', { class: 'field' }, h('label', {}, 'Opponent'),
         h('div', { class: 'seg' },
-          h('button', { class: st.brain === 'engine' ? 'on' : '', onclick: () => { Store.set('botBrain', 'engine'); redraw(); } }, 'Built-in engine (offline)'),
+          h('button', { class: st.brain === 'engine' ? 'on' : '', onclick: () => { Store.set('botBrain', 'engine'); redraw(); } }, CB.Brain.wanted() ? 'Stockfish' : 'Built-in engine (offline)'),
           h('button', { class: st.brain === 'claude' ? 'on' : '', disabled: !hasClaude, onclick: () => { Store.set('botBrain', 'claude'); redraw(); } }, hasClaude ? CB.Claude.modelLabel(s.model) : 'Claude Sonnet (v1.3)'))));
       if (st.brain === 'claude' && hasClaude && !CB.Claude.enabled()) {
-        wrap.appendChild(h('div', { class: 'notice' }, 'Claude needs an API key: add one in Settings → Claude. Until then the built-in engine plays its moves.',
+        wrap.appendChild(h('div', { class: 'notice' }, `Claude needs an API key: add one in Settings → Claude. Until then ${CB.Brain.name()} plays its moves.`,
           h('div', {}, h('button', { class: 'btn tiny', onclick: () => this.setTab('settings') }, 'Open Settings'))));
       }
-      if (st.brain === 'claude') wrap.appendChild(h('p', { class: 'dim small' }, 'The engine suggests candidate moves; Claude picks one at the strength below and talks in the commentary voice you choose. Needs internet.'));
-      const L = E.LEVELS[st.level];
-      wrap.appendChild(h('div', { class: 'field' }, h('label', {}, `Strength: ${st.level} · ${L.name} (about ${L.elo})`),
-        h('input', { type: 'range', min: 1, max: 8, value: st.level, oninput: (e) => { Store.set('botLevel', +e.target.value); redraw(); } })));
+      if (st.brain === 'claude') wrap.appendChild(h('p', { class: 'dim small' }, `${CB.Brain.wanted() ? 'Stockfish' : 'The engine'} suggests candidate moves; Claude picks one at the strength below and talks in the commentary voice you choose. Needs internet.`));
+      else wrap.appendChild(this.engineStatus(redraw, true));
+      CB.Brain.preload();
+      const L = E.LEVELS[st.level] || E.LEVELS[4];
+      const capped = L.fishOnly && !CB.Brain.active();
+      wrap.appendChild(h('div', { class: 'field' }, h('label', {}, `Strength: ${st.level} · ${L.name} (about ${L.elo})` + (capped ? ': needs Stockfish, so the built-in engine plays like level 8' : '')),
+        h('input', { type: 'range', min: 1, max: E.LEVELS.length - 1, value: st.level, oninput: (e) => { Store.set('botLevel', +e.target.value); redraw(); } })));
       wrap.appendChild(h('div', { class: 'field' + (st.color ? '' : ' need') }, h('label', {}, st.color ? 'You play' : 'Pick your colour: the bot cheers for the other side'),
         h('div', { class: 'seg' }, ...[['w', 'White'], ['b', 'Black'], ['random', 'Random']].map(([v, l]) => h('button', { class: st.color === v ? 'on' : '', onclick: () => { this.botPick = v; redraw(); } }, l)))));
       wrap.appendChild(h('div', { class: 'field' }, h('label', {}, 'Commentary'), this.personaPicker(st.persona, (id) => { Store.set('persona', id); redraw(); })));
@@ -419,12 +425,15 @@
       }
       mv.scrollTop = mv.scrollHeight;
     },
-    giveHint() {
+    async giveHint() {
       const t = this.table;
-      if (t.over || t.pending || t.thinking || t.setup) return;
+      if (t.over || t.pending || t.thinking || t.setup || this.hinting) return;
       if (!t.isUser(t.game.turn)) return;
-      const m = E.bestMove(t.game.pos, 7);
-      if (!m) return;
+      const pos = t.game.pos;
+      this.hinting = true;
+      let m;
+      try { m = await CB.Brain.best(pos, this); } finally { this.hinting = false; }
+      if (!m || t.game.pos !== pos || t.over) return;   // the position changed while it thought
       t.setHint(m);
       this.say('hint');
     },
@@ -648,6 +657,16 @@
       wrap.appendChild(h('div', { class: 'field' }, h('label', {}, 'Remind me when it is my move after'),
         h('div', { class: 'seg' }, ...[[0, 'Never'], [30, '30 s'], [60, '1 min'], [180, '3 min']].map(([v, l]) => h('button', { class: s.idleReminder === v ? 'on' : '', onclick: () => { Store.set('idleReminder', v); redraw(); } }, l)))));
 
+      wrap.appendChild(h('div', { class: 'panel-title' }, 'Chess engine'));
+      wrap.appendChild(h('div', { class: 'field' }, h('label', {}, 'Who picks the moves'),
+        h('div', { class: 'seg' }, ...[['stockfish', 'Stockfish 19'], ['builtin', 'Built-in (offline)']].map(([v, l]) => h('button', { class: (s.engine || 'stockfish') === v ? 'on' : '', onclick: () => { Store.set('engine', v); if (v === 'stockfish') CB.Brain.Fish.load(); redraw(); } }, l)))));
+      wrap.appendChild(this.engineStatus(redraw));
+      wrap.appendChild(h('p', { class: 'dim small' }, 'Stockfish plays the bot and the pretend friend, gives the hints and suggests Claude’s moves. Tutoring always uses the built-in engine, which proves every mate.'));
+      wrap.appendChild(h('p', { class: 'dim small credit' }, 'Stockfish is free software (GPL-3.0) by the Stockfish developers: ',
+        h('a', { href: CB.Fish.SOURCE, target: '_blank', rel: 'noopener' }, 'source'),
+        '. The WebAssembly version is stockfish.js by Nathan Rugg (',
+        h('a', { href: CB.Fish.PORT, target: '_blank', rel: 'noopener' }, 'source'), ').'));
+
       wrap.appendChild(h('div', { class: 'panel-title' }, 'You'));
       const txt = (key, label) => h('div', { class: 'field' }, h('label', {}, label), h('input', { type: 'text', value: s[key], onchange: (e) => Store.set(key, e.target.value.trim()) }));
       wrap.appendChild(txt('playerName', 'Your name'));
@@ -670,6 +689,32 @@
         h('button', { class: 'btn', onclick: async () => { if (await modal('Reset everything?', 'Settings, progress and saved games are deleted from this browser.', [{ label: 'Cancel', value: false }, { label: 'Reset', value: true, primary: true }])) { Store.reset(); location.reload(); } } }, 'Reset app')));
       wrap.appendChild(h('p', { class: 'dim small' }, `Chess Board app v${VERSION}`));
       return wrap;
+    },
+
+    // Which engine plays, and how Stockfish is doing: one line that follows its loading
+    engineStatus(redraw, short = false) {
+      const F = CB.Fish, B = CB.Brain;
+      const line = h('div', { class: 'small engine-status' });
+      const retry = h('button', { class: 'btn tiny', onclick: () => { F.failedAt = 0; F.load(); } }, 'Try again');
+      const box = h('div', { class: 'field' }, line);
+      const show = () => {
+        const failed = F.status === 'failed';
+        line.className = 'small engine-status' + (failed && B.wanted() ? ' warn' : ' dim');
+        line.textContent = !B.wanted() ? 'The built-in engine plays: it works with no internet, also on the board’s own network, and plays up to about 1800.'
+          : !F.supported() ? 'This browser can’t run Stockfish, so the built-in engine plays.'
+          : F.status === 'ready' ? `${F.NAME} is ready.`
+          : F.status === 'loading' ? `Loading ${F.NAME} (${F.SIZE})…`
+          : failed ? `Stockfish couldn’t load (${F.error}). The built-in engine plays instead.` + (/claude/i.test(location.hostname || '') ? ' This hosted copy can’t download it; open the app file or the board’s page.' : '')
+          : short ? `${F.NAME} loads when the game starts (${F.SIZE} the first time, then from this browser).`
+          : `The first game downloads ${F.SIZE} from unpkg.com; after that it loads from this browser. With no internet the built-in engine plays.`;
+        if (failed && B.wanted()) { if (!retry.isConnected) box.appendChild(retry); } else if (retry.isConnected) retry.remove();
+      };
+      // follows the engine until the screen it is on goes away (it may start loading
+      // before this line is on the page)
+      let seen = false;
+      const off = F.on(() => { if (box.isConnected) seen = true; else if (seen) return off(); show(); });
+      show();
+      return box;
     },
 
     // Hidden: for the people building the board

@@ -9,13 +9,19 @@
 <script>document.write('<script src="manifest.js?v=' + Date.now() + '"><\/script>');</script>
 <script>
   const out = document.getElementById('out');
+  // browser.py waits for this: the results, posted back to the server that runs it
+  const report = (name) => { if (new URLSearchParams(location.search).has('report')) fetch('/__report?page=' + name, { method: 'POST', body: out.textContent }).catch(() => {}); };
   const full = new URLSearchParams(location.search).has('full');
   document.getElementById('full').checked = full;
   document.getElementById('full').onchange = (e) => { location.search = e.target.checked ? '?full' : ''; };
   window.addEventListener('load', async () => {
-    const r = await CB.T.run({ full, log: (l) => { out.innerHTML += `<span class="${l.includes('FAIL') ? 'fail' : 'ok'}">${l.replace(/</g, '&lt;')}</span>\n`; } });
+    let r = { passed: 0, failed: 1 };
+    try {
+      r = await CB.T.run({ full, log: (l) => { out.innerHTML += `<span class="${l.includes('FAIL') ? 'fail' : 'ok'}">${l.replace(/</g, '&lt;')}</span>\n`; } });
+    } catch (e) { out.textContent += `FAIL the test page itself: ${e && e.message}\n0 passed, 1 failed\n`; }
     document.getElementById('sum').textContent = `· ${r.passed} passed, ${r.failed} failed`;
     window.TEST_RESULT = r;
+    report('unit');
   });
 </script>
 </body>

@@ -9,13 +9,17 @@
 <script>document.write('<script src="harness.js?v=' + Date.now() + '"><\/script><script src="ui.test.js?v=' + Date.now() + '"><\/script>');</script>
 <script>
   const out = document.getElementById('out');
+  // browser.py waits for this: the results, posted back to the server that runs it
+  const report = (name) => { if (new URLSearchParams(location.search).has('report')) fetch('/__report?page=' + name, { method: 'POST', body: out.textContent }).catch(() => {}); };
   window.addEventListener('load', async () => {
     // the tests clear the app's storage: keep this origin's own and put it back after
     const saved = {};
     for (const k of Object.keys(localStorage)) if (/^chessboard\./.test(k)) saved[k] = localStorage.getItem(k);
-    let r;
+    let r = { passed: 0, failed: 1 };
     try {
       r = await CB.T.run({ full: true, log: (l) => { out.innerHTML += `<span class="${l.includes('FAIL') ? 'fail' : 'ok'}">${l.replace(/</g, '&lt;')}</span>\n`; } });
+    } catch (e) {
+      out.textContent += `FAIL the test page itself: ${e && e.message}\n0 passed, 1 failed\n`;
     } finally {
       for (const k of Object.keys(localStorage)) if (/^chessboard\./.test(k)) localStorage.removeItem(k);
       for (const k in saved) localStorage.setItem(k, saved[k]);
@@ -24,6 +28,7 @@
     document.title = `UI ${r.failed ? 'FAILED' : 'PASSED'}: ${r.passed} passed, ${r.failed} failed`;
     window.TEST_RESULT = r;
     const done = document.createElement('div'); done.id = 'ui-done'; done.textContent = JSON.stringify(r); document.body.appendChild(done);
+    report('ui');
   });
 </script>
 </body>

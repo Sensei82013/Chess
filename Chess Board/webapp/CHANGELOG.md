@@ -2,6 +2,17 @@
 
 Every push to main is a version. The app shows the same list under "What's new".
 
+## v1.8.0 (2026-12-23)
+
+From the user: "Can you add stockfish as the chess engine to decide where to move pieces?"
+
+- **Stockfish 19 picks the moves**: the bot's in Bot Lover, the pretend friend's in Long Distance, the hints, and the candidate moves Claude chooses from (scored by Stockfish, six at a time). It is the "lite, single-threaded" WebAssembly build (stockfish.js by Nathan Rugg, `stockfish@19.0.2`): 1.9 MB, downloaded from unpkg.com the first time and loaded from the browser's cache after that. Single-threaded because the board serves the app over plain http, where the threaded builds can't run. It runs in a Web Worker and talks UCI (`src/js/stockfish.js`).
+- **The built-in engine stays**, and plays whenever Stockfish can't: no internet (the board's own network), the claude.ai copy (it blocks downloads), a browser without WebAssembly workers, or an engine that stops answering. The player is told once. Tutoring keeps the built-in engine, whose mate prover is exact.
+- **Ten strength levels** (were 8). Levels 1-8 with Stockfish score the moves with a search that gets deeper level by level and add noise that shrinks level by level, so a beginner level still makes a beginner's mistakes; level 9 **Grandmaster** (about 2500, 0.4 s a move) and level 10 **Full Stockfish** (about 3000, 2 s a move) are Stockfish with only a time limit. Without Stockfish, 9 and 10 play like level 8, and the screen says so. Stockfish's own rating limit is not used: at the board's pace its 1400 lost every game to level 5.
+- **Settings → Chess engine**: Stockfish or the built-in engine, how Stockfish is doing (loading, ready, or why it couldn't load, with Try again), and credit with links to Stockfish's source (it is free software, GPL-3.0; the app loads it at run time and never bundles it). Bot Lover names the engine on its Opponent button and the game label ("Stockfish · Park shark").
+- **Fixed** (found while checking this version): the eye button on the Claude API key field sat in a tall empty box under the field (v1.7.3). The box is now as tall as its field everywhere; a UI test checks every eye button.
+- **Tests:** `tests/browser.py` now runs headless Chrome on real time, and the test pages post their results back to its server. The old `--virtual-time-budget` jumped the page's clocks ahead while a worker computed, so Stockfish timed out. A new UI test downloads the real engine and plays Bot Lover with it (a mate it must find, Claude's candidates, a hint, every level); with no internet it checks that the built-in engine takes over. New unit tests cover the UCI parsing, mate scores, the levels and the fallback.
+
 ## v1.7.5 (2026-12-23)
 
 From the user: the pieces and tags on Tile 1 aren't seen ("Not sure if the ESP32 is even able to register them"), and the game-mode icons are "a little too compact ... just a couple more (like 2-3) vertical and horizontal".

@@ -40,7 +40,7 @@
   // The engine's view: up to n root moves, scored for the side to move, plus the
   // move the engine itself would pick at this strength (it adds the level's noise).
   function candidates(pos, level, n = 6, rand = Math.random) {
-    const L = E.LEVELS[Math.max(1, Math.min(8, level))];
+    const L = E.LEVELS[Math.max(1, Math.min(E.LEVELS.length - 1, level))];
     const scored = E.analyze(pos, { depth: Math.max(2, Math.min(3, L.depth)), ms: 900 });
     if (!scored.length) return [];
     const list = scored.slice(0, n).map((x) => ({ move: x.move, uci: C.uci(x.move), san: C.san(pos, x.move), score: x.score }));
@@ -62,7 +62,7 @@
   }
 
   function system({ persona, color, level, bleep }) {
-    const L = E.LEVELS[Math.max(1, Math.min(8, level))];
+    const L = E.LEVELS[Math.max(1, Math.min(E.LEVELS.length - 1, level))];
     const voice = persona.id === 'library'
       ? 'The voice is "Library": silent. Always leave the comment empty.'
       : `The voice is "${persona.name}": ${persona.tagline} One or two short sentences, at most 25 words, to be spoken aloud by a small speaker in the board. ` +
@@ -98,7 +98,7 @@
   // The request for one move: stateless (the position and the move list are all
   // Claude needs), JSON out, low effort so the board doesn't wait long.
   function buildRequest({ model, persona, color, level, bleep, pos, game, cands }) {
-    const L = E.LEVELS[Math.max(1, Math.min(8, level))];
+    const L = E.LEVELS[Math.max(1, Math.min(E.LEVELS.length - 1, level))];
     const req = {
       model,
       max_tokens: 16000,
@@ -158,13 +158,13 @@
     return async (pos, game) => {
       const s = Store.s, color = pos.turn;
       const t0 = Date.now();
-      const cands = candidates(pos, level);
+      const cands = (CB.Brain && await CB.Brain.candidates(pos, level)) || candidates(pos, level);
       const engine = cands.find((c) => c.enginePick) || cands[0];
       if (!engine) return null;
       const fallback = (why) => {
         if (!warned) {
           warned = true;
-          const msg = `Claude didn't move (${why}). The built-in engine is playing for it.`;
+          const msg = `Claude didn't move (${why}). ${CB.Brain && CB.Brain.active() ? 'Stockfish' : 'The built-in engine'} is playing for it.`;
           if (app && app.notice) app.notice(msg); else if (CB.UI && CB.UI.toast) CB.UI.toast(msg, 5000);
         }
         return { move: engine.move, comment: '' };

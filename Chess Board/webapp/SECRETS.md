@@ -22,7 +22,7 @@ for a gift; it would only matter if they were ever meant to be truly secret.
 | **Night Owl** | voice (sleepy, whispers) | Finish a game between midnight and 4 am |
 | **Ghost pieces** | piece set (see-through) | Reach a stalemate |
 | **Stampede** | win light show (knights gallop round the board) | Have knights on d4, e4, d5 and e5 at the same time (any colours) |
-| **Rainbow Run** | win light show (a rainbow runs round the edge) | Beat the bot at level 8 |
+| **Rainbow Run** | win light show (a rainbow runs round the edge) | Beat the bot at level 8 or higher |
 
 Once found: voices appear under Commentary; Ghost under Settings, Board, Pieces on screen;
 light shows under Settings, Board, "When you win, the lights".

@@ -12,7 +12,7 @@
       persona: 'pbp', chattiness: 2, bleep: true, voice: true, voiceName: '', naturalVoice: false, speaker: 'board', volume: 0.9,
       brightness: 0.9, pieceSet: 'pixel', flip: false, autoQueen: true, showDanger: true,
       playerName: 'You', boardName: 'CHESSBOARD', ledTheme: 'classic', winShow: 'classic',
-      botLevel: 4, botBrain: 'engine', botColor: 'w', apiKey: '', model: 'claude-sonnet-5-5',
+      engine: 'stockfish', botLevel: 4, botBrain: 'engine', botColor: 'w', apiKey: '', model: 'claude-sonnet-5-5',
       bongUnlocked: false, autoOpp: false, idleReminder: 60,
       friendName: 'Alex', reminderMins: 240, quietFrom: 22, quietTo: 8,
     },

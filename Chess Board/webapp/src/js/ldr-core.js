@@ -87,11 +87,18 @@
         this.busy = false;
         if (this.closed) return;
         if (g !== this.game || g.turn !== this.color) return this.maybeMove();
-        const m = CB.Engine.bestMove(g.pos, this.level, this.rand);
-        if (!m) return;
-        const e = g.play(m);
-        this.out({ t: 'move', ply: g.history.length, uci: C.uci(e.move) });
-        if (e.san.includes('#')) this.later(() => this.out({ t: 'emoji', e: 'flame' }), 900);
+        const pos = g.pos;
+        this.busy = true;
+        const choose = CB.Brain ? CB.Brain.pick(pos, this.level, this.rand) : Promise.resolve(CB.Engine.bestMove(pos, this.level, this.rand));
+        choose.catch(() => CB.Engine.bestMove(pos, this.level, this.rand)).then((m) => {
+          this.busy = false;
+          if (this.closed) return;
+          if (g !== this.game || g.pos !== pos) return this.maybeMove();   // the game moved on while it thought
+          if (!m) return;
+          const e = g.play(m);
+          this.out({ t: 'move', ply: g.history.length, uci: C.uci(e.move) });
+          if (e.san.includes('#')) this.later(() => this.out({ t: 'emoji', e: 'flame' }), 900);
+        });
       }, think);
     }
   }

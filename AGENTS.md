@@ -1307,7 +1307,7 @@ voice pack*); the board says moves, check and mate on its own when no app polls
 (`/api/state?app=1`), and `POST /api/say` lets the app use it. **The partition table changed
 (user OK'd "try all", 2026-12-23): app slots 4 MB to 2 MB, `storage` 11.9 MB at 0x420000** (was
 8 MB at 0x820000), so all 11 voices fit at 16 kHz; a board flashed before needs one USB flash.
-**Not done:** remote play, engine opponent; the web app is being built separately (*Web app*). It builds without warnings and the host tests
+**Not done:** remote play; the engine opponent lives in the web app (Stockfish since v1.8.0), not the firmware; the web app is being built separately (*Web app*). It builds without warnings and the host tests
 pass (`python tests/run.py`).
 **First run on Tile 1 (A1-D4), 2026-12-21:** it boots, PSRAM is found, the
 expander answers, Wi-Fi and the dashboard work (seen on the user's phone), but
@@ -1515,7 +1515,29 @@ same.
   Who speaks: the board (when it has the clips) or this device. Piper is GPL-3.0 with
   a licence per voice; Chatterbox is reported unmaintained; Coqui XTTS weights are
   non-commercial.
-- **AI:** a built-in engine (offline, strength levels) always works. **Claude (v1.3):**
+- **AI:** **Stockfish picks the moves (user, 2026-12-23: "add stockfish as the chess
+  engine to decide where to move pieces"; v1.8.0):** Stockfish 19 "lite, single-threaded"
+  WebAssembly (stockfish.js by Nathan Rugg, npm `stockfish@19.0.2`, pinned), 28 KB loader +
+  1.8 MB engine, **fetched from unpkg** (jsDelivr refuses the 205 MB package) the first time
+  and kept by the browser's cache; it runs in a Web Worker started from a blob, over UCI
+  (`src/js/stockfish.js`). Single-threaded because the board serves the app over plain
+  http, where `SharedArrayBuffer` (needed by the threaded builds) doesn't exist. It plays the
+  bot and the pretend friend, gives hints and scores Claude's candidates. **The built-in
+  engine stays** as the fallback whenever Stockfish can't run (no internet, as on the
+  board's own network; the claude.ai copy, which blocks downloads; an engine that stops
+  answering), and for Tutoring, whose mate prover is exact. Settings → Chess engine picks
+  either. **Levels 1-10** (`LEVELS` in `engine.js`): 1-8 score the moves with a Stockfish
+  search that deepens per level and add noise that shrinks per level (as the built-in engine
+  does with its own scores); 9 Grandmaster and 10 Full Stockfish are Stockfish with only a
+  time limit (0.4 s, 2 s) and play like level 8 without it. Stockfish's own rating limit
+  (UCI_Elo) is not used: at under a second a move its 1400 lost to our level 5. GPL-3.0:
+  the app never bundles or links Stockfish (it loads it at run time and talks UCI), and
+  Settings credits it with links to its source. **Don't bundle it into the firmware or
+  the app file** without sorting out the GPL's source-offer duty first. Tests: the
+  unit tests force the built-in engine (`CB.Brain.force`); one UI test downloads and plays
+  the real engine. **`tests/browser.py` runs Chrome on real time** (pages post results to
+  its server): `--virtual-time-budget` jumps the page's clocks while a worker computes,
+  which times Stockfish out. **Claude (v1.3):**
   the engine lists up to six scored candidates plus its own pick at the chosen
   strength; Claude (default `claude-sonnet-5-5`; Opus 5.5 / Haiku 5.5 selectable)
   picks one and writes a spoken line in the game's persona, as JSON (structured
@@ -1549,7 +1571,7 @@ same.
   push together with the firmware host tests). **Regression check on every update (user,
   2026-12-23):** `python webapp/tests/browser.py` runs the UI tests (`tests/ui.test.js`: the
   built app in a frame, clicked like a person, the screen checked against the game after
-  every click) and the unit tests in headless Chrome; CI runs it too. Run it before every
+  every click) and the unit tests in headless Chrome, on real time; CI runs it too. Run it before every
   version, and **add a UI test for every bug the user finds by hand**. Shipped: v1.0.0 (setup, tour, Bot
   Lover with the engine, Face to Face, personalities, Board tab), v1.0.1 (CI test
   runner), v1.1.0 (Long Distance Relationship), v1.2.0 (Tutoring), v1.3.0 (Claude in
@@ -1561,7 +1583,8 @@ same.
   (the app reloads after a board update, current firmware label), v1.7.3 (lights fade in
   after a light show, eye button on password fields), v1.7.4 (a piece picked up to be
   captured stays on screen; UI regression tests in headless Chrome on every push), v1.7.5
-  (bigger game-mode icons; `diag` wiring check in the firmware).
+  (bigger game-mode icons; `diag` wiring check in the firmware), v1.8.0 (Stockfish picks
+  the moves, levels 9 and 10, Settings → Chess engine).
 - **Checks once the board works:** listed in `firmware/chessboard/README.md` ("Checks
   with the web app"), first of all **tile sensing**: unplug USB, take a tile out, plug
   in, and the setup must show that tile missing.
@@ -2219,6 +2242,7 @@ waiting on a decision or not started go into *Backlog*.
 - **2026-12-21:** First firmware run on Tile 1 (A1-D4) over USB, then Wi-Fi, a web dashboard and OTA added (user: flash over Wi-Fi "so I don't have to use the toothpicks"). Found: all 16 readers silent, and J2's bad joint cuts the power too. Every ESP32 output is logged (user: in case the USB-C breaks).
 - **2026-12-22:** **Web app started** (user): onboarding with Wi-Fi setup, a skippable tutorial, game modes Long Distance Relationship, Bot Lover (Claude Sonnet) and Tutoring (Duolingo-style), and commentary personalities named Tesla-style (Library → Full Bongcloud). Versioned `vX.Y.Z`, each merged to main through a PR after the tests and CI pass. See *Web app*.
 - **2026-12-22:** Web app v1.1 (Long Distance Relationship over a pretend friend or a second tab), v1.2 (Tutoring: 11 Duolingo-style lessons, 49 proven puzzles) and v1.3 (Claude Sonnet 5.5 as the Bot Lover opponent and the tutor's coach, with the player's own API key) shipped, each merged to main after CI.
+- **2026-12-23:** **Stockfish picks the moves** (user: "add stockfish as the chess engine to decide where to move pieces"): Stockfish 19 lite in the web app, downloaded once from unpkg, for the bot, the pretend friend, hints and Claude's candidates, with the built-in engine as the offline fallback and for Tutoring. Two new strength levels (Grandmaster, Full Stockfish). Web app v1.8.0.
 - **2026-12-23:** The user's pieces and tags weren't seen on Tile 1: the readers still answer NO ANSWER. New `diag` console command checks the wiring without a meter; it clears the ESP32, IO9, the expander, reset and the bus buffer's MISO path, leaving U5's chip-select channel, decoder U4 or the readers' +3V3. Game-mode icons redrawn on larger 8-bit canvases (user: "a little too compact"). Web app v1.7.5.
 - **2026-12-23:** Bug found by the user: on White's turn a black piece that White could take vanished from the screen when tapped (it was "taken off" for a capture-first move); it now shows in hand. The user asked for an automated regression check on every update: UI tests that click through the built app in headless Chrome, run locally and in CI on every push. Web app v1.7.4.
 - **2026-12-23:** After a light show the lights fade in from dark and then breathe (user: "from nothing to dim to bright then into the breathing motion"), on the board and in the app; eye button to show the Wi-Fi password (user). Web app v1.7.3.

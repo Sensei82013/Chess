@@ -24,4 +24,6 @@
     },
   };
   CB.T = T;
+  // the unit tests play with the built-in engine: no downloads, the same moves every run
+  if (CB.Brain) CB.Brain.force = 'builtin';
 })();
