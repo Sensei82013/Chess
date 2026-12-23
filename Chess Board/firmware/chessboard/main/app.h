@@ -37,6 +37,8 @@ void app_start(void);
 void app_lock(void);
 void app_unlock(void);
 void app_set_scanning(bool on);
+/* Plays the power-on ripple (from the USB-C socket outwards) over the LEDs. */
+void app_ripple(void);
 uint32_t app_millis(void);
 
 #endif

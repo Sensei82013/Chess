@@ -70,6 +70,7 @@
       this.link = params.get('board') ? new CB.Link.RealLink(params.get('board').replace(/\/$/, '')) : await CB.Link.detect();
       this.updateConn();
       if (this.link.kind === 'real') this.poll();
+      else setTimeout(() => this.view.ripple(), 500);   // the demo board powers on like the real one
       // ?demo skips the setup; an invite link (?ldr=CODE) goes straight to the game: a friend may have no board
       if (params.has('demo') || params.has('ldr')) { Store.data.onboarded = true; Store.data.tourDone = true; }
       if (!Store.data.onboarded) CB.Onboarding.start(this);
@@ -480,6 +481,7 @@
       // lights
       wrap.appendChild(h('div', { class: 'panel-title small' }, 'Lights'));
       wrap.appendChild(h('div', { class: 'row wrap' },
+        h('button', { class: 'btn tiny', onclick: () => this.ledShow('ripple') }, 'Power-on ripple'),
         h('button', { class: 'btn tiny', onclick: () => this.ledShow('walk') }, 'Boot sweep'),
         h('button', { class: 'btn tiny', onclick: () => this.ledShow('rainbow') }, 'Rainbow'),
         h('button', { class: 'btn tiny', onclick: () => this.ledShow('legend') }, 'Colour legend'),
@@ -532,6 +534,7 @@
       try { out.textContent += (await this.link.cmd(line)) + '\n'; } catch (e) { out.textContent += 'error: ' + e.message + '\n'; }
       out.scrollTop = out.scrollHeight;
       if (line.startsWith('led walk')) this.ledShow('walk');
+      if (line.startsWith('led ripple')) this.view.ripple();
     },
     poll() {
       clearInterval(this.pollTimer);
@@ -553,6 +556,11 @@
     ledShow(kind) {
       clearInterval(this.showTimer); this.ledOverride = null;
       if (!kind) { this.sync(); return; }
+      if (kind === 'ripple') {   // red rings from the USB-C socket, as at power-on
+        this.sync(); this.view.ripple();
+        if (this.link && this.link.kind === 'real') this.link.cmd('led ripple').catch(() => {});
+        return;
+      }
       if (this.link && this.link.kind === 'real' && kind === 'walk') this.link.cmd('led walk').catch(() => {});
       const t0 = Date.now();
       const frame = () => {

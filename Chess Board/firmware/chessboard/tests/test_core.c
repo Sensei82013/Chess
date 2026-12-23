@@ -337,6 +337,71 @@ static void test_leds(void)
     CHECK(f.px[sq("b3")][0].g == 0);
 }
 
+/* The power-on ripple: red only, out from the USB-C socket, never all on, in budget */
+static void test_ripple(void)
+{
+    static led_frame_t f;
+    static uint8_t buf[SK6812_BUF_BYTES];
+    float x, y;
+    ledfx_led_mm(sq("a2"), CORNER_NW, &x, &y);                   /* D901 on A1-D4 */
+    CHECK(fabsf(x - 8.75f) < 0.01f && fabsf(y - 91.25f) < 0.01f);
+    ledfx_led_mm(sq("h8"), CORNER_SE, &x, &y);
+    CHECK(fabsf(x - 391.25f) < 0.01f && fabsf(y - 358.75f) < 0.01f);
+
+    static int first[64][4];
+    memset(first, -1, sizeof first);
+    int max_lit = 0, max_bright = 0, max_ma = 0, max_ma_full = 0, not_red = 0, late = 0;
+    for (uint32_t t = 0; t <= LEDFX_RIPPLE_MS + 200; t += 10) {
+        bool on = ledfx_ripple(t, &f);
+        int lit = 0, bright = 0;
+        for (int s = 0; s < 64; s++)
+            for (int k = 0; k < 4; k++) {
+                rgb_t c = f.px[s][k];
+                if (c.g || c.b) not_red++;
+                if (!c.r) continue;
+                lit++;
+                if (c.r >= 64) bright++;
+                if (first[s][k] < 0) first[s][k] = (int)t;
+            }
+        if (t >= LEDFX_RIPPLE_MS && (on || lit)) late++;
+        if (t < LEDFX_RIPPLE_MS - 500) CHECK(on);
+        if (lit > max_lit) max_lit = lit;
+        if (bright > max_bright) max_bright = bright;
+        for (int tile = 0; tile < TILE_COUNT; tile++) {
+            int ma;
+            ledfx_encode(&TILE_MAP[tile], &f, 100000, 40, buf, &ma);    /* default brightness */
+            if (ma > max_ma) max_ma = ma;
+            ledfx_encode(&TILE_MAP[tile], &f, 100000, 100, buf, &ma);
+            if (ma > max_ma_full) max_ma_full = ma;
+        }
+    }
+    CHECK(!not_red);
+    CHECK(!late);
+    CHECK(max_lit < 256 / 2);                                    /* never all on */
+    CHECK(max_bright < 256 / 4);                                 /* and only a ring bright */
+    CHECK(max_ma <= 250);                                        /* the default budget never dims it */
+    CHECK(max_ma_full <= 500);
+    int never = 0, out_of_order = 0;
+    float d[64][4];
+    for (int s = 0; s < 64; s++)
+        for (int k = 0; k < 4; k++) {
+            if (first[s][k] < 0) never++;
+            ledfx_led_mm(s, k, &x, &y);
+            d[s][k] = sqrtf((x + 24.0f) * (x + 24.0f) + (y - 183.8f) * (y - 183.8f));
+        }
+    CHECK(!never);                                               /* reaches every LED */
+    for (int a = 0; a < 256; a++)
+        for (int b = 0; b < 256; b++)
+            if (d[a >> 2][a & 3] > d[b >> 2][b & 3] + 12.0f && first[a >> 2][a & 3] <= first[b >> 2][b & 3])
+                out_of_order++;
+    CHECK(!out_of_order);                                        /* nearer LEDs light first */
+    CHECK(first[sq("a4")][CORNER_NW] < 150);                     /* starts by the socket */
+    CHECK(first[sq("h8")][CORNER_NE] > 1300);
+    ledfx_ripple(112, &f);                                       /* the web app checks the same point */
+    CHECK(abs(f.px[sq("a4")][CORNER_NW].r - 248) <= 1);
+    printf("ripple: at most %d LEDs lit, %d over a quarter, %d mA per tile (%d at full brightness)\n", max_lit, max_bright, max_ma, max_ma_full);
+}
+
 static void test_dns(void)
 {
     static const uint8_t ip[4] = {192, 168, 4, 1};
@@ -535,6 +600,7 @@ int main(void)
     test_tracker();
     test_tile_map();
     test_leds();
+    test_ripple();
     test_dns();
     test_voice_norm();
     test_voice_resolve();

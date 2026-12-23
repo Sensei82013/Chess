@@ -1,4 +1,5 @@
 #include "ledfx.h"
+#include <math.h>
 #include <string.h>
 
 /* Colours (full scale; brightness and the current budget scale them down) */
@@ -88,6 +89,58 @@ void ledfx_render(const board_view_t *v, const uint8_t seen[64], uint32_t now,
     } else if (v->missing) {
         FOR_EACH_SQUARE(v->missing, s) breathe(f, s, C_PLACE, now, 1200);
     }
+}
+
+/* ----------------------------------------------------------- power-on ripple */
+
+/* Geometry, mm from a1's south-west corner (x east, y north). An LED's footprint
+ * centre is 16.25 mm from its square's centre on each axis (A1-D4: a2 NW, D901, at
+ * (52.75, 128.75) on the tile's page). J2's mouth is on the west edge, 207.8 mm up
+ * from the board's south edge (tools/make_base.py USB_C), and the border is 24 mm. */
+#define LED_OFFSET_MM  16.25f
+#define USB_X_MM      (-24.0f)
+#define USB_Y_MM      (207.8f - 24.0f)
+
+#define RIPPLE_SPEED   0.30f    /* mm per ms */
+#define RIPPLE_FRONT   20.0f    /* a ring rises over this distance ahead of its crest */
+#define RIPPLE_TAIL    40.0f    /* and fades over this one behind it */
+#define RIPPLE_GAP     90.0f    /* crest to crest */
+#define RIPPLE_RINGS   3
+#define RIPPLE_FAR     470.0f   /* farthest LED (h8 NE) from the socket is ~465 mm */
+static const float RING_LEVEL[RIPPLE_RINGS] = {255.0f, 140.0f, 70.0f};
+static const rgb_t C_POWER = {255, 0, 0};
+
+void ledfx_led_mm(int square, int corner, float *x, float *y)
+{
+    static const signed char DX[4] = {-1, 1, 1, -1}, DY[4] = {1, 1, -1, -1};   /* NW NE SE SW */
+    *x = 25.0f + 50.0f * (float)SQ_FILE(square) + LED_OFFSET_MM * DX[corner & 3];
+    *y = 25.0f + 50.0f * (float)SQ_RANK(square) + LED_OFFSET_MM * DY[corner & 3];
+}
+
+bool ledfx_ripple(uint32_t t_ms, led_frame_t *f)
+{
+    memset(f, 0, sizeof *f);
+    if (t_ms >= LEDFX_RIPPLE_MS) return false;
+    float crest = RIPPLE_SPEED * (float)t_ms;
+    for (int s = 0; s < SQUARE_COUNT; s++) {
+        for (int k = 0; k < CORNERS_PER_SQUARE; k++) {
+            float x, y;
+            ledfx_led_mm(s, k, &x, &y);
+            float d = sqrtf((x - USB_X_MM) * (x - USB_X_MM) + (y - USB_Y_MM) * (y - USB_Y_MM));
+            float level = 0.0f;
+            for (int i = 0; i < RIPPLE_RINGS; i++) {
+                float ahead = d - (crest - RIPPLE_GAP * (float)i);   /* > 0: the ring hasn't come yet */
+                float u = ahead > 0.0f ? ahead / RIPPLE_FRONT : -ahead / RIPPLE_TAIL;
+                if (u < 1.0f) {
+                    float v = RING_LEVEL[i] * (1.0f - u) * (1.0f - u);
+                    if (v > level) level = v;
+                }
+            }
+            level *= 1.0f - 0.35f * (d > RIPPLE_FAR ? 1.0f : d / RIPPLE_FAR);   /* a little dimmer far away */
+            if (level >= 1.0f) paint(f, s, k, C_POWER, (int)level);
+        }
+    }
+    return true;
 }
 
 static void put_byte(uint8_t **p, uint8_t v)

@@ -352,11 +352,12 @@ static int cmd_led(int argc, char **argv)
     if (argc == 2 && !strcmp(argv[1], "game")) app.led_mode = LEDS_GAME;
     else if (argc == 2 && !strcmp(argv[1], "off")) app.led_mode = LEDS_OFF;
     else if (argc == 2 && !strcmp(argv[1], "walk")) app.led_mode = LEDS_WALK;
+    else if (argc == 2 && !strcmp(argv[1], "ripple")) app_ripple();
     else if (argc == 5 && !strcmp(argv[1], "fill")) {
         app.fill = (rgb_t){(uint8_t)atoi(argv[2]), (uint8_t)atoi(argv[3]), (uint8_t)atoi(argv[4])};
         app.led_mode = LEDS_FILL;
     } else {
-        printf("use: led game | off | walk | fill <r> <g> <b>\n");
+        printf("use: led game | off | walk | ripple | fill <r> <g> <b>\n");
         return 1;
     }
     return 0;
@@ -469,7 +470,7 @@ static int cmd_wifi(int argc, char **argv)
     X(fen,      "<fen>: set up a position") \
     X(hint,     "<move>: light a suggested move") \
     X(danger,   "on|off: light pieces in danger") \
-    X(led,      "game|off|walk|fill r g b") \
+    X(led,      "game|off|walk|ripple|fill r g b") \
     X(bright,   "0..100: LED brightness") \
     X(budget,   "LED mA per tile") \
     X(volume,   "0..100") \

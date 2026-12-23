@@ -2,6 +2,15 @@
 
 Every push to main is a version. The app shows the same list under "What's new".
 
+## v1.7.0 (2026-12-23)
+
+The power-on ripple (the user: "an LED Power On sequence to help verify the USB cable is inserted properly ... a ripple of red LEDs emerging from the USB port outwards"):
+
+- **Firmware**: `ledfx_ripple()` in `components/core/ledfx.c` plays three red rings out from J2's mouth (A1-D4's west edge, 207.8 mm up from the south edge) at 0.3 m/s, a sharp front and a softer tail, a little dimmer far away; the last ring leaves h8 after 2.4 s. It starts when the board task starts at power-on, goes over whatever the LEDs show, then hands them back. `led ripple` replays it (console and `/api/cmd`). A shaky plug shows as a ripple that stops short or keeps starting over.
+- Host test: red only, nearer LEDs always light first, every LED lights, dark at the end, at most 39 LEDs over a quarter brightness at once, 114 mA per tile at the default brightness (193 mA at full), so the 250 mA budget never dims it.
+- **App**: `ripple.js` has the same numbers; the on-screen board plays it when the demo board "powers on", in setup's "Connect your device" step (with what to do if it stops short), as the first tutorial step, and under Board → Lights ("Power-on ripple", which also plays it on a real board).
+- Tests: 85 web (the ripple's geometry, order, darkness at the end, one point checked against the firmware).
+
 ## v1.6.0 (2026-12-23)
 
 Natural voices, in the app and on the board (the user: "try all"):

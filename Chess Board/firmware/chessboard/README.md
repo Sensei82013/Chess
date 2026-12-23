@@ -95,8 +95,12 @@ built A1-D4 has R31 = 33 Ω (the files now say 220 Ω), so a bridge there can ki
 3. `scan off`, then `poll a1 20` with a tag on a1. Repeat per square; this also
    proves the decoder table. `field a1 on` leaves a field up for measurements.
 4. `scan on`: squares print as tags come and go. `board`, `stats`.
-5. `led walk`: lights one LED at a time and names it; check square and corner.
-   `led fill 40 40 40` for all; `budget` sets the current limit per tile.
+5. At power-on, red rings ripple out from the USB-C socket across every tile
+   (`ledfx_ripple()`, 2.4 s; `led ripple` replays it). A ripple that stops short or
+   keeps starting over means the plug or J2 loses contact; a tile it skips has no
+   LED data or power. `led walk`: lights one LED at a time and names it; check
+   square and corner. `led fill 40 40 40` for all; `budget` sets the current limit
+   per tile.
 6. `volume 30`, `beep 4`. Raise the volume cap (`FULL_SCALE_MAX`, `main/audio.c`)
    only after checking by ear and with the amp's supply current.
 7. With the full board: set up the pieces, `learn`, and play.

@@ -3,6 +3,7 @@
  * Pure C, no ESP-IDF. */
 #ifndef LEDFX_H
 #define LEDFX_H
+#include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
 #include "game.h"
@@ -25,6 +26,16 @@ typedef struct { rgb_t px[SQUARE_COUNT][CORNERS_PER_SQUARE]; } led_frame_t;
 
 void ledfx_render(const board_view_t *v, const uint8_t seen[64], uint32_t now_ms,
                   int show_danger, led_frame_t *out);
+
+/* Power-on ripple: red rings run out from the USB-C socket (J2, on A1-D4's west
+ * edge) across the board, so one look shows the cable gives steady power and
+ * every tile's lights answer. t_ms counts from the start; returns false, with the
+ * frame dark, once it is over. */
+#define LEDFX_RIPPLE_MS 2400
+bool ledfx_ripple(uint32_t t_ms, led_frame_t *out);
+
+/* Where an LED sits on the board: mm from a1's south-west corner, x east, y north. */
+void ledfx_led_mm(int square, int corner, float *x, float *y);
 
 /* Encodes one tile's chain, scaling it down if it would draw more than
  * budget_ma. Returns the byte count (0 if the tile has no LEDs); *est_ma gets
