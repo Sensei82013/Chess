@@ -36,6 +36,9 @@ bool bus_reader_xfer(const uint8_t *tx, uint8_t *rx, size_t len);
 /* Sends an encoded frame to one tile's LED chain. buf must be DMA capable. */
 bool bus_send_leds(int tile, const uint8_t *buf, size_t len);
 
-uint32_t bus_error_count(void);            /* expander read-backs that failed */
+uint32_t bus_error_count(void);
+/* Wiring checks without a meter: chip-select rise times, expander pins, one
+ * reader read every way (console: diag) */
+void bus_diag(int tile, int code);            /* expander read-backs that failed */
 
 #endif

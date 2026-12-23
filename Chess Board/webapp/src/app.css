@@ -74,7 +74,7 @@ aside.side { min-width: 0; }
 .mode-card:hover { border-color: var(--c, var(--fg)); }
 .pix { display: block; image-rendering: pixelated; }
 .ico { display: inline-flex; vertical-align: middle; }
-.mode-icon { display: flex; align-items: center; justify-content: center; width: 30px; min-height: 26px; color: var(--c, var(--fg)); flex: none; }
+.mode-icon { display: flex; align-items: center; justify-content: center; width: 34px; min-height: 30px; color: var(--c, var(--fg)); flex: none; }
 .with-icon { display: flex; align-items: center; gap: 8px; }
 .btn.icon { display: inline-flex; align-items: center; justify-content: center; padding: 5px 8px; }
 .mode-name { font-weight: 500; letter-spacing: .04em; margin-bottom: 3px; }

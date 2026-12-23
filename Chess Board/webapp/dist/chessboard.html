@@ -83,7 +83,7 @@ aside.side { min-width: 0; }
 .mode-card:hover { border-color: var(--c, var(--fg)); }
 .pix { display: block; image-rendering: pixelated; }
 .ico { display: inline-flex; vertical-align: middle; }
-.mode-icon { display: flex; align-items: center; justify-content: center; width: 30px; min-height: 26px; color: var(--c, var(--fg)); flex: none; }
+.mode-icon { display: flex; align-items: center; justify-content: center; width: 34px; min-height: 30px; color: var(--c, var(--fg)); flex: none; }
 .with-icon { display: flex; align-items: center; gap: 8px; }
 .btn.icon { display: inline-flex; align-items: center; justify-content: center; padding: 5px 8px; }
 .mode-name { font-weight: 500; letter-spacing: .04em; margin-bottom: 3px; }
@@ -1685,10 +1685,10 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
 
   const S = {
     // ---- game modes ----
-    bot: ['.....#.....', '....###....', '.#########.', '##.......##', '##.##.##.##', '##.##.##.##', '##.......##', '##..###..##', '.#########.', '..#.....#..', '.###...###.'],
-    letter: ['###########', '##.......##', '#.#.....#.#', '#..#...#..#', '#...#.#...#', '#..##.##..#', '#.#######.#', '#..#####..#', '#...###...#', '###########'],
-    cap: ['.....#.....', '...#####...', '.#########.', '###########', '.#########.', '..#.....#.#', '..#######.#', '..#######.#', '.........##'],
-    pawn: ['...##...', '..####..', '..####..', '...##...', '..####..', '...##...', '..####..', '.######.', '########'],
+    bot: ['......#......', '.....###.....', '......#......', '..#########..', '.#.........#.', '##.###.###.##', '##.#.#.#.#.##', '##.###.###.##', '.#.........#.', '.#..#####..#.', '.#..#.#.#..#.', '..#########..', '...#.....#...', '..###...###..'],
+    letter: ['###############', '##...........##', '#.#.........#.#', '#..#.......#..#', '#...#.....#...#', '#....##.##....#', '#...#######...#', '#...#######...#', '#....#####....#', '#.....###.....#', '#......#......#', '#.............#', '###############'],
+    cap: ['.......#.......', '....#######....', '.#############.', '###############', '.#############.', '....#######..#.', '..#.......#..#.', '..#########..#.', '..#########.###', '...#######..###'],
+    pawn: ['....###....', '...#####...', '...#####...', '...#####...', '....###....', '..#######..', '....###....', '....###....', '...#####...', '..#######..', '.#########.', '###########'],
     // ---- commentary ----
     book: ['.####.####.', '#....#....#', '#.##.#.##.#', '#....#....#', '#.##.#.##.#', '#....#....#', '#.##.#.##.#', '#....#....#', '.####.####.'],
     stones: ['....###....', '...#####...', '...........', '..#######..', '.#########.', '...........', '###########', '###########'],
@@ -2970,6 +2970,10 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
 (function () {
   const CB = globalThis.CB = globalThis.CB || {};
   CB.CHANGELOG = [
+    ['1.7.5', [
+      'Bigger, more detailed 8-bit icons for the game modes.',
+      'The board can check its own wiring (diag on the Board tab console).',
+    ]],
     ['1.7.4', [
       'Fixed: picking up a piece you can capture made it vanish from the screen. It now shows in your hand until you take it or put it back.',
       'Every update is now checked by tests that click through the app like a person.',
@@ -4899,7 +4903,7 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
   const { h, $, toast, modal } = CB.UI;
   const Pix = CB.Pix, X = CB.Secrets;
   const C = CB.Chess, E = CB.Engine, S = CB.Speech, P = CB.Personas, Store = CB.Store;
-  const VERSION = '1.7.4';
+  const VERSION = '1.7.5';
 
   const MODES = [
     { id: 'bot', name: 'Bot Lover', color: 'bot', icon: 'bot', blurb: 'Play an AI. It tells you its moves with the lights and a voice: "Knight to g4."' },
@@ -5206,7 +5210,7 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
       const wrap = h('div', {}, h('div', { class: 'panel-title' }, 'Choose a game'));
       for (const m of MODES) {
         wrap.appendChild(h('button', { class: `mode-card c-${m.color}`, onclick: () => this.pickMode(m.id) },
-          h('div', { class: 'mode-icon', html: Pix.svg(m.icon, { px: 26 }) }),
+          h('div', { class: 'mode-icon', html: Pix.svg(m.icon, { px: 30 }) }),
           h('div', {}, h('div', { class: 'mode-name' }, m.name), h('div', { class: 'mode-blurb' }, m.blurb))));
       }
       if (Store.data.games.length) {

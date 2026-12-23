@@ -2,6 +2,13 @@
 
 Every push to main is a version. The app shows the same list under "What's new".
 
+## v1.7.5 (2026-12-23)
+
+From the user: the pieces and tags on Tile 1 aren't seen ("Not sure if the ESP32 is even able to register them"), and the game-mode icons are "a little too compact ... just a couple more (like 2-3) vertical and horizontal".
+
+- **Bigger 8-bit game-mode icons**: Bot Lover's robot 13 x 14 (was 11 x 11, now with ears, eyes and teeth), Long Distance's envelope 15 x 13 with the heart as the seal at the flap's tip (was 11 x 10), Tutoring's cap 15 x 10 as a flat board over its band with the tassel hanging off the corner (was 11 x 9), Face to Face's pawn 11 x 12 (was 8 x 9). Drawn at 30 px on the cards (was 26).
+- **Firmware: `diag [square]`**, wiring checks without a meter: how fast each chip select comes back up after being held low (an open solder joint stays low), the expander's real pin levels for all 16 decoder codes, one reader's identity register in all four SPI modes at 1 MHz and 100 kHz before and after a reset, and the same read with MISO pulled up. On Tile 1 it shows that the ESP32, its chip select, the expander, the reset line and the bus buffer all work, and that the readers never drive MISO: see the firmware README.
+
 ## v1.7.4 (2026-12-23)
 
 The user's bug: "when its whites turn and you grab a black piece, the black piece disappears"; and "Can you have an automated regression check for the web app every time you make an update?"

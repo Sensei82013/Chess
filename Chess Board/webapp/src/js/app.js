@@ -312,7 +312,7 @@
       const wrap = h('div', {}, h('div', { class: 'panel-title' }, 'Choose a game'));
       for (const m of MODES) {
         wrap.appendChild(h('button', { class: `mode-card c-${m.color}`, onclick: () => this.pickMode(m.id) },
-          h('div', { class: 'mode-icon', html: Pix.svg(m.icon, { px: 26 }) }),
+          h('div', { class: 'mode-icon', html: Pix.svg(m.icon, { px: 30 }) }),
           h('div', {}, h('div', { class: 'mode-name' }, m.name), h('div', { class: 'mode-blurb' }, m.blurb))));
       }
       if (Store.data.games.length) {
