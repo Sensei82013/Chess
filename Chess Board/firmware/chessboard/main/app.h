@@ -41,6 +41,8 @@ void app_set_scanning(bool on);
 void app_ripple(void);
 /* Plays the light check: a white band over every square in 3.6 s. */
 void app_sweep(void);
+/* The game's lights fade in again from dark (as after a light show). */
+void app_fade_in(void);
 uint32_t app_millis(void);
 
 #endif

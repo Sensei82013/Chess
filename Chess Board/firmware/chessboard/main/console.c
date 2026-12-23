@@ -349,7 +349,10 @@ static int cmd_danger(int argc, char **argv)
 
 static int cmd_led(int argc, char **argv)
 {
-    if (argc == 2 && !strcmp(argv[1], "game")) app.led_mode = LEDS_GAME;
+    if (argc == 2 && !strcmp(argv[1], "game")) {
+        if (app.led_mode != LEDS_GAME) app_fade_in();
+        app.led_mode = LEDS_GAME;
+    }
     else if (argc == 2 && !strcmp(argv[1], "off")) app.led_mode = LEDS_OFF;
     else if (argc == 2 && !strcmp(argv[1], "walk")) app.led_mode = LEDS_WALK;
     else if (argc == 2 && !strcmp(argv[1], "ripple")) app_ripple();

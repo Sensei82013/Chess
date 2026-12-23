@@ -25,6 +25,7 @@ static led_frame_t frame;
 /* a light show running over the LEDs: it ends by itself and hands them back */
 static enum { SHOW_NONE, SHOW_RIPPLE, SHOW_SWEEP } show;
 static uint32_t show_at;
+static uint32_t epoch;    /* the game's lights count their time from here (see ledfx_fade) */
 
 uint32_t app_millis(void)
 {
@@ -141,6 +142,11 @@ void app_ripple(void)
     show = SHOW_RIPPLE;
 }
 
+void app_fade_in(void)
+{
+    epoch = app_millis();
+}
+
 void app_sweep(void)
 {
     show_at = app_millis();
@@ -149,9 +155,13 @@ void app_sweep(void)
 
 static void update_leds(uint32_t now)
 {
-    /* a light show goes over whatever the LEDs show, then hands them back */
-    if (show == SHOW_RIPPLE && !ledfx_ripple(now - show_at, &frame)) show = SHOW_NONE;
-    if (show == SHOW_SWEEP && !ledfx_sweep(now - show_at, &frame)) show = SHOW_NONE;
+    /* a light show goes over whatever the LEDs show, then hands them back: the
+     * game's lights fade in from dark and start breathing from their dimmest */
+    if ((show == SHOW_RIPPLE && !ledfx_ripple(now - show_at, &frame)) ||
+        (show == SHOW_SWEEP && !ledfx_sweep(now - show_at, &frame))) {
+        show = SHOW_NONE;
+        epoch = now;
+    }
     if (show == SHOW_NONE) switch (app.led_mode) {
     case LEDS_OFF:
         memset(&frame, 0, sizeof frame);
@@ -166,10 +176,11 @@ static void update_leds(uint32_t now)
     case LEDS_GAME: {
         board_view_t view;
         game_view(&app.game, &view);
-        ledfx_render(&view, app.game.seen, now, app.settings.show_danger, &frame);
+        ledfx_render(&view, app.game.seen, now - epoch, app.settings.show_danger, &frame);
         break;
     }
     }
+    if (show == SHOW_NONE) ledfx_fade(&frame, now - epoch);
     for (int t = 0; t < TILE_COUNT; t++) {
         if (!(bus_present() & (1 << t))) continue;
         size_t len = ledfx_encode(&TILE_MAP[t], &frame, app.settings.led_budget_ma,

@@ -177,7 +177,7 @@
       return h('div', {},
         h('h2', {}, 'Your home Wi-Fi'),
         h('p', {}, 'So the board can reach your friends, the bot and updates. The password goes straight to the board; this app doesn’t keep it.'),
-        list, manual, pass,
+        list, manual, CB.UI.secret(pass),
         h('div', { class: 'row' }, h('button', { class: 'btn', onclick: join }, 'Join')),
         status,
         h('div', { class: 'row end' }, h('button', { class: 'btn ghost', onclick: () => this.back() }, 'Back'), h('button', { class: 'btn ghost', onclick: () => this.next() }, 'Skip for now'), h('button', { class: 'btn primary', onclick: () => this.next() }, 'Next')));

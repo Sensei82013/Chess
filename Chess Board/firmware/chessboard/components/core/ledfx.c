@@ -89,6 +89,20 @@ void ledfx_render(const board_view_t *v, const uint8_t seen[64], uint32_t now,
     }
 }
 
+/* ------------------------------------------------------------------ fade in */
+
+void ledfx_fade(led_frame_t *f, uint32_t t_ms)
+{
+    if (t_ms >= LEDFX_FADE_MS) return;
+    uint32_t x = t_ms * 256 / LEDFX_FADE_MS;                  /* 0..255 */
+    uint32_t k = x * x * (768 - 2 * x) / 65536;                /* smoothstep, 0..255 */
+    for (int s = 0; s < SQUARE_COUNT; s++)
+        for (int c = 0; c < CORNERS_PER_SQUARE; c++) {
+            rgb_t *p = &f->px[s][c];
+            *p = (rgb_t){(uint8_t)(p->r * k / 255), (uint8_t)(p->g * k / 255), (uint8_t)(p->b * k / 255)};
+        }
+}
+
 /* -------------------------------------------------------------- light check */
 
 static const rgb_t C_SWEEP = {150, 150, 150};

@@ -2,6 +2,10 @@
 (function () {
   const CB = globalThis.CB = globalThis.CB || {};
   CB.CHANGELOG = [
+    ['1.7.3', [
+      'After the light check (and the power-on ripple) the lights fade in from dark, then start breathing.',
+      'Eye button on the Wi-Fi password and the API key: tap to see what you typed.',
+    ]],
     ['1.7.2', [
       'After the board gets new firmware, an open app reloads itself, so its buttons always match the board.',
       'Board tab: shows which app the board carries and a build number.',

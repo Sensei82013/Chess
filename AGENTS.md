@@ -1490,7 +1490,10 @@ same.
   band over every square, row by row, in 3.6 s, as fast on the board as in the app
   (user, 2026-12-23; `led sweep`, `ledfx_sweep()`); `led walk` (one LED every 0.7 s,
   forever) is only the LED map check. **Setting up**: every square still waiting for its
-  piece glows, also on an empty board (it used to stay dark). **Power on: red rings ripple out from the USB-C
+  piece glows, also on an empty board (it used to stay dark). **After a light show** the
+  game's lights fade in from dark over 1 s and breathing starts at its dimmest (user,
+  2026-12-23: "from nothing to dim to bright then into the breathing motion";
+  `ledfx_fade()`; the app's board the same). **Power on: red rings ripple out from the USB-C
   socket** (user, 2026-12-23: "a ripple of red LEDs emerging from the USB port
   outwards", to check the cable is in properly; `ledfx_ripple()`, mirrored on screen by
   `ripple.js`). Brightness "flows" round each square's 4 LEDs (spin speed = urgency),
@@ -1550,7 +1553,9 @@ same.
   edge-cut board, CHESSBOARD, automatic tile check, board tutorial on real pieces,
   Bot Lover sides, secrets, voice choice), v1.6.0 (Kokoro natural voices in the app
   and on the board), v1.7.0 (power-on ripple on the board and on screen), v1.7.1 (fast
-  light check, set-up lights on an empty board, louder speaker, voice pick plays it).
+  light check, set-up lights on an empty board, louder speaker, voice pick plays it), v1.7.2
+  (the app reloads after a board update, current firmware label), v1.7.3 (lights fade in
+  after a light show, eye button on password fields).
 - **Checks once the board works:** listed in `firmware/chessboard/README.md` ("Checks
   with the web app"), first of all **tile sensing**: unplug USB, take a tile out, plug
   in, and the setup must show that tile missing.
@@ -2208,6 +2213,7 @@ waiting on a decision or not started go into *Backlog*.
 - **2026-12-21:** First firmware run on Tile 1 (A1-D4) over USB, then Wi-Fi, a web dashboard and OTA added (user: flash over Wi-Fi "so I don't have to use the toothpicks"). Found: all 16 readers silent, and J2's bad joint cuts the power too. Every ESP32 output is logged (user: in case the USB-C breaks).
 - **2026-12-22:** **Web app started** (user): onboarding with Wi-Fi setup, a skippable tutorial, game modes Long Distance Relationship, Bot Lover (Claude Sonnet) and Tutoring (Duolingo-style), and commentary personalities named Tesla-style (Library → Full Bongcloud). Versioned `vX.Y.Z`, each merged to main through a PR after the tests and CI pass. See *Web app*.
 - **2026-12-22:** Web app v1.1 (Long Distance Relationship over a pretend friend or a second tab), v1.2 (Tutoring: 11 Duolingo-style lessons, 49 proven puzzles) and v1.3 (Claude Sonnet 5.5 as the Bot Lover opponent and the tutor's coach, with the player's own API key) shipped, each merged to main after CI.
+- **2026-12-23:** After a light show the lights fade in from dark and then breathe (user: "from nothing to dim to bright then into the breathing motion"), on the board and in the app; eye button to show the Wi-Fi password (user). Web app v1.7.3.
 - **2026-12-23:** From the user's first setup run on Tile 1: the light check is a 3.6 s sweep on the board too (the old `led walk` took minutes and never ended, which also hid the set-up lights); an empty board lights its 32 starting squares while setting up; the speaker is much louder (speech cap 0.9, louder voice pack, volume 100 on Tile 1); tapping a voice picks it and plays it. Web app v1.7.1, flashed to Tile 1 with the new voice pack.
 - **2026-12-23:** Power-on ripple (user: an LED "Power On" sequence to check the USB cable is in properly, "a ripple of red LEDs emerging from the USB port outwards"): three red rings run out from J2's socket across all four tiles for 2.4 s at every power-up, within the LED budget; `led ripple` replays it. The app's board shows the same ripple. Web app v1.7.0.
 - **2026-12-23:** Kokoro natural voices (user: "try all"): in the app (download on demand, WebGPU) and on the board (a voice pack of 1,780 clips in the personalities' voices, 16 kHz ADPCM, played by the firmware's new voice module). The board's partition table changed (app slots 2 MB, voice storage 11.9 MB at 0x420000), so Tile 1 needs one USB flash. Web app v1.6.0.

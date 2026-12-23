@@ -94,6 +94,10 @@ aside.side { min-width: 0; }
 .field label { font-size: 11px; letter-spacing: .1em; color: var(--dim); text-transform: uppercase; }
 input[type=text], input[type=password], select, textarea { background: #0b0b0b; border: 1px solid var(--line); padding: 8px; width: 100%; }
 input[type=range] { width: 100%; accent-color: #fff; }
+.secret { position: relative; flex: 1 1 160px; min-width: 0; }
+.secret input { padding-right: 40px; }
+.secret .eye { position: absolute; top: 0; right: 0; bottom: 0; width: 38px; display: flex; align-items: center; justify-content: center; background: none; border: 0; color: var(--dim); cursor: pointer; padding: 0; }
+.secret .eye:hover, .secret .eye[aria-pressed=true] { color: #fff; }
 .seg { display: flex; flex-wrap: wrap; border: 1px solid var(--line); }
 .seg button { flex: 1 1 auto; background: none; border: 0; border-right: 1px solid var(--line); padding: 7px 8px; cursor: pointer; font-size: 12px; color: var(--dim); }
 .seg button:last-child { border-right: 0; }
@@ -1727,6 +1731,7 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
     angry: ['..#####..', '.#.....#.', '#.#...#.#', '#..#.#..#', '#.##.##.#', '#.......#', '#..###..#', '.#.#.#.#.', '..#####..'],
     wave: ['...#.#.#.', '...#.#.#.', '.#.#.#.#.', '.#.#####.', '.#######.', '.#######.', '..######.', '..#####..', '...###...'],
     eye: ['...#####...', '.##.....##.', '#...###...#', '#..#####..#', '#...###...#', '.##.....##.', '...#####...'],
+    eyeOff: ['.........#.', '...######..', '.##....#.#.', '#...###...#', '#..###.#..#', '#...#.#...#', '.###....##.', '..#.####...', '.#.........'],
     gear: ['...#.#...', '.#######.', '.##...##.', '##.....##', '.#.....#.', '##.....##', '.##...##.', '.#######.', '...#.#...'],
     // ---- the 8-bit pieces: '#' fill, 'o' outline ----
     P: ['....oooo....', '...o####o...', '...o####o...', '...o####o...', '....o##o....', '...o####o...', '....o##o....', '....o##o....', '...o####o...', '..o######o..', '.o########o.', '.oooooooooo.'],
@@ -2576,6 +2581,9 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
     clearLeds() { this.leds = {}; }
     // The power-on ripple (CB.Ripple): red rings from the USB-C socket, over everything else
     ripple() { this.rippleAt = performance.now(); }
+    // After a light show the lights come back like the board's (ledfx_fade): from dark over
+    // 1 s, with time restarted so breathing starts at its dimmest and swells.
+    fadeIn(now = performance.now()) { this.fadeAt = now; this.start = now; }
 
     drawRipple(ms) {
       const R = CB.Ripple, fill = this.gradient(R.color), css = `rgb(${R.color.join(',')})`;
@@ -2596,6 +2604,12 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
       if (this.rippleAt != null) {
         if (now - this.rippleAt < CB.Ripple.MS) { this.drawRipple(now - this.rippleAt); this.raf = requestAnimationFrame(this.loop); return; }
         this.rippleAt = null;
+        this.fadeIn(now);
+      }
+      let fade = 1;
+      if (this.fadeAt != null) {
+        const x = (now - this.fadeAt) / 1000;
+        if (x >= 1) this.fadeAt = null; else fade = x <= 0 ? 0 : x * x * (3 - 2 * x);
       }
       for (let s = 0; s < 64; s++) {
         const spec = this.leds[s], sq = this.sq[s];
@@ -2608,7 +2622,7 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
         const sp = spec.speed || 1, ph = spec.phase || 0;
         let lv = [1, 1, 1, 1], col = rgb;
         switch (spec.effect) {
-          case 'breathe': { const v = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin((t * sp + ph) * Math.PI)); lv = [v, v, v, v]; break; }
+          case 'breathe': { const v = 0.35 + 0.65 * (0.5 - 0.5 * Math.cos((t * sp + ph) * Math.PI)); lv = [v, v, v, v]; break; }   // dimmest at t = 0
           case 'flash': { const v = Math.sin((t * sp * 4 + ph) * Math.PI) > 0 ? 1 : 0.1; lv = [v, v, v, v]; break; }
           case 'spin': {   // a bright spot flows round the 4 corners, fading behind
             const pos = ((t * sp * 1.2 + ph) % 1 + 1) % 1 * 4;
@@ -2622,7 +2636,7 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
           }
           default: break;
         }
-        const b = (spec.level == null ? 1 : spec.level) * this.brightness;
+        const b = (spec.level == null ? 1 : spec.level) * this.brightness * fade;
         const css = `rgb(${col[0]},${col[1]},${col[2]})`, fill = this.gradient(col);
         sq.glows.forEach((c, k) => {
           if (c.getAttribute('fill') !== fill) c.setAttribute('fill', fill);
@@ -2921,7 +2935,22 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
     });
   }
 
-  CB.UI = { h, $, toast, modal };
+  // A password field with the usual eye button: tap to see what was typed, tap again to hide it
+  function secret(input, what = 'password') {
+    const btn = h('button', { type: 'button', class: 'eye', 'aria-pressed': 'false' });
+    const draw = () => {
+      const shown = input.type === 'text';
+      btn.innerHTML = CB.Pix ? CB.Pix.svg(shown ? 'eyeOff' : 'eye', { px: 12 }) : (shown ? 'hide' : 'show');
+      btn.setAttribute('aria-pressed', String(shown));
+      btn.setAttribute('aria-label', (shown ? 'Hide ' : 'Show ') + what);
+      btn.title = (shown ? 'Hide ' : 'Show ') + what;
+    };
+    btn.addEventListener('click', () => { input.type = input.type === 'password' ? 'text' : 'password'; draw(); input.focus(); });
+    draw();
+    return h('div', { class: 'secret' }, input, btn);
+  }
+
+  CB.UI = { h, $, toast, modal, secret };
 })();
 </script>
 <script>
@@ -2930,6 +2959,10 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
 (function () {
   const CB = globalThis.CB = globalThis.CB || {};
   CB.CHANGELOG = [
+    ['1.7.3', [
+      'After the light check (and the power-on ripple) the lights fade in from dark, then start breathing.',
+      'Eye button on the Wi-Fi password and the API key: tap to see what you typed.',
+    ]],
     ['1.7.2', [
       'After the board gets new firmware, an open app reloads itself, so its buttons always match the board.',
       'Board tab: shows which app the board carries and a build number.',
@@ -3194,7 +3227,7 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
       return h('div', {},
         h('h2', {}, 'Your home Wi-Fi'),
         h('p', {}, 'So the board can reach your friends, the bot and updates. The password goes straight to the board; this app doesn’t keep it.'),
-        list, manual, pass,
+        list, manual, CB.UI.secret(pass),
         h('div', { class: 'row' }, h('button', { class: 'btn', onclick: join }, 'Join')),
         status,
         h('div', { class: 'row end' }, h('button', { class: 'btn ghost', onclick: () => this.back() }, 'Back'), h('button', { class: 'btn ghost', onclick: () => this.next() }, 'Skip for now'), h('button', { class: 'btn primary', onclick: () => this.next() }, 'Next')));
@@ -4817,7 +4850,7 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
     const status = h('div', { class: 'dim small', id: 'claude-status' }, enabled() ? 'A key is saved.' : 'No key saved.');
     const input = h('input', { type: 'password', autocomplete: 'off', placeholder: 'sk-ant-…', value: s.apiKey || '',
       onchange: (e) => { Store.set('apiKey', e.target.value.trim()); client = null; status.textContent = enabled() ? 'Key saved.' : 'No key saved.'; } });
-    wrap.appendChild(h('div', { class: 'field' }, h('label', {}, 'API key'), input));
+    wrap.appendChild(h('div', { class: 'field' }, h('label', {}, 'API key'), CB.UI.secret(input, 'key')));
     wrap.appendChild(h('div', { class: 'field' }, h('label', {}, 'Model'),
       h('select', { onchange: (e) => Store.set('model', e.target.value) },
         MODELS.map(([id, label]) => h('option', { value: id, selected: id === s.model }, label)))));
@@ -4851,7 +4884,7 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
   const { h, $, toast, modal } = CB.UI;
   const Pix = CB.Pix, X = CB.Secrets;
   const C = CB.Chess, E = CB.Engine, S = CB.Speech, P = CB.Personas, Store = CB.Store;
-  const VERSION = '1.7.2';
+  const VERSION = '1.7.3';
 
   const MODES = [
     { id: 'bot', name: 'Bot Lover', color: 'bot', icon: 'bot', blurb: 'Play an AI. It tells you its moves with the lights and a voice: "Knight to g4."' },
@@ -5338,7 +5371,7 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
       wrap.appendChild(h('div', { class: 'panel-title small' }, 'Wi-Fi'));
       const ssid = h('input', { type: 'text', placeholder: 'home network name', autocomplete: 'off' });
       const pass = h('input', { type: 'password', placeholder: 'password', autocomplete: 'new-password' });
-      wrap.appendChild(h('div', { class: 'row wrap' }, ssid, pass, h('button', { class: 'btn', onclick: async () => { toast(await L.setWifi(ssid.value.trim(), pass.value)); pass.value = ''; } }, 'Join')));
+      wrap.appendChild(h('div', { class: 'row wrap' }, ssid, CB.UI.secret(pass), h('button', { class: 'btn', onclick: async () => { toast(await L.setWifi(ssid.value.trim(), pass.value)); pass.value = ''; } }, 'Join')));
       wrap.appendChild(h('div', { class: 'panel-title small' }, 'Firmware update over Wi-Fi'));
       const file = h('input', { type: 'file', accept: '.bin' });
       const bar = h('div', { class: 'progress' }, h('div', {}));
@@ -5427,7 +5460,7 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
         const k = (Date.now() - t0) / 1000, L = {};
         if (kind === 'walk') {   // CB.Sweep: as fast as the board's own (ledfx_sweep)
           for (let s = 0; s < 64; s++) { const v = CB.Sweep.level(s, k * 1000); if (v > 0) L[s] = { color: 'source', level: v }; }
-          if (k * 1000 >= CB.Sweep.MS) { clearInterval(this.showTimer); this.ledOverride = null; this.sync(); return; }
+          if (k * 1000 >= CB.Sweep.MS) { clearInterval(this.showTimer); this.ledOverride = null; this.view.fadeIn(); this.sync(); return; }
         } else if (kind === 'rainbow') { for (let s = 0; s < 64; s += (s % 9 === 0 ? 1 : 3)) L[s] = { effect: 'chase', speed: 0.7, phase: s / 64 }; }
         else if (kind === 'stampede') {
           // a knight's tour of light: one hop every 0.18 s, the last few hops fading behind it

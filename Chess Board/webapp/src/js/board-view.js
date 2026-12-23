@@ -229,6 +229,9 @@
     clearLeds() { this.leds = {}; }
     // The power-on ripple (CB.Ripple): red rings from the USB-C socket, over everything else
     ripple() { this.rippleAt = performance.now(); }
+    // After a light show the lights come back like the board's (ledfx_fade): from dark over
+    // 1 s, with time restarted so breathing starts at its dimmest and swells.
+    fadeIn(now = performance.now()) { this.fadeAt = now; this.start = now; }
 
     drawRipple(ms) {
       const R = CB.Ripple, fill = this.gradient(R.color), css = `rgb(${R.color.join(',')})`;
@@ -249,6 +252,12 @@
       if (this.rippleAt != null) {
         if (now - this.rippleAt < CB.Ripple.MS) { this.drawRipple(now - this.rippleAt); this.raf = requestAnimationFrame(this.loop); return; }
         this.rippleAt = null;
+        this.fadeIn(now);
+      }
+      let fade = 1;
+      if (this.fadeAt != null) {
+        const x = (now - this.fadeAt) / 1000;
+        if (x >= 1) this.fadeAt = null; else fade = x <= 0 ? 0 : x * x * (3 - 2 * x);
       }
       for (let s = 0; s < 64; s++) {
         const spec = this.leds[s], sq = this.sq[s];
@@ -261,7 +270,7 @@
         const sp = spec.speed || 1, ph = spec.phase || 0;
         let lv = [1, 1, 1, 1], col = rgb;
         switch (spec.effect) {
-          case 'breathe': { const v = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin((t * sp + ph) * Math.PI)); lv = [v, v, v, v]; break; }
+          case 'breathe': { const v = 0.35 + 0.65 * (0.5 - 0.5 * Math.cos((t * sp + ph) * Math.PI)); lv = [v, v, v, v]; break; }   // dimmest at t = 0
           case 'flash': { const v = Math.sin((t * sp * 4 + ph) * Math.PI) > 0 ? 1 : 0.1; lv = [v, v, v, v]; break; }
           case 'spin': {   // a bright spot flows round the 4 corners, fading behind
             const pos = ((t * sp * 1.2 + ph) % 1 + 1) % 1 * 4;
@@ -275,7 +284,7 @@
           }
           default: break;
         }
-        const b = (spec.level == null ? 1 : spec.level) * this.brightness;
+        const b = (spec.level == null ? 1 : spec.level) * this.brightness * fade;
         const css = `rgb(${col[0]},${col[1]},${col[2]})`, fill = this.gradient(col);
         sq.glows.forEach((c, k) => {
           if (c.getAttribute('fill') !== fill) c.setAttribute('fill', fill);
