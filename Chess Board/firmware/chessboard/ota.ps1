@@ -1,5 +1,5 @@
 # Sends the built firmware to the board over Wi-Fi (no USB needed).
-#   .\ota.ps1                    board on its own network (join ChessBoard-XXXX, password chessboard)
+#   .\ota.ps1                    board on its own network (join CHESSBOARD, password chessboard)
 #   .\ota.ps1 -Board 192.168.1.42   board on the home network (address shown on the dashboard)
 #   -Build                       build first
 param([string]$Board = "192.168.4.1", [switch]$Build)

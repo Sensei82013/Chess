@@ -44,15 +44,16 @@
   // Answers like a board with tile A1-D4 working and the other three tiles plugged in.
   class DemoLink {
     constructor() {
-      this.kind = 'demo'; this.name = 'Demo board'; this.ssid = 'ChessBoard-4911'; this.home = ''; this.ip = '';
+      this.kind = 'demo'; this.name = 'Demo board'; this.ssid = 'CHESSBOARD'; this.home = ''; this.ip = '';
+      this.missing = new Set();   // demo: tiles to pretend are unplugged
       this.started = Date.now();
     }
     async state() {
       const up = (Date.now() - this.started) / 1000;
       return {
         fw: 'demo', uptime: up, ap: this.ssid, home: this.home, ip: this.ip,
-        tiles: ['A1-D4', 'E1-H4', 'A5-D8', 'E5-H8'].map((name, i) => ({ name, present: true, ma: 180 + i * 7 })),
-        readers: 64, scan: true, rounds: Math.floor(up * 6), buserr: 0, pieces: 32, phase: 'play', status: 'play',
+        tiles: ['A1-D4', 'E1-H4', 'A5-D8', 'E5-H8'].map((name, i) => ({ name, present: !this.missing.has(name), ma: this.missing.has(name) ? 0 : 180 + i * 7 })),
+        readers: 64 - 16 * this.missing.size, scan: true, rounds: Math.floor(up * 6), buserr: 0, pieces: 32, phase: 'play', status: 'play',
       };
     }
     async cmd(line) {
@@ -79,6 +80,7 @@
         { ssid: 'NETGEAR42', rssi: -70, auth: true }, { ssid: 'CoffeeShop Guest', rssi: -78, auth: false }];
     }
     async ota() { throw new Error('the demo board has no firmware to update'); }
+    setTilePresent(name, present) { if (present) this.missing.delete(name); else this.missing.add(name); }
   }
 
   // Served by the board (same origin), its API answers; anywhere else, demo.

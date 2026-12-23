@@ -1289,8 +1289,9 @@ README has build, flash, first-tile bring-up and what is unproven). One ESP32-S3
 start-up and scan, tag -> piece table (`learn` from the starting position), full
 chess rules and move detection, LED hints with a per-tile current budget, capped
 tones, USB console, and (2026-12-21) **Wi-Fi, a web dashboard and OTA**: the board
-always runs its own network `ChessBoard-XXXX` (last 4 hex of the softAP MAC, WPA2
-test password `chessboard`, 192.168.4.1) and joins the home Wi-Fi saved in NVS
+always runs its own network **`CHESSBOARD`** (one plain name on every board since
+v1.5, user 2026-12-22: a number on the end "looks like a scam"; `NET_AP_NAME` in
+`net.h`; WPA2 test password `chessboard`, 192.168.4.1) and joins the home Wi-Fi saved in NVS
 (`wifi` console command or `POST /api/wifi`, hostname `chessboard`); HTTP API
 `GET /api/state` (JSON: tiles, readers, game, 64 squares), `POST /api/cmd` (runs any
 console command, returns its output), `POST /api/ota` (new app into the other OTA
@@ -1409,8 +1410,25 @@ encouraging, chatty), **Play-by-Play** (a sportscaster calling each move; defaul
 at every capture, check and blunder, screams when its pieces are taken, after the
 user's example of Michael Reeves's robot vacuum that cusses when it hits something;
 swears bleeped unless "Bleep" is switched off; **hidden until the player plays the
-Bongcloud, 1.e4 e5 2.Ke2**, or unlocks it in settings). Plus a chattiness setting
+Bongcloud, 1.e4 e5 2.Ke2**). Plus a chattiness setting
 (every move / big moments / only when asked).
+
+**Secrets (user, 2026-12-22: "keep those coming, like unlocking characters and vehicles
+in mario kart. Keep instructions for these hidden, players only know about them by word
+of mouth or by finding them themselves (but let me know of course so we can design
+appropriately)").** Hidden voices, a piece set and win light shows, unlocked by things
+done on the board; **the app never hints at them** (locked ones aren't listed, no
+tooltips; the Settings collection appears only after the first find). The designers'
+list with every trigger is `webapp/SECRETS.md` (Full Bongcloud, Holy Hell, Speedrunner,
+Stable Hand, Opera Box, Night Owl, Ghost pieces, Stampede, Rainbow Run); code in
+`secrets.js`. Tell the user about any new one. A hidden workshop (7 taps on the version
+label) unlocks or locks all for testing.
+
+**In Bot Lover the player must pick a colour before the game starts** (user,
+2026-12-22: "so the bot comments accordingly in favor of his team/color"): every voice
+has rival lines (`rStart`, `rMove`, `rTake`, `rLost`, ... with `{side}` = the bot's
+colour), so the bot cheers its own pieces and teases the player's; Claude is told the
+same.
 
 ### Decisions and architecture (agent, 2026-12-22; open points marked)
 
@@ -1420,8 +1438,25 @@ Bongcloud, 1.e4 e5 2.Ke2**, or unlocks it in settings). Plus a chattiness settin
   and place pieces, the LEDs drawn as on the PCB: 4 per square at the octagon's
   diagonal corners), so it can be tried without hardware; with a real board it uses
   `/api/state` and `/api/cmd`.
+- **Look (user, 2026-12-22):** **no emoji, ever**: every icon and piece is a simple
+  8-bit drawing in the Roboto techno style (`pixel.js`; a build test fails on an emoji).
+  Pieces flat, not glossy. The on-screen board follows the PCB **edge cuts** exactly
+  (chamfers, notches, holes, slits). No visible scrollbars. **QR codes have no
+  background**: white modules on the black page (or the reverse), never a white box.
+- **Setup order (v1.5):** welcome, **"Connect your device"** (skipped when the board
+  serves the app; methods "1 · QR code", "2 · Join the network", "3 · USB cable or
+  Bluetooth"; the app runs on a computer, or on a phone after scanning, so the first
+  steps also live on the box and in the manual), **tiles** (read from `/api/state`, no
+  checkboxes; a missing tile flashes red with the fix), lights ("I saw the lights":
+  the user loves it), home Wi-Fi, names, pieces, done. Inside the app there is one
+  board, called **CHESSBOARD**.
+- **Tutorial (user, 2026-12-22):** called a tutorial on **how the board works**, not
+  chess rules ("I'll figure it out" / "Show me how it works"). A step done as asked
+  shows **"Next step"**. On a real board the player sets up each position the demo
+  skips, from a checklist with the lights, and the board's moves reach the app through
+  `mirror.js`.
 - **Onboarding paths:** (1) a **Wi-Fi QR sticker** on the board (joins
-  `ChessBoard-XXXX`; phones join from the camera) → the board's captive portal opens
+  `CHESSBOARD`; phones join from the camera) → the board's captive portal opens
   the app → pick the home network from a scan → the board joins it and shows
   `http://chessboard.local`; (2) **Improv Wi-Fi** (open standard, used by ESPHome)
   over USB (Web Serial) or Bluetooth (Web Bluetooth) from Chrome/Edge; (3) a hosted
@@ -1445,6 +1480,16 @@ Bongcloud, 1.e4 e5 2.Ke2**, or unlocks it in settings). Plus a chattiness settin
   names, files, ranks, "to", "takes", check, mate, and each persona's canned lines),
   so "Knight to g4" is stitched from words; free-form AI lines are spoken by the
   phone (speech synthesis) until the board can stream text-to-speech audio.
+  **Voices (user, 2026-12-22: "the actual voices need tweaking: search online for good
+  open-source AI voices"):** since v1.5 the app ranks the browser's voices (neural /
+  "Online (Natural)" / Premium first) and matches one to each personality, with gentle
+  pitch and speed. **Agent's recommendation, not done:** **Kokoro-82M** (Apache 2.0
+  code and weights, 54 voices, small enough for a CPU) for both the board's clips
+  (pre-rendered on a PC, one voice per personality, stored in flash) and an optional
+  "natural voice" in the app (`kokoro-js`, runs in the browser over WebGPU/WASM, a
+  model download of tens of MB on first use). Piper is GPL-3.0 with a licence per
+  voice; Chatterbox (MIT) is reported unmaintained since 2026-08; Coqui XTTS weights
+  are non-commercial. Both Kokoro steps need a download: ask the user first.
 - **AI:** a built-in engine (offline, strength levels) always works. **Claude (v1.3):**
   the engine lists up to six scored candidates plus its own pick at the chosen
   strength; Claude (default `claude-sonnet-5-5`; Opus 5.5 / Haiku 5.5 selectable)
@@ -1479,7 +1524,12 @@ Bongcloud, 1.e4 e5 2.Ke2**, or unlocks it in settings). Plus a chattiness settin
   push together with the firmware host tests). Shipped: v1.0.0 (setup, tour, Bot
   Lover with the engine, Face to Face, personalities, Board tab), v1.0.1 (CI test
   runner), v1.1.0 (Long Distance Relationship), v1.2.0 (Tutoring), v1.3.0 (Claude in
-  Bot Lover and Tutoring).
+  Bot Lover and Tutoring), v1.4.0 (the board serves the app), v1.5.0 (8-bit look,
+  edge-cut board, CHESSBOARD, automatic tile check, board tutorial on real pieces,
+  Bot Lover sides, secrets, voice choice).
+- **Checks once the board works:** listed in `firmware/chessboard/README.md` ("Checks
+  with the web app"), first of all **tile sensing**: unplug USB, take a tile out, plug
+  in, and the setup must show that tile missing.
 - **Tutoring as built (v1.2):** 3 units, 11 lessons, 49 puzzles (`lessons.js`), each a
   forced mate in n. Any move that keeps the forced mate on counts (the engine's mate
   prover judges it), so there is no single fixed answer; the defence answers with the
@@ -1752,7 +1802,7 @@ waiting on a decision or not started go into *Backlog*.
    fan-out has not been plugged in: check on the first board that VBUS, CC and D+/D− still work and the shell sits flush.
    **The A1-D4 the user has and will test soon has R31 = 33 Ω, not the 220 Ω now in the files** (2026-12-19): unplug USB before lifting a tile.
 6. **Tile 1 bring-up** (2026-12-21): the user reflows J2 (2026-12-22); then retest, move flashing to Wi-Fi OTA (`ota.ps1`), and find why all 16 readers answer "NO ANSWER" (see *Firmware*).
-7. **Web app** (2026-12-22): keep iterating in versions (see *Web app*). Open for the user: where the hosted setup page lives (what the box QR points to), the Claude API key for boards given away (proxy), and the long-distance transport (Lichess Board API or a relay).
+7. **Web app** (2026-12-22): keep iterating in versions (see *Web app*). Open for the user: where the hosted setup page lives, the Claude API key for boards given away (proxy), the long-distance transport (Lichess Board API or a relay), and whether to add Kokoro natural voices (needs a download).
 
 ### Backlog
 
@@ -2134,3 +2184,4 @@ waiting on a decision or not started go into *Backlog*.
 - **2026-12-21:** First firmware run on Tile 1 (A1-D4) over USB, then Wi-Fi, a web dashboard and OTA added (user: flash over Wi-Fi "so I don't have to use the toothpicks"). Found: all 16 readers silent, and J2's bad joint cuts the power too. Every ESP32 output is logged (user: in case the USB-C breaks).
 - **2026-12-22:** **Web app started** (user): onboarding with Wi-Fi setup, a skippable tutorial, game modes Long Distance Relationship, Bot Lover (Claude Sonnet) and Tutoring (Duolingo-style), and commentary personalities named Tesla-style (Library → Full Bongcloud). Versioned `vX.Y.Z`, each merged to main through a PR after the tests and CI pass. See *Web app*.
 - **2026-12-22:** Web app v1.1 (Long Distance Relationship over a pretend friend or a second tab), v1.2 (Tutoring: 11 Duolingo-style lessons, 49 proven puzzles) and v1.3 (Claude Sonnet 5.5 as the Bot Lover opponent and the tutor's coach, with the player's own API key) shipped, each merged to main after CI.
+- **2026-12-22:** Web app v1.5 from the user's notes: no emoji (8-bit drawings only), flat pieces, board drawn from the edge cuts, no scrollbars, QR codes without background, "Connect your device", one network name **CHESSBOARD** (firmware too), automatic tile check, a tutorial about the board (not chess) with "Next step" and real-board set-ups, a colour pick in Bot Lover so the bot roots for its side, hidden unlockables (designers' list in `webapp/SECRETS.md`), and better voice choice; Kokoro-82M recommended for natural voices.

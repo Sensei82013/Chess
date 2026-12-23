@@ -10,14 +10,15 @@
     tourDone: false,
     settings: {
       persona: 'pbp', chattiness: 2, bleep: true, voice: true, voiceName: '', volume: 0.9,
-      brightness: 0.9, pieceSet: 'glyph', flip: false, autoQueen: true, showDanger: true,
-      playerName: 'You', boardName: 'ChessBoard', avatar: '♞', ledTheme: 'classic',
+      brightness: 0.9, pieceSet: 'pixel', flip: false, autoQueen: true, showDanger: true,
+      playerName: 'You', boardName: 'CHESSBOARD', ledTheme: 'classic', winShow: 'classic',
       botLevel: 4, botBrain: 'engine', botColor: 'w', apiKey: '', model: 'claude-sonnet-5-5',
       bongUnlocked: false, autoOpp: false, idleReminder: 60,
       friendName: 'Alex', reminderMins: 240, quietFrom: 22, quietTo: 8,
     },
     progress: { xp: 0, streak: 0, lastDay: '', hearts: 5, heartsAt: 0, lessons: {}, missed: [] },
     games: [],
+    secrets: {},
   };
 
   const clone = (o) => JSON.parse(JSON.stringify(o));
@@ -47,6 +48,8 @@
       let saved = null;
       try { saved = JSON.parse(ls.get(this.key) || 'null'); } catch (e) { saved = null; }
       this.data = merge(clone(DEFAULTS), saved);
+      // older versions: the emoji-font pieces are now the 8-bit ones
+      if (this.data.settings.pieceSet === 'glyph') this.data.settings.pieceSet = 'pixel';
       return this.data;
     },
     save() { ls.set(this.key, JSON.stringify(this.data)); },

@@ -1,23 +1,34 @@
 (function () {
   const { test, eq, ok } = CB.T, P = CB.Personas;
-  test('six personalities, kind to unhinged, unique ids', () => {
-    eq(P.list.map((p) => p.rank), [0, 1, 2, 3, 4, 5]);
+  test('six open personalities, kind to unhinged, and five hidden ones', () => {
+    const open = P.list.filter((p) => !p.secret || p.id === 'bongcloud');
+    eq(open.map((p) => p.rank), [0, 1, 2, 3, 4, 5]);
     eq(new Set(P.list.map((p) => p.id)).size, P.list.length);
-    ok(P.byId.bongcloud.hidden, 'Full Bongcloud is hidden until unlocked');
-    ok(P.list.filter((p) => p.hidden).length === 1, 'only one hidden');
+    const secret = P.list.filter((p) => p.secret).map((p) => p.id);
+    eq(secret, ['bongcloud', 'holyhell', 'speedrun', 'stable', 'opera', 'nightowl']);
+    for (const id of secret) ok(CB.Secrets.byId[id] && CB.Secrets.byId[id].kind === 'voice', id + ' is a listed secret voice');
+    for (const p of P.list) ok(CB.Pix.S[p.icon], p.id + ' has a pixel icon ' + p.icon);
+    ok(!P.list.some((p) => 'emoji' in p || 'hidden' in p), 'no emoji or hidden fields left');
+  });
+  test('every voice answers for its own side in Bot Lover', () => {
+    for (const p of P.list) {
+      if (p.id === 'library') continue;
+      for (const ev of ['rStart', 'rMove', 'rTake', 'rLost', 'rWin', 'rLose']) ok((p.lines[ev] || []).length, `${p.id} has no ${ev}`);
+    }
+    for (const [ev, r] of Object.entries(P.RIVAL)) ok(r === null || P.EVENTS.includes(r), `${ev} maps to unknown ${r}`);
   });
   test('Play-by-Play covers every event, so fallbacks always work', () => {
     for (const ev of P.EVENTS) ok((P.byId.pbp.lines[ev] || []).length, 'pbp has no ' + ev);
   });
   test('every line fills in and has well-formed bleeps', () => {
-    const vars = { move: 'Knight to g4', piece: 'knight', sq: 'g4', name: 'Alex', me: 'Sam' };
+    const vars = { move: 'Knight to g4', piece: 'knight', sq: 'g4', name: 'Alex', me: 'Sam', side: 'Black', you: 'White' };
     for (const p of P.list) for (const ev of Object.keys(p.lines)) {
       ok(P.EVENTS.includes(ev), `${p.id} has unknown event ${ev}`);
       for (const l of p.lines[ev]) {
         const out = P.fill(l, vars);
         ok(!/[{}]/.test(out), `${p.id}.${ev}: ${out}`);
         ok((l.match(/\[/g) || []).length === (l.match(/\[bleep:[^\]]+\]/g) || []).length, `${p.id}.${ev} bad bleep: ${l}`);
-        if (p.id !== 'bongcloud') ok(!l.includes('[bleep:'), `${p.id} swears: ${l}`);
+        if (p.id !== 'bongcloud' && p.id !== 'holyhell') ok(!l.includes('[bleep:'), `${p.id} swears: ${l}`);
       }
     }
   });

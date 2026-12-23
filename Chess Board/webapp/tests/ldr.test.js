@@ -58,10 +58,10 @@
   test('nudge, emoji, resign, rematch reach the other side', async () => {
     const { host, guest, log } = pair({ hostColor: 'w' });
     guest.start(); await until(() => guest.joined);
-    guest.nudge(); host.emoji('❤️'); guest.resign();
+    guest.nudge(); host.emoji('heart'); guest.resign();
     await until(() => log.host.some((e) => e[0] === 'resign'));
     ok(log.host.some((e) => e[0] === 'nudge'));
-    eq(log.guest.find((e) => e[0] === 'emoji'), ['emoji', '❤️']);
+    eq(log.guest.find((e) => e[0] === 'emoji'), ['emoji', 'heart']);
     host.sendMove('d2d4');
     await until(() => guest.moves.length === 1);
     host.rematch();
@@ -103,6 +103,8 @@
     const mid = L.ripple(c, 0.4);
     ok(!mid[c] && mid[C.sqIndex('f4')], 'ring two squares out');
     eq(Object.keys(L.ripple(c, 5)).length, 0);
-    for (const e of L.REACTIONS) ok(L.EMOJI[e], 'colour for ' + e);
+    for (const e of L.REACTIONS) ok(L.EMOJI[e] && CB.Pix.S[L.REACT[e][0]], 'colour and icon for ' + e);
+    eq(L.react('\u2764\uFE0F'), 'heart', 'an old emoji still reads');
+    eq(L.react('flame'), 'flame'); eq(L.react('<script>'), null);
   });
 })();

@@ -35,7 +35,7 @@
   }
 
   test('QR symbols are well formed (sizes 1-10)', () => {
-    const texts = ['hi', 'http://chessboard.local', Q.wifi('ChessBoard-4911', 'chessboard'), 'x'.repeat(100), 'y'.repeat(180)];
+    const texts = ['hi', 'http://chessboard.local', Q.wifi('CHESSBOARD', 'chessboard'), 'x'.repeat(100), 'y'.repeat(180)];
     const versions = new Set();
     for (const t of texts) for (const e of ['L', 'M']) { const q = Q.encode(t, e); checkSymbol(q); versions.add(q.version); }
     ok(versions.size >= 4, 'several versions used: ' + [...versions]);
@@ -47,6 +47,8 @@
   test('svg output has a quiet zone', () => {
     const svg = Q.svg('hello');
     ok(svg.startsWith('<svg') && svg.includes('viewBox="0 0 29 29"'), svg.slice(0, 80));
+    ok(!svg.includes('<rect') && svg.includes('fill="currentColor"'), 'no background, modules in the text colour');
+    ok(Q.svg('hello', { light: '#fff', dark: '#000' }).includes('<rect'), 'a background only when asked for');
   });
   test('too long text is refused', () => {
     let threw = false; try { Q.encode('z'.repeat(400)); } catch (e) { threw = true; }

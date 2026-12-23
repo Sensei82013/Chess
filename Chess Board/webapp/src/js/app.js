@@ -3,15 +3,36 @@
 (function () {
   const CB = globalThis.CB;
   const { h, $, toast, modal } = CB.UI;
+  const Pix = CB.Pix, X = CB.Secrets;
   const C = CB.Chess, E = CB.Engine, S = CB.Speech, P = CB.Personas, Store = CB.Store;
   const VERSION = '__VERSION__';
 
   const MODES = [
-    { id: 'bot', name: 'Bot Lover', color: 'bot', emoji: '🤖', blurb: 'Play an AI. It tells you its moves with the lights and a voice: "Knight to g4."' },
-    { id: 'ldr', name: 'Long Distance Relationship', color: 'friend', emoji: '💌', blurb: 'Your friend moves a piece on their board, anywhere in the world, and it lights up on yours.' },
-    { id: 'tutor', name: 'Tutoring', color: 'hint', emoji: '🎓', blurb: 'The lights help you set up famous positions, then you find the checkmate. Bite-size lessons.' },
-    { id: 'face', name: 'Face to Face', color: 'target', emoji: '♟', blurb: 'Two players, one board. The classic, with the board keeping score.' },
+    { id: 'bot', name: 'Bot Lover', color: 'bot', icon: 'bot', blurb: 'Play an AI. It tells you its moves with the lights and a voice: "Knight to g4."' },
+    { id: 'ldr', name: 'Long Distance Relationship', color: 'friend', icon: 'letter', blurb: 'Your friend moves a piece on their board, anywhere in the world, and it lights up on yours.' },
+    { id: 'tutor', name: 'Tutoring', color: 'hint', icon: 'cap', blurb: 'The lights help you set up famous positions, then you find the checkmate. Bite-size lessons.' },
+    { id: 'face', name: 'Face to Face', color: 'target', icon: 'pawn', blurb: 'Two players, one board. The classic, with the board keeping score.' },
   ];
+
+  const SHOW = { stampede: 'stampede', rainbow: 'rainbow-run' };
+  function hslRgb(hue) {
+    const f = (n) => { const k = (n + hue / 30) % 12; return Math.round(255 * (0.5 - 0.5 * Math.max(-1, Math.min(k - 3, 9 - k, 1)))); };
+    return [f(0), f(8), f(4)];
+  }
+  // A closed knight's tour (Warnsdorff's rule from a1), for the Stampede show
+  function knightTour() {
+    const J = [[1, 2], [2, 1], [2, -1], [1, -2], [-1, -2], [-2, -1], [-2, 1], [-1, 2]];
+    const next = (s, seen) => J.map(([df, dr]) => [(s & 7) + df, (s >> 3) + dr]).filter(([f, r]) => f >= 0 && f < 8 && r >= 0 && r < 8 && !seen.has(r * 8 + f)).map(([f, r]) => r * 8 + f);
+    const path = [0], seen = new Set([0]);
+    while (path.length < 64) {
+      const opts = next(path[path.length - 1], seen);
+      if (!opts.length) break;
+      opts.sort((a, b) => next(a, seen).length - next(b, seen).length);
+      path.push(opts[0]); seen.add(opts[0]);
+    }
+    for (let s = 0; s < 64; s++) if (!seen.has(s)) path.push(s);
+    return path;
+  }
 
   const App = {
     VERSION, MODES,
@@ -36,7 +57,14 @@
       this.renderTabs();
       this.render();
       $('#version').textContent = 'v' + VERSION;
-      $('#version').onclick = () => this.showChangelog();
+      $('#mark').innerHTML = Pix.svg('N', { px: 14 });
+      $('#speaker-icon').innerHTML = Pix.svg('speaker', { px: 16 });
+      let taps = 0, tapT = 0;
+      $('#version').onclick = () => {
+        const now = Date.now(); taps = now - tapT < 600 ? taps + 1 : 1; tapT = now;
+        if (taps >= 7) { taps = 0; return this.workshop(); }
+        clearTimeout(this.clTimer); this.clTimer = setTimeout(() => { if (taps && taps < 3) this.showChangelog(); taps = 0; }, 650);
+      };
       const params = new URLSearchParams(location.search);
       this.link = params.get('board') ? new CB.Link.RealLink(params.get('board').replace(/\/$/, '')) : await CB.Link.detect();
       this.updateConn();
@@ -67,7 +95,13 @@
     // ---- commentary ----
     persona() { return P.byId[this.gamePersona || Store.s.persona] || P.byId.pbp; },
     say(event, vars = {}, extra = '') {
-      const p = this.persona();
+      const p = this.persona(), t = this.table;
+      if (t.mode === 'bot' && event in P.RIVAL) {
+        event = P.RIVAL[event];
+        if (!event) return null;
+        const me = t.userColor === 'w' ? 'White' : 'Black';
+        vars = Object.assign({ side: me === 'White' ? 'Black' : 'White', you: me }, vars);
+      }
       if (!P.speaks(Store.s.chattiness, event) && !extra) return null;
       let line = P.speaks(Store.s.chattiness, event) ? P.line(p.id, event, Object.assign({ name: this.oppName || 'your opponent', me: Store.s.playerName }, vars)) : null;
       if (extra) line = line ? line + ' ' + extra : extra;
@@ -76,9 +110,9 @@
       return line;
     },
     speakLine(line, p = this.persona()) {
-      this.lastLine = { text: line, emoji: p.emoji, name: p.name };
+      this.lastLine = { text: line, icon: p.icon, name: p.name };
       const box = $('#speaker-text');
-      if (box) { box.textContent = S.display(line, Store.s.bleep); $('#speaker-emoji').textContent = p.emoji; $('#speaker').classList.add('on'); }
+      if (box) { box.textContent = S.display(line, Store.s.bleep); $('#speaker-icon').innerHTML = Pix.svg(p.icon, { px: 18 }); $('#speaker').classList.add('on'); }
       S.say(line, Object.assign({}, p.voice, { voice: Store.s.voiceName, volume: Store.s.volume, bleep: Store.s.bleep }));
     },
 
@@ -94,8 +128,8 @@
         }
         return;
       }
+      for (const id of X.afterMove(this.table.game, entry, by, this.table.mode)) X.unlock(id, this);
       if (by === 'user') {
-        this.checkBongcloud();
         if (this.table.game.over()) return;   // onOver speaks
         const check = entry.san.includes('+');
         const quick = () => {
@@ -120,8 +154,18 @@
         // a real board shows the opponent's move on its own LEDs (firmware: hint <uci>)
         if (this.link && this.link.kind === 'real') this.link.cmd('hint ' + C.uci(m)).catch(() => {});
         const words = S.sanToWords(entry.san);
+        if (this.table.mode === 'bot') {
+          // the bot calls its own move, then cheers its side (or Claude's own comment)
+          if (this.table.game.over()) { this.speakLine(words + '.'); return; }
+          const ev = entry.san.includes('+') ? 'rCheck' : m.capture ? 'rTake' : 'rMove';
+          const said = comment ? null : P.speaks(s.chattiness, ev) && (ev !== 'rMove' || Math.random() < 0.5)
+            ? P.line(this.persona().id, ev, { move: words, piece: capName, name: this.oppName, me: s.playerName, side: this.table.userColor === 'w' ? 'Black' : 'White', you: this.table.userColor === 'w' ? 'White' : 'Black' }) : null;
+          const text = comment ? `${words}. ${comment}` : said ? (ev === 'rMove' && said.toLowerCase().includes(words.toLowerCase()) ? said : `${words}. ${said}`) : `${words}.`;
+          this.speakLine(text);
+          return;
+        }
         let extra = '';
-        if (m.capture && !comment && Math.random() < 0.5) extra =P.line(this.persona().id, 'theyCapture', { piece: capName, name: this.oppName }) || '';
+        if (m.capture && !comment && Math.random() < 0.5) extra = P.line(this.persona().id, 'theyCapture', { piece: capName, name: this.oppName }) || '';
         if (comment) extra = (extra ? extra + ' ' : '') + comment;
         const line = this.say('oppMove', { move: words, name: this.oppName }, extra);
         if (!line) this.speakLine(words + '.');
@@ -151,6 +195,9 @@
       if (s.voice) S.chime(ev === 'draw' ? 'ok' : ev, 0.12 * s.volume);
       this.say(ev);
       this.saveGame();
+      if (ev === 'win' && s.winShow && s.winShow !== 'classic' && X.has(s.winShow)) setTimeout(() => this.ledShow(SHOW[s.winShow]), 600);
+      const userWon = status === 'mate' && (t.mode === 'face' || ev === 'win');
+      for (const id of X.afterGame(t.game, { mode: t.mode, userWon, level: s.botLevel })) X.unlock(id, this);
       if (this.onGameOver) this.onGameOver(ev);
     },
     onWrong(sq, why) {
@@ -170,16 +217,17 @@
         if (t.pending || (t.mode === 'face') || (t.game.turn === t.userColor && !t.thinking)) this.say('idle');
       }, secs * 1000);
     },
-    checkBongcloud() {
-      const sans = this.table.game.history.map((e) => e.san);
-      const white = sans[0] === 'e4' && sans[1] === 'e5' && sans[2] === 'Ke2';
-      const black = sans[1] === 'e5' && sans[3] === 'Ke7';
-      if ((white || black) && !Store.s.bongUnlocked) {
-        Store.set('bongUnlocked', true);
-        toast('☁️ Full Bongcloud unlocked. Find it in Settings → Commentary.', 5000);
-        this.speakLine('Bongcloud detected. Something has been unlocked. God help us all.', P.byId.bongcloud);
+    // A secret was found: say so once, in its own voice if it is one
+    onSecret(x) {
+      const where = { voice: 'Pick it under Commentary.', pieces: 'Pick it in Settings, Board.', show: 'Pick it in Settings, Board.' }[x.kind];
+      toast(`Secret found: ${x.name}, a new ${X.KIND[x.kind]}. ${where}`, 6000);
+      if (x.kind === 'voice' && P.byId[x.id]) {
+        const intro = x.id === 'bongcloud' ? 'Bongcloud detected. Something has been unlocked. God help us all.' : (P.line(x.id, 'start') || x.name);
+        setTimeout(() => this.speakLine(intro, P.byId[x.id]), 900);
       }
+      if (this.tab === 'settings') this.render();
     },
+    visiblePersonas() { return P.list.filter((p) => !p.secret || X.has(p.secret)); },
     async askPromotion(moves, done) {
       const pick = await modal('Promote to…', 'Which piece do you want?', ['q', 'r', 'b', 'n'].map((p) => ({ label: C.NAMES[p], value: p, primary: p === 'q' })));
       done(moves.find((m) => m.promo === (pick || 'q')));
@@ -221,7 +269,7 @@
           return { move };
         };
       } else if (mode === 'ldr') {
-        oppName = opts.friend || s.friendName; oppKind = 'friend'; this.oppLabel = '💌 ' + oppName;
+        oppName = opts.friend || s.friendName; oppKind = 'friend'; this.oppLabel = 'Friend · ' + oppName;
         opponent = opts.opponent || null;
       } else {
         oppName = ''; this.oppLabel = 'Face to Face';
@@ -254,7 +302,7 @@
       const wrap = h('div', {}, h('div', { class: 'panel-title' }, 'Choose a game'));
       for (const m of MODES) {
         wrap.appendChild(h('button', { class: `mode-card c-${m.color}`, onclick: () => this.pickMode(m.id) },
-          h('div', { class: 'mode-emoji' }, m.emoji),
+          h('div', { class: 'mode-icon', html: Pix.svg(m.icon, { px: 26 }) }),
           h('div', {}, h('div', { class: 'mode-name' }, m.name), h('div', { class: 'mode-blurb' }, m.blurb))));
       }
       if (Store.data.games.length) {
@@ -267,7 +315,7 @@
       return wrap;
     },
     pickMode(id) {
-      if (id === 'bot') { this.playView = 'setup-bot'; this.render(); }
+      if (id === 'bot') { this.botPick = null; this.playView = 'setup-bot'; this.render(); }
       else if (id === 'face') this.startGame('face');
       else if (id === 'tutor') this.setTab('learn');
       else if (id === 'ldr') { if (!CB.LDR) return toast('Long Distance Relationship arrives in the next version'); this.playView = 'setup-ldr'; this.render(); }
@@ -275,14 +323,13 @@
 
     personaPicker(current, onPick) {
       const box = h('div', { class: 'personas' });
-      for (const p of P.list) {
-        const locked = p.hidden && !Store.s.bongUnlocked;
-        const row = h('div', { class: 'persona' + (p.id === current ? ' on' : '') + (locked ? ' locked' : '') },
-          h('span', { class: 'p-emoji' }, locked ? '🔒' : p.emoji),
-          h('div', { class: 'p-text', onclick: () => { if (!locked) onPick(p.id); } },
-            h('div', { class: 'p-name' }, locked ? '??? · rank ' + p.rank : p.name),
-            h('div', { class: 'p-tag' }, locked ? 'Hidden. Rumour says it appears when a king walks out on move two.' : p.tagline)),
-          !locked && h('button', { class: 'btn tiny', title: 'Hear it', onclick: (e) => { e.stopPropagation(); this.speakLine(P.line(p.id, 'start') || p.name, p); } }, '▶'));
+      for (const p of this.visiblePersonas()) {
+        const row = h('div', { class: 'persona' + (p.id === current ? ' on' : '') + (p.secret ? ' found' : '') },
+          h('span', { class: 'p-icon', html: Pix.svg(p.icon, { px: 18 }) }),
+          h('div', { class: 'p-text', onclick: () => onPick(p.id) },
+            h('div', { class: 'p-name' }, p.name),
+            h('div', { class: 'p-tag' }, p.tagline)),
+          h('button', { class: 'btn tiny icon', title: 'Hear it', 'aria-label': 'Hear ' + p.name, html: Pix.svg('play', { px: 10 }), onclick: (e) => { e.stopPropagation(); this.speakLine(P.line(p.id, 'start') || p.name, p); } }));
         box.appendChild(row);
       }
       return box;
@@ -290,10 +337,10 @@
 
     renderBotSetup() {
       const s = Store.s;
-      const st = { brain: s.botBrain, level: s.botLevel, color: s.botColor, persona: s.persona };
+      const st = { brain: s.botBrain, level: s.botLevel, color: this.botPick || null, persona: s.persona };
       const wrap = h('div', {});
       const redraw = () => { const p = $('#panel'); p.innerHTML = ''; p.appendChild(this.renderBotSetup()); };
-      wrap.appendChild(h('div', { class: 'row' }, h('button', { class: 'btn tiny', onclick: () => { this.playView = 'modes'; this.render(); } }, '← Back'), h('div', { class: 'panel-title' }, '🤖 Bot Lover')));
+      wrap.appendChild(h('div', { class: 'row' }, h('button', { class: 'btn tiny', onclick: () => { this.playView = 'modes'; this.render(); } }, '← Back'), h('div', { class: 'panel-title with-icon', html: Pix.svg('bot', { px: 16 }) + '<span>Bot Lover</span>' })));
       const hasClaude = !!CB.Claude;
       wrap.appendChild(h('div', { class: 'field' }, h('label', {}, 'Opponent'),
         h('div', { class: 'seg' },
@@ -307,29 +354,33 @@
       const L = E.LEVELS[st.level];
       wrap.appendChild(h('div', { class: 'field' }, h('label', {}, `Strength: ${st.level} · ${L.name} (about ${L.elo})`),
         h('input', { type: 'range', min: 1, max: 8, value: st.level, oninput: (e) => { Store.set('botLevel', +e.target.value); redraw(); } })));
-      wrap.appendChild(h('div', { class: 'field' }, h('label', {}, 'You play'),
-        h('div', { class: 'seg' }, ...[['w', 'White'], ['b', 'Black'], ['random', 'Random']].map(([v, l]) => h('button', { class: st.color === v ? 'on' : '', onclick: () => { Store.set('botColor', v); redraw(); } }, l)))));
+      wrap.appendChild(h('div', { class: 'field' + (st.color ? '' : ' need') }, h('label', {}, st.color ? 'You play' : 'Pick your colour: the bot cheers for the other side'),
+        h('div', { class: 'seg' }, ...[['w', 'White'], ['b', 'Black'], ['random', 'Random']].map(([v, l]) => h('button', { class: st.color === v ? 'on' : '', onclick: () => { this.botPick = v; redraw(); } }, l)))));
       wrap.appendChild(h('div', { class: 'field' }, h('label', {}, 'Commentary'), this.personaPicker(st.persona, (id) => { Store.set('persona', id); redraw(); })));
-      wrap.appendChild(h('button', { class: 'btn primary wide', onclick: () => this.startGame('bot', { brain: Store.s.botBrain, level: Store.s.botLevel, color: Store.s.botColor, persona: Store.s.persona }) }, 'Start game'));
+      wrap.appendChild(h('button', { class: 'btn primary wide', disabled: !st.color, onclick: () => {
+        let color = this.botPick;
+        if (color === 'random') { color = Math.random() < 0.5 ? 'w' : 'b'; toast(`You play ${color === 'w' ? 'White' : 'Black'}. The bot plays ${color === 'w' ? 'Black' : 'White'}.`, 4000); }
+        this.startGame('bot', { brain: Store.s.botBrain, level: Store.s.botLevel, color, persona: Store.s.persona });
+      } }, st.color ? 'Start game' : 'Pick a colour first'));
       return wrap;
     },
 
     renderGame() {
       const t = this.table, mode = MODES.find((m) => m.id === t.mode) || MODES[3];
       const wrap = h('div', { id: 'game-panel' });
-      wrap.appendChild(h('div', { class: 'row' }, h('div', { class: 'panel-title' }, `${mode.emoji} ${mode.name}`), h('span', { class: 'dim small' }, this.oppLabel || '')));
+      wrap.appendChild(h('div', { class: 'row' }, h('div', { class: 'panel-title with-icon', html: Pix.svg(mode.icon, { px: 16 }) + `<span>${mode.name}</span>` }), h('span', { class: 'dim small' }, this.oppLabel || '')));
       wrap.appendChild(h('div', { id: 'game-status', class: 'status-line' }));
       wrap.appendChild(h('div', { id: 'moves', class: 'moves' }));
       const btns = h('div', { class: 'row wrap' },
-        h('button', { class: 'btn', onclick: () => this.giveHint() }, '💡 Hint'),
-        t.mode !== 'ldr' && h('button', { class: 'btn', onclick: () => { if (this.table.undo()) this.say('takeback'); } }, '↶ Undo'),
-        h('button', { class: 'btn', onclick: () => { this.view.setFlip(!this.view.flip); this.sync(); } }, '⇅ Flip'),
+        h('button', { class: 'btn', onclick: () => this.giveHint() }, 'Hint'),
+        t.mode !== 'ldr' && h('button', { class: 'btn', onclick: () => { if (this.table.undo()) this.say('takeback'); } }, 'Undo'),
+        h('button', { class: 'btn', onclick: () => { this.view.setFlip(!this.view.flip); this.sync(); } }, 'Flip'),
         h('button', { class: 'btn', onclick: () => this.copy(t.game.pgn(this.pgnTags()), 'PGN copied') }, 'PGN'),
-        h('button', { class: 'btn', onclick: () => this.resign() }, '🏳 Resign'),
+        h('button', { class: 'btn', onclick: () => this.resign() }, 'Resign'),
         h('button', { class: 'btn', onclick: () => { this.playView = 'modes'; this.table.newGame({ quiet: true }); this.render(); } }, 'Menu'));
       wrap.appendChild(btns);
       const sel = h('select', { onchange: (e) => { this.gamePersona = e.target.value; this.speakLine(P.line(e.target.value, 'start') || '', P.byId[e.target.value]); } },
-        P.list.filter((p) => !p.hidden || Store.s.bongUnlocked).map((p) => h('option', { value: p.id, selected: p.id === this.persona().id }, `${p.emoji} ${p.name}`)));
+        this.visiblePersonas().map((p) => h('option', { value: p.id, selected: p.id === this.persona().id }, p.name)));
       wrap.appendChild(h('div', { class: 'field' }, h('label', {}, 'Commentary'), sel));
       if (CB.LDR && t.mode === 'ldr') wrap.appendChild(CB.LDR.gameExtras(this));
       setTimeout(() => this.refreshGamePanel(), 0);
@@ -397,7 +448,7 @@
     },
     rematch() {
       const t = this.table;
-      if (t.mode === 'bot') this.startGame('bot', { brain: Store.s.botBrain, level: Store.s.botLevel, color: t.userColor === 'w' ? 'b' : 'w', persona: this.gamePersona });
+      if (t.mode === 'bot') this.startGame('bot', { brain: Store.s.botBrain, level: Store.s.botLevel, color: t.userColor === 'w' ? 'b' : 'w', persona: this.gamePersona });   // sides swap
       else if (t.mode === 'ldr' && CB.LDR) CB.LDR.rematch(this);
       else this.startGame(t.mode);
     },
@@ -472,8 +523,10 @@
     },
     updateConn() {
       const c = $('#conn'); if (!c || !this.link) return;
-      if (this.link.kind === 'demo') { c.textContent = '● DEMO BOARD'; c.className = 'conn demo'; }
-      else { c.textContent = (this.online === false ? '○ OFFLINE · ' : '● ') + (this.link.name || 'BOARD'); c.className = 'conn ' + (this.online === false ? 'off' : 'on'); }
+      c.innerHTML = '';
+      c.appendChild(h('span', { class: 'dot' }));
+      if (this.link.kind === 'demo') { c.appendChild(document.createTextNode('DEMO BOARD')); c.className = 'conn demo'; }
+      else { c.appendChild(document.createTextNode((this.online === false ? 'OFFLINE · ' : '') + (this.link.name || 'BOARD'))); c.className = 'conn ' + (this.online === false ? 'off' : 'on'); }
     },
 
     // LED shows on the virtual board (and the real one gets "led walk")
@@ -489,6 +542,22 @@
           for (let s = 0; s < 64; s++) { const order = (s >> 3) % 2 ? (s >> 3) * 8 + 7 - (s & 7) : s; if (Math.abs(order - n % 80) < 4) L[s] = { color: 'source', level: 1 - Math.abs(order - n % 80) / 4 }; }
           if (k > 4.2) { clearInterval(this.showTimer); this.ledOverride = null; this.sync(); return; }
         } else if (kind === 'rainbow') { for (let s = 0; s < 64; s += (s % 9 === 0 ? 1 : 3)) L[s] = { effect: 'chase', speed: 0.7, phase: s / 64 }; }
+        else if (kind === 'stampede') {
+          // a knight's tour of light: one hop every 0.18 s, the last few hops fading behind it
+          const tour = this.knightTour || (this.knightTour = knightTour());
+          const n = Math.floor(k / 0.18);
+          for (let j = 0; j < 6; j++) { const s = tour[((n - j) % 64 + 64) % 64]; L[s] = { color: j ? 'friend' : 'gold', level: 1 - j / 6 }; }
+          if (k > 6) { clearInterval(this.showTimer); this.ledOverride = null; this.sync(); return; }
+        } else if (kind === 'rainbow-run') {
+          // a rainbow running round the outer ring of squares
+          const ring = [];
+          for (let f = 0; f < 8; f++) ring.push(f);
+          for (let r = 1; r < 8; r++) ring.push(r * 8 + 7);
+          for (let f = 6; f >= 0; f--) ring.push(56 + f);
+          for (let r = 6; r > 0; r--) ring.push(r * 8);
+          ring.forEach((s, i) => { const hue = ((i / ring.length) * 360 + k * 240) % 360; L[s] = { color: hslRgb(hue), level: 0.9 }; });
+          if (k > 6) { clearInterval(this.showTimer); this.ledOverride = null; this.sync(); return; }
+        }
         else if (kind === 'legend') {
           const legend = ['place', 'source', 'target', 'take', 'danger', 'check', 'hint', 'bot', 'friend', 'wrong', 'gold'];
           legend.forEach((c, i) => { L[16 + i + (i >= 8 ? 0 : 0)] = { color: c, effect: c === 'bot' || c === 'friend' ? 'spin' : c === 'wrong' ? 'flash' : 'breathe' }; });
@@ -511,14 +580,20 @@
         h('div', { class: 'seg' }, ...[[0, 'Only when needed'], [1, 'Big moments'], [2, 'Every move']].map(([v, l]) => h('button', { class: s.chattiness === v ? 'on' : '', onclick: () => { Store.set('chattiness', v); redraw(); } }, l)))));
       wrap.appendChild(toggle('bleep', 'Bleep the swears'));
       wrap.appendChild(toggle('voice', 'Voice on (this phone speaks; the board speaker joins when its clips exist)', (v) => S.setMuted(!v)));
-      const voices = S.voices().filter((v) => /^en/i.test(v.lang));
-      if (voices.length) wrap.appendChild(h('div', { class: 'field' }, h('label', {}, 'Voice'), h('select', { onchange: (e) => Store.set('voiceName', e.target.value) }, h('option', { value: '' }, 'Default'), voices.map((v) => h('option', { value: v.name, selected: v.name === s.voiceName }, v.name)))));
+      const voices = S.voices().filter((v) => S.voiceScore(v) >= 0).sort((a, b) => S.voiceScore(b) - S.voiceScore(a));
+      if (voices.length) {
+        wrap.appendChild(h('div', { class: 'field' }, h('label', {}, 'Voice'), h('select', { onchange: (e) => Store.set('voiceName', e.target.value) }, h('option', { value: '' }, 'Automatic: the best one for each personality'), voices.map((v) => h('option', { value: v.name, selected: v.name === s.voiceName }, v.name + (S.voiceScore(v) >= 140 ? ' (natural)' : ''))))));
+        if (S.voiceScore(voices[0]) < 140) wrap.appendChild(h('p', { class: 'dim small' }, 'This browser only has basic voices. Microsoft Edge has natural-sounding ones built in (the "Online (Natural)" voices), and so do Chrome and Safari on most phones.'));
+      }
       wrap.appendChild(h('div', { class: 'field' }, h('label', {}, `Volume ${Math.round(s.volume * 100)}%`), h('input', { type: 'range', min: 0, max: 1, step: 0.05, value: s.volume, onchange: (e) => { Store.set('volume', +e.target.value); redraw(); } })));
 
       wrap.appendChild(h('div', { class: 'panel-title' }, 'Board'));
       wrap.appendChild(h('div', { class: 'field' }, h('label', {}, `LED brightness ${Math.round(s.brightness * 100)}%`), h('input', { type: 'range', min: 0.1, max: 1, step: 0.05, value: s.brightness, oninput: (e) => { Store.set('brightness', +e.target.value); this.view.brightness = +e.target.value; } })));
       wrap.appendChild(h('div', { class: 'field' }, h('label', {}, 'Pieces on screen'),
-        h('div', { class: 'seg' }, ...[['glyph', 'Classic'], ['components', 'Components (the real pieces, from above)']].map(([v, l]) => h('button', { class: s.pieceSet === v ? 'on' : '', onclick: () => { Store.set('pieceSet', v); this.view.pieceSet = v; this.view.drawPieces(); redraw(); } }, l)))));
+        h('div', { class: 'seg' }, ...[['pixel', '8-bit'], ['components', 'Components (the real parts, from above)']].concat(X.has('ghost') ? [['ghost', 'Ghost']] : []).map(([v, l]) => h('button', { class: s.pieceSet === v ? 'on' : '', onclick: () => { Store.set('pieceSet', v); this.view.pieceSet = v; this.view.drawPieces(); redraw(); } }, l)))));
+      const shows = X.found().filter((x) => x.kind === 'show');
+      if (shows.length) wrap.appendChild(h('div', { class: 'field' }, h('label', {}, 'When you win, the lights'),
+        h('div', { class: 'seg' }, ...[['classic', 'Classic']].concat(shows.map((x) => [x.id, x.name])).map(([v, l]) => h('button', { class: (s.winShow || 'classic') === v ? 'on' : '', onclick: () => { Store.set('winShow', v); if (v !== 'classic') this.ledShow(SHOW[v]); redraw(); } }, l)))));
       wrap.appendChild(toggle('showDanger', 'Show my pieces in danger (amber)', (v) => { this.table.showDanger = v; this.sync(); }));
       wrap.appendChild(toggle('autoQueen', 'Always promote to a queen', (v) => { this.table.autoQueen = v; }));
       wrap.appendChild(toggle('autoOpp', "Demo: move the opponent's pieces for me", (v) => { this.table.autoOpp = v; }));
@@ -531,9 +606,17 @@
       wrap.appendChild(txt('boardName', "Board's name"));
       if (CB.Claude) wrap.appendChild(CB.Claude.settings(this));
 
+      const found = X.found();
+      if (found.length) {
+        wrap.appendChild(h('div', { class: 'panel-title' }, `Secrets ${found.length}/${X.LIST.length}`));
+        wrap.appendChild(h('div', { class: 'collection' }, X.LIST.map((x) => X.has(x.id)
+          ? h('div', { class: 'slot found', title: `${x.name} · ${X.KIND[x.kind]}` }, h('span', { html: Pix.svg(x.icon, { px: 22 }) }), h('span', { class: 'small' }, x.name))
+          : h('div', { class: 'slot' }, h('span', { html: Pix.svg('lock', { px: 18 }) }), h('span', { class: 'small dim' }, '???')))));
+      }
+
       wrap.appendChild(h('div', { class: 'panel-title' }, 'Help'));
       wrap.appendChild(h('div', { class: 'row wrap' },
-        h('button', { class: 'btn', onclick: () => CB.Tour.start(this) }, '▶ Replay the tour'),
+        h('button', { class: 'btn', onclick: () => CB.Tour.start(this) }, 'How the board works'),
         h('button', { class: 'btn', onclick: () => CB.Onboarding.start(this) }, 'Set up a board'),
         h('button', { class: 'btn', onclick: () => this.showChangelog() }, "What's new"),
         h('button', { class: 'btn', onclick: async () => { if (await modal('Reset everything?', 'Settings, progress and saved games are deleted from this browser.', [{ label: 'Cancel', value: false }, { label: 'Reset', value: true, primary: true }])) { Store.reset(); location.reload(); } } }, 'Reset app')));
@@ -541,6 +624,13 @@
       return wrap;
     },
 
+    // Hidden: for the people building the board
+    async workshop() {
+      const pick = await modal('Workshop', `Secrets found: ${X.found().length} of ${X.LIST.length}.`, [{ label: 'Close', value: '' }, { label: 'Lock all', value: 'lock' }, { label: 'Unlock all', value: 'unlock', primary: true }]);
+      if (pick === 'unlock') { X.unlockAll(); toast('Everything unlocked'); }
+      if (pick === 'lock') { X.lockAll(); if (P.byId[Store.s.persona] && P.byId[Store.s.persona].secret) Store.set('persona', 'pbp'); toast('Locked again'); }
+      this.render();
+    },
     showChangelog() {
       const body = h('div', { class: 'changelog' }, (CB.CHANGELOG || []).map(([v, items]) => h('div', {}, h('b', {}, 'v' + v), h('ul', {}, items.map((i) => h('li', {}, i))))));
       modal("What's new", body);

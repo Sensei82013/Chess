@@ -8,7 +8,7 @@
       for (const l of u.lessons) {
         ok(!ids.has(l.id), 'duplicate ' + l.id); ids.add(l.id);
         ok(l.puzzles.length >= 4 && l.puzzles.length <= 6, `${l.id}: ${l.puzzles.length} puzzles`);
-        ok(l.tip && l.emoji && l.title, l.id + ' needs a title, emoji and tip');
+        ok(l.tip && CB.Pix.S[l.icon] && l.title, l.id + ' needs a title, a pixel icon and a tip');
         for (const p of l.puzzles) { ok(!fens.has(p.fen), 'puzzle used twice: ' + p.fen); fens.add(p.fen); }
       }
     }
