@@ -92,6 +92,20 @@ built A1-D4 has R31 = 33 Ω (the files now say 220 Ω), so a bridge there can ki
 1. `status`: tile A1-D4 present? If not, check +5V, +3V3 at U3 and the link lines.
 2. `selftest`: all 16 readers `ok`. `NO ANSWER` = chip select, power or MISO;
    `d_res` above 0 = that reader resets at full drive (as B2 on the test board).
+   `diag [square]` narrows a `NO ANSWER` down without a meter: (1) how fast each chip
+   select comes back up after being held low (R13/R14 pull them up in ~10 us; an open
+   joint stays low), (2) the expander's real pin levels for all 16 decoder codes,
+   (3) the reader's identity register in SPI modes 0-3 at 1 MHz and 100 kHz, before and
+   after a reset, (4) the same read with MISO pulled up.
+   **Tile 1, 2026-12-23:** both chip selects rise in 11-12 us (IO9 and its path to R13
+   are connected), the expander's pins are right for every code with reset low, every
+   read is 00 in every mode and speed, and 00 also with MISO pulled up: U5 passes a low
+   tile MISO, so no reader drives it. Everything the expander shares with the readers
+   works (SCLK, MOSI, MISO through U5, reset), so the fault is in what only the readers
+   use: **U5's chip-select channel (pin 9 in, pin 8 out) to U4's E2 (pin 19), the decoder
+   U4 (74HC154, at the b3/c3/b2/c2 corner) and its BSS outputs, or the readers' +3V3**.
+   Look at U4 and U5 under a loupe (bridges, lifted pins, orientation), then measure
+   U4 pin 19 (low while a reader is read) and a reader's VDD_IO.
 3. `scan off`, then `poll a1 20` with a tag on a1. Repeat per square; this also
    proves the decoder table. `field a1 on` leaves a field up for measurements.
 4. `scan on`: squares print as tags come and go. `board`, `stats`.

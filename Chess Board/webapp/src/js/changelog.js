@@ -2,6 +2,10 @@
 (function () {
   const CB = globalThis.CB = globalThis.CB || {};
   CB.CHANGELOG = [
+    ['1.7.5', [
+      'Bigger, more detailed 8-bit icons for the game modes.',
+      'The board can check its own wiring (diag on the Board tab console).',
+    ]],
     ['1.7.4', [
       'Fixed: picking up a piece you can capture made it vanish from the screen. It now shows in your hand until you take it or put it back.',
       'Every update is now checked by tests that click through the app like a person.',

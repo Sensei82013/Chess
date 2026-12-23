@@ -154,6 +154,17 @@ static int cmd_reg(int argc, char **argv)
     return 0;
 }
 
+static int cmd_diag(int argc, char **argv)
+{
+    int sq = argc == 2 ? arg_square(argv[1]) : 0;
+    if (sq < 0) return 1;
+    int tile, code;
+    tile_map_locate(sq, &tile, &code);
+    if (tile < 0) return 1;
+    bus_diag(tile, code);
+    return 0;
+}
+
 static int cmd_dump(int argc, char **argv)
 {
     int sq = argc == 2 ? arg_square(argv[1]) : -1;
@@ -466,6 +477,7 @@ static int cmd_wifi(int argc, char **argv)
     X(stats,    "per-reader poll counts") \
     X(reg,      "<sq> <reg> [val]: read/write a reader register") \
     X(dump,     "<sq>: all reader registers") \
+    X(diag,     "[sq]: check the bus wiring (chip selects, expander pins, one reader)") \
     X(field,    "<sq> on|off") \
     X(poll,     "<sq> [n]: read the tag n times") \
     X(fields,   "1..4: fields on at once") \

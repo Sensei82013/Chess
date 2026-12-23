@@ -1560,7 +1560,8 @@ same.
   light check, set-up lights on an empty board, louder speaker, voice pick plays it), v1.7.2
   (the app reloads after a board update, current firmware label), v1.7.3 (lights fade in
   after a light show, eye button on password fields), v1.7.4 (a piece picked up to be
-  captured stays on screen; UI regression tests in headless Chrome on every push).
+  captured stays on screen; UI regression tests in headless Chrome on every push), v1.7.5
+  (bigger game-mode icons; `diag` wiring check in the firmware).
 - **Checks once the board works:** listed in `firmware/chessboard/README.md` ("Checks
   with the web app"), first of all **tile sensing**: unplug USB, take a tile out, plug
   in, and the setup must show that tile missing.
@@ -1835,7 +1836,7 @@ waiting on a decision or not started go into *Backlog*.
    preview for J2 when ordering, and confirm the 0.6 mm pegs and 0.6 × 1.4 / 1.7 mm slots pass JLC's drill check; (b) the new USB
    fan-out has not been plugged in: check on the first board that VBUS, CC and D+/D− still work and the shell sits flush.
    **The A1-D4 the user has and will test soon has R31 = 33 Ω, not the 220 Ω now in the files** (2026-12-19): unplug USB before lifting a tile.
-6. **Tile 1 bring-up** (2026-12-21): J2 reflowed by the user (2026-12-23); v1.7.0 (new flash layout, power-on ripple) and the voice pack flashed over USB the same day, both verified; the board reports 11 voices loaded, joins the home Wi-Fi and serves the app. Left: confirm the ripple and the voice by eye and ear, move flashing to Wi-Fi OTA (`ota.ps1`), and find why all 16 readers answer "NO ANSWER" (see *Firmware*).
+6. **Tile 1 bring-up** (2026-12-21): J2 reflowed by the user (2026-12-23); v1.7.0 (new flash layout, power-on ripple) and the voice pack flashed over USB the same day, both verified; the board reports 11 voices loaded, joins the home Wi-Fi and serves the app. Left: confirm the ripple and the voice by eye and ear, move flashing to Wi-Fi OTA (`ota.ps1`), and find why all 16 readers answer "NO ANSWER". **Narrowed 2026-12-23 with `diag`** (firmware README, bring-up step 2): IO9, the expander, reset and U5's MISO path work; no reader ever drives MISO, so the fault is U5's chip-select channel to U4 E2, U4 itself, or the readers' +3V3. Next: a close look at U4 and U5, or a meter.
 7. **Web app** (2026-12-22): keep iterating in versions (see *Web app*). Open for the user: where the hosted setup page lives, the Claude API key for boards given away (proxy), the long-distance transport (Lichess Board API or a relay). Kokoro voices done in v1.6.0: on Tile 1, USB-flash the new partition table, upload `voice\voice.bin`, and listen.
 
 ### Backlog
@@ -2218,6 +2219,7 @@ waiting on a decision or not started go into *Backlog*.
 - **2026-12-21:** First firmware run on Tile 1 (A1-D4) over USB, then Wi-Fi, a web dashboard and OTA added (user: flash over Wi-Fi "so I don't have to use the toothpicks"). Found: all 16 readers silent, and J2's bad joint cuts the power too. Every ESP32 output is logged (user: in case the USB-C breaks).
 - **2026-12-22:** **Web app started** (user): onboarding with Wi-Fi setup, a skippable tutorial, game modes Long Distance Relationship, Bot Lover (Claude Sonnet) and Tutoring (Duolingo-style), and commentary personalities named Tesla-style (Library → Full Bongcloud). Versioned `vX.Y.Z`, each merged to main through a PR after the tests and CI pass. See *Web app*.
 - **2026-12-22:** Web app v1.1 (Long Distance Relationship over a pretend friend or a second tab), v1.2 (Tutoring: 11 Duolingo-style lessons, 49 proven puzzles) and v1.3 (Claude Sonnet 5.5 as the Bot Lover opponent and the tutor's coach, with the player's own API key) shipped, each merged to main after CI.
+- **2026-12-23:** The user's pieces and tags weren't seen on Tile 1: the readers still answer NO ANSWER. New `diag` console command checks the wiring without a meter; it clears the ESP32, IO9, the expander, reset and the bus buffer's MISO path, leaving U5's chip-select channel, decoder U4 or the readers' +3V3. Game-mode icons redrawn on larger 8-bit canvases (user: "a little too compact"). Web app v1.7.5.
 - **2026-12-23:** Bug found by the user: on White's turn a black piece that White could take vanished from the screen when tapped (it was "taken off" for a capture-first move); it now shows in hand. The user asked for an automated regression check on every update: UI tests that click through the built app in headless Chrome, run locally and in CI on every push. Web app v1.7.4.
 - **2026-12-23:** After a light show the lights fade in from dark and then breathe (user: "from nothing to dim to bright then into the breathing motion"), on the board and in the app; eye button to show the Wi-Fi password (user). Web app v1.7.3.
 - **2026-12-23:** From the user's first setup run on Tile 1: the light check is a 3.6 s sweep on the board too (the old `led walk` took minutes and never ended, which also hid the set-up lights); an empty board lights its 32 starting squares while setting up; the speaker is much louder (speech cap 0.9, louder voice pack, volume 100 on Tile 1); tapping a voice picks it and plays it. Web app v1.7.1, flashed to Tile 1 with the new voice pack.
