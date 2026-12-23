@@ -66,7 +66,8 @@
     const voice = persona.id === 'library'
       ? 'The voice is "Library": silent. Always leave the comment empty.'
       : `The voice is "${persona.name}": ${persona.tagline} One or two short sentences, at most 25 words, to be spoken aloud by a small speaker in the board. ` +
-        'React to the game: the player\'s last move, your plan, a threat, the score. Do not name your own move; the board announces it. Plain words only: no emoji, no markdown, no move notation like Nf6 (say "knight" or "f6" instead).';
+        'React to the game: the player\'s last move, your plan, a threat, the score. Do not name your own move; the board announces it. Plain words only: no emoji, no markdown, no move notation like Nf6 (say "knight" or "f6" instead). ' +
+        `You speak for your own side, ${color === 'w' ? 'White' : 'Black'}: pleased when your pieces do well, teasing when the player's do badly, never cheering the player on.`;
     const swears = persona.id === 'bongcloud'
       ? `Swearing fits this voice. Wrap every swear word in [bleep:...], like [bleep:damn]; the app ${bleep ? 'bleeps' : 'speaks'} them. Nothing hateful, nothing about real people.`
       : 'Keep it clean: no swearing.';

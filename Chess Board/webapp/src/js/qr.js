@@ -176,11 +176,12 @@
   }
 
   // SVG markup for a code, with a quiet zone of 4 modules.
-  function svg(text, { ecl = 'M', dark = '#000', light = '#fff', border = 4 } = {}) {
+  // No background: the modules are drawn in currentColor (white on the black app, black on white)
+  function svg(text, { ecl = 'M', dark = 'currentColor', light = null, border = 4 } = {}) {
     const q = encode(text, ecl), n = q.size + border * 2;
     let d = '';
     for (let y = 0; y < q.size; y++) for (let x = 0; x < q.size; x++) if (q.modules[y][x]) d += `M${x + border},${y + border}h1v1h-1z`;
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges"><rect width="${n}" height="${n}" fill="${light}"/><path d="${d}" fill="${dark}"/></svg>`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges">${light ? `<rect width="${n}" height="${n}" fill="${light}"/>` : ''}<path d="${d}" fill="${dark}"/></svg>`;
   }
 
   const esc = (s) => s.replace(/([\\;,":])/g, '\\$1');

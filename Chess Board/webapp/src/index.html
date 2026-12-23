@@ -10,13 +10,13 @@
 </head>
 <body>
 <header class="top">
-  <div class="brand"><span class="mark">♞</span>CHESSBOARD <span class="dim">// 8×8 // 64 SQ</span></div>
+  <div class="brand"><span class="mark" id="mark"></span>CHESSBOARD <span class="dim">// 8×8 // 64 SQ</span></div>
   <div id="conn" class="conn">…</div>
 </header>
 <main class="layout">
   <section class="board-col">
     <div id="board" class="board-wrap"></div>
-    <div id="speaker" class="speaker"><span id="speaker-emoji">🔈</span><span id="speaker-text">The board's speaker. What it says shows up here.</span></div>
+    <div id="speaker" class="speaker"><span id="speaker-icon"></span><span id="speaker-text">The board's speaker. What it says shows up here.</span></div>
     <div id="prompt" class="prompt"></div>
   </section>
   <aside class="side">
@@ -31,11 +31,14 @@
 <!-- @js js/speech.js -->
 <!-- @js js/personas.js -->
 <!-- @js js/qr.js -->
+<!-- @js js/pixel.js -->
 <!-- @js js/store.js -->
+<!-- @js js/secrets.js -->
 <!-- @js js/table.js -->
 <!-- @js js/piece-art.js -->
 <!-- @js js/board-view.js -->
 <!-- @js js/link.js -->
+<!-- @js js/mirror.js -->
 <!-- @js js/ui.js -->
 <!-- @js js/changelog.js -->
 <!-- @js js/onboarding.js -->

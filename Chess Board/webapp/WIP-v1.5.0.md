@@ -2,10 +2,13 @@
 
 Branch `webapp/v1.5.0`, from main at 7e6bb5d. The user's notes of 2026-12-22, in order:
 
-Done so far
+Done so far (written, NOT yet run or tested: open tests/index.html?full and the app, fix errors first)
 - `src/js/pixel.js`: 8-bit sprites (icons + pieces K Q R B N P with 'o' outline), `CB.Pix.svg/icon/piece/bars`.
   Checked visually with `_pixcheck.html` (scratch, delete).
 - `src/js/secrets.js`: unlockables registry + triggers (afterMove, afterGame, afterPuzzle), unlockAll/lockAll.
+- items 1, 2, 3, 4, 5, 6, 7 below, the store/link/qr/index.html parts of 9-10, and app.css. The tutor
+  still has to call `CB.Secrets.afterPuzzle(puzzle)` when a puzzle is solved (Opera Box).
+- Still emoji in: ldr-core.js, ldr.js, lessons.js, tutor.js (item 8), tests not updated (item 13).
 
 To do
 1. personas.js: `emoji` -> `icon` (library book, zen stones, grandma cookie, pbp mic, hustler hat,

@@ -5,8 +5,37 @@
   const CB = globalThis.CB = globalThis.CB || {};
   const C = CB.Chess;
   const NS = 'http://www.w3.org/2000/svg';
-  const SQ = 50, B0 = 24, FULL = 448;
-  const GLYPH = { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' };
+  const SQ = 50, B0 = 24, FULL = 448, ROW = 9.5, CHAMFER = 10;
+
+  // The PCB edge cuts (tools/board_notches.json and make_boards.py): 10 mm chamfers on the
+  // board's 4 outer corners, 7 notches 44 mm wide at the edge, 5.3 mm deep, 45 deg walls.
+  const NOTCHES = [['N', 124], ['N', 324], ['E', 124], ['E', 324], ['S', 124], ['S', 324], ['W', 124]].map(([edge, centre]) => ({ edge, centre, width: 44, depth: 5.3 }));
+  const HOLES_AT = [74, 174, 274, 374];   // M4 holes on every outer edge, in the label row
+  function notchPts(n) {
+    const a = n.centre, w = n.width, d = n.depth;
+    if (n.edge === 'N') return [[a - w / 2, 0], [a - w / 2 + d, d], [a + w / 2 - d, d], [a + w / 2, 0]];
+    if (n.edge === 'E') return [[FULL, a - w / 2], [FULL - d, a - w / 2 + d], [FULL - d, a + w / 2 - d], [FULL, a + w / 2]];
+    if (n.edge === 'S') return [[a + w / 2, FULL], [a + w / 2 - d, FULL - d], [a - w / 2 + d, FULL - d], [a - w / 2, FULL]];
+    return [[0, a + w / 2], [d, a + w / 2 - d], [d, a - w / 2 + d], [0, a - w / 2]];
+  }
+  // Outline of the box (x0,y0)-(x1,y1) of the assembled board, clockwise: chamfers on the
+  // board's outer corners inside it and the notches on its outer edges.
+  function outline(x0 = 0, y0 = 0, x1 = FULL, y1 = FULL) {
+    const k = CHAMFER, pts = [];
+    const outer = (x, y) => (x === 0 || x === FULL) && (y === 0 || y === FULL);
+    const along = (edge, lo, hi, rev) => {
+      const ns = NOTCHES.filter((n) => n.edge === edge && n.centre > lo && n.centre < hi).sort((a, b) => a.centre - b.centre);
+      return (rev ? ns.reverse() : ns).flatMap(notchPts);
+    };
+    const corner = (x, y, ax, ay, bx, by) => { if (outer(x, y)) pts.push([x + ax * k, y + ay * k], [x + bx * k, y + by * k]); else pts.push([x, y]); };
+    corner(x0, y0, 0, 1, 1, 0); if (y0 === 0) pts.push(...along('N', x0, x1));
+    corner(x1, y0, -1, 0, 0, 1); if (x1 === FULL) pts.push(...along('E', y0, y1));
+    corner(x1, y1, 0, -1, -1, 0); if (y1 === FULL) pts.push(...along('S', x0, x1, true));
+    corner(x0, y1, 1, 0, 0, -1); if (x0 === 0) pts.push(...along('W', y0, y1, true));
+    return pts;
+  }
+  const toPath = (pts) => 'M' + pts.map(([x, y]) => `${+x.toFixed(2)},${+y.toFixed(2)}`).join('L') + 'Z';
+  const HOLES = [].concat(...HOLES_AT.map((a) => [[a, ROW], [a, FULL - ROW], [ROW, a], [FULL - ROW, a]]));
 
   // LED colours (match firmware ledfx.c), plus the modes' own
   const COLORS = {
@@ -28,7 +57,7 @@
     constructor(host, opts = {}) {
       this.host = host;
       this.flip = !!opts.flip;
-      this.pieceSet = opts.pieceSet || 'glyph';
+      this.pieceSet = opts.pieceSet || 'pixel';
       this.brightness = opts.brightness == null ? 1 : opts.brightness;
       this.onSquare = opts.onSquare || (() => {});
       this.leds = {};          // sq -> {color, effect, speed, phase}
@@ -62,17 +91,23 @@
       const shadow = el('filter', { id: 'lift', x: '-50%', y: '-50%', width: '200%', height: '200%' }, defs);
       el('feDropShadow', { dx: '0', dy: '4', stdDeviation: '3', 'flood-color': '#000', 'flood-opacity': '0.7' }, shadow);
 
-      // Board outline: 10 mm chamfers on the 4 outer corners
-      const ch = 10;
-      el('path', { d: `M${ch},0H${FULL - ch}L${FULL},${ch}V${FULL - ch}L${FULL - ch},${FULL}H${ch}L0,${FULL - ch}V${ch}Z`, fill: '#000', stroke: '#2a2a2a', 'stroke-width': '1' }, svg);
-      // Frames
-      el('rect', { x: 3, y: 3, width: FULL - 6, height: FULL - 6, fill: 'none', stroke: '#fff', 'stroke-width': 0.35, opacity: 0.7 }, svg);
+      // The board's edge cuts, turned with the board when it is flipped
+      const edge = el('g', { transform: this.flip ? `rotate(180 ${FULL / 2} ${FULL / 2})` : '' }, svg);
+      el('path', { d: toPath(outline()), fill: '#000', stroke: '#3a3a3a', 'stroke-width': '0.8', 'stroke-linejoin': 'miter' }, edge);
+      // the joins between the 4 tiles
+      el('path', { d: `M${FULL / 2},0V${FULL}M0,${FULL / 2}H${FULL}`, stroke: '#5a5a5a', 'stroke-width': 0.35 }, edge);
+      // the 16 M4 holes: 9 mm silver pads (HASL) round 4.5 mm holes
+      for (const [x, y] of HOLES) {
+        el('circle', { cx: x, cy: y, r: 4.5, fill: '#c9c9c9' }, edge);
+        el('circle', { cx: x, cy: y, r: 2.25, fill: '#050505' }, edge);
+      }
+      // Frame round the playing area
       el('rect', { x: B0 - 1.2, y: B0 - 1.2, width: 400 + 2.4, height: 400 + 2.4, fill: 'none', stroke: '#fff', 'stroke-width': 1.1 }, svg);
       this.labels = el('g', { class: 'labels' }, svg);
       this.drawLabels();
-      // Corner brackets
-      for (const [x, y, sx, sy] of [[8, 8, 1, 1], [FULL - 8, 8, -1, 1], [FULL - 8, FULL - 8, -1, -1], [8, FULL - 8, 1, -1]]) {
-        el('path', { d: `M${x},${y + sy * 9}V${y}H${x + sx * 9}`, fill: 'none', stroke: '#fff', 'stroke-width': 0.8 }, svg);
+      // Corner brackets, inside the chamfers
+      for (const [x, y, sx, sy] of [[13, 13, 1, 1], [FULL - 13, 13, -1, 1], [FULL - 13, FULL - 13, -1, -1], [13, FULL - 13, 1, -1]]) {
+        el('path', { d: `M${x},${y + sy * 10}V${y}H${x + sx * 10}`, fill: 'none', stroke: '#fff', 'stroke-width': 0.9 }, svg);
       }
 
       this.squareG = el('g', {}, svg);
@@ -89,12 +124,12 @@
       for (let i = 0; i < 8; i++) {
         const file = this.flip ? 7 - i : i, rank = this.flip ? i : 7 - i;
         const x = B0 + i * SQ + SQ / 2, y = B0 + i * SQ + SQ / 2;
-        for (const yy of [B0 / 2 + 4.3, FULL - B0 / 2 + 4.3 - 2]) {
+        for (const yy of [ROW + 3.3, FULL - ROW + 3.3]) {
           const t = el('text', { x, y: yy, class: 'edge-label', 'text-anchor': 'middle' }, this.labels);
           t.textContent = C.FILES[file].toUpperCase();
         }
-        for (const xx of [B0 / 2, FULL - B0 / 2]) {
-          const t = el('text', { x: xx, y: y + 3, class: 'edge-label', 'text-anchor': 'middle' }, this.labels);
+        for (const xx of [ROW + 1.5, FULL - ROW - 1.5]) {
+          const t = el('text', { x: xx, y: y + 3.3, class: 'edge-label', 'text-anchor': 'middle' }, this.labels);
           t.textContent = '0' + (rank + 1);
         }
         // tick marks at square boundaries
@@ -120,6 +155,21 @@
       };
       el('polygon', { points: oct(18), fill: 'none', stroke: dark ? '#fff' : '#000', 'stroke-width': 0.8, opacity: 0.9 }, g);
       el('polygon', { points: oct(21), fill: 'none', stroke: dark ? '#fff' : '#000', 'stroke-width': 0.8, opacity: 0.9 }, g);
+      // the 0.5 mm plated slits: 4 dashes on the inner rim's E, W and diagonal sides, the 2 middle
+      // ones on the outer rim's diagonals; none through the label (NW)
+      const slits = [];
+      const side = (apo, k, n) => {   // side k: 0 N, 1 NE, 2 E, ... clockwise
+        const a = Math.PI / 2 - (k * Math.PI) / 4, len = 2 * apo * Math.tan(Math.PI / 8), cx0 = cx + apo * Math.cos(a), cy0 = cy - apo * Math.sin(a);
+        const ux = Math.cos(a - Math.PI / 2), uy = -Math.sin(a - Math.PI / 2), span = n * 2 + (n - 1) * 1.25;
+        for (let i = 0; i < n; i++) {
+          const s0 = -span / 2 + i * 3.25;
+          slits.push(`M${(cx0 + ux * s0).toFixed(2)},${(cy0 + uy * s0).toFixed(2)}l${(ux * 2).toFixed(2)},${(uy * 2).toFixed(2)}`);
+        }
+        return len;
+      };
+      for (const k of [1, 2, 3, 5, 6]) side(18, k, 4);
+      for (const k of [1, 3, 5]) side(21, k, 2);
+      el('path', { d: slits.join(''), stroke: dark ? '#000' : '#fff', 'stroke-width': 0.5, opacity: 0.9 }, g);
       const label = el('text', { x: cx - 19.5, y: cy - 14.5, class: 'sq-label', fill: ink }, g);
       label.textContent = C.sqName(s);
       // Glows: 4 LEDs at 21.5 mm out along the diagonals, plus the lit rim
@@ -168,13 +218,8 @@
         const g = el('g', { class: 'piece' + (lifted ? ' lifted' : ''), transform: `translate(${cx},${cy + (lifted ? -6 : 0)})` }, this.pieceG);
         if (lifted) g.setAttribute('filter', 'url(#lift)');
         if (this.pieceSet === 'components') CB.PieceArt.draw(g, t, white, el);
-        else {
-          const txt = el('text', {
-            x: 0, y: 11, 'text-anchor': 'middle', class: 'glyph',
-            fill: white ? '#fff' : '#0b0b0b', stroke: white ? '#000' : '#fff', 'stroke-width': white ? 1.6 : 1.1,
-          }, g);
-          txt.textContent = GLYPH[t];
-        }
+        else if (this.pieceSet === 'ghost') ghost(g, t, white, C.isDark(s), el);
+        else CB.Pix.piece(g, t, white, el, 32);
       }
     }
 
@@ -224,11 +269,21 @@
     }
   }
 
+  // Ghost pieces (a secret): white ones are hollow outlines, black ones a faint silhouette
+  function ghost(g, t, white, darkSq, el) {
+    const rows = CB.Pix.S[t.toUpperCase()], k = 32 / 14, w = rows[0].length;
+    const box = el('g', { transform: `translate(${(-w * k) / 2},${-rows.length * k + 14.5}) scale(${k})`, 'shape-rendering': 'crispEdges', opacity: 0.8 }, g);
+    const ink = darkSq ? '#f4f4f4' : '#000';
+    if (!white) el('path', { d: CB.Pix.path(rows, '#'), fill: ink, opacity: 0.45 }, box);
+    el('path', { d: CB.Pix.path(rows, 'o'), fill: ink }, box);
+  }
+
   function hsl(h) {
     const f = (n) => { const k = (n + h / 30) % 12; return Math.round(255 * (0.5 - 0.5 * Math.max(-1, Math.min(k - 3, 9 - k, 1)))); };
     return [f(0), f(8), f(4)];
   }
 
   CB.BoardView = BoardView;
+  CB.BoardGeo = { FULL, SQ, B0, ROW, NOTCHES, HOLES, outline, toPath };
   CB.LED_COLORS = COLORS;
 })();
