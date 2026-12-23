@@ -2,6 +2,11 @@
 (function () {
   const CB = globalThis.CB = globalThis.CB || {};
   CB.CHANGELOG = [
+    ['1.7.2', [
+      'After the board gets new firmware, an open app reloads itself, so its buttons always match the board.',
+      'Board tab: shows which app the board carries and a build number.',
+      'The LED map check skips tiles that aren\'t there.',
+    ]],
     ['1.7.1', [
       'Check the lights: the board sweeps its lights across every square in under 4 seconds, like the app, and then hands them back.',
       'Set up the pieces: every square that needs a piece glows on the board, even when it starts empty.',

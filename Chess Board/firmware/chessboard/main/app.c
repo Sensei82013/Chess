@@ -105,17 +105,20 @@ static void announce(game_event_t ev)
     printf("fen: %s\n", text);
 }
 
-/* LEDS_WALK: one LED at a time in chain order, to check the map on the board */
+/* LEDS_WALK: one LED at a time in chain order, to check the map on the board.
+ * Only tiles that answered: a missing tile would leave the board dark for minutes. */
 static void walk_frame(uint32_t now)
 {
     static const char *const CORNER[4] = {"NW", "NE", "SE", "SW"};
     static int last = -1;
     int total = 0;
-    for (int t = 0; t < TILE_COUNT; t++) total += TILE_MAP[t].led_count;
+    for (int t = 0; t < TILE_COUNT; t++)
+        if (bus_present() & (1 << t)) total += TILE_MAP[t].led_count;
     memset(&frame, 0, sizeof frame);
     if (!total) return;
     int i = (int)(now / 700) % total, index = i;
     for (int t = 0; t < TILE_COUNT; t++) {
+        if (!(bus_present() & (1 << t))) continue;
         if (i >= TILE_MAP[t].led_count) {
             i -= TILE_MAP[t].led_count;
             continue;
