@@ -40,6 +40,12 @@ bool ledfx_ripple(uint32_t t_ms, led_frame_t *out);
 #define LEDFX_SWEEP_MS 3600
 bool ledfx_sweep(uint32_t t_ms, led_frame_t *out);
 
+/* After a light show the game's lights come back gently: the frame is scaled up from
+ * dark over LEDFX_FADE_MS (an S-curve), and their time starts again at 0, so a
+ * breathing square starts at its dimmest and swells: dark, dim, bright, breathing. */
+#define LEDFX_FADE_MS 1000
+void ledfx_fade(led_frame_t *f, uint32_t t_ms);
+
 /* Where an LED sits on the board: mm from a1's south-west corner, x east, y north. */
 void ledfx_led_mm(int square, int corner, float *x, float *y);
 

@@ -2,6 +2,13 @@
 
 Every push to main is a version. The app shows the same list under "What's new".
 
+## v1.7.3 (2026-12-23)
+
+From the user, after the setup's light check: "make sure after the sweep, the lights emerge from nothing to dim to bright then into the breathing motion rather than from nothing to bright immediately"; and "include an option to see the wifi password like the normal eye thing".
+
+- **Lights fade in after a light show** (the light check, the power-on ripple, and `led game` after `led off`/`fill`/`walk`): the board scales its frame up from dark over 1 s (`ledfx_fade`, an S-curve) and restarts the lights' clock, so a breathing square starts at its dimmest and swells into its breathing. The app's board does the same, and its breathing now starts at its dimmest too.
+- **Eye button on password fields**: the setup's Wi-Fi password, the Board tab's and the Claude API key; tap to show what you typed, tap again to hide it (`CB.UI.secret`, 8-bit eye and slashed eye).
+
 ## v1.7.2 (2026-12-23)
 
 The user's "Boot sweep did nothing, only the power-on ripple turned the LEDs on": the page was still v1.7.0. It had stayed open while the board was flashed with v1.7.1, and v1.7.0's button sent `led walk` (one LED every 0.7 s, mostly on the missing tiles).

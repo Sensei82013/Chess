@@ -449,6 +449,32 @@ static void test_setup_lights(void)
     CHECK(lit == 32 && !wrong);
 }
 
+/* After a show: dark, then dim, then bright, then the breathing goes on unscaled */
+static void test_fade_in(void)
+{
+    static led_frame_t f;
+    game_t e;
+    game_init(&e);
+    board_view_t v;
+    game_view(&e, &v);
+    int a1 = sq("a1"), prev = -1, rising = 1;
+    for (uint32_t t = 0; t <= 1200; t += 50) {
+        ledfx_render(&v, e.seen, t, 1, &f);
+        ledfx_fade(&f, t);
+        int r = f.px[a1][0].r;
+        if (t == 0) CHECK(r == 0);
+        if (t == 300) CHECK(r > 0 && r < 30);                       /* dim */
+        if (r < prev) rising = 0;
+        prev = r;
+    }
+    CHECK(rising);                                               /* swells all the way */
+    CHECK(prev >= 85);                                           /* bright: C_PLACE is 90 */
+    ledfx_render(&v, e.seen, 2000, 1, &f);
+    led_frame_t g = f;
+    ledfx_fade(&f, 2000);
+    CHECK(!memcmp(&f, &g, sizeof f));                             /* after the fade, untouched */
+}
+
 static void test_dns(void)
 {
     static const uint8_t ip[4] = {192, 168, 4, 1};
@@ -650,6 +676,7 @@ int main(void)
     test_ripple();
     test_sweep();
     test_setup_lights();
+    test_fade_in();
     test_dns();
     test_voice_norm();
     test_voice_resolve();

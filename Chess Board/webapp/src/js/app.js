@@ -492,7 +492,7 @@
       wrap.appendChild(h('div', { class: 'panel-title small' }, 'Wi-Fi'));
       const ssid = h('input', { type: 'text', placeholder: 'home network name', autocomplete: 'off' });
       const pass = h('input', { type: 'password', placeholder: 'password', autocomplete: 'new-password' });
-      wrap.appendChild(h('div', { class: 'row wrap' }, ssid, pass, h('button', { class: 'btn', onclick: async () => { toast(await L.setWifi(ssid.value.trim(), pass.value)); pass.value = ''; } }, 'Join')));
+      wrap.appendChild(h('div', { class: 'row wrap' }, ssid, CB.UI.secret(pass), h('button', { class: 'btn', onclick: async () => { toast(await L.setWifi(ssid.value.trim(), pass.value)); pass.value = ''; } }, 'Join')));
       wrap.appendChild(h('div', { class: 'panel-title small' }, 'Firmware update over Wi-Fi'));
       const file = h('input', { type: 'file', accept: '.bin' });
       const bar = h('div', { class: 'progress' }, h('div', {}));
@@ -581,7 +581,7 @@
         const k = (Date.now() - t0) / 1000, L = {};
         if (kind === 'walk') {   // CB.Sweep: as fast as the board's own (ledfx_sweep)
           for (let s = 0; s < 64; s++) { const v = CB.Sweep.level(s, k * 1000); if (v > 0) L[s] = { color: 'source', level: v }; }
-          if (k * 1000 >= CB.Sweep.MS) { clearInterval(this.showTimer); this.ledOverride = null; this.sync(); return; }
+          if (k * 1000 >= CB.Sweep.MS) { clearInterval(this.showTimer); this.ledOverride = null; this.view.fadeIn(); this.sync(); return; }
         } else if (kind === 'rainbow') { for (let s = 0; s < 64; s += (s % 9 === 0 ? 1 : 3)) L[s] = { effect: 'chase', speed: 0.7, phase: s / 64 }; }
         else if (kind === 'stampede') {
           // a knight's tour of light: one hop every 0.18 s, the last few hops fading behind it

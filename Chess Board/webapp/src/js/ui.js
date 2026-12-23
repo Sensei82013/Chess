@@ -39,5 +39,20 @@
     });
   }
 
-  CB.UI = { h, $, toast, modal };
+  // A password field with the usual eye button: tap to see what was typed, tap again to hide it
+  function secret(input, what = 'password') {
+    const btn = h('button', { type: 'button', class: 'eye', 'aria-pressed': 'false' });
+    const draw = () => {
+      const shown = input.type === 'text';
+      btn.innerHTML = CB.Pix ? CB.Pix.svg(shown ? 'eyeOff' : 'eye', { px: 12 }) : (shown ? 'hide' : 'show');
+      btn.setAttribute('aria-pressed', String(shown));
+      btn.setAttribute('aria-label', (shown ? 'Hide ' : 'Show ') + what);
+      btn.title = (shown ? 'Hide ' : 'Show ') + what;
+    };
+    btn.addEventListener('click', () => { input.type = input.type === 'password' ? 'text' : 'password'; draw(); input.focus(); });
+    draw();
+    return h('div', { class: 'secret' }, input, btn);
+  }
+
+  CB.UI = { h, $, toast, modal, secret };
 })();

@@ -266,7 +266,7 @@
     const status = h('div', { class: 'dim small', id: 'claude-status' }, enabled() ? 'A key is saved.' : 'No key saved.');
     const input = h('input', { type: 'password', autocomplete: 'off', placeholder: 'sk-ant-…', value: s.apiKey || '',
       onchange: (e) => { Store.set('apiKey', e.target.value.trim()); client = null; status.textContent = enabled() ? 'Key saved.' : 'No key saved.'; } });
-    wrap.appendChild(h('div', { class: 'field' }, h('label', {}, 'API key'), input));
+    wrap.appendChild(h('div', { class: 'field' }, h('label', {}, 'API key'), CB.UI.secret(input, 'key')));
     wrap.appendChild(h('div', { class: 'field' }, h('label', {}, 'Model'),
       h('select', { onchange: (e) => Store.set('model', e.target.value) },
         MODELS.map(([id, label]) => h('option', { value: id, selected: id === s.model }, label)))));
