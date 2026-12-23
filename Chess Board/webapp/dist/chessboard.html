@@ -94,7 +94,8 @@ aside.side { min-width: 0; }
 .field label { font-size: 11px; letter-spacing: .1em; color: var(--dim); text-transform: uppercase; }
 input[type=text], input[type=password], select, textarea { background: #0b0b0b; border: 1px solid var(--line); padding: 8px; width: 100%; }
 input[type=range] { width: 100%; accent-color: #fff; }
-.secret { position: relative; flex: 1 1 160px; min-width: 0; }
+.secret { position: relative; min-width: 0; }
+.row > .secret { flex: 1 1 160px; }   /* beside other fields; in a column it is just as tall as its input */
 .secret input { padding-right: 40px; }
 .secret .eye { position: absolute; top: 0; right: 0; bottom: 0; width: 38px; display: flex; align-items: center; justify-content: center; background: none; border: 0; color: var(--dim); cursor: pointer; padding: 0; }
 .secret .eye:hover, .secret .eye[aria-pressed=true] { color: #fff; }
@@ -680,21 +681,31 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
     return done;
   }
 
-  // Strength levels: depth, noise (centipawns) and time
+  // Strength levels. depth, noise (centipawns) and ms are the built-in engine's, which
+  // plays up to level 8. `fish` is the same idea with Stockfish (stockfish.js): every
+  // move (or the `top` best) scored by a search of that depth, plus that much noise,
+  // so a beginner makes a beginner's mistakes; levels 9 and 10 are Stockfish with no
+  // noise, given ms per move. Stockfish's own rating limit (UCI_Elo) isn't used: at a
+  // board's pace (under a second a move) it plays well below its rating, below level 5
+  // here. The ratings are rough.
   const LEVELS = [
     null,
-    { depth: 1, noise: 350, ms: 300, elo: 400, name: 'Toddler' },
-    { depth: 1, noise: 180, ms: 400, elo: 600, name: 'Weekend warrior' },
-    { depth: 2, noise: 90, ms: 600, elo: 800, name: 'Club rookie' },
-    { depth: 2, noise: 35, ms: 800, elo: 1000, name: 'Café regular' },
-    { depth: 3, noise: 15, ms: 1000, elo: 1200, name: 'Park shark' },
-    { depth: 3, noise: 0, ms: 1200, elo: 1400, name: 'Club captain' },
-    { depth: 4, noise: 0, ms: 1800, elo: 1600, name: 'Tournament grinder' },
-    { depth: 5, noise: 0, ms: 3000, elo: 1800, name: 'Silicon menace' },
+    { depth: 1, noise: 350, ms: 300, elo: 400, name: 'Toddler', fish: { depth: 1, noise: 500 } },
+    { depth: 1, noise: 180, ms: 400, elo: 600, name: 'Weekend warrior', fish: { depth: 1, noise: 300 } },
+    { depth: 2, noise: 90, ms: 600, elo: 800, name: 'Club rookie', fish: { depth: 2, noise: 180 } },
+    { depth: 2, noise: 35, ms: 800, elo: 1000, name: 'Café regular', fish: { depth: 3, noise: 110 } },
+    { depth: 3, noise: 15, ms: 1000, elo: 1200, name: 'Park shark', fish: { depth: 4, noise: 70 } },
+    { depth: 3, noise: 0, ms: 1200, elo: 1400, name: 'Club captain', fish: { depth: 5, noise: 45, top: 10 } },
+    { depth: 4, noise: 0, ms: 1800, elo: 1600, name: 'Tournament grinder', fish: { depth: 6, noise: 30, top: 8 } },
+    { depth: 5, noise: 0, ms: 3000, elo: 1800, name: 'Silicon menace', fish: { depth: 8, noise: 20, top: 6 } },
+    // Stockfish only: without it these play like level 8
+    { depth: 5, noise: 0, ms: 3000, elo: 2500, name: 'Grandmaster', fish: { ms: 400 }, fishOnly: true },
+    { depth: 5, noise: 0, ms: 3000, elo: 3000, name: 'Full Stockfish', fish: { ms: 2000 }, fishOnly: true },
   ];
+  const BUILTIN_MAX = 8;
 
   function bestMove(pos, level = 5, rand = Math.random) {
-    const L = LEVELS[Math.max(1, Math.min(8, level))];
+    const L = LEVELS[Math.max(1, Math.min(BUILTIN_MAX, level))];
     const scored = analyze(pos, L);
     if (!scored.length) return null;
     if (!L.noise) return scored[0].move;
@@ -741,7 +752,263 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
 
   const formatScore = (cp) => (Math.abs(cp) > MATE - 200 ? (cp > 0 ? '#' : '-#') + Math.ceil((MATE - Math.abs(cp)) / 2) : (cp / 100).toFixed(1));
 
-  CB.Engine = { evaluate, analyze, bestMove, findMate, defend, LEVELS, MATE, formatScore };
+  CB.Engine = { evaluate, analyze, bestMove, findMate, defend, LEVELS, BUILTIN_MAX, MATE, formatScore };
+})();
+</script>
+<script>
+/* js/stockfish.js */
+/* Stockfish as the chess engine: it picks the bot's and the pretend friend's moves,
+ * Claude's candidate moves and the hints. The build is Stockfish 19 "lite,
+ * single-threaded" in WebAssembly (stockfish.js by Nathan Rugg, GPL-3.0): a 28 KB
+ * loader and a 1.8 MB engine, fetched from unpkg the first time and kept by the
+ * browser's cache after that. Single-threaded because the board serves this app over
+ * plain http, where the multi-threaded builds can't run (no SharedArrayBuffer).
+ *
+ * The app talks to it over UCI in a Web Worker and never links its code, and the
+ * built-in engine (engine.js) plays whenever Stockfish can't: no internet (the
+ * board's own network), a hosted copy that blocks downloads, a browser without
+ * WebAssembly workers, or an engine that stops answering. Tutoring keeps the
+ * built-in engine, whose mate prover is exact. */
+(function () {
+  const CB = globalThis.CB = globalThis.CB || {};
+  const C = CB.Chess, E = CB.Engine;
+
+  const VERSION = '19.0.2';
+  const BASE = `https://unpkg.com/stockfish@${VERSION}/bin/`;
+  const JS_URL = BASE + 'stockfish-19-lite-single.js';
+  const WASM_URL = BASE + 'stockfish-19-lite-single.wasm';
+  const NAME = 'Stockfish 19';
+  const SIZE = '1.9 MB';
+  const SOURCE = 'https://github.com/official-stockfish/Stockfish';
+  const PORT = 'https://github.com/nmrugg/stockfish.js';
+  const RETRY_MS = 60000;   // after a failed load, try again on the next use after this long
+
+  // ---- UCI output ----
+  // One "info ... pv ..." line -> { multipv, depth, uci, pv, score }, the score for
+  // the side to move in the built-in engine's units (centipawns; a mate in n moves is
+  // MATE - (2n - 1), being mated in n is -(MATE - 2n)), so both engines' numbers mean
+  // the same thing to the rest of the app. Bound-only lines (lowerbound/upperbound)
+  // are left out: they are a search's guesses, not its result.
+  function parseInfo(line) {
+    if (typeof line !== 'string' || !line.startsWith('info ') || line.indexOf(' pv ') < 0) return null;
+    if (/ (lowerbound|upperbound)( |$)/.test(line)) return null;
+    const num = (re) => { const m = line.match(re); return m ? +m[1] : null; };
+    const mate = num(/ score mate (-?\d+)/), cp = num(/ score cp (-?\d+)/);
+    let score;
+    if (mate !== null) score = mate > 0 ? E.MATE - (2 * mate - 1) : -(E.MATE + 2 * mate);
+    else if (cp !== null) score = cp;
+    else return null;
+    const pv = line.slice(line.indexOf(' pv ') + 4).trim().split(/\s+/);
+    return { multipv: num(/ multipv (\d+)/) || 1, depth: num(/ depth (\d+)/) || 0, uci: pv[0], pv, score };
+  }
+  const parseBest = (line) => { const m = /^bestmove (\S+)/.exec(line || ''); return m && m[1] !== '(none)' ? m[1] : null; };
+
+  // ---- the engine in a worker ----
+  const Fish = {
+    NAME, VERSION, SIZE, SOURCE, PORT, JS_URL, WASM_URL,
+    status: 'off',      // off | loading | ready | failed
+    error: '',
+    failedAt: 0,
+    worker: null,
+    waiter: null,
+    queue: Promise.resolve(),
+    loading: null,
+    listeners: new Set(),
+
+    on(fn) { this.listeners.add(fn); return () => this.listeners.delete(fn); },
+    emit() { for (const fn of [...this.listeners]) { try { fn(this); } catch (e) { /* a listener's problem */ } } },
+    supported() {
+      return typeof Worker !== 'undefined' && typeof WebAssembly === 'object' && typeof fetch === 'function' &&
+        typeof Blob !== 'undefined' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function';
+    },
+    usable() { return this.status === 'ready' || (this.status !== 'failed' || Date.now() - this.failedAt > RETRY_MS); },
+
+    // Resolves true once the engine answers, false if it can't run here.
+    load(timeout = 25000) {
+      if (this.status === 'ready') return Promise.resolve(true);
+      if (this.loading) return this.loading;
+      if (!this.supported()) { this.fail('this browser can’t run it'); return Promise.resolve(false); }
+      if (this.status === 'failed' && Date.now() - this.failedAt < RETRY_MS) return Promise.resolve(false);
+      this.status = 'loading'; this.error = ''; this.emit();
+      this.loading = (async () => {
+        try {
+          // A worker can't start from another site's address, so the loader comes
+          // over fetch and runs from a blob; the part after # tells it where the
+          // engine (.wasm) is.
+          const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+          const timer = setTimeout(() => ctl && ctl.abort(), timeout);
+          let src;
+          try {
+            const res = await fetch(JS_URL, ctl ? { signal: ctl.signal } : {});
+            if (!res.ok) throw new Error('the download failed (' + res.status + ')');
+            src = await res.text();
+          } finally { clearTimeout(timer); }
+          const url = URL.createObjectURL(new Blob([src], { type: 'text/javascript' }));
+          const w = new Worker(url + '#' + encodeURIComponent(WASM_URL));
+          this.worker = w;
+          w.onmessage = (e) => { if (this.waiter) this.waiter(String(e.data)); };
+          w.onerror = (e) => { if (e && e.preventDefault) e.preventDefault(); this.crash(e && e.message ? e.message : 'it stopped'); };
+          await this.ask('uci', /^uciok/, timeout);    // the engine downloads during this
+          this.post('setoption name Hash value 16');
+          await this.ask('isready', /^readyok/, 10000);
+          this.status = 'ready'; this.emit();
+          return true;
+        } catch (err) {
+          this.fail(err && err.name === 'AbortError' ? 'no answer from unpkg.com (no internet?)' : reason(err));
+          return false;
+        } finally { this.loading = null; }
+      })();
+      return this.loading;
+    },
+    fail(why) {
+      if (this.worker) { try { this.worker.terminate(); } catch (e) { /* gone already */ } }
+      this.worker = null; this.waiter = null;
+      this.status = 'failed'; this.error = why || 'it stopped'; this.failedAt = Date.now();
+      this.emit();
+    },
+    crash(why) { const w = this.waiter; this.fail(why); if (w) w(null); },
+
+    post(cmd) { this.worker.postMessage(cmd); },
+    // Send a command and wait for the first line matching `done`; every line goes to onLine.
+    ask(cmd, done, ms, onLine) {
+      return new Promise((resolve, reject) => {
+        if (!this.worker) return reject(new Error(this.error || 'not running'));
+        const t = setTimeout(() => { this.waiter = null; reject(new Error('it stopped answering')); }, ms);
+        this.waiter = (line) => {
+          if (line === null) { clearTimeout(t); return reject(new Error(this.error)); }
+          if (onLine) onLine(line);
+          if (done.test(line)) { clearTimeout(t); this.waiter = null; resolve(line); }
+        };
+        this.post(cmd);
+      });
+    },
+    // One job at a time: UCI is a conversation, and two searches must not overlap.
+    run(job) {
+      const next = this.queue.then(job, job);
+      this.queue = next.catch(() => {});
+      return next;
+    },
+
+    // Search a position. elo: play like that rating (Stockfish's own UCI_Elo, 1320-3190).
+    // Resolves { best, lines: [{ uci, score, depth, pv }] best first }.
+    search(fen, { multipv = 1, depth = 0, movetime = 0, elo = 0 } = {}) {
+      return this.run(async () => {
+        if (this.status !== 'ready' && !(await this.load())) throw new Error(this.error);
+        this.post('setoption name MultiPV value ' + Math.max(1, Math.min(250, multipv | 0)));
+        this.post('setoption name UCI_LimitStrength value ' + (elo ? 'true' : 'false'));
+        if (elo) this.post('setoption name UCI_Elo value ' + Math.max(1320, Math.min(3190, Math.round(elo))));
+        await this.ask('isready', /^readyok/, 10000);
+        this.post('position fen ' + fen);
+        const lines = {};
+        const go = 'go' + (depth ? ' depth ' + depth : '') + (movetime ? ' movetime ' + movetime : '') + (!depth && !movetime ? ' depth 12' : '');
+        const done = await this.ask(go, /^bestmove/, (movetime || 0) + 20000, (line) => {
+          const x = parseInfo(line);
+          if (x && (!lines[x.multipv] || x.depth >= lines[x.multipv].depth)) lines[x.multipv] = x;
+        });
+        const list = Object.values(lines).sort((a, b) => a.multipv - b.multipv);
+        return { best: parseBest(done) || (list[0] && list[0].uci) || null, lines: list };
+      }).catch((err) => {
+        // an engine that stopped answering is put down; a later use loads a fresh one
+        if (/stopped|crash|not running/.test(String(err && err.message))) this.fail(reason(err));
+        throw err;
+      });
+    },
+    newGame() {
+      if (this.status !== 'ready') return Promise.resolve();
+      return this.run(async () => { this.post('ucinewgame'); await this.ask('isready', /^readyok/, 10000); }).catch(() => {});
+    },
+  };
+
+  const reason = (err) => {
+    const m = String((err && err.message) || err || 'unknown');
+    if (/Failed to fetch|NetworkError|Load failed|network/i.test(m)) return 'it couldn’t be downloaded (no internet?)';
+    return m.replace(/^Error:\s*/, '');
+  };
+
+  // ---- choosing moves: Stockfish when it can, the built-in engine when it can't ----
+  const Store = () => CB.Store && CB.Store.s ? CB.Store.s : {};
+  const level = (n) => E.LEVELS[Math.max(1, Math.min(E.LEVELS.length - 1, (n | 0) || 5))];
+  let warned = false;
+
+  const Brain = {
+    Fish, parseInfo, parseBest,
+    force: null,   // 'builtin' or 'stockfish' overrides the setting (the unit tests use the built-in engine)
+    wanted() { return (this.force || Store().engine || 'stockfish') === 'stockfish'; },
+    // Stockfish is (or may soon be) the one playing
+    active() { return this.wanted() && Fish.supported() && Fish.usable(); },
+    name() { return this.active() ? NAME : 'the built-in engine'; },
+    label() { return this.active() ? 'Stockfish' : 'Bot'; },
+    preload() { if (this.active() && Fish.status === 'off') Fish.load(); },
+    newGame() { if (this.active()) Fish.newGame(); },
+    async ready() { return this.active() && (Fish.status === 'ready' || await Fish.load()); },
+    // Tell the player once that the built-in engine took over
+    noteFallback(app) {
+      if (warned || !this.wanted()) return;
+      warned = true;
+      const msg = `Stockfish couldn’t run (${Fish.error || 'no answer'}). The built-in engine is playing instead.`;
+      if (app && app.notice) app.notice(msg); else if (CB.UI && CB.UI.toast) CB.UI.toast(msg, 6000);
+    },
+
+    // The move to play at a strength level (engine.js LEVELS): levels 1-8 score the
+    // moves with a short search and add that level's noise, as the built-in engine
+    // does; 9 and 10 are Stockfish with no limit but time.
+    async pick(pos, lv, rand = Math.random, app) {
+      if (await this.ready()) {
+        try { const m = await fishPick(pos, level(lv), rand); if (m) return m; } catch (e) { /* falls back below */ }
+      }
+      this.noteFallback(app);
+      return E.bestMove(pos, lv, rand);
+    },
+    // The best move, for a hint
+    async best(pos, app) {
+      if (await this.ready()) {
+        try { const r = await Fish.search(C.toFEN(pos), { movetime: 800 }); const m = r.best && C.moveFromUCI(pos, r.best); if (m) return m; } catch (e) { /* falls back */ }
+      }
+      this.noteFallback(app);
+      return E.bestMove(pos, 7);
+    },
+    // Claude's choices: the n best moves scored by Stockfish, plus the move Stockfish
+    // would play at this level (marked enginePick). null when Stockfish can't, so the
+    // caller uses the built-in engine's list.
+    async candidates(pos, lv, n = 6, rand = Math.random) {
+      if (!(await this.ready())) return null;
+      try {
+        const r = await Fish.search(C.toFEN(pos), { multipv: n, movetime: 700 });
+        const list = [];
+        for (const x of r.lines) {
+          const move = C.moveFromUCI(pos, x.uci);
+          if (move && !list.some((c) => c.uci === C.uci(move))) list.push({ move, uci: C.uci(move), san: C.san(pos, move), score: x.score });
+        }
+        if (!list.length) return null;
+        const pick = await fishPick(pos, level(lv), rand);
+        if (pick && !list.some((c) => c.uci === C.uci(pick))) list.push({ move: pick, uci: C.uci(pick), san: C.san(pos, pick), score: list[list.length - 1].score });
+        (list.find((c) => pick && c.uci === C.uci(pick)) || list[0]).enginePick = true;
+        return list;
+      } catch (e) { return null; }
+    },
+  };
+
+  async function fishPick(pos, L, rand) {
+    const fen = C.toFEN(pos);
+    const legal = C.legalMoves(pos);
+    if (!legal.length) return null;
+    const F = L.fish || { depth: L.depth, noise: L.noise };
+    if (!F.depth) {
+      const r = await Fish.search(fen, { movetime: F.ms || 1000, elo: F.elo || 0 });
+      return r.best ? C.moveFromUCI(pos, r.best) : null;
+    }
+    // the moves scored, then the level's noise: a beginner's natural mistakes
+    const r = await Fish.search(fen, { multipv: F.top ? Math.min(F.top, legal.length) : legal.length, depth: F.depth, movetime: 3000 });
+    let best = null, bestV = -Infinity;
+    for (const x of r.lines) {
+      const v = x.score + (rand() * 2 - 1) * (F.noise || 0);
+      if (v > bestV) { bestV = v; best = x.uci; }
+    }
+    return best ? C.moveFromUCI(pos, best) : null;
+  }
+
+  CB.Fish = Fish;
+  CB.Brain = Brain;
 })();
 </script>
 <script>
@@ -1828,7 +2095,7 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
       persona: 'pbp', chattiness: 2, bleep: true, voice: true, voiceName: '', naturalVoice: false, speaker: 'board', volume: 0.9,
       brightness: 0.9, pieceSet: 'pixel', flip: false, autoQueen: true, showDanger: true,
       playerName: 'You', boardName: 'CHESSBOARD', ledTheme: 'classic', winShow: 'classic',
-      botLevel: 4, botBrain: 'engine', botColor: 'w', apiKey: '', model: 'claude-sonnet-5-5',
+      engine: 'stockfish', botLevel: 4, botBrain: 'engine', botColor: 'w', apiKey: '', model: 'claude-sonnet-5-5',
       bongUnlocked: false, autoOpp: false, idleReminder: 60,
       friendName: 'Alex', reminderMins: 240, quietFrom: 22, quietTo: 8,
     },
@@ -2970,6 +3237,12 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
 (function () {
   const CB = globalThis.CB = globalThis.CB || {};
   CB.CHANGELOG = [
+    ['1.8.0', [
+      'Stockfish now picks the bot\'s moves, the hints and Claude\'s choices. It downloads once (1.9 MB); with no internet the built-in engine plays.',
+      'Two new strength levels: Grandmaster and Full Stockfish.',
+      'Settings → Chess engine: Stockfish or the built-in engine.',
+      'Fixed: the eye button on the Claude API key field sat below the field.',
+    ]],
     ['1.7.6', [
       'More wiring checks on the board (diag), and a hold mode for measuring with a meter.',
     ]],
@@ -3620,11 +3893,18 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
         this.busy = false;
         if (this.closed) return;
         if (g !== this.game || g.turn !== this.color) return this.maybeMove();
-        const m = CB.Engine.bestMove(g.pos, this.level, this.rand);
-        if (!m) return;
-        const e = g.play(m);
-        this.out({ t: 'move', ply: g.history.length, uci: C.uci(e.move) });
-        if (e.san.includes('#')) this.later(() => this.out({ t: 'emoji', e: 'flame' }), 900);
+        const pos = g.pos;
+        this.busy = true;
+        const choose = CB.Brain ? CB.Brain.pick(pos, this.level, this.rand) : Promise.resolve(CB.Engine.bestMove(pos, this.level, this.rand));
+        choose.catch(() => CB.Engine.bestMove(pos, this.level, this.rand)).then((m) => {
+          this.busy = false;
+          if (this.closed) return;
+          if (g !== this.game || g.pos !== pos) return this.maybeMove();   // the game moved on while it thought
+          if (!m) return;
+          const e = g.play(m);
+          this.out({ t: 'move', ply: g.history.length, uci: C.uci(e.move) });
+          if (e.san.includes('#')) this.later(() => this.out({ t: 'emoji', e: 'flame' }), 900);
+        });
       }, think);
     }
   }
@@ -4646,7 +4926,7 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
   // The engine's view: up to n root moves, scored for the side to move, plus the
   // move the engine itself would pick at this strength (it adds the level's noise).
   function candidates(pos, level, n = 6, rand = Math.random) {
-    const L = E.LEVELS[Math.max(1, Math.min(8, level))];
+    const L = E.LEVELS[Math.max(1, Math.min(E.LEVELS.length - 1, level))];
     const scored = E.analyze(pos, { depth: Math.max(2, Math.min(3, L.depth)), ms: 900 });
     if (!scored.length) return [];
     const list = scored.slice(0, n).map((x) => ({ move: x.move, uci: C.uci(x.move), san: C.san(pos, x.move), score: x.score }));
@@ -4668,7 +4948,7 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
   }
 
   function system({ persona, color, level, bleep }) {
-    const L = E.LEVELS[Math.max(1, Math.min(8, level))];
+    const L = E.LEVELS[Math.max(1, Math.min(E.LEVELS.length - 1, level))];
     const voice = persona.id === 'library'
       ? 'The voice is "Library": silent. Always leave the comment empty.'
       : `The voice is "${persona.name}": ${persona.tagline} One or two short sentences, at most 25 words, to be spoken aloud by a small speaker in the board. ` +
@@ -4704,7 +4984,7 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
   // The request for one move: stateless (the position and the move list are all
   // Claude needs), JSON out, low effort so the board doesn't wait long.
   function buildRequest({ model, persona, color, level, bleep, pos, game, cands }) {
-    const L = E.LEVELS[Math.max(1, Math.min(8, level))];
+    const L = E.LEVELS[Math.max(1, Math.min(E.LEVELS.length - 1, level))];
     const req = {
       model,
       max_tokens: 16000,
@@ -4764,13 +5044,13 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
     return async (pos, game) => {
       const s = Store.s, color = pos.turn;
       const t0 = Date.now();
-      const cands = candidates(pos, level);
+      const cands = (CB.Brain && await CB.Brain.candidates(pos, level)) || candidates(pos, level);
       const engine = cands.find((c) => c.enginePick) || cands[0];
       if (!engine) return null;
       const fallback = (why) => {
         if (!warned) {
           warned = true;
-          const msg = `Claude didn't move (${why}). The built-in engine is playing for it.`;
+          const msg = `Claude didn't move (${why}). ${CB.Brain && CB.Brain.active() ? 'Stockfish' : 'The built-in engine'} is playing for it.`;
           if (app && app.notice) app.notice(msg); else if (CB.UI && CB.UI.toast) CB.UI.toast(msg, 5000);
         }
         return { move: engine.move, comment: '' };
@@ -4906,7 +5186,7 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
   const { h, $, toast, modal } = CB.UI;
   const Pix = CB.Pix, X = CB.Secrets;
   const C = CB.Chess, E = CB.Engine, S = CB.Speech, P = CB.Personas, Store = CB.Store;
-  const VERSION = '1.7.6';
+  const VERSION = '1.8.0';
 
   const MODES = [
     { id: 'bot', name: 'Bot Lover', color: 'bot', icon: 'bot', blurb: 'Play an AI. It tells you its moves with the lights and a voice: "Knight to g4."' },
@@ -5170,11 +5450,14 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
         const level = opts.level || s.botLevel;
         const L = E.LEVELS[level];
         const claude = opts.brain === 'claude' && CB.Claude;
+        const B = CB.Brain;
+        B.newGame();
+        const elo = !B.active() && L.fishOnly ? E.LEVELS[E.BUILTIN_MAX].elo : L.elo;
         oppName = claude ? CB.Claude.modelName(s.model) : 'the bot';
-        this.oppLabel = claude ? `${CB.Claude.modelLabel(s.model)} · plays like ${L.elo}` : `Bot · ${L.name} (~${L.elo})`;
+        this.oppLabel = claude ? `${CB.Claude.modelLabel(s.model)} · plays like ${elo}` : `${B.label()} · ${L.name} (~${elo})`;
         opponent = opts.brain === 'claude' && CB.Claude ? CB.Claude.opponent(this, level) : async (pos) => {
           const t0 = Date.now();
-          const move = E.bestMove(pos, level);
+          const move = await B.pick(pos, level, Math.random, this);
           const wait = 700 - (Date.now() - t0);
           if (wait > 0) await new Promise((r) => setTimeout(r, wait));
           return { move };
@@ -5257,16 +5540,19 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
       const hasClaude = !!CB.Claude;
       wrap.appendChild(h('div', { class: 'field' }, h('label', {}, 'Opponent'),
         h('div', { class: 'seg' },
-          h('button', { class: st.brain === 'engine' ? 'on' : '', onclick: () => { Store.set('botBrain', 'engine'); redraw(); } }, 'Built-in engine (offline)'),
+          h('button', { class: st.brain === 'engine' ? 'on' : '', onclick: () => { Store.set('botBrain', 'engine'); redraw(); } }, CB.Brain.wanted() ? 'Stockfish' : 'Built-in engine (offline)'),
           h('button', { class: st.brain === 'claude' ? 'on' : '', disabled: !hasClaude, onclick: () => { Store.set('botBrain', 'claude'); redraw(); } }, hasClaude ? CB.Claude.modelLabel(s.model) : 'Claude Sonnet (v1.3)'))));
       if (st.brain === 'claude' && hasClaude && !CB.Claude.enabled()) {
-        wrap.appendChild(h('div', { class: 'notice' }, 'Claude needs an API key: add one in Settings → Claude. Until then the built-in engine plays its moves.',
+        wrap.appendChild(h('div', { class: 'notice' }, `Claude needs an API key: add one in Settings → Claude. Until then ${CB.Brain.name()} plays its moves.`,
           h('div', {}, h('button', { class: 'btn tiny', onclick: () => this.setTab('settings') }, 'Open Settings'))));
       }
-      if (st.brain === 'claude') wrap.appendChild(h('p', { class: 'dim small' }, 'The engine suggests candidate moves; Claude picks one at the strength below and talks in the commentary voice you choose. Needs internet.'));
-      const L = E.LEVELS[st.level];
-      wrap.appendChild(h('div', { class: 'field' }, h('label', {}, `Strength: ${st.level} · ${L.name} (about ${L.elo})`),
-        h('input', { type: 'range', min: 1, max: 8, value: st.level, oninput: (e) => { Store.set('botLevel', +e.target.value); redraw(); } })));
+      if (st.brain === 'claude') wrap.appendChild(h('p', { class: 'dim small' }, `${CB.Brain.wanted() ? 'Stockfish' : 'The engine'} suggests candidate moves; Claude picks one at the strength below and talks in the commentary voice you choose. Needs internet.`));
+      else wrap.appendChild(this.engineStatus(redraw, true));
+      CB.Brain.preload();
+      const L = E.LEVELS[st.level] || E.LEVELS[4];
+      const capped = L.fishOnly && !CB.Brain.active();
+      wrap.appendChild(h('div', { class: 'field' }, h('label', {}, `Strength: ${st.level} · ${L.name} (about ${L.elo})` + (capped ? ': needs Stockfish, so the built-in engine plays like level 8' : '')),
+        h('input', { type: 'range', min: 1, max: E.LEVELS.length - 1, value: st.level, oninput: (e) => { Store.set('botLevel', +e.target.value); redraw(); } })));
       wrap.appendChild(h('div', { class: 'field' + (st.color ? '' : ' need') }, h('label', {}, st.color ? 'You play' : 'Pick your colour: the bot cheers for the other side'),
         h('div', { class: 'seg' }, ...[['w', 'White'], ['b', 'Black'], ['random', 'Random']].map(([v, l]) => h('button', { class: st.color === v ? 'on' : '', onclick: () => { this.botPick = v; redraw(); } }, l)))));
       wrap.appendChild(h('div', { class: 'field' }, h('label', {}, 'Commentary'), this.personaPicker(st.persona, (id) => { Store.set('persona', id); redraw(); })));
@@ -5320,12 +5606,15 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
       }
       mv.scrollTop = mv.scrollHeight;
     },
-    giveHint() {
+    async giveHint() {
       const t = this.table;
-      if (t.over || t.pending || t.thinking || t.setup) return;
+      if (t.over || t.pending || t.thinking || t.setup || this.hinting) return;
       if (!t.isUser(t.game.turn)) return;
-      const m = E.bestMove(t.game.pos, 7);
-      if (!m) return;
+      const pos = t.game.pos;
+      this.hinting = true;
+      let m;
+      try { m = await CB.Brain.best(pos, this); } finally { this.hinting = false; }
+      if (!m || t.game.pos !== pos || t.over) return;   // the position changed while it thought
       t.setHint(m);
       this.say('hint');
     },
@@ -5549,6 +5838,16 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
       wrap.appendChild(h('div', { class: 'field' }, h('label', {}, 'Remind me when it is my move after'),
         h('div', { class: 'seg' }, ...[[0, 'Never'], [30, '30 s'], [60, '1 min'], [180, '3 min']].map(([v, l]) => h('button', { class: s.idleReminder === v ? 'on' : '', onclick: () => { Store.set('idleReminder', v); redraw(); } }, l)))));
 
+      wrap.appendChild(h('div', { class: 'panel-title' }, 'Chess engine'));
+      wrap.appendChild(h('div', { class: 'field' }, h('label', {}, 'Who picks the moves'),
+        h('div', { class: 'seg' }, ...[['stockfish', 'Stockfish 19'], ['builtin', 'Built-in (offline)']].map(([v, l]) => h('button', { class: (s.engine || 'stockfish') === v ? 'on' : '', onclick: () => { Store.set('engine', v); if (v === 'stockfish') CB.Brain.Fish.load(); redraw(); } }, l)))));
+      wrap.appendChild(this.engineStatus(redraw));
+      wrap.appendChild(h('p', { class: 'dim small' }, 'Stockfish plays the bot and the pretend friend, gives the hints and suggests Claude’s moves. Tutoring always uses the built-in engine, which proves every mate.'));
+      wrap.appendChild(h('p', { class: 'dim small credit' }, 'Stockfish is free software (GPL-3.0) by the Stockfish developers: ',
+        h('a', { href: CB.Fish.SOURCE, target: '_blank', rel: 'noopener' }, 'source'),
+        '. The WebAssembly version is stockfish.js by Nathan Rugg (',
+        h('a', { href: CB.Fish.PORT, target: '_blank', rel: 'noopener' }, 'source'), ').'));
+
       wrap.appendChild(h('div', { class: 'panel-title' }, 'You'));
       const txt = (key, label) => h('div', { class: 'field' }, h('label', {}, label), h('input', { type: 'text', value: s[key], onchange: (e) => Store.set(key, e.target.value.trim()) }));
       wrap.appendChild(txt('playerName', 'Your name'));
@@ -5571,6 +5870,32 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
         h('button', { class: 'btn', onclick: async () => { if (await modal('Reset everything?', 'Settings, progress and saved games are deleted from this browser.', [{ label: 'Cancel', value: false }, { label: 'Reset', value: true, primary: true }])) { Store.reset(); location.reload(); } } }, 'Reset app')));
       wrap.appendChild(h('p', { class: 'dim small' }, `Chess Board app v${VERSION}`));
       return wrap;
+    },
+
+    // Which engine plays, and how Stockfish is doing: one line that follows its loading
+    engineStatus(redraw, short = false) {
+      const F = CB.Fish, B = CB.Brain;
+      const line = h('div', { class: 'small engine-status' });
+      const retry = h('button', { class: 'btn tiny', onclick: () => { F.failedAt = 0; F.load(); } }, 'Try again');
+      const box = h('div', { class: 'field' }, line);
+      const show = () => {
+        const failed = F.status === 'failed';
+        line.className = 'small engine-status' + (failed && B.wanted() ? ' warn' : ' dim');
+        line.textContent = !B.wanted() ? 'The built-in engine plays: it works with no internet, also on the board’s own network, and plays up to about 1800.'
+          : !F.supported() ? 'This browser can’t run Stockfish, so the built-in engine plays.'
+          : F.status === 'ready' ? `${F.NAME} is ready.`
+          : F.status === 'loading' ? `Loading ${F.NAME} (${F.SIZE})…`
+          : failed ? `Stockfish couldn’t load (${F.error}). The built-in engine plays instead.` + (/claude/i.test(location.hostname || '') ? ' This hosted copy can’t download it; open the app file or the board’s page.' : '')
+          : short ? `${F.NAME} loads when the game starts (${F.SIZE} the first time, then from this browser).`
+          : `The first game downloads ${F.SIZE} from unpkg.com; after that it loads from this browser. With no internet the built-in engine plays.`;
+        if (failed && B.wanted()) { if (!retry.isConnected) box.appendChild(retry); } else if (retry.isConnected) retry.remove();
+      };
+      // follows the engine until the screen it is on goes away (it may start loading
+      // before this line is on the page)
+      let seen = false;
+      const off = F.on(() => { if (box.isConnected) seen = true; else if (seen) return off(); show(); });
+      show();
+      return box;
     },
 
     // Hidden: for the people building the board

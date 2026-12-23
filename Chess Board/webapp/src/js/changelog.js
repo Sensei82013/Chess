@@ -2,6 +2,12 @@
 (function () {
   const CB = globalThis.CB = globalThis.CB || {};
   CB.CHANGELOG = [
+    ['1.8.0', [
+      'Stockfish now picks the bot\'s moves, the hints and Claude\'s choices. It downloads once (1.9 MB); with no internet the built-in engine plays.',
+      'Two new strength levels: Grandmaster and Full Stockfish.',
+      'Settings → Chess engine: Stockfish or the built-in engine.',
+      'Fixed: the eye button on the Claude API key field sat below the field.',
+    ]],
     ['1.7.6', [
       'More wiring checks on the board (diag), and a hold mode for measuring with a meter.',
     ]],

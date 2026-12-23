@@ -125,21 +125,31 @@
     return done;
   }
 
-  // Strength levels: depth, noise (centipawns) and time
+  // Strength levels. depth, noise (centipawns) and ms are the built-in engine's, which
+  // plays up to level 8. `fish` is the same idea with Stockfish (stockfish.js): every
+  // move (or the `top` best) scored by a search of that depth, plus that much noise,
+  // so a beginner makes a beginner's mistakes; levels 9 and 10 are Stockfish with no
+  // noise, given ms per move. Stockfish's own rating limit (UCI_Elo) isn't used: at a
+  // board's pace (under a second a move) it plays well below its rating, below level 5
+  // here. The ratings are rough.
   const LEVELS = [
     null,
-    { depth: 1, noise: 350, ms: 300, elo: 400, name: 'Toddler' },
-    { depth: 1, noise: 180, ms: 400, elo: 600, name: 'Weekend warrior' },
-    { depth: 2, noise: 90, ms: 600, elo: 800, name: 'Club rookie' },
-    { depth: 2, noise: 35, ms: 800, elo: 1000, name: 'Café regular' },
-    { depth: 3, noise: 15, ms: 1000, elo: 1200, name: 'Park shark' },
-    { depth: 3, noise: 0, ms: 1200, elo: 1400, name: 'Club captain' },
-    { depth: 4, noise: 0, ms: 1800, elo: 1600, name: 'Tournament grinder' },
-    { depth: 5, noise: 0, ms: 3000, elo: 1800, name: 'Silicon menace' },
+    { depth: 1, noise: 350, ms: 300, elo: 400, name: 'Toddler', fish: { depth: 1, noise: 500 } },
+    { depth: 1, noise: 180, ms: 400, elo: 600, name: 'Weekend warrior', fish: { depth: 1, noise: 300 } },
+    { depth: 2, noise: 90, ms: 600, elo: 800, name: 'Club rookie', fish: { depth: 2, noise: 180 } },
+    { depth: 2, noise: 35, ms: 800, elo: 1000, name: 'Café regular', fish: { depth: 3, noise: 110 } },
+    { depth: 3, noise: 15, ms: 1000, elo: 1200, name: 'Park shark', fish: { depth: 4, noise: 70 } },
+    { depth: 3, noise: 0, ms: 1200, elo: 1400, name: 'Club captain', fish: { depth: 5, noise: 45, top: 10 } },
+    { depth: 4, noise: 0, ms: 1800, elo: 1600, name: 'Tournament grinder', fish: { depth: 6, noise: 30, top: 8 } },
+    { depth: 5, noise: 0, ms: 3000, elo: 1800, name: 'Silicon menace', fish: { depth: 8, noise: 20, top: 6 } },
+    // Stockfish only: without it these play like level 8
+    { depth: 5, noise: 0, ms: 3000, elo: 2500, name: 'Grandmaster', fish: { ms: 400 }, fishOnly: true },
+    { depth: 5, noise: 0, ms: 3000, elo: 3000, name: 'Full Stockfish', fish: { ms: 2000 }, fishOnly: true },
   ];
+  const BUILTIN_MAX = 8;
 
   function bestMove(pos, level = 5, rand = Math.random) {
-    const L = LEVELS[Math.max(1, Math.min(8, level))];
+    const L = LEVELS[Math.max(1, Math.min(BUILTIN_MAX, level))];
     const scored = analyze(pos, L);
     if (!scored.length) return null;
     if (!L.noise) return scored[0].move;
@@ -186,5 +196,5 @@
 
   const formatScore = (cp) => (Math.abs(cp) > MATE - 200 ? (cp > 0 ? '#' : '-#') + Math.ceil((MATE - Math.abs(cp)) / 2) : (cp / 100).toFixed(1));
 
-  CB.Engine = { evaluate, analyze, bestMove, findMate, defend, LEVELS, MATE, formatScore };
+  CB.Engine = { evaluate, analyze, bestMove, findMate, defend, LEVELS, BUILTIN_MAX, MATE, formatScore };
 })();

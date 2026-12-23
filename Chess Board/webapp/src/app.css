@@ -85,7 +85,8 @@ aside.side { min-width: 0; }
 .field label { font-size: 11px; letter-spacing: .1em; color: var(--dim); text-transform: uppercase; }
 input[type=text], input[type=password], select, textarea { background: #0b0b0b; border: 1px solid var(--line); padding: 8px; width: 100%; }
 input[type=range] { width: 100%; accent-color: #fff; }
-.secret { position: relative; flex: 1 1 160px; min-width: 0; }
+.secret { position: relative; min-width: 0; }
+.row > .secret { flex: 1 1 160px; }   /* beside other fields; in a column it is just as tall as its input */
 .secret input { padding-right: 40px; }
 .secret .eye { position: absolute; top: 0; right: 0; bottom: 0; width: 38px; display: flex; align-items: center; justify-content: center; background: none; border: 0; color: var(--dim); cursor: pointer; padding: 0; }
 .secret .eye:hover, .secret .eye[aria-pressed=true] { color: #fff; }

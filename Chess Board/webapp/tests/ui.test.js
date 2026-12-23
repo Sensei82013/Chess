@@ -19,7 +19,7 @@
     if (frame) { frame.remove(); frame = null; }
     for (const k of Object.keys(localStorage)) if (/^chessboard\./.test(k)) localStorage.removeItem(k);
     try { sessionStorage.clear(); } catch (e) { /* */ }
-    const base = { settings: { voice: false, naturalVoice: false } };
+    const base = { settings: { voice: false, naturalVoice: false, engine: 'builtin' } };   // Stockfish only where a test asks
     if (store) localStorage.setItem('chessboard.app', JSON.stringify(Object.assign(base, store, { settings: Object.assign(base.settings, store.settings || {}) })));
     const errors = window.__uiErrors = [];
     // catches every error in the app from its first line on
@@ -238,6 +238,55 @@
     eq(T.game.turn, 'w', 'White to move again');
   });
 
+  // The real engine, downloaded from unpkg like the app does. With no internet the
+  // test checks that the built-in engine takes over instead (CI has internet).
+  test('UI: Stockfish plays Bot Lover, gives the hint and scores Claude\'s candidates', async () => {
+    const ctx = await openApp({ settings: { engine: 'stockfish', botLevel: 10 } });
+    const F = ctx.w.CB.Fish, B = ctx.w.CB.Brain, C = ctx.C, E = ctx.w.CB.Engine, T = ctx.A.table;
+    press(ctx, /^Bot Lover/);
+    await wait(30);
+    ok(button(ctx, /^Stockfish$/), 'the opponent button names Stockfish');
+    ok(/Full Stockfish/.test(ctx.d.body.textContent), 'level 10 is offered');
+    for (let i = 0; i < 900 && (F.status === 'off' || F.status === 'loading'); i++) await wait(50);   // loads on this screen, up to 45 s
+    const offline = F.status === 'failed' && /download|internet|unpkg/.test(F.error);
+    if (!offline) eq(F.status, 'ready', 'Stockfish loaded (' + F.error + ')');
+    // say which way it went: browser.py prints NOTE lines, so CI's log shows it
+    const out = document.getElementById('out');
+    if (out) out.appendChild(document.createTextNode(offline ? `NOTE Stockfish unreachable (${F.error}): only the fallback was checked\n` : `NOTE Stockfish ${F.VERSION} downloaded and running\n`));
+    press(ctx, /^Black$/);
+    await wait(30);
+    press(ctx, /^Start/);
+    await wait(50);
+    eq(T.mode, 'bot', 'a bot game');
+    ok(offline ? /^Bot/.test(ctx.A.oppLabel) : /^Stockfish · Full Stockfish/.test(ctx.A.oppLabel), 'the label says who plays: ' + ctx.A.oppLabel);
+    for (let i = 0; i < 200 && !T.pending; i++) await wait(50);
+    ok(T.pending, 'White\'s first move came within 10 s');
+    let m = T.pending.move;
+    check(ctx, 'the engine\'s move shown');
+    click(ctx, C.sqName(m.from)); click(ctx, C.sqName(m.to)); await wait(50);
+    check(ctx, 'its move carried out');
+    eq(T.game.turn, 'b', 'Black to move');
+    press(ctx, /^Hint$/);
+    for (let i = 0; i < 100 && !T.hint; i++) await wait(50);
+    ok(T.hint && C.legalMoves(T.game.pos).some((x) => C.uci(x) === C.uci(T.hint)), 'a legal hint within 5 s');
+    if (!offline) {
+      eq(F.status, 'ready', 'still running');
+      const mate = C.parseFEN('r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4');
+      eq(C.san(mate, await B.pick(mate, 10)), 'Qxf7#', 'level 10 mates');
+      eq(C.san(mate, await B.pick(mate, 6)), 'Qxf7#', 'level 6 (a little noise) still sees mate in one');
+      const cands = await B.candidates(mate, 3);
+      ok(cands && cands.length >= 6, 'six candidates for Claude');
+      eq(cands[0].san, 'Qxf7#', 'mate first');
+      ok(cands[0].score > E.MATE - 10, 'scored as a mate: ' + cands[0].score);
+      eq(cands.filter((c) => c.enginePick).length, 1, 'one engine pick');
+      const start = C.parseFEN(C.START), legal = new Set(C.legalMoves(start).map(C.uci));
+      for (const lv of [1, 3, 5, 8]) ok(legal.has(C.uci(await B.pick(start, lv))), 'level ' + lv + ' plays a legal move');
+      const free = C.parseFEN('4k3/8/8/3q4/8/8/8/3RK3 w - - 0 1');
+      eq(C.san(free, await B.pick(free, 5)), 'Rxd5', 'level 5 takes a free queen');
+    }
+    ctx.noErrors('playing with Stockfish');
+  });
+
   test('UI: the setup walks through on the demo board; the Wi-Fi password has an eye button', async () => {
     const ctx = await openApp(null);
     press(ctx, /^Just looking/);
@@ -261,6 +310,23 @@
     ok(sawWifi, 'the setup reached the Wi-Fi step');
     ok(!ctx.d.querySelector('.onboard, .setup-panel') || !visible(ctx.d.querySelector('.onboard, .setup-panel')), 'the setup closed at the end');
     check(ctx, 'after the setup');
+  });
+
+  // found by hand in v1.7.5: in Settings the API key's eye sat in a 160 px tall box under the field
+  test('UI: every eye button sits inside its field (Settings, Board tab)', async () => {
+    const ctx = await openApp();
+    const fits = (where) => {
+      const boxes = [...ctx.d.querySelectorAll('.secret')].filter(visible);
+      ok(boxes.length, 'a hidden field with an eye in ' + where);
+      for (const b of boxes) {
+        const inp = b.querySelector('input').getBoundingClientRect(), eye = b.querySelector('.eye').getBoundingClientRect(), box = b.getBoundingClientRect();
+        ok(Math.abs(box.height - inp.height) <= 2, `${where}: the box is as tall as its field (${box.height.toFixed(0)} vs ${inp.height.toFixed(0)} px)`);
+        ok(eye.top >= inp.top - 1 && eye.bottom <= inp.bottom + 1 && eye.right <= inp.right + 1 && eye.left >= inp.left, `${where}: the eye is inside the field`);
+      }
+    };
+    press(ctx, /^Settings$/); await wait(50); fits('Settings');
+    press(ctx, /^Board$/); await wait(50); fits('the Board tab');
+    ctx.noErrors('looking at the password fields');
   });
 
   test('UI: voices: tapping a voice picks it, and so does its play button', async () => {
