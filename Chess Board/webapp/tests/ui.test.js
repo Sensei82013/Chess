@@ -1,0 +1,298 @@
+/* UI regression tests: the built app (dist/chessboard.html, the file that ships) runs in a
+ * frame and is clicked the way a person would: on the board's squares and on buttons. After
+ * every click the screen is checked against the game, so a piece that vanishes, doubles or
+ * lands on the wrong square fails the run.
+ *
+ * Browser only: open tests/ui.html, or run `python tests/browser.py` (headless Chrome or
+ * Edge; CI runs it on every push). Add a test here for every bug found by hand. */
+(function () {
+  const CB = globalThis.CB;
+  const { test, eq, ok } = CB.T;
+  if (typeof document === 'undefined' || !document.getElementById('ui-tests-page')) return;
+
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  let frame = null, html = null;
+
+  // A fresh app with its own storage: `store` is what it finds saved (null = a first visit)
+  async function openApp(store = { onboarded: true, tourDone: true }) {
+    if (!html) html = await (await fetch('../dist/chessboard.html?v=' + Date.now(), { cache: 'no-store' })).text();
+    if (frame) { frame.remove(); frame = null; }
+    for (const k of Object.keys(localStorage)) if (/^chessboard\./.test(k)) localStorage.removeItem(k);
+    try { sessionStorage.clear(); } catch (e) { /* */ }
+    const base = { settings: { voice: false, naturalVoice: false } };
+    if (store) localStorage.setItem('chessboard.app', JSON.stringify(Object.assign(base, store, { settings: Object.assign(base.settings, store.settings || {}) })));
+    const errors = window.__uiErrors = [];
+    // catches every error in the app from its first line on
+    const probe = '<script>window.onerror=function(m,s,l){parent.__uiErrors.push(m+" (line "+l+")")};' +
+      'window.addEventListener("unhandledrejection",function(e){parent.__uiErrors.push("unhandled rejection: "+(e.reason&&e.reason.message||e.reason))});' +
+      'var ce=console.error;console.error=function(){parent.__uiErrors.push("console.error: "+[].map.call(arguments,String).join(" "));ce.apply(console,arguments)};<\/script>';
+    frame = document.createElement('iframe');
+    frame.style.cssText = 'width:1280px;height:900px;border:1px solid #333';
+    frame.srcdoc = html.replace(/<head>/i, '<head>' + probe);
+    const loaded = new Promise((r) => frame.addEventListener('load', r, { once: true }));
+    document.body.appendChild(frame);
+    await loaded;
+    const w = frame.contentWindow;
+    for (let i = 0; i < 200 && !(w.CB && w.CB.App && w.CB.App.table && w.CB.App.view && w.CB.App.link); i++) await wait(25);
+    ok(w.CB && w.CB.App && w.CB.App.table, 'the app started');
+    // the demo board powers on with the ripple half a second in: let it start, then skip it,
+    // so the lights the tests look at aren't covered by it
+    const v = w.CB.App.view;
+    for (let i = 0; i < 60 && v.rippleAt == null; i++) await wait(25);
+    ok(v.rippleAt != null, 'the demo board powers on with the ripple');
+    v.rippleAt = null; v.fadeAt = null;
+    const ctx = { w, d: w.document, A: w.CB.App, C: w.CB.Chess, errors };
+    ctx.noErrors = (when = '') => eq(errors, [], 'errors in the app' + (when ? ' ' + when : '') + ':');
+    return ctx;
+  }
+
+  // ---- doing things like a person ----
+  function click(ctx, name) {
+    const s = ctx.C.sqIndex(name);
+    const hit = ctx.d.querySelector(`rect.hit[data-sq="${s}"]`);
+    ok(hit, `square ${name} has a tap area`);
+    hit.dispatchEvent(new ctx.w.MouseEvent('click', { bubbles: true }));
+  }
+  const visible = (e) => !!(e && e.getClientRects().length && ctx0(e).getComputedStyle(e).visibility !== 'hidden');
+  const ctx0 = (e) => e.ownerDocument.defaultView;
+  function button(ctx, re, root) {
+    const all = [...(root || ctx.d).querySelectorAll('button')].filter((b) => visible(b) && !b.disabled);
+    return all.find((b) => re.test(b.textContent.trim()));
+  }
+  function press(ctx, re, root) {
+    const b = button(ctx, re, root);
+    ok(b, `a button ${re} is on screen`);
+    b.click();
+    return b;
+  }
+  const prompt = (ctx) => (ctx.d.querySelector('#prompt') || {}).textContent || '';
+
+  // ---- what is on screen ----
+  function screen(ctx) {
+    const at = {};
+    for (const g of ctx.d.querySelectorAll('.piece')) {
+      const s = +g.getAttribute('data-sq');
+      (at[s] = at[s] || []).push({ p: g.getAttribute('data-p'), lifted: g.classList.contains('lifted'), inHand: g.classList.contains('in-hand') });
+    }
+    return at;
+  }
+  const count = (ctx) => ctx.d.querySelectorAll('.piece').length;
+  // Paints one frame now (a background tab gets few animation frames), keeping one frame loop
+  function paint(ctx) {
+    const v = ctx.A.view;
+    ctx.w.cancelAnimationFrame(v.raf);
+    v.loop(ctx.w.performance.now());
+  }
+  function glow(ctx, name) {
+    paint(ctx);
+    const q = ctx.A.view.sq[ctx.C.sqIndex(name)];
+    return Math.max(...q.glows.map((c) => +c.getAttribute('opacity') || 0));
+  }
+
+  // The rule every test checks after every step: the screen shows the pieces on the board
+  // (table.phys) and only those, one per square, plus a piece picked up to be captured; and
+  // the board matches the game except where a move is being carried out.
+  function check(ctx, when) {
+    const T = ctx.A.table, C = ctx.C, at = screen(ctx), name = (s) => C.sqName(+s);
+    const where = when ? ` (${when})` : '';
+    for (let s = 0; s < 64; s++) {
+      const drawn = at[s] || [], p = T.phys[s];
+      const inHand = T.removed && T.removed.sq === s && !p;
+      if (p) {
+        ok(drawn.length === 1 && drawn[0].p === p, `${name(s)} holds ${p} but the screen shows ${JSON.stringify(drawn)}${where}`);
+      } else if (inHand) {
+        ok(drawn.length === 1 && drawn[0].p === T.removed.piece && drawn[0].inHand, `${name(s)}: the piece picked up to be captured should show in hand${where}`);
+      } else ok(!drawn.length, `${name(s)} is empty but the screen shows ${JSON.stringify(drawn)}${where}`);
+      if (!T.pending && !T.setup && !inHand) {
+        ok(T.phys[s] === T.game.pos.b[s], `${name(s)}: the game has ${T.game.pos.b[s]} but the board shows ${T.phys[s]}${where}`);
+      }
+    }
+    ctx.noErrors(when);
+  }
+
+  async function faceToFace(ctx) {
+    press(ctx, /^Face to Face/);
+    await wait(50);
+    eq(ctx.A.table.mode, 'face', 'Face to Face started');
+    check(ctx, 'new game');
+  }
+  async function move(ctx, from, to) {
+    click(ctx, from); check(ctx, 'lift ' + from);
+    click(ctx, to); await wait(30); check(ctx, `${from}-${to}`);
+  }
+
+  // ---------------------------------------------------------------- tests
+
+  test('UI: the app opens, setup can be skipped, every tab renders, version label', async () => {
+    const ctx = await openApp(null);
+    ok(/wake up your board/i.test(ctx.d.body.textContent), 'a first visit starts the setup');
+    press(ctx, /^Skip setup$/);
+    await wait(50);
+    for (const tab of ['Learn', 'Board', 'Settings', 'Play']) {
+      press(ctx, new RegExp('^' + tab + '$'), ctx.d.querySelector('#tabs'));
+      await wait(50);
+      const panel = ctx.d.querySelector('#tabs').parentElement;
+      ok(panel.textContent.length > 200, `the ${tab} tab shows something`);
+      ctx.noErrors('on the ' + tab + ' tab');
+    }
+    const version = (await (await fetch('../VERSION', { cache: 'no-store' })).text()).trim();
+    eq(ctx.d.querySelector('#version').textContent, 'v' + version, 'the version label');
+    check(ctx, 'after the tabs');
+  });
+
+  test('UI: a black piece tapped on White\'s turn stays on its square', async () => {
+    const ctx = await openApp();
+    await faceToFace(ctx);
+    click(ctx, 'e7');
+    check(ctx, 'tap e7 on White\'s turn');
+    eq(screen(ctx)[ctx.C.sqIndex('e7')], [{ p: 'p', lifted: false, inHand: false }], 'e7 on screen');
+    ok(/White to move/.test(prompt(ctx)), 'still White to move');
+  });
+
+  test('UI: a black piece White can take stays on screen when picked up (bug of v1.7.3)', async () => {
+    const ctx = await openApp();
+    await faceToFace(ctx);
+    await move(ctx, 'e2', 'e4');
+    await move(ctx, 'd7', 'd5');
+    click(ctx, 'd5');                  // White to move: pick up the black pawn
+    check(ctx, 'pick up d5');
+    eq(screen(ctx)[ctx.C.sqIndex('d5')], [{ p: 'p', lifted: true, inHand: true }], 'the black pawn shows in hand on d5');
+    eq(count(ctx), 32, 'nothing vanished');
+    ok(/put it back/i.test(prompt(ctx)), 'the prompt says how to put it back: ' + prompt(ctx));
+    click(ctx, 'd5');                  // put it back
+    check(ctx, 'put d5 back');
+    eq(screen(ctx)[ctx.C.sqIndex('d5')], [{ p: 'p', lifted: false, inHand: false }], 'back on d5');
+    click(ctx, 'd5'); click(ctx, 'e4'); check(ctx, 'take off d5, lift e4');
+    click(ctx, 'd5'); await wait(30); check(ctx, 'exd5');
+    eq(screen(ctx)[ctx.C.sqIndex('d5')], [{ p: 'P', lifted: false, inHand: false }], 'the white pawn took on d5');
+    eq(count(ctx), 31, 'one piece captured');
+    eq(ctx.A.table.game.turn, 'b', 'Black to move');
+  });
+
+  test('UI: lift, see the targets, put down; an illegal drop loses nothing', async () => {
+    const ctx = await openApp();
+    await faceToFace(ctx);
+    click(ctx, 'g1');
+    check(ctx, 'lift g1');
+    eq(screen(ctx)[ctx.C.sqIndex('g1')], [{ p: 'N', lifted: true, inHand: false }], 'the knight is lifted');
+    await wait(120);
+    ok(glow(ctx, 'f3') > 0.05 && glow(ctx, 'h3') > 0.05, 'f3 and h3 light up as targets');
+    ok(glow(ctx, 'e4') === 0, 'e4 stays dark');
+    click(ctx, 'g4');                  // not a knight move
+    await wait(30);
+    check(ctx, 'illegal g4');
+    eq(count(ctx), 32, 'every piece is still there');
+    click(ctx, 'f3'); await wait(30);
+    check(ctx, 'Nf3');
+    eq(screen(ctx)[ctx.C.sqIndex('f3')], [{ p: 'N', lifted: false, inHand: false }], 'knight on f3');
+    eq(ctx.A.table.game.turn, 'b', 'Black to move');
+  });
+
+  test('UI: 400 random taps never lose or double a piece', async () => {
+    const ctx = await openApp();
+    await faceToFace(ctx);
+    let seed = 7;
+    const rnd = (n) => { seed = (Math.imul(seed, 1103515245) + 12345) & 0x7fffffff; return (seed >>> 8) % n; };
+    const T = ctx.A.table, C = ctx.C;
+    for (let i = 0; i < 400; i++) {
+      if (T.game.over()) { press(ctx, /^(New game|Rematch|Play again)$/i); await wait(30); continue; }
+      let s;
+      const r = rnd(10);
+      if (r < 4 && T.held != null) {             // usually somewhere the lifted piece can go
+        const to = T.game.moves().filter((m) => m.from === T.held).map((m) => m.to);
+        s = to.length ? to[rnd(to.length)] : rnd(64);
+      } else if (r < 7) {                         // a square with a piece on it
+        const full = []; for (let k = 0; k < 64; k++) if (T.phys[k]) full.push(k);
+        s = full[rnd(full.length)];
+      } else s = rnd(64);                         // anywhere
+      click(ctx, C.sqName(s));
+      if (i % 25 === 0) await wait(5);
+      check(ctx, `tap ${i}: ${C.sqName(s)}`);
+    }
+    ok(T.game.history.length > 5, 'the taps also played some moves: ' + T.game.history.length);
+  }, { slow: true });
+
+  test('UI: Bot Lover: pick a colour, move, the bot answers on the board', async () => {
+    const ctx = await openApp({ settings: { botLevel: 1 } });
+    press(ctx, /^Bot Lover/);
+    await wait(30);
+    ok(!button(ctx, /^Start/), 'no Start before a colour is picked');
+    press(ctx, /^White$/);
+    await wait(30);
+    press(ctx, /^Start/);
+    await wait(50);
+    eq(ctx.A.table.mode, 'bot', 'a bot game');
+    await move(ctx, 'e2', 'e4');
+    const T = ctx.A.table;
+    for (let i = 0; i < 100 && !T.pending && T.game.turn !== 'w'; i++) await wait(50);
+    ok(T.pending || T.game.turn === 'w', 'the bot moved within 5 s');
+    if (T.pending) {
+      const m = T.pending.move, C = ctx.C;
+      check(ctx, 'bot move shown');
+      await wait(150);
+      ok(glow(ctx, C.sqName(m.from)) > 0 || glow(ctx, C.sqName(m.to)) > 0, 'the bot\'s move lights up');
+      if (m.capture) click(ctx, C.sqName(m.to));
+      click(ctx, C.sqName(m.from)); click(ctx, C.sqName(m.to)); await wait(50);
+      check(ctx, 'bot move carried out');
+    }
+    eq(T.game.turn, 'w', 'White to move again');
+  });
+
+  test('UI: the setup walks through on the demo board; the Wi-Fi password has an eye button', async () => {
+    const ctx = await openApp(null);
+    press(ctx, /^Just looking/);
+    let sawWifi = false;
+    for (let step = 0; step < 20; step++) {
+      await wait(80);
+      ctx.noErrors('in the setup, step ' + step);
+      const pass = [...ctx.d.querySelectorAll('.secret input')].find(visible);
+      if (pass && /home Wi-Fi/i.test(ctx.d.body.textContent) && !sawWifi) {
+        sawWifi = true;
+        const eye = pass.parentElement.querySelector('.eye');
+        eq(pass.type, 'password', 'the password starts hidden');
+        eye.click(); eq(pass.type, 'text', 'the eye shows it');
+        eq(eye.getAttribute('aria-label'), 'Hide password', 'and offers to hide it');
+        eye.click(); eq(pass.type, 'password', 'and hides it again');
+      }
+      const next = button(ctx, /^(Demo: pretend I joined|I saw the lights|Next step|Next|Skip for now|Start playing|Done|Finish|I'll figure it out)$/);
+      if (!next) break;
+      next.click();
+    }
+    ok(sawWifi, 'the setup reached the Wi-Fi step');
+    ok(!ctx.d.querySelector('.onboard, .setup-panel') || !visible(ctx.d.querySelector('.onboard, .setup-panel')), 'the setup closed at the end');
+    check(ctx, 'after the setup');
+  });
+
+  test('UI: voices: tapping a voice picks it, and so does its play button', async () => {
+    const ctx = await openApp();
+    press(ctx, /^Settings$/, ctx.d.querySelector('#tabs'));
+    await wait(50);
+    const rows = [...ctx.d.querySelectorAll('.persona')].filter(visible);
+    ok(rows.length >= 5, 'the voices are listed');
+    rows[1].querySelector('.p-text').click(); await wait(30);
+    let on = [...ctx.d.querySelectorAll('.persona.on')].filter(visible);
+    eq(on.length, 1, 'one voice picked');
+    eq(on[0].querySelector('.p-name').textContent, rows[1].querySelector('.p-name').textContent, 'tapping its name picks it');
+    const third = [...ctx.d.querySelectorAll('.persona')].filter(visible)[2];
+    third.querySelector('button').click(); await wait(30);
+    on = [...ctx.d.querySelectorAll('.persona.on')].filter(visible);
+    eq(on.length, 1, 'still one voice picked');
+    eq(on[0].querySelector('.p-name').textContent, third.querySelector('.p-name').textContent, 'its play button picks it');
+    ctx.noErrors('picking voices');
+  });
+
+  test('UI: after the light check the lights fade in from dark', async () => {
+    const ctx = await openApp();
+    await faceToFace(ctx);
+    click(ctx, 'g1');                  // f3 and h3 breathe as targets
+    await wait(100);
+    ctx.A.ledShow('walk');
+    await wait(ctx.w.CB.Sweep.MS + 60);
+    const early = glow(ctx, 'f3');
+    await wait(1100);
+    const later = glow(ctx, 'f3');
+    ok(early < 0.15, 'just after the sweep the targets are dark or dim: ' + early.toFixed(2));
+    ok(later > early + 0.1, 'a second later they are bright: ' + later.toFixed(2));
+    check(ctx, 'after the light check');
+  });
+})();

@@ -205,7 +205,10 @@
     }
 
     setPieces(arr) { this.pieces = arr.slice(); this.drawPieces(); }
-    setHeld(sq) { this.held = sq; this.drawPieces(); }
+    // held: the square of the player's own lifted piece. inHand: an opponent's piece the
+    // player took off to capture it ({sq, piece}): drawn lifted and faded on its square, so
+    // it doesn't look as if it vanished.
+    setHeld(sq, inHand = null) { this.held = sq; this.inHand = inHand; this.drawPieces(); }
 
     drawPieces() {
       this.pieceG.innerHTML = '';
@@ -215,10 +218,18 @@
         const [cx, cy] = this.center(s);
         const white = p === p.toUpperCase(), t = p.toLowerCase();
         const lifted = this.held === s;
-        const g = el('g', { class: 'piece' + (lifted ? ' lifted' : ''), transform: `translate(${cx},${cy + (lifted ? -6 : 0)})` }, this.pieceG);
+        const g = el('g', { class: 'piece' + (lifted ? ' lifted' : ''), transform: `translate(${cx},${cy + (lifted ? -6 : 0)})`, 'data-sq': s, 'data-p': p }, this.pieceG);
         if (lifted) g.setAttribute('filter', 'url(#lift)');
         if (this.pieceSet === 'components') CB.PieceArt.draw(g, t, white, el);
         else if (this.pieceSet === 'ghost') ghost(g, t, white, C.isDark(s), el);
+        else CB.Pix.piece(g, t, white, el, 32);
+      }
+      const ih = this.inHand;
+      if (ih && ih.piece && !this.pieces[ih.sq]) {
+        const [cx, cy] = this.center(ih.sq), p = ih.piece, white = p === p.toUpperCase(), t = p.toLowerCase();
+        const g = el('g', { class: 'piece lifted in-hand', transform: `translate(${cx},${cy - 6})`, opacity: 0.55, filter: 'url(#lift)', 'data-sq': ih.sq, 'data-p': p }, this.pieceG);
+        if (this.pieceSet === 'components') CB.PieceArt.draw(g, t, white, el);
+        else if (this.pieceSet === 'ghost') ghost(g, t, white, C.isDark(ih.sq), el);
         else CB.Pix.piece(g, t, white, el, 32);
       }
     }

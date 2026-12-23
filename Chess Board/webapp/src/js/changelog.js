@@ -2,6 +2,10 @@
 (function () {
   const CB = globalThis.CB = globalThis.CB || {};
   CB.CHANGELOG = [
+    ['1.7.4', [
+      'Fixed: picking up a piece you can capture made it vanish from the screen. It now shows in your hand until you take it or put it back.',
+      'Every update is now checked by tests that click through the app like a person.',
+    ]],
     ['1.7.3', [
       'After the light check (and the power-on ripple) the lights fade in from dark, then start breathing.',
       'Eye button on the Wi-Fi password and the API key: tap to see what you typed.',

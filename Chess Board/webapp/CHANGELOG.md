@@ -2,6 +2,14 @@
 
 Every push to main is a version. The app shows the same list under "What's new".
 
+## v1.7.4 (2026-12-23)
+
+The user's bug: "when its whites turn and you grab a black piece, the black piece disappears"; and "Can you have an automated regression check for the web app every time you make an update?"
+
+- **A piece picked up to be captured stays on screen.** On White's turn, tapping a black piece that White can take lifts it off the board (the real board's capture-first way: take the victim off, then move your piece onto its square). The screen drew it as gone. It is now drawn lifted and faded on its square, its square glows orange, and the prompt says "You picked up Black's pawn from d5. To take it, move your piece onto d5 (orange). Or tap d5 to put it back."
+- **UI regression tests** (`tests/ui.test.js`, page `tests/ui.html`): the built `dist/chessboard.html` runs in a frame and is clicked like a person, on the board's squares and the buttons. After every click the screen is checked against the game (every piece drawn once on its square, none extra, the board equal to the game), with any error in the app failing the run. Nine tests: open and skip the setup, every tab, the version label; a black piece tapped on White's turn; this bug; lifting, targets and an illegal drop; 400 seeded random taps; Bot Lover; the whole demo setup with the Wi-Fi eye button; the voice picker; the fade-in after the light check. With the old behaviour put back, the bug test and the random-tap test both fail at the tap.
+- **`python tests/browser.py`** runs those and the unit tests in headless Chrome (or Edge) with a throwaway profile; **CI runs it on every push**, after the Node tests.
+
 ## v1.7.3 (2026-12-23)
 
 From the user, after the setup's light check: "make sure after the sweep, the lights emerge from nothing to dim to bright then into the breathing motion rather than from nothing to bright immediately"; and "include an option to see the wifi password like the normal eye thing".

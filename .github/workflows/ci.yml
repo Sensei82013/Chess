@@ -19,6 +19,8 @@ jobs:
         run: python3 "Chess Board/webapp/build.py" --check
       - name: Tests (including the slow ones)
         run: node "Chess Board/webapp/tests/run.js" --full
+      - name: UI regression tests in headless Chrome (the built app, clicked like a person)
+        run: python3 "Chess Board/webapp/tests/browser.py"
 
   firmware:
     name: Firmware host tests

@@ -1546,7 +1546,11 @@ same.
 - **Versions:** each push is a version `vX.Y.Z` (shown in the app, in
   `webapp/CHANGELOG.md`, git tag `webapp-vX.Y.Z`); each goes through a pull request
   that is merged to main after the tests pass (`webapp/tests/`, run by CI on every
-  push together with the firmware host tests). Shipped: v1.0.0 (setup, tour, Bot
+  push together with the firmware host tests). **Regression check on every update (user,
+  2026-12-23):** `python webapp/tests/browser.py` runs the UI tests (`tests/ui.test.js`: the
+  built app in a frame, clicked like a person, the screen checked against the game after
+  every click) and the unit tests in headless Chrome; CI runs it too. Run it before every
+  version, and **add a UI test for every bug the user finds by hand**. Shipped: v1.0.0 (setup, tour, Bot
   Lover with the engine, Face to Face, personalities, Board tab), v1.0.1 (CI test
   runner), v1.1.0 (Long Distance Relationship), v1.2.0 (Tutoring), v1.3.0 (Claude in
   Bot Lover and Tutoring), v1.4.0 (the board serves the app), v1.5.0 (8-bit look,
@@ -1555,7 +1559,8 @@ same.
   and on the board), v1.7.0 (power-on ripple on the board and on screen), v1.7.1 (fast
   light check, set-up lights on an empty board, louder speaker, voice pick plays it), v1.7.2
   (the app reloads after a board update, current firmware label), v1.7.3 (lights fade in
-  after a light show, eye button on password fields).
+  after a light show, eye button on password fields), v1.7.4 (a piece picked up to be
+  captured stays on screen; UI regression tests in headless Chrome on every push).
 - **Checks once the board works:** listed in `firmware/chessboard/README.md` ("Checks
   with the web app"), first of all **tile sensing**: unplug USB, take a tile out, plug
   in, and the setup must show that tile missing.
@@ -2213,6 +2218,7 @@ waiting on a decision or not started go into *Backlog*.
 - **2026-12-21:** First firmware run on Tile 1 (A1-D4) over USB, then Wi-Fi, a web dashboard and OTA added (user: flash over Wi-Fi "so I don't have to use the toothpicks"). Found: all 16 readers silent, and J2's bad joint cuts the power too. Every ESP32 output is logged (user: in case the USB-C breaks).
 - **2026-12-22:** **Web app started** (user): onboarding with Wi-Fi setup, a skippable tutorial, game modes Long Distance Relationship, Bot Lover (Claude Sonnet) and Tutoring (Duolingo-style), and commentary personalities named Tesla-style (Library → Full Bongcloud). Versioned `vX.Y.Z`, each merged to main through a PR after the tests and CI pass. See *Web app*.
 - **2026-12-22:** Web app v1.1 (Long Distance Relationship over a pretend friend or a second tab), v1.2 (Tutoring: 11 Duolingo-style lessons, 49 proven puzzles) and v1.3 (Claude Sonnet 5.5 as the Bot Lover opponent and the tutor's coach, with the player's own API key) shipped, each merged to main after CI.
+- **2026-12-23:** Bug found by the user: on White's turn a black piece that White could take vanished from the screen when tapped (it was "taken off" for a capture-first move); it now shows in hand. The user asked for an automated regression check on every update: UI tests that click through the built app in headless Chrome, run locally and in CI on every push. Web app v1.7.4.
 - **2026-12-23:** After a light show the lights fade in from dark and then breathe (user: "from nothing to dim to bright then into the breathing motion"), on the board and in the app; eye button to show the Wi-Fi password (user). Web app v1.7.3.
 - **2026-12-23:** From the user's first setup run on Tile 1: the light check is a 3.6 s sweep on the board too (the old `led walk` took minutes and never ended, which also hid the set-up lights); an empty board lights its 32 starting squares while setting up; the speaker is much louder (speech cap 0.9, louder voice pack, volume 100 on Tile 1); tapping a voice picks it and plays it. Web app v1.7.1, flashed to Tile 1 with the new voice pack.
 - **2026-12-23:** Power-on ripple (user: an LED "Power On" sequence to check the USB cable is in properly, "a ripple of red LEDs emerging from the USB port outwards"): three red rings run out from J2's socket across all four tiles for 2.4 s at every power-up, within the LED budget; `led ripple` replays it. The app's board shows the same ripple. Web app v1.7.0.

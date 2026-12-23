@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Chess Board UI regression tests</title>
+<style>body{background:#000;color:#eee;font:13px ui-monospace,Consolas,monospace;padding:16px}.fail{color:#f44}.ok{color:#4e4}iframe{display:block;margin-top:10px}</style></head>
+<body id="ui-tests-page">
+<h3>Chess Board UI regression tests <span id="sum"></span></h3>
+<p>Runs the built app (dist/chessboard.html) in a frame and clicks it like a person. Also run headless by <code>python tests/browser.py</code> (and in CI).</p>
+<pre id="out"></pre>
+<script>document.write('<script src="harness.js?v=' + Date.now() + '"><\/script><script src="ui.test.js?v=' + Date.now() + '"><\/script>');</script>
+<script>
+  const out = document.getElementById('out');
+  window.addEventListener('load', async () => {
+    // the tests clear the app's storage: keep this origin's own and put it back after
+    const saved = {};
+    for (const k of Object.keys(localStorage)) if (/^chessboard\./.test(k)) saved[k] = localStorage.getItem(k);
+    let r;
+    try {
+      r = await CB.T.run({ full: true, log: (l) => { out.innerHTML += `<span class="${l.includes('FAIL') ? 'fail' : 'ok'}">${l.replace(/</g, '&lt;')}</span>\n`; } });
+    } finally {
+      for (const k of Object.keys(localStorage)) if (/^chessboard\./.test(k)) localStorage.removeItem(k);
+      for (const k in saved) localStorage.setItem(k, saved[k]);
+    }
+    document.getElementById('sum').textContent = `· ${r.passed} passed, ${r.failed} failed`;
+    document.title = `UI ${r.failed ? 'FAILED' : 'PASSED'}: ${r.passed} passed, ${r.failed} failed`;
+    window.TEST_RESULT = r;
+    const done = document.createElement('div'); done.id = 'ui-done'; done.textContent = JSON.stringify(r); document.body.appendChild(done);
+  });
+</script>
+</body>
+</html>
