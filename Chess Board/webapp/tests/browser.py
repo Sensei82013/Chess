@@ -107,7 +107,7 @@ def main():
         summary = next((l for l in reversed(lines) if re.search(r"\d+ passed, \d+ failed", l)), None)
         finished = text is not None and summary
         for l in lines:
-            if "FAIL" in l:
+            if "FAIL" in l or l.startswith("NOTE"):
                 print(l)
         if not finished:
             print("%s tests did not finish in the browser in %d s (%d lines of output)" % (label, time.time() - t0, len(lines)))

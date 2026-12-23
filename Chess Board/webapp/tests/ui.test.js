@@ -250,6 +250,9 @@
     for (let i = 0; i < 900 && (F.status === 'off' || F.status === 'loading'); i++) await wait(50);   // loads on this screen, up to 45 s
     const offline = F.status === 'failed' && /download|internet|unpkg/.test(F.error);
     if (!offline) eq(F.status, 'ready', 'Stockfish loaded (' + F.error + ')');
+    // say which way it went: browser.py prints NOTE lines, so CI's log shows it
+    const out = document.getElementById('out');
+    if (out) out.appendChild(document.createTextNode(offline ? `NOTE Stockfish unreachable (${F.error}): only the fallback was checked\n` : `NOTE Stockfish ${F.VERSION} downloaded and running\n`));
     press(ctx, /^Black$/);
     await wait(30);
     press(ctx, /^Start/);
