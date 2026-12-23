@@ -66,12 +66,12 @@
         if (msg.ply !== this.game.history.length + 1) return this.out({ t: 'sync?' });
         const e = this.game.play(msg.uci);
         if (!e) return;
-        if (e.move.capture && this.rand() < 0.4) this.later(() => this.out({ t: 'emoji', e: this.rand() < 0.5 ? '😱' : '😤' }), 700);
+        if (e.move.capture && this.rand() < 0.4) this.later(() => this.out({ t: 'emoji', e: this.rand() < 0.5 ? 'shock' : 'angry' }), 700);
         this.maybeMove();
       } else if (msg.t === 'nudge') {
-        this.later(() => this.out({ t: 'emoji', e: '😅' }), 600);
+        this.later(() => this.out({ t: 'emoji', e: 'laugh' }), 600);
         this.hurry = true;
-      } else if (msg.t === 'resign') this.later(() => this.out({ t: 'emoji', e: '👏' }), 800);
+      } else if (msg.t === 'resign') this.later(() => this.out({ t: 'emoji', e: 'trophy' }), 800);
       else if (msg.t === 'rematch') {
         this.color = C.other(msg.color); this.game = new C.Game();
         this.maybeMove();
@@ -91,7 +91,7 @@
         if (!m) return;
         const e = g.play(m);
         this.out({ t: 'move', ply: g.history.length, uci: C.uci(e.move) });
-        if (e.san.includes('#')) this.later(() => this.out({ t: 'emoji', e: '🔥' }), 900);
+        if (e.san.includes('#')) this.later(() => this.out({ t: 'emoji', e: 'flame' }), 900);
       }, think);
     }
   }
@@ -166,7 +166,7 @@
         case 'sync?': this.send({ t: 'sync', moves: this.moves }); break;
         case 'sync': this.merge(m.moves || []); break;
         case 'nudge': this.emit('nudge'); break;
-        case 'emoji': this.emit('emoji', String(m.e || '').slice(0, 4)); break;
+        case 'emoji': { const r = react(m.e); if (r) this.emit('emoji', r); break; }
         case 'resign': this.emit('resign'); break;
         case 'rematch':
           this.color = C.other(m.color); this.moves = []; this.fen = C.START;
@@ -192,9 +192,18 @@
     return { at, quiet: inQuiet(hour, quietFrom, quietTo) };
   }
 
-  // ---- LED ripples for nudges and emoji ----
-  const EMOJI = { '❤️': 'friend', '😂': 'gold', '😱': 'bot', '👏': 'target', '🔥': 'take', '😤': 'check', '😅': 'gold', '♟️': 'source' };
-  const REACTIONS = ['❤️', '👏', '😂', '😱', '🔥', '😤'];
+  // ---- reactions (8-bit icons) and the LED ripples they send ----
+  // id: [icon, LED colour, what it says]. The wire carries the id.
+  const REACT = {
+    heart: ['heart', 'friend', 'Love it'], trophy: ['trophy', 'target', 'Well played'], laugh: ['laugh', 'gold', 'Ha'],
+    shock: ['shock', 'bot', 'What?!'], flame: ['flame', 'take', 'On fire'], angry: ['angry', 'check', 'Grr'],
+  };
+  const REACTIONS = Object.keys(REACT);
+  const EMOJI = Object.fromEntries(REACTIONS.map((k) => [k, REACT[k][1]]));   // id -> LED colour
+  // a friend on an older app version still sends emoji
+  const LEGACY = { '\u2764\uFE0F': 'heart', '\u2764': 'heart', '\u{1F44F}': 'trophy', '\u{1F602}': 'laugh', '\u{1F605}': 'laugh',
+    '\u{1F631}': 'shock', '\u{1F525}': 'flame', '\u{1F624}': 'angry' };
+  function react(e) { e = String(e || '').slice(0, 12); return REACT[e] ? e : LEGACY[e] || null; }
   // A ring that grows out of the centre square: t in seconds, about 1.6 s end to end.
   function ripple(center, t, color = 'friend') {
     const L = {}, cx = center & 7, cy = center >> 3, r = t * 5;
@@ -207,5 +216,5 @@
     return L;
   }
 
-  CB.LDRCore = { WORDS, makeCode, normCode, memoryPair, channel, PretendFriend, Session, inQuiet, nextReminder, ripple, EMOJI, REACTIONS };
+  CB.LDRCore = { WORDS, makeCode, normCode, memoryPair, channel, PretendFriend, Session, inQuiet, nextReminder, ripple, EMOJI, REACTIONS, REACT, react };
 })();

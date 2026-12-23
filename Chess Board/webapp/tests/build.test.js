@@ -13,9 +13,14 @@
     ok(/^\d+\.\d+\.\d+$/.test(version), 'VERSION ' + version);
     ok(html.includes(`const VERSION = '${version}'`), 'version baked in');
     ok(!html.includes('__VERSION__') && !html.includes('<!-- @'), 'placeholders left');
-    for (const f of ['chess', 'engine', 'speech', 'personas', 'qr', 'store', 'table', 'board-view', 'link', 'ui', 'onboarding', 'tour', 'ldr-core', 'ldr', 'lessons', 'tutor', 'claude', 'app'])
+    for (const f of ['chess', 'engine', 'speech', 'personas', 'qr', 'pixel', 'store', 'secrets', 'mirror', 'table', 'board-view', 'link', 'ui', 'onboarding', 'tour', 'ldr-core', 'ldr', 'lessons', 'tutor', 'claude', 'app'])
       ok(html.includes(`/* js/${f}.js */`), f + ' missing from dist');
     ok(html.length < 1.5e6, 'small enough to serve from the board');
+  });
+  test('no emoji anywhere in the app (8-bit drawings only)', async () => {
+    const { html } = await readDist();
+    const m = html.match(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}]/u);
+    ok(!m, 'emoji found: ' + (m && `${m[0]} near "${html.slice(Math.max(0, m.index - 40), m.index + 10).replace(/\s+/g, ' ')}"`));
   });
   test('every script in dist compiles (catches syntax errors in the UI modules too)', async () => {
     const { html } = await readDist();

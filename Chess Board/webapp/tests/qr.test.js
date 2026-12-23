@@ -47,6 +47,8 @@
   test('svg output has a quiet zone', () => {
     const svg = Q.svg('hello');
     ok(svg.startsWith('<svg') && svg.includes('viewBox="0 0 29 29"'), svg.slice(0, 80));
+    ok(!svg.includes('<rect') && svg.includes('fill="currentColor"'), 'no background, modules in the text colour');
+    ok(Q.svg('hello', { light: '#fff', dark: '#000' }).includes('<rect'), 'a background only when asked for');
   });
   test('too long text is refused', () => {
     let threw = false; try { Q.encode('z'.repeat(400)); } catch (e) { threw = true; }

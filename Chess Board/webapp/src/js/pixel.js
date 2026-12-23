@@ -108,6 +108,19 @@
     el('path', { d: path(rows, 'o'), fill: white ? '#000' : '#f4f4f4' }, box);
   }
 
+  // A piece as an SVG string (for buttons): the same two colours as on the board
+  function pieceSvg(type, white, px = 22) {
+    const rows = S[type.toUpperCase()];
+    const [w, hgt] = size(rows);
+    return `<svg class="pix" viewBox="0 0 ${w} ${hgt}" width="${Math.round((px * w) / hgt)}" height="${px}" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg"><path d="${path(rows, '#')}" fill="${white ? '#f4f4f4' : '#0b0b0b'}"/><path d="${path(rows, 'o')}" fill="${white ? '#000' : '#f4f4f4'}"/></svg>`;
+  }
+  // n of max items, the rest dimmed (stars, hearts)
+  function row(on, off, n, max, px = 14) {
+    let s = '';
+    for (let i = 0; i < max; i++) s += i < n ? svg(on, { px }) : svg(off || on, { px, cls: off ? '' : 'off' });
+    return s;
+  }
+
   // Signal strength as 4 pixel bars
   function bars(rssi, px = 12) {
     const n = rssi > -55 ? 4 : rssi > -67 ? 3 : rssi > -75 ? 2 : 1;
@@ -116,5 +129,5 @@
     return `<svg class="pix" viewBox="0 0 11 8" width="${Math.round(px * 11 / 8)}" height="${px}" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">${d}</svg>`;
   }
 
-  CB.Pix = { S, svg, icon, piece, bars, path };
+  CB.Pix = { S, svg, icon, piece, pieceSvg, row, bars, path };
 })();

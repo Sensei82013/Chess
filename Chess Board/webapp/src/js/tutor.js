@@ -5,9 +5,8 @@
 (function () {
   const CB = globalThis.CB;
   const { h, $, toast, modal } = CB.UI;
-  const C = CB.Chess, E = CB.Engine, L = CB.Lessons, Store = CB.Store, S = CB.Speech, P = CB.Personas;
+  const C = CB.Chess, E = CB.Engine, L = CB.Lessons, Store = CB.Store, S = CB.Speech, P = CB.Personas, Pix = CB.Pix;
   const PALETTE = ['K', 'Q', 'R', 'B', 'N', 'P', 'k', 'q', 'r', 'b', 'n', 'p'];
-  const GLYPH = { K: '♔', Q: '♕', R: '♖', B: '♗', N: '♘', P: '♙', k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' };
 
   const Tutor = {
     app: null, lesson: null, p: null, state: 'path', coachLine: '', edit: null,
@@ -38,7 +37,7 @@
       let lesson;
       if (review) {
         if (!pr.missed.length) return toast('Nothing to review: no missed puzzles.');
-        lesson = { id: 'review', title: 'Review', emoji: '🔁', tip: 'Puzzles you missed. No hearts lost here, and each one you solve first try gives a heart back.', puzzles: pr.missed.slice(0, 5).map((m) => ({ fen: m.fen, name: m.name || '', n: m.n })), review: true };
+        lesson = { id: 'review', title: 'Review', icon: 'repeat', tip: 'Puzzles you missed. No hearts lost here, and each one you solve first try gives a heart back.', puzzles: pr.missed.slice(0, 5).map((m) => ({ fen: m.fen, name: m.name || '', n: m.n })), review: true };
       } else {
         const l = L.find(id);
         if (!l) return;
@@ -160,6 +159,7 @@
     solved() {
       const p = this.p, l = this.lesson, pr = Store.data.progress;
       p.phase = 'solved';
+      if (CB.Secrets) for (const id of CB.Secrets.afterPuzzle(p)) CB.Secrets.unlock(id, this.app);
       const xp = L.puzzleXP(p);
       l.xp += xp;
       if (xp === 10) l.solvedFirst++;
@@ -219,7 +219,7 @@
       const p = this.p, t = this.app.table;
       if (!p || t.setup || t.pending) return null;
       const side = p.side === 'w' ? 'White' : 'Black';
-      if (p.phase === 'play') return { text: `${side} to move · mate in ${p.left}${p.n > 1 && p.left < p.n ? ' (keep going)' : ''}`, btn: h('button', { class: 'btn tiny', onclick: () => this.hint() }, '💡 Hint') };
+      if (p.phase === 'play') return { text: `${side} to move · mate in ${p.left}${p.n > 1 && p.left < p.n ? ' (keep going)' : ''}`, btn: h('button', { class: 'btn tiny', onclick: () => this.hint() }, 'Hint') };
       if (p.phase === 'reply') return { text: 'The defence is answering…' };
       if (p.phase === 'wrong') return { text: 'Not that one. The move goes back.' };
       if (p.phase === 'solved') return { text: 'Checkmate!', btn: h('button', { class: 'btn tiny', onclick: () => this.next() }, 'Next →') };
@@ -275,7 +275,7 @@
         return;
       }
       this.app.squareHook = null;
-      this.lesson = { id: 'sandbox', title: 'Your position', emoji: '🧩', tip: `There is a forced mate in ${n}. Find it.`, puzzles: [{ fen, n, name: 'Your position' }], i: 0, mistakes: 0, hints: 0, xp: 0, solvedFirst: 0, review: true };
+      this.lesson = { id: 'sandbox', title: 'Your position', icon: 'board', tip: `There is a forced mate in ${n}. Find it.`, puzzles: [{ fen, n, name: 'Your position' }], i: 0, mistakes: 0, hints: 0, xp: 0, solvedFirst: 0, review: true };
       this.state = 'lesson';
       this.app.promptOverride = () => this.prompt();
       this.coach('lessonStart', {}, `Mate in ${n}. Over to you.`);
@@ -301,11 +301,10 @@
     },
     statsRow() {
       const pr = this.pr(), mins = Math.ceil(L.nextHeartIn(pr) / 60000);
-      const hearts = '❤️'.repeat(pr.hearts) + '🤍'.repeat(L.HEARTS - pr.hearts);
       return h('div', { class: 'tutor-stats' },
-        h('span', { title: 'Days in a row' }, `🔥 ${L.liveStreak(pr)}`),
-        h('span', { title: 'Experience' }, `⚡ ${pr.xp} XP`),
-        h('span', { title: pr.hearts < L.HEARTS ? `Next heart in ${mins} min` : 'Full' }, hearts));
+        h('span', { title: 'Days in a row', html: Pix.svg('flame', { px: 14 }) + ` ${L.liveStreak(pr)}` }),
+        h('span', { title: 'Experience', html: Pix.svg('bolt', { px: 14 }) + ` ${pr.xp} XP` }),
+        h('span', { class: 'hearts', title: pr.hearts < L.HEARTS ? `Next heart in ${mins} min` : 'Full', html: Pix.row('heart', 'heartOff', pr.hearts, L.HEARTS, 13) }));
     },
     view() {
       if (this.state === 'lesson' && this.lesson) return this.lessonView();
@@ -315,7 +314,7 @@
     },
     pathView() {
       const pr = this.pr(), wrap = h('div', {});
-      wrap.appendChild(h('div', { class: 'row' }, h('div', { class: 'panel-title' }, '🎓 Tutoring'), this.statsRow()));
+      wrap.appendChild(h('div', { class: 'row' }, h('div', { class: 'panel-title with-icon', html: Pix.svg('cap', { px: 16 }) + '<span>Tutoring</span>' }), this.statsRow()));
       if (this.state === 'nohearts' || pr.hearts <= 0) {
         wrap.appendChild(h('div', { class: 'notice' }, `Out of hearts. One comes back every 20 minutes (next in ${Math.ceil(L.nextHeartIn(pr) / 60000)} min). Review puzzles cost none and give hearts back.`));
         this.state = 'path';
@@ -326,34 +325,34 @@
         u.lessons.forEach((l, i) => {
           const open = L.unlocked(l.id, pr.lessons), stars = (pr.lessons[l.id] || {}).stars || 0;
           path.appendChild(h('button', { class: 'node' + (open ? '' : ' locked') + (stars ? ' done' : ''), style: { marginLeft: [0, 46, 92, 46][i % 4] + 'px' }, onclick: () => (open ? this.startLesson(l.id) : toast('Finish the lesson before it first')) },
-            h('span', { class: 'node-dot' }, open ? l.emoji : '🔒'),
-            h('span', { class: 'node-text' }, h('b', {}, l.title), h('span', { class: 'stars' }, '★'.repeat(stars) + '☆'.repeat(3 - stars), ` · ${l.puzzles.length} puzzles`))));
+            h('span', { class: 'node-dot', html: Pix.svg(open ? l.icon : 'lock', { px: 22 }) }),
+            h('span', { class: 'node-text' }, h('b', {}, l.title), h('span', { class: 'stars' }, h('span', { html: Pix.row('star', null, stars, 3, 11) }), ` · ${l.puzzles.length} puzzles`))));
         });
         wrap.appendChild(path);
       }
       wrap.appendChild(h('div', { class: 'panel-title small' }, 'Practice'));
       wrap.appendChild(h('button', { class: 'mode-card c-hint', disabled: !pr.missed.length, onclick: () => this.startLesson(null, { review: true }) },
-        h('div', { class: 'mode-emoji' }, '🔁'), h('div', {}, h('div', { class: 'mode-name' }, `Review (${pr.missed.length})`), h('div', { class: 'mode-blurb' }, 'Puzzles you missed or needed hints for. Solving them gives hearts back.'))));
+        h('div', { class: 'mode-icon', html: Pix.svg('repeat', { px: 22 }) }), h('div', {}, h('div', { class: 'mode-name' }, `Review (${pr.missed.length})`), h('div', { class: 'mode-blurb' }, 'Puzzles you missed or needed hints for. Solving them gives hearts back.'))));
       wrap.appendChild(h('button', { class: 'mode-card c-target', onclick: () => this.startEdit() },
-        h('div', { class: 'mode-emoji' }, '🧩'), h('div', {}, h('div', { class: 'mode-name' }, 'Your own position'), h('div', { class: 'mode-blurb' }, 'Set up any position. The coach looks for a mate and walks you through it.'))));
+        h('div', { class: 'mode-icon', html: Pix.svg('board', { px: 22 }) }), h('div', {}, h('div', { class: 'mode-name' }, 'Your own position'), h('div', { class: 'mode-blurb' }, 'Set up any position. The coach looks for a mate and walks you through it.'))));
       return wrap;
     },
     lessonView() {
       const l = this.lesson, p = this.p, wrap = h('div', { class: 'lesson' });
-      wrap.appendChild(h('div', { class: 'row' }, h('button', { class: 'btn tiny', onclick: () => this.leave() }, '✕ Leave'), h('div', { class: 'panel-title' }, `${l.emoji} ${l.title}`), l.review ? h('span', {}) : this.statsRow()));
+      wrap.appendChild(h('div', { class: 'row' }, h('button', { class: 'btn tiny', onclick: () => this.leave() }, 'Leave'), h('div', { class: 'panel-title with-icon' }, h('span', { html: Pix.svg(l.icon || 'cap', { px: 16 }) }), h('span', {}, l.title)), l.review ? h('span', {}) : this.statsRow()));
       const bar = h('div', { class: 'lesson-bar' }, h('div', { style: { width: ((l.i + (p && p.phase === 'solved' ? 1 : 0)) / l.puzzles.length * 100) + '%' } }));
       wrap.appendChild(bar);
-      wrap.appendChild(h('div', { class: 'coach' }, h('span', { class: 'coach-emoji' }, this.app.persona().emoji), h('span', { id: 'coach-line' }, this.coachLine || l.tip)));
+      wrap.appendChild(h('div', { class: 'coach' }, h('span', { class: 'coach-icon', html: Pix.svg(this.app.persona().icon, { px: 20 }) }), h('span', { id: 'coach-line' }, this.coachLine || l.tip)));
       if (l.i === 0 && p && p.phase === 'setup') wrap.appendChild(h('p', { class: 'dim small' }, l.tip));
       if (p && p.name) wrap.appendChild(h('div', { class: 'puzzle-name' }, p.name));
       wrap.appendChild(h('div', { id: 'tutor-status', class: 'status-line' }, this.statusText()));
       const t = this.app.table;
       wrap.appendChild(h('div', { class: 'row wrap' },
         t.setup && h('button', { class: 'btn', onclick: () => t.fillSetup() }, 'Place all (demo)'),
-        p && p.phase === 'play' && h('button', { class: 'btn', onclick: () => this.hint() }, p.hintLevel ? '💡 Bigger hint' : '💡 Hint'),
+        p && p.phase === 'play' && h('button', { class: 'btn', onclick: () => this.hint() }, p.hintLevel ? 'Bigger hint' : 'Hint'),
         p && p.phase === 'play' && p.misses > 0 && !p.shown && h('button', { class: 'btn', onclick: () => { this.showAnswer(); t.changed(); this.render(); } }, 'Show me'),
-        p && p.phase === 'play' && CB.Claude && CB.Claude.enabled() && h('button', { class: 'btn', disabled: !!this.asking, onclick: () => this.askClaude('hint') }, this.asking ? '💬 Asking…' : '💬 Ask Claude'),
-        p && p.phase === 'solved' && CB.Claude && CB.Claude.enabled() && h('button', { class: 'btn', disabled: !!this.asking, onclick: () => this.askClaude('why') }, this.asking ? '💬 Asking…' : '💬 Why it works'),
+        p && p.phase === 'play' && CB.Claude && CB.Claude.enabled() && h('button', { class: 'btn', disabled: !!this.asking, onclick: () => this.askClaude('hint') }, this.asking ? 'Asking…' : 'Ask Claude'),
+        p && p.phase === 'solved' && CB.Claude && CB.Claude.enabled() && h('button', { class: 'btn', disabled: !!this.asking, onclick: () => this.askClaude('why') }, this.asking ? 'Asking…' : 'Why it works'),
         p && p.phase === 'solved' && h('button', { class: 'btn primary', onclick: () => this.next() }, l.i + 1 < l.puzzles.length ? 'Next puzzle →' : 'Finish →')));
       wrap.appendChild(h('p', { class: 'dim small' }, `Puzzle ${l.i + 1} of ${l.puzzles.length}. Any move that keeps the mate going counts.`));
       return wrap;
@@ -361,10 +360,10 @@
     doneView() {
       const l = this.lesson, wrap = h('div', { class: 'lesson done' });
       wrap.appendChild(h('div', { class: 'panel-title' }, l.id === 'sandbox' ? 'Solved' : l.review ? 'Review done' : 'Lesson complete'));
-      wrap.appendChild(h('div', { class: 'big-stars' }, '★'.repeat(l.stars) + '☆'.repeat(3 - l.stars)));
+      wrap.appendChild(h('div', { class: 'big-stars', html: Pix.row('star', null, l.stars, 3, 30) }));
       wrap.appendChild(h('div', { class: 'kv' }, h('span', {}, 'XP'), h('b', {}, '+' + l.xp)));
       wrap.appendChild(h('div', { class: 'kv' }, h('span', {}, 'First try'), h('b', {}, `${l.solvedFirst} of ${l.puzzles.length}`)));
-      wrap.appendChild(h('div', { class: 'kv' }, h('span', {}, 'Streak'), h('b', {}, `🔥 ${l.streak} day${l.streak === 1 ? '' : 's'}`)));
+      wrap.appendChild(h('div', { class: 'kv' }, h('span', {}, 'Streak'), h('b', { class: 'with-icon', html: Pix.svg('flame', { px: 14 }) + `<span>${l.streak} day${l.streak === 1 ? '' : 's'}</span>` })));
       const list = L.all(), i = list.findIndex((x) => x.id === l.id), nxt = list[i + 1];
       if (l.id === 'sandbox') {
         wrap.appendChild(h('div', { class: 'row wrap' },
@@ -380,10 +379,10 @@
     },
     editView() {
       const e = this.edit, wrap = h('div', {});
-      wrap.appendChild(h('div', { class: 'row' }, h('button', { class: 'btn tiny', onclick: () => this.leave() }, '← Back'), h('div', { class: 'panel-title' }, '🧩 Your own position')));
+      wrap.appendChild(h('div', { class: 'row' }, h('button', { class: 'btn tiny', onclick: () => this.leave() }, '← Back'), h('div', { class: 'panel-title with-icon', html: Pix.svg('board', { px: 16 }) + '<span>Your own position</span>' })));
       wrap.appendChild(h('p', { class: 'dim small' }, 'On the real board, just put the pieces down: the readers see them. Here, pick a piece and tap squares (tap again to remove).'));
       const pal = h('div', { class: 'palette' });
-      for (const pc of PALETTE.concat(['x'])) pal.appendChild(h('button', { class: 'btn pal' + (e.piece === pc ? ' on' : ''), onclick: () => { e.piece = pc; this.render(); } }, pc === 'x' ? '⌫' : GLYPH[pc]));
+      for (const pc of PALETTE.concat(['x'])) pal.appendChild(h('button', { class: 'btn pal' + (e.piece === pc ? ' on' : ''), onclick: () => { e.piece = pc; this.render(); }, title: pc === 'x' ? 'Remove' : (pc === pc.toUpperCase() ? 'White ' : 'Black ') + C.NAMES[pc.toLowerCase()], html: pc === 'x' ? Pix.svg('cross', { px: 18 }) : Pix.pieceSvg(pc, pc === pc.toUpperCase(), 24) }));
       wrap.appendChild(pal);
       wrap.appendChild(h('div', { class: 'field' }, h('label', {}, 'To move'), h('div', { class: 'seg' }, ...[['w', 'White'], ['b', 'Black']].map(([v, lbl]) => h('button', { class: e.side === v ? 'on' : '', onclick: () => { e.side = v; this.render(); } }, lbl)))));
       const t = this.app.table;

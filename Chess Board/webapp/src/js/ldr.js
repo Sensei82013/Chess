@@ -4,7 +4,7 @@
 (function () {
   const CB = globalThis.CB;
   const { h, $, toast, modal } = CB.UI;
-  const C = CB.Chess, Core = CB.LDRCore, Store = CB.Store, S = CB.Speech;
+  const C = CB.Chess, Core = CB.LDRCore, Store = CB.Store, S = CB.Speech, Pix = CB.Pix;
   const SAVE = 'chessboard.ldr.';        // + code + '.' + role, in localStorage
   const MINE = 'chessboard.ldr.mine';    // this tab's game, in sessionStorage
 
@@ -54,9 +54,9 @@
       s.kind = kind;
       this.session = s;
       s.on('joined', (who, myColor, list) => {
-        if (this.info && this.info.code === code && this.app.table.mode === 'ldr' && this.app.playView === 'game') { toast(`💌 ${who} is back`); return; }
+        if (this.info && this.info.code === code && this.app.table.mode === 'ldr' && this.app.playView === 'game') { toast(`${who} is back`); return; }
         this.begin(list || s.moves);
-        toast(`💌 ${who} joined. You play ${myColor === 'w' ? 'White' : 'Black'}.`, 4000);
+        toast(`${who} joined. You play ${myColor === 'w' ? 'White' : 'Black'}.`, 4000);
       });
       s.on('move', (uci) => this.friendMove(uci));
       s.on('resync', (list) => { toast('Caught up with ' + s.friend); this.begin(list, true); });
@@ -67,7 +67,7 @@
         this.rippleShow(27, 'friend', 2);
       });
       s.on('emoji', (e) => {
-        toast(`${s.friend}: ${e}`, 3000);
+        toast(`${s.friend}: ${Core.REACT[e][2]}`, 3000);
         const last = this.app.table.game.lastMove();
         this.rippleShow(last ? last.move.to : 27, Core.EMOJI[e] || 'friend', 1);
       });
@@ -81,7 +81,7 @@
         t.changed();
       });
       s.on('rematch', (myColor, fromFriend) => {
-        if (fromFriend) toast(`💌 ${s.friend} wants a rematch. You play ${myColor === 'w' ? 'White' : 'Black'}.`, 4000);
+        if (fromFriend) toast(`${s.friend} wants a rematch. You play ${myColor === 'w' ? 'White' : 'Black'}.`, 4000);
         this.begin([]);
       });
       s.on('left', () => toast(`${s.friend} closed the game. It waits here until they come back.`, 4000));
@@ -171,9 +171,9 @@
       if (now - (this.lastNudge || 0) < 30000) return toast('Nudged already. Give them a moment.');
       this.lastNudge = now;
       this.session.nudge();
-      toast(`👋 Nudged ${this.info.friend}: their board chimes and ripples pink`);
+      toast(`Nudged ${this.info.friend}: their board chimes and ripples pink`);
     },
-    react(e) { this.session.emoji(e); toast(`Sent ${e}`); this.rippleShow(27, Core.EMOJI[e] || 'friend', 1); },
+    react(e) { this.session.emoji(e); toast(`Sent: ${Core.REACT[e][2]}`); this.rippleShow(27, Core.EMOJI[e] || 'friend', 1); },
     rippleShow(center, color, times = 1) {
       const app = this.app, t = app.table, t0 = Date.now(), len = 1.7;
       cancelAnimationFrame(this.anim);
@@ -202,8 +202,8 @@
       const box = h('div', { class: 'ldr-extras' });
       box.appendChild(h('div', { class: 'kv' }, h('span', {}, 'Playing'), h('b', {}, `${i.friend} · ${via} · ${i.code}`)));
       box.appendChild(h('div', { class: 'row wrap' },
-        h('button', { class: 'btn', title: 'Their board chimes and ripples pink', onclick: () => this.nudge() }, '👋 Nudge'),
-        ...Core.REACTIONS.map((e) => h('button', { class: 'btn emoji', title: 'Send ' + e, onclick: () => this.react(e) }, e))));
+        h('button', { class: 'btn', title: 'Their board chimes and ripples pink', onclick: () => this.nudge() }, 'Nudge'),
+        ...Core.REACTIONS.map((e) => h('button', { class: 'btn react', title: 'Send: ' + Core.REACT[e][2], 'aria-label': Core.REACT[e][2], onclick: () => this.react(e), html: Pix.svg(Core.REACT[e][0], { px: 16 }) }))));
       box.appendChild(h('div', { class: 'field' }, h('label', {}, 'Remind me it is my move'),
         h('div', { class: 'seg' }, ...CADENCE.map(([v, l]) => h('button', { class: s.reminderMins === v ? 'on' : '', onclick: () => { Store.set('reminderMins', v); app.render(); } }, l)))));
       const hour = (key) => h('select', { onchange: (e) => Store.set(key, +e.target.value) }, Array.from({ length: 24 }, (_, k) => h('option', { value: k, selected: s[key] === k }, String(k).padStart(2, '0') + ':00')));
@@ -217,7 +217,7 @@
     renderSetup(app) {
       const wrap = h('div', {});
       const back = () => { if (this.view === 'menu') { app.playView = 'modes'; } else { if (this.view === 'lobby' && this.session && !this.info) { this.session.t.close(); this.session = null; } this.view = 'menu'; } app.render(); };
-      wrap.appendChild(h('div', { class: 'row' }, h('button', { class: 'btn tiny', onclick: back }, '← Back'), h('div', { class: 'panel-title' }, '💌 Long Distance Relationship')));
+      wrap.appendChild(h('div', { class: 'row' }, h('button', { class: 'btn tiny', onclick: back }, '← Back'), h('div', { class: 'panel-title with-icon', html: Pix.svg('letter', { px: 16 }) + '<span>Long Distance Relationship</span>' })));
       const v = this.view;
       if (v === 'host') wrap.appendChild(this.hostForm(app));
       else if (v === 'join') wrap.appendChild(this.joinForm(app));
@@ -226,17 +226,17 @@
         wrap.appendChild(h('p', { class: 'dim' }, 'Your friend moves a piece on their board and it lights up pink on yours, with the speaker calling it out. You make their move on your board, then yours goes back to them. No clock: play over a coffee or over a week.'));
         if (this.session && this.info && !this.info.over) {
           wrap.appendChild(h('button', { class: 'mode-card c-friend', onclick: () => this.begin(this.session.moves, true) },
-            h('div', { class: 'mode-emoji' }, '▶'), h('div', {}, h('div', { class: 'mode-name' }, `Back to the game with ${this.info.friend}`), h('div', { class: 'mode-blurb' }, `${this.session.moves.length} moves so far · ${this.info.code}`))));
+            h('div', { class: 'mode-icon', html: Pix.svg('play', { px: 22 }) }), h('div', {}, h('div', { class: 'mode-name' }, `Back to the game with ${this.info.friend}`), h('div', { class: 'mode-blurb' }, `${this.session.moves.length} moves so far · ${this.info.code}`))));
         } else {
           for (const g of this.saved().slice(0, 3)) {
             wrap.appendChild(h('button', { class: 'mode-card c-friend', onclick: () => this.resume(g) },
-              h('div', { class: 'mode-emoji' }, '▶'), h('div', {}, h('div', { class: 'mode-name' }, `Resume with ${g.info.friend}`), h('div', { class: 'mode-blurb' }, `${g.moves.length} moves · ${g.info.code} · ${new Date(g.at).toLocaleString()}`))));
+              h('div', { class: 'mode-icon', html: Pix.svg('play', { px: 22 }) }), h('div', {}, h('div', { class: 'mode-name' }, `Resume with ${g.info.friend}`), h('div', { class: 'mode-blurb' }, `${g.moves.length} moves · ${g.info.code} · ${new Date(g.at).toLocaleString()}`))));
           }
         }
         wrap.appendChild(h('button', { class: 'mode-card c-friend', onclick: () => { this.view = 'host'; app.render(); } },
-          h('div', { class: 'mode-emoji' }, '✉️'), h('div', {}, h('div', { class: 'mode-name' }, 'Invite a friend'), h('div', { class: 'mode-blurb' }, 'Get a code and a link to send them.'))));
+          h('div', { class: 'mode-icon', html: Pix.svg('letter', { px: 22 }) }), h('div', {}, h('div', { class: 'mode-name' }, 'Invite a friend'), h('div', { class: 'mode-blurb' }, 'Get a code and a link to send them.'))));
         wrap.appendChild(h('button', { class: 'mode-card c-bot', onclick: () => { this.view = 'join'; app.render(); } },
-          h('div', { class: 'mode-emoji' }, '🔑'), h('div', {}, h('div', { class: 'mode-name' }, 'Join with a code'), h('div', { class: 'mode-blurb' }, 'Your friend sent you something like ROOK-4821.'))));
+          h('div', { class: 'mode-icon', html: Pix.svg('key', { px: 22 }) }), h('div', {}, h('div', { class: 'mode-name' }, 'Join with a code'), h('div', { class: 'mode-blurb' }, 'Your friend sent you something like ROOK-4821.'))));
       }
       return wrap;
     },

@@ -2,8 +2,8 @@
  * Used by run.js (Node, CI) and index.html (any browser). */
 (function () {
   const MANIFEST = {
-    src: ['chess', 'engine', 'speech', 'personas', 'qr', 'store', 'table', 'ldr-core', 'lessons', 'claude', 'changelog'],
-    tests: ['chess', 'engine', 'speech', 'personas', 'qr', 'store', 'table', 'ldr', 'tutor', 'claude', 'build'],
+    src: ['chess', 'engine', 'speech', 'personas', 'qr', 'pixel', 'store', 'secrets', 'table', 'mirror', 'ldr-core', 'lessons', 'claude', 'changelog'],
+    tests: ['chess', 'engine', 'speech', 'personas', 'qr', 'pixel', 'secrets', 'mirror', 'store', 'table', 'ldr', 'tutor', 'claude', 'build'],
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = MANIFEST;
   else {

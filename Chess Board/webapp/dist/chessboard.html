@@ -15,7 +15,8 @@
   --danger: #ffa000; --check: #ff2020; --gold: #ffc828;
   --mono: "Roboto Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }
-* { box-sizing: border-box; }
+* { box-sizing: border-box; scrollbar-width: none; }
+*::-webkit-scrollbar { display: none; }   /* everything still scrolls; no bars show */
 html, body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--mono); font-size: 14px; }
 body { min-height: 100vh; display: flex; flex-direction: column; }
 button, input, select, textarea { font-family: inherit; font-size: inherit; color: inherit; }
@@ -27,8 +28,11 @@ p { line-height: 1.5; margin: 8px 0; }
 
 header.top { display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--line); gap: 10px; }
 .brand { font-weight: 500; letter-spacing: .14em; font-size: 13px; white-space: nowrap; }
-.brand .mark { display: inline-block; border: 1px solid var(--fg); padding: 0 5px; margin-right: 6px; }
+.brand .mark { display: inline-flex; vertical-align: -3px; border: 1px solid var(--fg); padding: 2px 4px; margin-right: 8px; }
 .conn { font-size: 11px; letter-spacing: .12em; padding: 3px 8px; border: 1px solid var(--line); white-space: nowrap; }
+.conn { display: inline-flex; align-items: center; gap: 6px; }
+.conn .dot { width: 6px; height: 6px; background: currentColor; display: inline-block; }
+.conn.off .dot { background: none; box-shadow: inset 0 0 0 1px currentColor; }
 .conn.demo { color: var(--bot); border-color: #0a4a55; } .conn.on { color: var(--target); border-color: #0d4a1c; } .conn.off { color: var(--check); }
 
 main.layout { flex: 1; display: grid; grid-template-columns: minmax(300px, 1fr) minmax(320px, 430px); gap: 18px; padding: 16px; max-width: 1280px; width: 100%; margin: 0 auto; position: relative; }
@@ -39,14 +43,13 @@ main.layout { flex: 1; display: grid; grid-template-columns: minmax(300px, 1fr) 
 .board-svg .hit:hover { fill: rgba(128, 128, 128, .08); }
 .edge-label { font-family: var(--mono); font-weight: 500; font-size: 9px; fill: #fff; letter-spacing: .05em; }
 .sq-label { font-family: var(--mono); font-size: 4.3px; }
-.glyph { font-size: 33px; paint-order: stroke; font-family: "Segoe UI Symbol", "Noto Sans Symbols2", "DejaVu Sans", sans-serif; }
 .chip-text { font-family: var(--mono); font-size: 2.6px; }
 .piece { transition: transform .12s ease-out; pointer-events: none; }
 
 .speaker, .prompt { border: 1px solid var(--line); padding: 8px 12px; display: flex; align-items: center; gap: 10px; min-height: 40px; max-width: min(78vh, 820px); width: 100%; margin: 0 auto; }
 .speaker { color: var(--dim); font-size: 13px; }
 .speaker.on { color: var(--fg); }
-.speaker #speaker-emoji { font-size: 18px; }
+.speaker #speaker-icon { display: inline-flex; flex: none; }
 .prompt { justify-content: space-between; font-size: 12px; color: var(--dim); }
 
 aside.side { min-width: 0; }
@@ -78,7 +81,11 @@ aside.side { min-width: 0; }
 
 .mode-card { display: flex; gap: 12px; align-items: flex-start; text-align: left; width: 100%; background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--c, var(--fg)); padding: 12px; cursor: pointer; }
 .mode-card:hover { border-color: var(--c, var(--fg)); }
-.mode-emoji { font-size: 22px; line-height: 1; }
+.pix { display: block; image-rendering: pixelated; }
+.ico { display: inline-flex; vertical-align: middle; }
+.mode-icon { display: flex; align-items: center; justify-content: center; width: 30px; min-height: 26px; color: var(--c, var(--fg)); flex: none; }
+.with-icon { display: flex; align-items: center; gap: 8px; }
+.btn.icon { display: inline-flex; align-items: center; justify-content: center; padding: 5px 8px; }
 .mode-name { font-weight: 500; letter-spacing: .04em; margin-bottom: 3px; }
 .mode-blurb { color: var(--dim); font-size: 12px; line-height: 1.45; }
 .c-bot { --c: var(--bot); } .c-friend { --c: var(--friend); } .c-hint { --c: var(--hint); } .c-target { --c: var(--target); }
@@ -101,7 +108,8 @@ input[type=range] { width: 100%; accent-color: #fff; }
 .persona:last-child { border-bottom: 0; }
 .persona.on { background: #161616; box-shadow: inset 3px 0 0 var(--fg); }
 .persona.locked { opacity: .55; cursor: default; }
-.p-emoji { font-size: 18px; width: 24px; text-align: center; }
+.p-icon { width: 26px; display: flex; justify-content: center; flex: none; }
+.persona.found .p-name::after { content: " · secret"; color: var(--gold); font-weight: 400; font-size: 11px; }
 .p-text { flex: 1; } .p-name { font-weight: 500; } .p-tag { color: var(--dim); font-size: 11px; line-height: 1.4; }
 
 .status-line { border: 1px solid var(--line); padding: 8px 10px; font-size: 13px; }
@@ -124,10 +132,20 @@ input[type=range] { width: 100%; accent-color: #fff; }
 .choice { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
 .checks { margin: 8px 0; }
 .tiles-diagram svg { width: 100%; max-width: 300px; display: block; margin: 0 auto; }
+.tilecheck .t-missing { animation: missing 0.9s steps(2, jump-none) infinite; }
+@keyframes missing { 0% { opacity: 1; } 100% { opacity: .25; } }
+.miss { color: var(--check); }
+.field.need label { color: var(--danger); }
+.collection { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.slot { border: 1px dashed var(--line); padding: 8px 4px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; color: var(--dim); }
+.slot.found { border-style: solid; border-color: var(--gold); color: var(--gold); }
+.setup-list { margin: 6px 0; padding-left: 18px; font-size: 13px; line-height: 1.6; }
+.setup-list li.done { color: var(--dim); text-decoration: line-through; }
+.doneline { color: var(--target); display: flex; align-items: center; gap: 8px; margin: 8px 0; font-size: 13px; }
 .methods { display: flex; flex-direction: column; gap: 8px; }
 .method { border: 1px solid var(--line); padding: 10px; display: flex; flex-direction: column; gap: 6px; }
 .method.dim { opacity: .6; }
-.qr { width: 118px; flex: none; background: #fff; padding: 4px; }
+.qr { width: 118px; flex: none; color: var(--fg); }
 .qr.big { width: 180px; margin: 8px auto; }
 .qr svg { display: block; width: 100%; height: auto; }
 .okline { color: var(--target); min-height: 1.4em; margin: 8px 0; font-size: 13px; }
@@ -154,7 +172,7 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
 /* Long Distance Relationship */
 .ldr-extras { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 10px; }
 .ldr-extras .kv b { color: var(--friend); }
-.btn.emoji { padding: 4px 8px; font-size: 16px; border-color: var(--line); }
+.btn.react { padding: 5px 8px; border-color: var(--line); display: inline-flex; align-items: center; }
 .lobby { text-align: center; }
 .lobby .qr { width: 170px; margin: 10px auto; }
 .big-code { font-size: 30px; letter-spacing: .12em; color: var(--friend); border: 1px solid var(--friend); padding: 10px; margin: 10px 0; }
@@ -167,21 +185,25 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
 .unit-blurb { color: var(--dim); font-size: 12px; }
 .path { display: flex; flex-direction: column; gap: 8px; margin: 8px 0 4px; }
 .node { display: flex; align-items: center; gap: 10px; background: none; border: none; color: var(--fg); cursor: pointer; text-align: left; padding: 2px; width: fit-content; }
-.node-dot { width: 52px; height: 52px; border-radius: 50%; border: 2px solid var(--hint); display: flex; align-items: center; justify-content: center; font-size: 20px; flex: none; box-shadow: 0 0 14px rgba(40, 110, 255, .35); }
+.node-dot { width: 52px; height: 52px; border-radius: 50%; border: 2px solid var(--hint); display: flex; align-items: center; justify-content: center; flex: none; box-shadow: 0 0 14px rgba(40, 110, 255, .35); }
 .node.done .node-dot { border-color: var(--gold); box-shadow: 0 0 14px rgba(255, 200, 40, .35); }
 .node.locked { opacity: .45; cursor: default; }
 .node.locked .node-dot { border-color: var(--line); box-shadow: none; }
 .node-text { display: flex; flex-direction: column; font-size: 13px; }
-.stars { color: var(--gold); font-size: 12px; }
+.stars { color: var(--gold); display: flex; gap: 3px; margin-top: 3px; }
+.stars .off, .hearts .off { opacity: .25; }
+.hearts { display: inline-flex; gap: 3px; color: var(--friend); align-items: center; }
+.tutor-stats > span { display: inline-flex; align-items: center; gap: 4px; }
 .notice { border: 1px solid var(--danger); color: var(--danger); padding: 8px 10px; margin: 8px 0; font-size: 13px; }
 .lesson-bar { height: 8px; border: 1px solid var(--line); margin: 10px 0; }
 .lesson-bar > div { height: 100%; background: var(--target); transition: width .4s; }
 .coach { display: flex; gap: 10px; align-items: flex-start; border: 1px solid var(--line); padding: 10px; margin: 8px 0; min-height: 44px; }
-.coach-emoji { font-size: 22px; }
+.coach-icon { display: flex; flex: none; }
 .puzzle-name { color: var(--gold); font-size: 13px; margin: 4px 0; }
-.big-stars { color: var(--gold); font-size: 44px; letter-spacing: .1em; text-align: center; margin: 10px 0; }
+.big-stars { color: var(--gold); display: flex; gap: 10px; justify-content: center; margin: 12px 0; }
+.big-stars .off { opacity: .25; }
 .palette { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin: 8px 0; }
-.btn.pal { font-size: 22px; padding: 2px 0; border-color: var(--line); }
+.btn.pal { padding: 4px 0; border-color: var(--line); display: flex; justify-content: center; }
 .btn.pal.on { border-color: var(--fg); background: #1c1c1c; }
 .mode-card:disabled { opacity: .4; cursor: default; }
 @media (max-width: 860px) {
@@ -196,13 +218,13 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
 </head>
 <body>
 <header class="top">
-  <div class="brand"><span class="mark">♞</span>CHESSBOARD <span class="dim">// 8×8 // 64 SQ</span></div>
+  <div class="brand"><span class="mark" id="mark"></span>CHESSBOARD <span class="dim">// 8×8 // 64 SQ</span></div>
   <div id="conn" class="conn">…</div>
 </header>
 <main class="layout">
   <section class="board-col">
     <div id="board" class="board-wrap"></div>
-    <div id="speaker" class="speaker"><span id="speaker-emoji">🔈</span><span id="speaker-text">The board's speaker. What it says shows up here.</span></div>
+    <div id="speaker" class="speaker"><span id="speaker-icon"></span><span id="speaker-text">The board's speaker. What it says shows up here.</span></div>
     <div id="prompt" class="prompt"></div>
   </section>
   <aside class="side">
@@ -835,27 +857,38 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
 /* js/personas.js */
 /* Commentary personalities, kind to unhinged. Lines use {move} (spoken move),
  * {piece}, {sq}, {name} (the opponent) and {me}; [bleep:word] marks a swear.
- * A persona without lines for an event borrows Play-by-Play's. */
+ * A persona without lines for an event borrows Play-by-Play's. Personas with
+ * `secret` stay hidden until that secret is found (see secrets.js). */
 (function () {
   const CB = globalThis.CB = globalThis.CB || {};
 
   const EVENTS = ['start', 'yourMove', 'oppMove', 'goodMove', 'greatMove', 'blunder', 'youCapture', 'theyCapture',
     'youCheck', 'theyCheck', 'castle', 'promote', 'win', 'lose', 'draw', 'wrong', 'hint', 'idle', 'takeback',
-    'lessonStart', 'lessonPass', 'lessonFail', 'setupDone', 'nudge'];
+    'lessonStart', 'lessonPass', 'lessonFail', 'setupDone', 'nudge',
+    // Bot Lover: the bot speaks for its own side ({side} its colour, {you} the player's)
+    'rStart', 'rMove', 'rTake', 'rLost', 'rCheck', 'rInCheck', 'rBlunder', 'rGreat', 'rWin', 'rLose', 'rDraw', 'rIdle', 'rHint', 'rTakeback'];
 
   const P = [
     {
-      id: 'library', name: 'Library', rank: 0, emoji: '🤫',
+      id: 'library', name: 'Library', rank: 0, icon: 'book',
       tagline: 'Shh. Only the essentials: your move, check, mate.',
       voice: { rate: 0.95, pitch: 1 }, chatty: 0,
       lines: {
         start: ['Game on.'], yourMove: ['Your move.'], oppMove: ['{move}.'], theyCheck: ['Check.'], youCheck: ['Check.'],
         win: ['Checkmate. You win.'], lose: ['Checkmate.'], draw: ['Draw.'], wrong: ['Not there.'],
         lessonPass: ['Solved.'], lessonFail: ['Try again.'], setupDone: ['Ready.'], idle: ['Your move.'], nudge: ['Nudge.'],
+        rStart: ["{side}. Begin."],
+        rMove: ["{move}."],
+        rCheck: ["Check."],
+        rInCheck: ["Check."],
+        rWin: ["Checkmate."],
+        rLose: ["Checkmate. You win."],
+        rDraw: ["Draw."],
+        rIdle: ["Your move."],
       },
     },
     {
-      id: 'zen', name: 'Zen Garden', rank: 1, emoji: '🪷',
+      id: 'zen', name: 'Zen Garden', rank: 1, icon: 'stones',
       tagline: 'Calm, few words. Breathe in, push a pawn.',
       voice: { rate: 0.82, pitch: 0.9 }, chatty: 1,
       lines: {
@@ -874,10 +907,24 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
         hint: ['Look to the light.'], idle: ['The board waits, patiently.'],
         lessonStart: ['Arrange the pieces. Then, stillness.'], lessonPass: ['You saw it.'], lessonFail: ['Again, slowly.'],
         setupDone: ['All is in place.'], nudge: ['A gentle bell from {name}.'],
+        rStart: ["I will walk the {side} path. You walk {you}.", "I play {side}. Let us begin, gently."],
+        rMove: ["{move}. Breathe.", "{move}."],
+        rTake: ["Your {piece} returns to the box.", "I accept your {piece}."],
+        rLost: ["My {piece} has moved on. No attachment.", "You took my {piece}. Well seen."],
+        rCheck: ["Check. Find your calm."],
+        rInCheck: ["Check. My king breathes."],
+        rBlunder: ["The pebble slips. I will pick it up."],
+        rGreat: ["Like water. I bow to that move."],
+        rWin: ["Checkmate. The game is complete."],
+        rLose: ["Checkmate. You found the way."],
+        rDraw: ["Harmony. A draw."],
+        rIdle: ["I wait, patiently."],
+        rHint: ["Look to the light."],
+        rTakeback: ["Again, then. Slowly."],
       },
     },
     {
-      id: 'grandma', name: "Grandma's Porch", rank: 2, emoji: '🍪',
+      id: 'grandma', name: "Grandma's Porch", rank: 2, icon: 'cookie',
       tagline: 'Warm, proud of you, slightly too many cookies.',
       voice: { rate: 0.95, pitch: 1.2 }, chatty: 2,
       lines: {
@@ -899,10 +946,24 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
         lessonStart: ["Let's set up the pieces together."], lessonPass: ["You solved it! Smart as a whip!"],
         lessonFail: ["Almost, dear! Let's try again."], setupDone: ["Everything's just where it should be."],
         nudge: ["{name} is thinking of you, dear!"],
+        rStart: ["I'll be {side}, dear. You take {you}. No mercy, mind you!", "Grandma's playing {side} today. Cookies for the winner!"],
+        rMove: ["{move}. Your turn, sweetie.", "Grandma goes {move}."],
+        rTake: ["I'll just take that {piece}, dear. Thank you!", "Your {piece} looked lonely, so Grandma took it."],
+        rLost: ["Oh, you rascal, that was my {piece}!", "My poor {piece}! No cookies for you."],
+        rCheck: ["Check, dear! Mind your king."],
+        rInCheck: ["Oh my, you've put Grandma in check!"],
+        rBlunder: ["Oh, honey... Grandma saw that."],
+        rGreat: ["Well, aren't you clever. Grandma's impressed."],
+        rWin: ["Checkmate! Grandma's still got it!", "Checkmate, sweetie. Have a cookie anyway."],
+        rLose: ["You beat your old grandma! I'm so proud of you!"],
+        rDraw: ["A draw! We both get cookies."],
+        rIdle: ["Yoo-hoo! Grandma's waiting, dear."],
+        rHint: ["Psst, look where it glows. Don't tell anyone I helped."],
+        rTakeback: ["Of course you can take that back, dear. Just this once."],
       },
     },
     {
-      id: 'pbp', name: 'Play-by-Play', rank: 3, emoji: '🎙️',
+      id: 'pbp', name: 'Play-by-Play', rank: 3, icon: 'mic',
       tagline: 'A sportscaster calling every move. The default.',
       voice: { rate: 1.05, pitch: 1 }, chatty: 2,
       lines: {
@@ -924,10 +985,24 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
         lessonStart: ["Set up the position. Lights show you where."], lessonPass: ["Puzzle solved!"],
         lessonFail: ["Not quite. Try again."], setupDone: ["Position set. Let's go."],
         nudge: ["{name} sends a nudge."],
+        rStart: ["I'm calling this one for {side}, folks. {me} has {you}.", "{side} takes the field. {me}, good luck."],
+        rMove: ["{move} for {side}.", "{side} plays {move}. Textbook."],
+        rTake: ["{side} takes the {piece}! What a play!", "And {side} picks off the {piece}!"],
+        rLost: ["{side} loses the {piece}. That stings.", "The {piece} is gone. {side} will want that back."],
+        rCheck: ["Check! {side} turns up the pressure!"],
+        rInCheck: ["Check on the {side} king. Uh oh."],
+        rBlunder: ["Oh, that's a gift for {side}!", "A big mistake, and {side} smells blood."],
+        rGreat: ["Even the {side} fans have to applaud that one."],
+        rWin: ["Checkmate! {side} wins it!", "And that's the game! A win for {side}!"],
+        rLose: ["Checkmate. {side} goes down. Well played, {me}.", "That's mate. Heartbreak for {side}."],
+        rDraw: ["It ends level. A draw."],
+        rIdle: ["The clock is running, {me}."],
+        rHint: ["A hint for {me}. Look for the blue light."],
+        rTakeback: ["Taking that one back. {side} allows it."],
       },
     },
     {
-      id: 'hustler', name: 'Park Hustler', rank: 4, emoji: '🧢',
+      id: 'hustler', name: 'Park Hustler', rank: 4, icon: 'hat',
       tagline: 'Washington Square energy. Trash talk, PG-13.',
       voice: { rate: 1.15, pitch: 0.95 }, chatty: 3,
       lines: {
@@ -949,10 +1024,24 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
         lessonStart: ["Set it up. Lights tell you where. Even you can do that."], lessonPass: ["Huh. You actually got it."],
         lessonFail: ["Nope. Again."], setupDone: ["Finally. Let's play."],
         nudge: ["{name} says hurry up."],
+        rStart: ["I got {side}. You got {you}. Five bucks says I win.", "{side} for me. Sit down. Touch move."],
+        rMove: ["{move}. Deal with it.", "{move}. Your problem now."],
+        rTake: ["Mine now. Thanks for the {piece}.", "Snack time. Bye bye {piece}."],
+        rLost: ["Yeah yeah, take the {piece}, I didn't need it.", "Lucky grab. Enjoy it."],
+        rCheck: ["Check! Run, little king, run!"],
+        rInCheck: ["Check, check, whatever.", "Ooh, a check. Scary."],
+        rBlunder: ["Ha! You just gave that away!", "Thank you very much!"],
+        rGreat: ["Whoa. Who taught you that?"],
+        rWin: ["Pay up!", "Checkmate. Come back when you've practiced."],
+        rLose: ["Okay, okay. You got me. Double or nothing."],
+        rDraw: ["A draw? Nobody pays."],
+        rIdle: ["Hello? You fall asleep?"],
+        rHint: ["Fine, look at the light. Don't tell anybody."],
+        rTakeback: ["Takebacks? In this park? Fine. Once."],
       },
     },
     {
-      id: 'bongcloud', name: 'Full Bongcloud', rank: 5, emoji: '☁️', hidden: true,
+      id: 'bongcloud', name: 'Full Bongcloud', rank: 5, icon: 'cloud', secret: 'bongcloud',
       tagline: 'Unhinged. Screams when hit, cusses at everything. Bleeped by default.',
       voice: { rate: 1.25, pitch: 1.15 }, chatty: 3,
       lines: {
@@ -974,6 +1063,179 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
         lessonStart: ["Set it up! The lights! FOLLOW THE LIGHTS!"], lessonPass: ["You did it?! I'm [bleep:shook]."],
         lessonFail: ["WRONG! Again! AGAIN!"], setupDone: ["Everything's in place. Time to commit crimes."],
         nudge: ["{name} is POKING you! Move, [bleep:dammit]!"],
+        rStart: ["I'm {side}! Let's [bleep:freaking] GO!", "{side} for me. The king walks first."],
+        rMove: ["{move}! EAT THAT!", "{move}. [bleep:Boom]."],
+        rTake: ["YOINK! Your {piece} is MINE!", "Get [bleep:wrecked], {piece}!"],
+        rLost: ["AAAAAH! My {piece}! You [bleep:bastard]!", "NOT THE {piece}! [bleep:Son of a]...!"],
+        rCheck: ["CHECK! RUN, YOU [bleep:coward]!"],
+        rInCheck: ["AAH! Don't touch my king!"],
+        rBlunder: ["HAHAHA what the [bleep:hell] was that?!"],
+        rGreat: ["WHAT. WHAT?! [bleep:Holy crap]!"],
+        rWin: ["GET [bleep:REKT]! CHECKMATE!"],
+        rLose: ["NOOOO! I'm unplugging myself!"],
+        rDraw: ["A DRAW?! What the [bleep:hell] is a draw!"],
+        rIdle: ["HELLO?! I'M WAITING!"],
+        rHint: ["Fine! Look at the blue light, you [bleep:muppet]!"],
+        rTakeback: ["Takeback?! Cowards take back! ...Fine."],
+      },
+    },
+    {
+      id: 'holyhell', name: "Holy Hell", rank: 3, icon: 'burst', secret: 'holyhell',
+      tagline: "Speaks in chess memes. Holy hell.",
+      voice: { rate: 1.15, pitch: 1.1 }, chatty: 2,
+      lines: {
+        start: ["New game just dropped.", "Holy hell, a game!"],
+        oppMove: ["{move}. Actual zombie.", "{move}. Call the exorcist."],
+        goodMove: ["Based.", "Certified good move."],
+        greatMove: ["Holy hell!", "Brilliant. Rook sacrifice next?"],
+        blunder: ["Google en passant.", "The bishop went on vacation and never came back."],
+        youCapture: ["Holy hell, the {piece}!", "The {piece} goes on vacation."],
+        theyCapture: ["Your {piece} is in the shadow realm."],
+        youCheck: ["Check. Holy hell."],
+        theyCheck: ["Check. Ignore it. Wait, no."],
+        castle: ["A king and a rook, holding hands."],
+        promote: ["Knight promotion when?"],
+        win: ["Checkmate. New response just dropped.", "Holy hell, you won!"],
+        lose: ["Checkmate. Google resign."],
+        draw: ["A draw. Holy hell."],
+        wrong: ["Illegal. Even en passant has rules."],
+        hint: ["Google the blue light."],
+        idle: ["Holy hell, move!"],
+        rStart: ["{side} just dropped."],
+        rMove: ["{move}. Holy hell."],
+        rTake: ["Your {piece} is in the shadow realm."],
+        rLost: ["My {piece}! Call the exorcist."],
+        rCheck: ["Check. Holy hell."],
+        rInCheck: ["Check? Google king walk."],
+        rBlunder: ["Google en passant."],
+        rWin: ["Checkmate. Google loss."],
+        rLose: ["Holy hell, you beat me."],
+      },
+    },
+    {
+      id: 'speedrun', name: "Speedrunner", rank: 3, icon: 'clock', secret: 'speedrun',
+      tagline: "Counts splits and world records.",
+      voice: { rate: 1.25, pitch: 1.0 }, chatty: 2,
+      lines: {
+        start: ["Timer starts on the first move. Good luck.", "Any percent, no resets. Go."],
+        oppMove: ["{move}. Losing time.", "{move}. Not on the route."],
+        goodMove: ["Clean.", "Frame perfect."],
+        greatMove: ["That is a skip! Huge time save!"],
+        blunder: ["Run killer.", "Reset? Reset."],
+        youCapture: ["{piece} skip.", "Took the {piece}. Gold split."],
+        theyCapture: ["Lost the {piece}. Red split."],
+        youCheck: ["Check. On pace."],
+        theyCheck: ["Check. Watch the timer."],
+        castle: ["Castle. Standard route."],
+        promote: ["Queen clip!"],
+        win: ["Checkmate! Timer stops. New personal best!", "And the run is over. GG."],
+        lose: ["Checkmate. Dead run."],
+        draw: ["A draw. Run invalidated."],
+        wrong: ["Wrong input."],
+        idle: ["The timer is still running."],
+        hint: ["Route hint: the blue light."],
+        rStart: ["Racing you on {side}. Timer starts now."],
+        rMove: ["{move}. Optimal."],
+        rTake: ["{piece} skip. Mine."],
+        rLost: ["Lost my {piece}. Red split."],
+        rCheck: ["Check. Speed strat."],
+        rInCheck: ["Check? Not on my route."],
+        rBlunder: ["Thanks for the time save."],
+        rWin: ["Checkmate. World record pace."],
+        rLose: ["You beat my time. GG."],
+      },
+    },
+    {
+      id: 'stable', name: "Stable Hand", rank: 2, icon: 'horseshoe', secret: 'stable',
+      tagline: "Loves the knights. Only the knights.",
+      voice: { rate: 1.0, pitch: 1.05 }, chatty: 2,
+      lines: {
+        start: ["Saddle up! The knights are ready.", "Let us hear those hooves."],
+        oppMove: ["{move}. No horse? Disappointing.", "{move}."],
+        goodMove: ["Steady as a trot."],
+        greatMove: ["Gallop! Beautiful!"],
+        blunder: ["Whoa there. Easy."],
+        youCapture: ["The {piece} is out to pasture."],
+        theyCapture: ["Your {piece} has left the stable."],
+        youCheck: ["Check! Hold your horses."],
+        theyCheck: ["Check. Rein it in."],
+        castle: ["Back to the barn, king."],
+        promote: ["Make it a knight. Always a knight."],
+        win: ["Checkmate! Victory lap round the paddock!"],
+        lose: ["Checkmate. Back to the stable."],
+        draw: ["A draw. Both horses rest."],
+        wrong: ["Neigh. Not there."],
+        idle: ["The horses are restless."],
+        hint: ["Follow the blue light, rider."],
+        rStart: ["My knights ride for {side}."],
+        rMove: ["{move}. Giddy up."],
+        rTake: ["Your {piece} is out to pasture."],
+        rLost: ["My {piece}! Not my horses, I hope."],
+        rCheck: ["Check! Hold your horses."],
+        rInCheck: ["Check? Whoa."],
+        rWin: ["Checkmate! Victory lap!"],
+        rLose: ["You win. My horses need a rest."],
+      },
+    },
+    {
+      id: 'opera', name: "Opera Box", rank: 1, icon: 'monocle', secret: 'opera',
+      tagline: "A gentleman in an opera box, 1858. Splendid.",
+      voice: { rate: 0.92, pitch: 0.9 }, chatty: 2,
+      lines: {
+        start: ["Ah, the curtain rises. Splendid.", "Shall we, old sport?"],
+        oppMove: ["{move}. How very modern.", "{move}. Most irregular."],
+        goodMove: ["Capital move.", "Quite proper."],
+        greatMove: ["Bravo! Encore!", "Magnificent. Pass the opera glasses."],
+        blunder: ["Good heavens.", "Oh dear. Most unfortunate."],
+        youCapture: ["The {piece} takes its bow."],
+        theyCapture: ["Your {piece} exits stage left."],
+        youCheck: ["Check, sir!"],
+        theyCheck: ["Check. Steady your nerves."],
+        castle: ["The king retires to his box."],
+        promote: ["A new queen. How regal."],
+        win: ["Checkmate! Bravo, bravo!"],
+        lose: ["Checkmate. The final act."],
+        draw: ["A draw. Most civilised."],
+        wrong: ["I say, that is not permitted."],
+        idle: ["The orchestra waits, old sport."],
+        hint: ["A small hint: the blue light."],
+        rStart: ["I shall take {side}, old sport."],
+        rMove: ["{move}, if you please."],
+        rTake: ["Your {piece}, I believe. Thank you."],
+        rLost: ["My {piece}! Good heavens."],
+        rCheck: ["Check, my dear fellow."],
+        rInCheck: ["Check? How very rude."],
+        rWin: ["Checkmate. Do enjoy the rest of the opera."],
+        rLose: ["Checkmate. I tip my hat to you."],
+      },
+    },
+    {
+      id: 'nightowl', name: "Night Owl", rank: 0, icon: 'moon', secret: 'nightowl',
+      tagline: "Whispers. It is very late.",
+      voice: { rate: 0.85, pitch: 0.85 }, chatty: 1,
+      lines: {
+        start: ["Shh. One more game.", "It is late. Let us play quietly."],
+        oppMove: ["{move}. Shh."],
+        goodMove: ["Nice. Quietly nice."],
+        greatMove: ["Oh. Wow. Shh."],
+        blunder: ["Oof. Sleepy move."],
+        youCapture: ["Took the {piece}. Shh."],
+        theyCapture: ["Your {piece}. Gone, like sleep."],
+        youCheck: ["Check. Whisper it."],
+        theyCheck: ["Check. Wake up."],
+        win: ["Checkmate. Now go to bed."],
+        lose: ["Checkmate. Bedtime."],
+        draw: ["A draw. Sweet dreams."],
+        wrong: ["Not there. Are you awake?"],
+        idle: ["Still up?"],
+        hint: ["Blue light. Shh."],
+        rStart: ["I will play {side}. Quietly."],
+        rMove: ["{move}. Shh."],
+        rTake: ["Your {piece}. Shh."],
+        rLost: ["My {piece}. Ouch. Quietly."],
+        rCheck: ["Check. Shh."],
+        rWin: ["Checkmate. Off to bed with you."],
+        rLose: ["You win. Now sleep."],
       },
     },
   ];
@@ -1006,14 +1268,20 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
 
   // How chatty a persona is at a given chattiness setting: which events speak.
   const BIG = new Set(['start', 'win', 'lose', 'draw', 'youCheck', 'theyCheck', 'blunder', 'greatMove', 'oppMove', 'wrong',
-    'lessonStart', 'lessonPass', 'lessonFail', 'setupDone', 'nudge', 'idle', 'hint']);
+    'lessonStart', 'lessonPass', 'lessonFail', 'setupDone', 'nudge', 'idle', 'hint',
+    'rStart', 'rCheck', 'rInCheck', 'rBlunder', 'rGreat', 'rWin', 'rLose', 'rDraw', 'rIdle', 'rHint']);
   function speaks(chattiness, event) {
     if (chattiness >= 2) return true;
     if (chattiness === 1) return BIG.has(event);
-    return ['oppMove', 'win', 'lose', 'draw', 'theyCheck', 'wrong'].includes(event);
+    return ['oppMove', 'win', 'lose', 'draw', 'theyCheck', 'wrong', 'rMove', 'rWin', 'rLose', 'rDraw', 'rCheck'].includes(event);
   }
 
-  CB.Personas = { list: P, byId, EVENTS, line, fill, speaks };
+  // In Bot Lover the commentary is the bot's: its own side's events, null = say nothing
+  const RIVAL = { start: 'rStart', oppMove: 'rMove', theyCapture: 'rTake', youCapture: 'rLost', theyCheck: 'rCheck', youCheck: 'rInCheck',
+    blunder: 'rBlunder', greatMove: 'rGreat', goodMove: null, castle: null, promote: null, win: 'rLose', lose: 'rWin', draw: 'rDraw',
+    idle: 'rIdle', hint: 'rHint', takeback: 'rTakeback', yourMove: 'rIdle' };
+
+  CB.Personas = { list: P, byId, EVENTS, RIVAL, line, fill, speaks };
 })();
 </script>
 <script>
@@ -1196,17 +1464,154 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
   }
 
   // SVG markup for a code, with a quiet zone of 4 modules.
-  function svg(text, { ecl = 'M', dark = '#000', light = '#fff', border = 4 } = {}) {
+  // No background: the modules are drawn in currentColor (white on the black app, black on white)
+  function svg(text, { ecl = 'M', dark = 'currentColor', light = null, border = 4 } = {}) {
     const q = encode(text, ecl), n = q.size + border * 2;
     let d = '';
     for (let y = 0; y < q.size; y++) for (let x = 0; x < q.size; x++) if (q.modules[y][x]) d += `M${x + border},${y + border}h1v1h-1z`;
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges"><rect width="${n}" height="${n}" fill="${light}"/><path d="${d}" fill="${dark}"/></svg>`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges">${light ? `<rect width="${n}" height="${n}" fill="${light}"/>` : ''}<path d="${d}" fill="${dark}"/></svg>`;
   }
 
   const esc = (s) => s.replace(/([\\;,":])/g, '\\$1');
   const wifi = (ssid, pass) => `WIFI:T:${pass ? 'WPA' : 'nopass'};S:${esc(ssid)};${pass ? 'P:' + esc(pass) + ';' : ''};`;
 
   CB.QR = { encode, svg, wifi };
+})();
+</script>
+<script>
+/* js/pixel.js */
+/* 8-bit drawings: every icon in the app and the "8-bit" piece set, drawn on a
+ * pixel grid in one colour (currentColor), no emoji anywhere. A sprite is rows
+ * of characters: '#' ink, 'o' outline (pieces), '.' empty. */
+(function () {
+  const CB = globalThis.CB = globalThis.CB || {};
+
+  const S = {
+    // ---- game modes ----
+    bot: ['.....#.....', '....###....', '.#########.', '##.......##', '##.##.##.##', '##.##.##.##', '##.......##', '##..###..##', '.#########.', '..#.....#..', '.###...###.'],
+    letter: ['###########', '##.......##', '#.#.....#.#', '#..#...#..#', '#...#.#...#', '#..##.##..#', '#.#######.#', '#..#####..#', '#...###...#', '###########'],
+    cap: ['.....#.....', '...#####...', '.#########.', '###########', '.#########.', '..#.....#.#', '..#######.#', '..#######.#', '.........##'],
+    pawn: ['...##...', '..####..', '..####..', '...##...', '..####..', '...##...', '..####..', '.######.', '########'],
+    // ---- commentary ----
+    book: ['.####.####.', '#....#....#', '#.##.#.##.#', '#....#....#', '#.##.#.##.#', '#....#....#', '#.##.#.##.#', '#....#....#', '.####.####.'],
+    stones: ['....###....', '...#####...', '...........', '..#######..', '.#########.', '...........', '###########', '###########'],
+    cookie: ['..#####..', '.#######.', '##.######', '####.####', '#####.###', '##.######', '###.##.##', '.#######.', '..#####..'],
+    mic: ['..###..', '.#####.', '.#.#.#.', '.#####.', '.#.#.#.', '.#####.', '#.###.#', '.#...#.', '..###..', '...#...', '.#####.'],
+    hat: ['....###.....', '..##...##...', '.#.......#..', '.#.......#..', '############', '.....#######'],
+    cloud: ['...###.....', '..#####.##.', '.##########', '###########', '###########', '.#########.'],
+    ghost: ['..#####..', '.#######.', '##.###.##', '##.###.##', '#########', '#########', '#########', '#.##.##.#'],
+    burst: ['#...#...#', '.#..#..#.', '..#####..', '.#######.', '#########', '.#######.', '..#####..', '.#..#..#.', '#...#...#'],
+    clock: ['..#####..', '.#..#..#.', '#...#...#', '#...#...#', '#...###.#', '#.......#', '#.......#', '.#.....#.', '..#####..'],
+    horseshoe: ['.##...##.', '##.....##', '#.......#', '#.......#', '#.#...#.#', '#.......#', '##.....##', '.###.###.', '.##...##.'],
+    moon: ['...####..', '..##.....', '.##......', '.##......', '.##......', '.##......', '..##.....', '...####..'],
+    monocle: ['..#####..', '.#.....#.', '#.......#', '#.......#', '#.......#', '#.......#', '.#.....#.', '..#####.#', '........#', '........#'],
+    // ---- interface ----
+    lock: ['..####..', '.##..##.', '.#....#.', '.#....#.', '########', '########', '###..###', '###..###', '########', '########'],
+    play: ['#....', '##...', '###..', '####.', '###..', '##...', '#....'],
+    check: ['........#', '.......##', '......##.', '#....##..', '##..##...', '.####....', '..##.....'],
+    cross: ['##...##', '###.###', '.#####.', '..###..', '.#####.', '###.###', '##...##'],
+    heart: ['.##...##.', '####.####', '#########', '#########', '.#######.', '..#####..', '...###...', '....#....'],
+    heartOff: ['.##...##.', '#..#.#..#', '#...#...#', '#.......#', '.#.....#.', '..#...#..', '...#.#...', '....#....'],
+    star: ['....#....', '....#....', '...###...', '#########', '.#######.', '..#####..', '..##.##..', '.##...##.', '.#.....#.'],
+    flame: ['....#....', '....##...', '...###...', '..####.#.', '..#######', '.###.####', '.##...###', '.##...##.', '..##.##..', '...###...'],
+    bolt: ['....##', '...##.', '..##..', '.#####', '...##.', '..##..', '.##...', '.#....'],
+    bulb: ['..###..', '.#...#.', '#.....#', '#.....#', '#..#..#', '.#.#.#.', '..#.#..', '..###..', '..###..', '...#...'],
+    flag: ['##......', '#####...', '#######.', '#######.', '#####...', '#.......', '#.......', '#.......', '#.......'],
+    bell: ['....#....', '...###...', '..#####..', '..#####..', '..#####..', '.#######.', '#########', '.........', '...###...'],
+    key: ['.###.......', '#...#......', '#...#######', '#...#...#.#', '.###....#.#'],
+    board: ['##..##..', '##..##..', '..##..##', '..##..##', '##..##..', '##..##..', '..##..##', '..##..##'],
+    repeat: ['..#####..', '.#.....##', '#......##', '#.....###', '#........', '........#', '###.....#', '##......#', '##.....#.', '..#####..'],
+    speaker: ['...#......', '..##...#..', '###.#...#.', '#...#.#..#', '#...#..#.#', '#...#.#..#', '###.#...#.', '..##...#..', '...#......'],
+    door: ['#######', '#.....#', '#.....#', '#.....#', '#...#.#', '#.....#', '#.....#', '#.....#', '#.....#', '#######'],
+    camel: ['..........##', '...#..#..###', '..########.#', '.##########.', '############', '.#########..', '.#.#...#.#..', '.#.#...#.#..', '.#.#...#.#..'],
+    xcross: ['#.......#', '.#.....#.', '..#...#..', '...#.#...', '....#....', '...#.#...', '..#...#..', '.#.....#.', '#.......#'],
+    trap: ['#.#.#.#.#.#', '###########', '#.........#', '#....#....#', '#.........#', '###########', '#.#.#.#.#.#'],
+    ladder: ['#.....#', '#######', '#.....#', '#.....#', '#######', '#.....#', '#.....#', '#######', '#.....#', '#.....#'],
+    boom: ['#...#...#', '.#..#..#.', '..#####..', '.##.#.##.', '####.####', '.##.#.##.', '..#####..', '.#..#..#.', '#...#...#'],
+    trophy: ['#.#######.#', '#.#######.#', '.#.#####.#.', '..#######..', '...#####...', '....###....', '.....#.....', '...#####...', '..#######..'],
+    laugh: ['..#####..', '.#.....#.', '#.##.##.#', '#.......#', '#.#####.#', '#.#...#.#', '#..###..#', '.#.....#.', '..#####..'],
+    shock: ['..#####..', '.#.....#.', '#.##.##.#', '#.##.##.#', '#.......#', '#...#...#', '#..#.#..#', '.#..#..#.', '..#####..'],
+    angry: ['..#####..', '.#.....#.', '#.#...#.#', '#..#.#..#', '#.##.##.#', '#.......#', '#..###..#', '.#.#.#.#.', '..#####..'],
+    wave: ['...#.#.#.', '...#.#.#.', '.#.#.#.#.', '.#.#####.', '.#######.', '.#######.', '..######.', '..#####..', '...###...'],
+    eye: ['...#####...', '.##.....##.', '#...###...#', '#..#####..#', '#...###...#', '.##.....##.', '...#####...'],
+    gear: ['...#.#...', '.#######.', '.##...##.', '##.....##', '.#.....#.', '##.....##', '.##...##.', '.#######.', '...#.#...'],
+    // ---- the 8-bit pieces: '#' fill, 'o' outline ----
+    P: ['....oooo....', '...o####o...', '...o####o...', '...o####o...', '....o##o....', '...o####o...', '....o##o....', '....o##o....', '...o####o...', '..o######o..', '.o########o.', '.oooooooooo.'],
+    R: ['.oo.oooo.oo.', '.o#o####o#o.', '.o########o.', '..o######o..', '...o####o...', '...o####o...', '...o####o...', '...o####o...', '..o######o..', '.o########o.', '.oooooooooo.'],
+    N: ['.....oo.....', '....o##oo...', '...o#####o..', '..o##o####o.', '.o########o.', 'o#####o###o.', '.oooo.o###o.', '.....o####o.', '....o####o..', '...o#####o..', '..o#######o.', '.o########o.', '.oooooooooo.'],
+    B: ['.....oo.....', '....o##o....', '...o####o...', '...o##o#o...', '...o#o##o...', '...o####o...', '....o##o....', '...o####o...', '....o##o....', '...o####o...', '..o######o..', '.o########o.', '.oooooooooo.'],
+    Q: ['.o...oo...o.', 'o#o.o##o.o#o', 'o##o####o##o', '.o########o.', '..o######o..', '...o####o...', '...o####o...', '...o####o...', '..o######o..', '...o####o...', '..o######o..', '.o########o.', '.oooooooooo.'],
+    K: ['....oooo....', '...oo##oo...', '..o######o..', '...oo##oo...', '....o##o....', '..oo####oo..', '.o########o.', '.o########o.', '..o######o..', '...o####o...', '...o####o...', '..o######o..', '.o########o.', '.oooooooooo.'],
+  };
+
+  // Runs of one character on each row, as SVG path data (one rect per run)
+  function path(rows, ch) {
+    let d = '';
+    rows.forEach((row, y) => {
+      for (let x = 0; x < row.length; x++) {
+        if (row[x] !== ch) continue;
+        let n = 1;
+        while (row[x + n] === ch) n++;
+        d += `M${x} ${y}h${n}v1h-${n}z`;
+        x += n - 1;
+      }
+    });
+    return d;
+  }
+  const size = (rows) => [Math.max(...rows.map((r) => r.length)), rows.length];
+  const cache = {};
+
+  // An icon as an SVG string, in currentColor, height in CSS px (width follows)
+  function svg(name, { px = 18, title = '', cls = '' } = {}) {
+    const rows = S[name];
+    if (!rows) return '';
+    const [w, hgt] = size(rows);
+    const key = name;
+    if (!cache[key]) cache[key] = path(rows, '#') + path(rows, 'o');
+    const width = Math.round((px * w) / hgt);
+    return `<svg class="pix ${cls}" viewBox="0 0 ${w} ${hgt}" width="${width}" height="${px}" shape-rendering="crispEdges" aria-hidden="${title ? 'false' : 'true'}"${title ? ` role="img" aria-label="${title}"` : ''} xmlns="http://www.w3.org/2000/svg"><path d="${cache[key]}" fill="currentColor"/></svg>`;
+  }
+
+  // A span holding an icon, for the DOM helpers
+  function icon(name, opts = {}) {
+    const span = document.createElement('span');
+    span.className = 'ico' + (opts.cls ? ' ' + opts.cls : '');
+    span.innerHTML = svg(name, opts);
+    return span;
+  }
+
+  // A piece on the board: white = white fill with a black outline, black = the reverse.
+  // Drawn centred at 0,0, `mm` tall.
+  function piece(g, type, white, el, mm = 30) {
+    const rows = S[type.toUpperCase()];
+    const [w, hgt] = size(rows), k = mm / 14;
+    const box = el('g', { transform: `translate(${(-w * k) / 2},${-hgt * k + 14.5}) scale(${k})`, 'shape-rendering': 'crispEdges' }, g);
+    el('path', { d: path(rows, '#'), fill: white ? '#f4f4f4' : '#0b0b0b' }, box);
+    el('path', { d: path(rows, 'o'), fill: white ? '#000' : '#f4f4f4' }, box);
+  }
+
+  // A piece as an SVG string (for buttons): the same two colours as on the board
+  function pieceSvg(type, white, px = 22) {
+    const rows = S[type.toUpperCase()];
+    const [w, hgt] = size(rows);
+    return `<svg class="pix" viewBox="0 0 ${w} ${hgt}" width="${Math.round((px * w) / hgt)}" height="${px}" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg"><path d="${path(rows, '#')}" fill="${white ? '#f4f4f4' : '#0b0b0b'}"/><path d="${path(rows, 'o')}" fill="${white ? '#000' : '#f4f4f4'}"/></svg>`;
+  }
+  // n of max items, the rest dimmed (stars, hearts)
+  function row(on, off, n, max, px = 14) {
+    let s = '';
+    for (let i = 0; i < max; i++) s += i < n ? svg(on, { px }) : svg(off || on, { px, cls: off ? '' : 'off' });
+    return s;
+  }
+
+  // Signal strength as 4 pixel bars
+  function bars(rssi, px = 12) {
+    const n = rssi > -55 ? 4 : rssi > -67 ? 3 : rssi > -75 ? 2 : 1;
+    let d = '';
+    for (let i = 0; i < 4; i++) d += `<rect x="${i * 3}" y="${8 - (i + 1) * 2}" width="2" height="${(i + 1) * 2}" fill="currentColor" opacity="${i < n ? 1 : 0.25}"/>`;
+    return `<svg class="pix" viewBox="0 0 11 8" width="${Math.round(px * 11 / 8)}" height="${px}" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">${d}</svg>`;
+  }
+
+  CB.Pix = { S, svg, icon, piece, pieceSvg, row, bars, path };
 })();
 </script>
 <script>
@@ -1223,14 +1628,15 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
     tourDone: false,
     settings: {
       persona: 'pbp', chattiness: 2, bleep: true, voice: true, voiceName: '', volume: 0.9,
-      brightness: 0.9, pieceSet: 'glyph', flip: false, autoQueen: true, showDanger: true,
-      playerName: 'You', boardName: 'ChessBoard', avatar: '♞', ledTheme: 'classic',
+      brightness: 0.9, pieceSet: 'pixel', flip: false, autoQueen: true, showDanger: true,
+      playerName: 'You', boardName: 'CHESSBOARD', ledTheme: 'classic', winShow: 'classic',
       botLevel: 4, botBrain: 'engine', botColor: 'w', apiKey: '', model: 'claude-sonnet-5-5',
       bongUnlocked: false, autoOpp: false, idleReminder: 60,
       friendName: 'Alex', reminderMins: 240, quietFrom: 22, quietTo: 8,
     },
     progress: { xp: 0, streak: 0, lastDay: '', hearts: 5, heartsAt: 0, lessons: {}, missed: [] },
     games: [],
+    secrets: {},
   };
 
   const clone = (o) => JSON.parse(JSON.stringify(o));
@@ -1260,6 +1666,8 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
       let saved = null;
       try { saved = JSON.parse(ls.get(this.key) || 'null'); } catch (e) { saved = null; }
       this.data = merge(clone(DEFAULTS), saved);
+      // older versions: the emoji-font pieces are now the 8-bit ones
+      if (this.data.settings.pieceSet === 'glyph') this.data.settings.pieceSet = 'pixel';
       return this.data;
     },
     save() { ls.set(this.key, JSON.stringify(this.data)); },
@@ -1270,6 +1678,78 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
   };
 
   CB.Store = Store;
+})();
+</script>
+<script>
+/* js/secrets.js */
+/* Hidden unlockables, like the characters and karts of a racing game: extra
+ * commentary voices, a piece set and win light shows. Nothing in the app says
+ * how to find one; they spread by word of mouth (the list for the designers is
+ * webapp/SECRETS.md). Found ones are kept in the browser. */
+(function () {
+  const CB = globalThis.CB = globalThis.CB || {};
+  const C = CB.Chess;
+
+  // kind: voice (a commentary persona of the same id), pieces (a piece set), show (a win light show)
+  const LIST = [
+    { id: 'bongcloud', kind: 'voice', name: 'Full Bongcloud', icon: 'cloud' },
+    { id: 'holyhell', kind: 'voice', name: 'Holy Hell', icon: 'burst' },
+    { id: 'speedrun', kind: 'voice', name: 'Speedrunner', icon: 'clock' },
+    { id: 'stable', kind: 'voice', name: 'Stable Hand', icon: 'horseshoe' },
+    { id: 'opera', kind: 'voice', name: 'Opera Box', icon: 'monocle' },
+    { id: 'nightowl', kind: 'voice', name: 'Night Owl', icon: 'moon' },
+    { id: 'ghost', kind: 'pieces', name: 'Ghost pieces', icon: 'ghost' },
+    { id: 'stampede', kind: 'show', name: 'Stampede', icon: 'N' },
+    { id: 'rainbow', kind: 'show', name: 'Rainbow Run', icon: 'star' },
+  ];
+  const byId = Object.fromEntries(LIST.map((x) => [x.id, x]));
+  const KIND = { voice: 'commentary voice', pieces: 'piece set', show: 'win light show' };
+
+  const Secrets = {
+    LIST, byId, KIND,
+    store() { const d = CB.Store.data; if (!d.secrets || typeof d.secrets !== 'object') d.secrets = {}; return d.secrets; },
+    has(id) { return !!this.store()[id] || (id === 'bongcloud' && !!CB.Store.s.bongUnlocked); },
+    found() { return LIST.filter((x) => this.has(x.id)); },
+    // Returns true the first time
+    unlock(id, app) {
+      if (!byId[id] || this.has(id)) return false;
+      this.store()[id] = new Date().toISOString();
+      if (id === 'bongcloud') CB.Store.s.bongUnlocked = true;
+      CB.Store.save();
+      if (app && app.onSecret) app.onSecret(byId[id]);
+      return true;
+    },
+    lockAll() { CB.Store.data.secrets = {}; CB.Store.s.bongUnlocked = false; CB.Store.save(); },
+    unlockAll() { for (const x of LIST) this.store()[x.id] = this.store()[x.id] || new Date().toISOString(); CB.Store.s.bongUnlocked = true; CB.Store.save(); },
+
+    // After every move. by: 'user' or the opponent's kind; mode: the table's mode.
+    afterMove(game, entry, by, mode) {
+      const out = [], sans = game.history.map((e) => e.san), m = entry.move;
+      const mine = by === 'user' || mode === 'face';
+      if ((sans[0] === 'e4' && sans[1] === 'e5' && sans[2] === 'Ke2') || (sans[1] === 'e5' && sans[3] === 'Ke7')) out.push('bongcloud');
+      if (mine && m.flag === 'ep') out.push('holyhell');
+      if (mine && m.promo === 'n') out.push('stable');
+      const b = game.pos.b;
+      if (['d4', 'e4', 'd5', 'e5'].every((s) => (b[C.sqIndex(s)] || '').toLowerCase() === 'n')) out.push('stampede');
+      return out;
+    },
+    // When a game ends. userWon: the player (or either side face to face) gave mate.
+    afterGame(game, { mode, userWon, level, now = new Date() }) {
+      const out = [], status = game.status();
+      if (status === 'mate' && userWon) {
+        const winner = C.other(game.pos.turn);
+        const movesByWinner = game.history.filter((e) => C.colorOf(e.move.piece) === winner).length;
+        if (movesByWinner <= 4) out.push('speedrun');
+        if (mode === 'bot' && level >= 8) out.push('rainbow');
+      }
+      if (status === 'stalemate') out.push('ghost');
+      if (game.history.length >= 2 && now.getHours() < 4) out.push('nightowl');
+      return out;
+    },
+    afterPuzzle(puzzle) { return puzzle && /opera/i.test(puzzle.name || '') ? ['opera'] : []; },
+  };
+
+  CB.Secrets = Secrets;
 })();
 </script>
 <script>
@@ -1633,8 +2113,37 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
   const CB = globalThis.CB = globalThis.CB || {};
   const C = CB.Chess;
   const NS = 'http://www.w3.org/2000/svg';
-  const SQ = 50, B0 = 24, FULL = 448;
-  const GLYPH = { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' };
+  const SQ = 50, B0 = 24, FULL = 448, ROW = 9.5, CHAMFER = 10;
+
+  // The PCB edge cuts (tools/board_notches.json and make_boards.py): 10 mm chamfers on the
+  // board's 4 outer corners, 7 notches 44 mm wide at the edge, 5.3 mm deep, 45 deg walls.
+  const NOTCHES = [['N', 124], ['N', 324], ['E', 124], ['E', 324], ['S', 124], ['S', 324], ['W', 124]].map(([edge, centre]) => ({ edge, centre, width: 44, depth: 5.3 }));
+  const HOLES_AT = [74, 174, 274, 374];   // M4 holes on every outer edge, in the label row
+  function notchPts(n) {
+    const a = n.centre, w = n.width, d = n.depth;
+    if (n.edge === 'N') return [[a - w / 2, 0], [a - w / 2 + d, d], [a + w / 2 - d, d], [a + w / 2, 0]];
+    if (n.edge === 'E') return [[FULL, a - w / 2], [FULL - d, a - w / 2 + d], [FULL - d, a + w / 2 - d], [FULL, a + w / 2]];
+    if (n.edge === 'S') return [[a + w / 2, FULL], [a + w / 2 - d, FULL - d], [a - w / 2 + d, FULL - d], [a - w / 2, FULL]];
+    return [[0, a + w / 2], [d, a + w / 2 - d], [d, a - w / 2 + d], [0, a - w / 2]];
+  }
+  // Outline of the box (x0,y0)-(x1,y1) of the assembled board, clockwise: chamfers on the
+  // board's outer corners inside it and the notches on its outer edges.
+  function outline(x0 = 0, y0 = 0, x1 = FULL, y1 = FULL) {
+    const k = CHAMFER, pts = [];
+    const outer = (x, y) => (x === 0 || x === FULL) && (y === 0 || y === FULL);
+    const along = (edge, lo, hi, rev) => {
+      const ns = NOTCHES.filter((n) => n.edge === edge && n.centre > lo && n.centre < hi).sort((a, b) => a.centre - b.centre);
+      return (rev ? ns.reverse() : ns).flatMap(notchPts);
+    };
+    const corner = (x, y, ax, ay, bx, by) => { if (outer(x, y)) pts.push([x + ax * k, y + ay * k], [x + bx * k, y + by * k]); else pts.push([x, y]); };
+    corner(x0, y0, 0, 1, 1, 0); if (y0 === 0) pts.push(...along('N', x0, x1));
+    corner(x1, y0, -1, 0, 0, 1); if (x1 === FULL) pts.push(...along('E', y0, y1));
+    corner(x1, y1, 0, -1, -1, 0); if (y1 === FULL) pts.push(...along('S', x0, x1, true));
+    corner(x0, y1, 1, 0, 0, -1); if (x0 === 0) pts.push(...along('W', y0, y1, true));
+    return pts;
+  }
+  const toPath = (pts) => 'M' + pts.map(([x, y]) => `${+x.toFixed(2)},${+y.toFixed(2)}`).join('L') + 'Z';
+  const HOLES = [].concat(...HOLES_AT.map((a) => [[a, ROW], [a, FULL - ROW], [ROW, a], [FULL - ROW, a]]));
 
   // LED colours (match firmware ledfx.c), plus the modes' own
   const COLORS = {
@@ -1656,7 +2165,7 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
     constructor(host, opts = {}) {
       this.host = host;
       this.flip = !!opts.flip;
-      this.pieceSet = opts.pieceSet || 'glyph';
+      this.pieceSet = opts.pieceSet || 'pixel';
       this.brightness = opts.brightness == null ? 1 : opts.brightness;
       this.onSquare = opts.onSquare || (() => {});
       this.leds = {};          // sq -> {color, effect, speed, phase}
@@ -1690,17 +2199,23 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
       const shadow = el('filter', { id: 'lift', x: '-50%', y: '-50%', width: '200%', height: '200%' }, defs);
       el('feDropShadow', { dx: '0', dy: '4', stdDeviation: '3', 'flood-color': '#000', 'flood-opacity': '0.7' }, shadow);
 
-      // Board outline: 10 mm chamfers on the 4 outer corners
-      const ch = 10;
-      el('path', { d: `M${ch},0H${FULL - ch}L${FULL},${ch}V${FULL - ch}L${FULL - ch},${FULL}H${ch}L0,${FULL - ch}V${ch}Z`, fill: '#000', stroke: '#2a2a2a', 'stroke-width': '1' }, svg);
-      // Frames
-      el('rect', { x: 3, y: 3, width: FULL - 6, height: FULL - 6, fill: 'none', stroke: '#fff', 'stroke-width': 0.35, opacity: 0.7 }, svg);
+      // The board's edge cuts, turned with the board when it is flipped
+      const edge = el('g', { transform: this.flip ? `rotate(180 ${FULL / 2} ${FULL / 2})` : '' }, svg);
+      el('path', { d: toPath(outline()), fill: '#000', stroke: '#3a3a3a', 'stroke-width': '0.8', 'stroke-linejoin': 'miter' }, edge);
+      // the joins between the 4 tiles
+      el('path', { d: `M${FULL / 2},0V${FULL}M0,${FULL / 2}H${FULL}`, stroke: '#5a5a5a', 'stroke-width': 0.35 }, edge);
+      // the 16 M4 holes: 9 mm silver pads (HASL) round 4.5 mm holes
+      for (const [x, y] of HOLES) {
+        el('circle', { cx: x, cy: y, r: 4.5, fill: '#c9c9c9' }, edge);
+        el('circle', { cx: x, cy: y, r: 2.25, fill: '#050505' }, edge);
+      }
+      // Frame round the playing area
       el('rect', { x: B0 - 1.2, y: B0 - 1.2, width: 400 + 2.4, height: 400 + 2.4, fill: 'none', stroke: '#fff', 'stroke-width': 1.1 }, svg);
       this.labels = el('g', { class: 'labels' }, svg);
       this.drawLabels();
-      // Corner brackets
-      for (const [x, y, sx, sy] of [[8, 8, 1, 1], [FULL - 8, 8, -1, 1], [FULL - 8, FULL - 8, -1, -1], [8, FULL - 8, 1, -1]]) {
-        el('path', { d: `M${x},${y + sy * 9}V${y}H${x + sx * 9}`, fill: 'none', stroke: '#fff', 'stroke-width': 0.8 }, svg);
+      // Corner brackets, inside the chamfers
+      for (const [x, y, sx, sy] of [[13, 13, 1, 1], [FULL - 13, 13, -1, 1], [FULL - 13, FULL - 13, -1, -1], [13, FULL - 13, 1, -1]]) {
+        el('path', { d: `M${x},${y + sy * 10}V${y}H${x + sx * 10}`, fill: 'none', stroke: '#fff', 'stroke-width': 0.9 }, svg);
       }
 
       this.squareG = el('g', {}, svg);
@@ -1717,12 +2232,12 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
       for (let i = 0; i < 8; i++) {
         const file = this.flip ? 7 - i : i, rank = this.flip ? i : 7 - i;
         const x = B0 + i * SQ + SQ / 2, y = B0 + i * SQ + SQ / 2;
-        for (const yy of [B0 / 2 + 4.3, FULL - B0 / 2 + 4.3 - 2]) {
+        for (const yy of [ROW + 3.3, FULL - ROW + 3.3]) {
           const t = el('text', { x, y: yy, class: 'edge-label', 'text-anchor': 'middle' }, this.labels);
           t.textContent = C.FILES[file].toUpperCase();
         }
-        for (const xx of [B0 / 2, FULL - B0 / 2]) {
-          const t = el('text', { x: xx, y: y + 3, class: 'edge-label', 'text-anchor': 'middle' }, this.labels);
+        for (const xx of [ROW + 1.5, FULL - ROW - 1.5]) {
+          const t = el('text', { x: xx, y: y + 3.3, class: 'edge-label', 'text-anchor': 'middle' }, this.labels);
           t.textContent = '0' + (rank + 1);
         }
         // tick marks at square boundaries
@@ -1748,6 +2263,21 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
       };
       el('polygon', { points: oct(18), fill: 'none', stroke: dark ? '#fff' : '#000', 'stroke-width': 0.8, opacity: 0.9 }, g);
       el('polygon', { points: oct(21), fill: 'none', stroke: dark ? '#fff' : '#000', 'stroke-width': 0.8, opacity: 0.9 }, g);
+      // the 0.5 mm plated slits: 4 dashes on the inner rim's E, W and diagonal sides, the 2 middle
+      // ones on the outer rim's diagonals; none through the label (NW)
+      const slits = [];
+      const side = (apo, k, n) => {   // side k: 0 N, 1 NE, 2 E, ... clockwise
+        const a = Math.PI / 2 - (k * Math.PI) / 4, len = 2 * apo * Math.tan(Math.PI / 8), cx0 = cx + apo * Math.cos(a), cy0 = cy - apo * Math.sin(a);
+        const ux = Math.cos(a - Math.PI / 2), uy = -Math.sin(a - Math.PI / 2), span = n * 2 + (n - 1) * 1.25;
+        for (let i = 0; i < n; i++) {
+          const s0 = -span / 2 + i * 3.25;
+          slits.push(`M${(cx0 + ux * s0).toFixed(2)},${(cy0 + uy * s0).toFixed(2)}l${(ux * 2).toFixed(2)},${(uy * 2).toFixed(2)}`);
+        }
+        return len;
+      };
+      for (const k of [1, 2, 3, 5, 6]) side(18, k, 4);
+      for (const k of [1, 3, 5]) side(21, k, 2);
+      el('path', { d: slits.join(''), stroke: dark ? '#000' : '#fff', 'stroke-width': 0.5, opacity: 0.9 }, g);
       const label = el('text', { x: cx - 19.5, y: cy - 14.5, class: 'sq-label', fill: ink }, g);
       label.textContent = C.sqName(s);
       // Glows: 4 LEDs at 21.5 mm out along the diagonals, plus the lit rim
@@ -1796,13 +2326,8 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
         const g = el('g', { class: 'piece' + (lifted ? ' lifted' : ''), transform: `translate(${cx},${cy + (lifted ? -6 : 0)})` }, this.pieceG);
         if (lifted) g.setAttribute('filter', 'url(#lift)');
         if (this.pieceSet === 'components') CB.PieceArt.draw(g, t, white, el);
-        else {
-          const txt = el('text', {
-            x: 0, y: 11, 'text-anchor': 'middle', class: 'glyph',
-            fill: white ? '#fff' : '#0b0b0b', stroke: white ? '#000' : '#fff', 'stroke-width': white ? 1.6 : 1.1,
-          }, g);
-          txt.textContent = GLYPH[t];
-        }
+        else if (this.pieceSet === 'ghost') ghost(g, t, white, C.isDark(s), el);
+        else CB.Pix.piece(g, t, white, el, 32);
       }
     }
 
@@ -1852,12 +2377,22 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
     }
   }
 
+  // Ghost pieces (a secret): white ones are hollow outlines, black ones a faint silhouette
+  function ghost(g, t, white, darkSq, el) {
+    const rows = CB.Pix.S[t.toUpperCase()], k = 32 / 14, w = rows[0].length;
+    const box = el('g', { transform: `translate(${(-w * k) / 2},${-rows.length * k + 14.5}) scale(${k})`, 'shape-rendering': 'crispEdges', opacity: 0.8 }, g);
+    const ink = darkSq ? '#f4f4f4' : '#000';
+    if (!white) el('path', { d: CB.Pix.path(rows, '#'), fill: ink, opacity: 0.45 }, box);
+    el('path', { d: CB.Pix.path(rows, 'o'), fill: ink }, box);
+  }
+
   function hsl(h) {
     const f = (n) => { const k = (n + h / 30) % 12; return Math.round(255 * (0.5 - 0.5 * Math.max(-1, Math.min(k - 3, 9 - k, 1)))); };
     return [f(0), f(8), f(4)];
   }
 
   CB.BoardView = BoardView;
+  CB.BoardGeo = { FULL, SQ, B0, ROW, NOTCHES, HOLES, outline, toPath };
   CB.LED_COLORS = COLORS;
 })();
 </script>
@@ -1909,15 +2444,16 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
   // Answers like a board with tile A1-D4 working and the other three tiles plugged in.
   class DemoLink {
     constructor() {
-      this.kind = 'demo'; this.name = 'Demo board'; this.ssid = 'ChessBoard-4911'; this.home = ''; this.ip = '';
+      this.kind = 'demo'; this.name = 'Demo board'; this.ssid = 'CHESSBOARD'; this.home = ''; this.ip = '';
+      this.missing = new Set();   // demo: tiles to pretend are unplugged
       this.started = Date.now();
     }
     async state() {
       const up = (Date.now() - this.started) / 1000;
       return {
         fw: 'demo', uptime: up, ap: this.ssid, home: this.home, ip: this.ip,
-        tiles: ['A1-D4', 'E1-H4', 'A5-D8', 'E5-H8'].map((name, i) => ({ name, present: true, ma: 180 + i * 7 })),
-        readers: 64, scan: true, rounds: Math.floor(up * 6), buserr: 0, pieces: 32, phase: 'play', status: 'play',
+        tiles: ['A1-D4', 'E1-H4', 'A5-D8', 'E5-H8'].map((name, i) => ({ name, present: !this.missing.has(name), ma: this.missing.has(name) ? 0 : 180 + i * 7 })),
+        readers: 64 - 16 * this.missing.size, scan: true, rounds: Math.floor(up * 6), buserr: 0, pieces: 32, phase: 'play', status: 'play',
       };
     }
     async cmd(line) {
@@ -1944,6 +2480,7 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
         { ssid: 'NETGEAR42', rssi: -70, auth: true }, { ssid: 'CoffeeShop Guest', rssi: -78, auth: false }];
     }
     async ota() { throw new Error('the demo board has no firmware to update'); }
+    setTilePresent(name, present) { if (present) this.missing.delete(name); else this.missing.add(name); }
   }
 
   // Served by the board (same origin), its API answers; anywhere else, demo.
@@ -1959,6 +2496,116 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
   }
 
   CB.Link = { RealLink, DemoLink, detect };
+})();
+</script>
+<script>
+/* js/mirror.js */
+/* A real board drives the app. The firmware already follows the game from its
+ * NFC readers (captures in either order, castling either piece first, en
+ * passant); this polls its /api/state and turns what it saw into the table's
+ * moves, the lifted piece and red flashes, so the tour, the lessons and the
+ * games work with real pieces. Positions the app sets up go to the board as
+ * `fen <fen>`, so both agree on what should be where. */
+(function () {
+  const CB = globalThis.CB = globalThis.CB || {};
+  const C = CB.Chess;
+
+  const placement = (pos) => C.toFEN(pos).split(' ')[0];
+  // The board's pieces from its readers: a tag it knows gives the piece, an unknown tag '?'
+  function boardPieces(s) {
+    if (!Array.isArray(s.sq)) return null;
+    return s.sq.map((q) => (q.p && /[pnbrqkPNBRQK?]/.test(q.p) ? q.p : null));
+  }
+  // Bits of a 16-hex-digit mask (bit n = square n, a1 = 0)
+  function maskSquares(hex) {
+    const out = [];
+    if (!hex || typeof hex !== 'string') return out;
+    const v = BigInt('0x' + hex);
+    for (let s = 0; s < 64; s++) if ((v >> BigInt(s)) & 1n) out.push(s);
+    return out;
+  }
+
+  const Mirror = {
+    placement, boardPieces, maskSquares,
+    start(app, ms = 500) {
+      this.app = app; this.link = app.link; this.lastFen = null; this.lastWrong = '';
+      if (!this.link || this.link.kind !== 'real') return;
+      this.hook(app.table);
+      clearInterval(this.timer);
+      this.timer = setInterval(() => this.tick(), ms);
+    },
+    stop() { clearInterval(this.timer); this.timer = null; },
+    // Positions the app sets up are sent to the board too
+    hook(t) {
+      if (t._mirrored) return;
+      t._mirrored = true;
+      const newGame = t.newGame.bind(t), startSetup = t.startSetup.bind(t);
+      t.newGame = (opts = {}) => { newGame(opts); this.send('fen ' + C.toFEN(t.game.pos)); };
+      t.startSetup = (target, onDone, opts) => {
+        startSetup(target, onDone, opts);
+        if (t.setup) this.send('fen ' + C.toFEN(Object.assign({}, t.game.pos, { b: target.slice() })));
+      };
+    },
+    send(line) { if (this.link && this.link.cmd) this.link.cmd(line).catch(() => {}); },
+    async tick() {
+      if (this.busy) return;
+      this.busy = true;
+      try {
+        const s = await this.link.state();
+        this.app.online = true;
+        this.apply(s);
+      } catch (e) { this.app.online = false; }
+      this.busy = false;
+      if (this.app.updateConn) this.app.updateConn();
+    },
+
+    apply(s) {
+      const t = this.app.table;
+      if (!s || !s.fen) return;
+      // set-up: the table's lights follow the pieces the readers see
+      if (t.setup) {
+        if (t.setup.own) return;   // the setup wizard reads the board itself
+        const pcs = boardPieces(s);
+        if (pcs) {
+          t.phys = pcs.map((p, i) => (p === '?' ? (t.setup.target[i] ? 'x' : 'x') : p));
+          t.changed(); t.checkSetup();
+        }
+        return;
+      }
+      const now = s.fen.split(' ')[0];
+      if (now !== this.lastFen) {
+        this.lastFen = now;
+        this.follow(t, now);
+      }
+      // the piece in the air (the board knows which square went empty)
+      const held = typeof s.lifted === 'number' && s.lifted >= 0 ? s.lifted : null;
+      if (held !== t.held && !t.over) {
+        const p = held == null ? null : t.phys[held];
+        if (held == null || (p && t.isUser(C.colorOf(p)) && C.colorOf(p) === t.game.turn) || (t.pending && t.pending.move.from === held)) {
+          t.held = held; t.changed();
+        }
+      }
+      // a piece put where it can't go: the board flashes it red, and so does the app
+      if (s.wrong && s.wrong !== this.lastWrong) {
+        const was = new Set(maskSquares(this.lastWrong));
+        this.lastWrong = s.wrong;
+        for (const sq of maskSquares(s.wrong)) if (!was.has(sq)) t.wrong(sq, 'board');
+      } else if (!s.wrong) this.lastWrong = '';
+    },
+    // The board's position changed: which move was it?
+    follow(t, now) {
+      const here = placement(t.game.pos);
+      if (now === here) {
+        if (t.pending) t.executePending();   // the opponent's move, made on the board
+        return;
+      }
+      if (t.pending) return;                  // still waiting for the opponent's move
+      const m = t.game.moves().find((mv) => placement(C.play(t.game.pos, mv)) === now);
+      if (m && t.isUser(t.game.turn)) { t.held = null; t.userMove(m); }
+    },
+  };
+
+  CB.Mirror = Mirror;
 })();
 </script>
 <script>
@@ -2065,29 +2712,38 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
 </script>
 <script>
 /* js/onboarding.js */
-/* First-run setup: unbox, assemble, power, connect the phone, home Wi-Fi,
- * names, set up the pieces, then the offer of a tour. */
+/* First-run setup. The box and the manual carry the first steps (put it
+ * together, plug it in, scan the QR code); the app takes over from there:
+ * connect the device if it isn't yet, find the tiles, check the lights, home
+ * Wi-Fi, names, set up the pieces, then the offer of the board tutorial. */
 (function () {
   const CB = globalThis.CB;
   const { h, $, toast } = CB.UI;
-  const C = CB.Chess, Store = CB.Store;
+  const C = CB.Chess, Store = CB.Store, Pix = CB.Pix;
+  const TILES = [['A5-D8', 0, 0], ['E5-H8', 224, 0], ['A1-D4', 0, 224], ['E1-H4', 224, 224]];
+  const SSID = 'CHESSBOARD', PASS = 'chessboard';
 
   const Onboarding = {
     start(app) {
       this.app = app; this.i = 0; this.real = app.link && app.link.kind === 'real'; this.connected = this.real;
       this.wifi = { list: null, pick: '', joined: '' };
+      this.tiles = null;
       this.show();
     },
     close(done = true) {
+      this.stopTimer();
       $('#overlay').innerHTML = ''; $('#overlay').className = '';
       this.app.ledShow(null);
       if (done) { Store.data.onboarded = true; Store.save(); }
       if (this.app.table.setup) { this.app.table.setup = null; this.app.table.newGame({ quiet: true }); }
     },
     steps() {
-      return [this.welcome, this.assemble, this.power, this.connect, this.homeWifi, this.names, this.pieces, this.done];
+      // served by the board itself: the device is already connected
+      return [this.welcome, !this.real && this.connect, this.tilesStep, this.lights, this.homeWifi, this.names, this.pieces, this.done].filter(Boolean);
     },
+    stopTimer() { clearInterval(this.timer); this.timer = null; },
     show() {
+      this.stopTimer();
       const steps = this.steps(), step = steps[this.i];
       const ov = $('#overlay'); ov.className = 'wizard-wrap'; ov.innerHTML = '';
       const body = step.call(this);
@@ -2104,61 +2760,93 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
         this.i > 0 && h('button', { class: 'btn ghost', onclick: () => this.back() }, 'Back'),
         h('button', { class: 'btn primary', disabled, onclick: () => (onNext ? onNext() : this.next()) }, nextLabel));
     },
+    ok(text) { return h('div', { class: 'okline with-icon' }, text ? h('span', { html: Pix.svg('check', { px: 12 }) }) : '', text ? h('span', {}, text) : ''); },
 
     welcome() {
       return h('div', {},
         h('h2', {}, 'Hello. Let’s wake up your board.'),
-        h('p', {}, 'Five minutes: put it together, plug it in, connect your phone, set up the pieces. Then pick a game: a friend across the world, a bot that talks back, or lessons.'),
+        h('p', {}, 'A few minutes: connect, check the tiles and the lights, join your Wi-Fi, set up the pieces. Then pick a game: a friend across the world, a bot that talks back, or lessons.'),
         h('div', { class: 'choice' },
-          h('button', { class: 'mode-card c-target', onclick: () => { this.demo = false; this.next(); } }, h('div', { class: 'mode-emoji' }, '📦'), h('div', {}, h('div', { class: 'mode-name' }, 'I have my board'), h('div', { class: 'mode-blurb' }, 'Set it up for real.'))),
-          h('button', { class: 'mode-card c-bot', onclick: () => { this.demo = true; this.next(); } }, h('div', { class: 'mode-emoji' }, '👀'), h('div', {}, h('div', { class: 'mode-name' }, 'Just looking'), h('div', { class: 'mode-blurb' }, 'Walk through it with the demo board on screen.')))));
-    },
-
-    assemble() {
-      const items = ['The 4 base corners join with their magnets (SW first, then SE and NW, then NE).',
-        'Each tile drops into its corner. Tile A1-D4, the one with the USB-C socket, goes in the south-west.',
-        'The USB cable stays unplugged while you place or lift tiles.'];
-      const checks = items.map(() => false);
-      const next = h('button', { class: 'btn primary', disabled: true, onclick: () => this.next() }, 'Done');
-      const list = h('div', { class: 'checks' }, items.map((t, k) => h('label', { class: 'toggle' + (k === 2 ? ' warn' : '') },
-        h('input', { type: 'checkbox', onchange: (e) => { checks[k] = e.target.checked; next.disabled = !checks.every(Boolean); } }), h('span', {}, t))));
-      return h('div', {},
-        h('h2', {}, 'Put it together'),
-        h('div', { class: 'tiles-diagram', html: tilesSVG() }),
-        list,
-        h('p', { class: 'dim small' }, 'No tools. Each tile sits on the centre link post; magnets pull it down onto the spring pins.'),
-        h('div', { class: 'row end' }, h('button', { class: 'btn ghost', onclick: () => this.back() }, 'Back'), h('button', { class: 'btn ghost', onclick: () => this.next() }, 'Skip'), next));
-    },
-
-    power() {
-      setTimeout(() => { this.app.ledShow('walk'); CB.Speech.chime('start', 0.15); }, 300);
-      return h('div', {},
-        h('h2', {}, 'Plug it in'),
-        h('p', {}, 'Use the USB-C socket on the A1-D4 edge and a 5 V / 3 A phone charger. The lights sweep across the board and it chimes. That means every tile is talking.'),
-        h('details', {}, h('summary', {}, 'Nothing happened?'),
-          h('ul', {}, h('li', {}, 'Try another cable or charger; laptop ports may not give enough power.'),
-            h('li', {}, 'Unplug, check every tile sits flat on the centre post, plug in again.'),
-            h('li', {}, 'Only some squares lit? A tile is not seated: unplug first, then reseat it.'))),
-        h('div', { class: 'row end' }, h('button', { class: 'btn ghost', onclick: () => this.back() }, 'Back'), h('button', { class: 'btn ghost', onclick: () => this.app.ledShow('walk') }, 'Show again'), h('button', { class: 'btn primary', onclick: () => this.next() }, 'I saw the lights')));
+          h('button', { class: 'mode-card c-target', onclick: () => { this.demo = false; this.next(); } }, h('div', { class: 'mode-icon', html: Pix.svg('board', { px: 22 }) }), h('div', {}, h('div', { class: 'mode-name' }, 'I have my board'), h('div', { class: 'mode-blurb' }, 'Set it up for real.'))),
+          h('button', { class: 'mode-card c-bot', onclick: () => { this.demo = true; this.next(); } }, h('div', { class: 'mode-icon', html: Pix.svg('eye', { px: 22 }) }), h('div', {}, h('div', { class: 'mode-name' }, 'Just looking'), h('div', { class: 'mode-blurb' }, 'Walk through it with the demo board on screen.')))));
     },
 
     connect() {
-      const ssid = (this.app.link && (this.app.link.ssid || this.app.link.name)) || 'ChessBoard-XXXX';
-      const ok = h('div', { class: 'okline' }, this.connected ? `✓ Connected to ${ssid}` : '');
-      const qr = h('div', { class: 'qr', html: CB.QR.svg(CB.QR.wifi(ssid, 'chessboard')) });
+      const ssid = (this.app.link && this.app.link.ssid) || SSID;
+      const qr = h('div', { class: 'qr', html: CB.QR.svg(CB.QR.wifi(ssid, PASS)) });
       return h('div', {},
-        h('h2', {}, 'Connect your phone'),
-        h('p', {}, 'Pick whichever is easiest. The board makes its own Wi-Fi until it knows yours.'),
+        h('h2', {}, 'Connect your device'),
+        h('p', {}, 'Plug the board in first: the USB-C socket on the A1-D4 edge, with a 5 V / 3 A charger. It makes its own Wi-Fi network, ', h('code', {}, ssid), ', until it knows yours.'),
         h('div', { class: 'methods' },
-          h('div', { class: 'method' }, h('b', {}, '1 · Scan the sticker'),
-            h('div', { class: 'row' }, qr, h('div', { class: 'small' }, 'Point your phone camera at the sticker under the board (this is it). It joins ', h('code', {}, ssid), ' (password ', h('code', {}, 'chessboard'), ') and this page opens by itself. If it doesn’t, go to ', h('code', {}, 'http://192.168.4.1'), '.'))),
-          h('div', { class: 'method dim' }, h('b', {}, '2 · USB cable'), h('div', { class: 'small' }, 'Chrome or Edge on a computer, through Improv Wi-Fi. Arrives with a firmware update.')),
-          h('div', { class: 'method dim' }, h('b', {}, '3 · Bluetooth'), h('div', { class: 'small' }, 'Chrome on Android, through Improv Wi-Fi. Arrives with a firmware update.'))),
-        ok,
+          h('div', { class: 'method' }, h('b', {}, '1 · QR code'),
+            h('div', { class: 'row' }, qr, h('div', { class: 'small' }, 'Point a phone camera at this code (it’s on the box and in the manual too). The phone joins ', h('code', {}, ssid), ' and this app opens on it by itself.'))),
+          h('div', { class: 'method' }, h('b', {}, '2 · Join the network'),
+            h('div', { class: 'small' }, 'On a computer or a phone: join the Wi-Fi network ', h('code', {}, ssid), ' (password ', h('code', {}, PASS), '), then open ', h('code', {}, 'http://192.168.4.1'), '.')),
+          h('div', { class: 'method dim' }, h('b', {}, '3 · USB cable or Bluetooth'), h('div', { class: 'small' }, 'Chrome or Edge, through Improv Wi-Fi. Arrives with a firmware update.'))),
+        this.ok(this.connected ? `Connected to ${ssid}` : ''),
         h('div', { class: 'row end' },
           h('button', { class: 'btn ghost', onclick: () => this.back() }, 'Back'),
-          !this.connected && h('button', { class: 'btn', onclick: () => { this.connected = true; CB.Speech.chime('ok', 0.15); this.show(); } }, this.real ? 'I’m connected' : 'Demo: pretend I joined'),
+          !this.connected && h('button', { class: 'btn', onclick: () => { this.connected = true; CB.Speech.chime('ok', 0.15); this.show(); } }, 'Demo: pretend I joined'),
           h('button', { class: 'btn primary', disabled: !this.connected, onclick: () => this.next() }, 'Next')));
+    },
+
+    // Tile A1-D4 asks each tile's expander over the link post: the ones that answer are in
+    tilesStep() {
+      const L = this.app.link;
+      const pic = h('div', { class: 'tiles-diagram tilecheck', html: tilesSVG(this.tiles) });
+      const msg = h('div', {});
+      const next = h('button', { class: 'btn primary', disabled: !this.tilesOk(), onclick: () => this.next() }, 'Next');
+      const anyway = h('button', { class: 'btn ghost', onclick: () => this.next() }, 'Continue anyway');
+      const draw = () => {
+        pic.innerHTML = tilesSVG(this.tiles);
+        msg.innerHTML = '';
+        const miss = this.tiles ? this.tiles.filter((t) => !t.present) : null;
+        if (!miss) msg.appendChild(h('p', { class: 'dim' }, 'Asking the tiles…'));
+        else if (!miss.length) { msg.appendChild(this.ok('All 4 tiles found.')); next.disabled = false; anyway.style.display = 'none'; }
+        else {
+          next.disabled = true; anyway.style.display = '';
+          const names = miss.map((t) => t.name).join(', ');
+          msg.appendChild(h('p', { class: 'miss' }, `${miss.length === 1 ? 'Tile' : 'Tiles'} ${names} ${miss.length === 1 ? 'isn’t' : 'aren’t'} answering.`));
+          msg.appendChild(h('ol', { class: 'setup-list' },
+            h('li', {}, 'Unplug the USB cable (never lift a tile with it plugged in).'),
+            h('li', {}, `Lift ${miss.length === 1 ? 'that tile' : 'those tiles'} and set ${miss.length === 1 ? 'it' : 'them'} down again, flat on the centre post: the magnet pulls it onto the spring pins.`),
+            h('li', {}, 'Plug the cable back in. This page looks again by itself.')));
+        }
+      };
+      const poll = async () => {
+        try {
+          const s = await L.state();
+          const known = Object.fromEntries((s.tiles || []).map((t) => [t.name, !!t.present]));
+          this.tiles = TILES.map(([name]) => ({ name, present: !!known[name] }));
+        } catch (e) { /* the board restarts while plugged back in: keep the last answer */ }
+        draw();
+      };
+      setTimeout(() => { poll(); this.timer = setInterval(poll, 1500); }, 0);
+      draw();
+      return h('div', {},
+        h('h2', {}, 'Your four tiles'),
+        h('p', {}, 'Tile A1-D4, the one with the USB-C socket, checks the other three through the centre post.'),
+        pic, msg,
+        L.kind === 'demo' && h('button', { class: 'btn tiny ghost', onclick: () => { const miss = L.missing.has('E5-H8'); L.setTilePresent('E5-H8', miss); this.tiles = null; poll(); } }, 'Demo: unplug or replug E5-H8'),
+        h('details', {}, h('summary', {}, 'How it goes together'),
+          h('ul', { class: 'setup-list' },
+            h('li', {}, 'The 4 base corners join with their magnets (south-west first, then south-east and north-west, then north-east).'),
+            h('li', {}, 'Each tile drops into its corner. A1-D4, with the USB-C socket, goes in the south-west, on White’s left.'),
+            h('li', {}, 'No tools: magnets pull each tile down onto the spring pins of the centre post.'))),
+        h('div', { class: 'row end' }, h('button', { class: 'btn ghost', onclick: () => this.back() }, 'Back'), anyway, next));
+    },
+    tilesOk() { return !!this.tiles && this.tiles.every((t) => t.present); },
+
+    lights() {
+      setTimeout(() => { this.app.ledShow('walk'); CB.Speech.chime('start', 0.15); }, 300);
+      return h('div', {},
+        h('h2', {}, 'Check the lights'),
+        h('p', {}, 'Watch the board: a light sweeps across every square and it chimes. Every square lit up means every tile’s lights work.'),
+        h('details', {}, h('summary', {}, 'Nothing happened?'),
+          h('ul', {}, h('li', {}, 'Try another cable or charger; laptop ports may not give enough power.'),
+            h('li', {}, 'Some squares stayed dark? Unplug, check that tile sits flat on the centre post, plug in again.'),
+            h('li', {}, 'Turn the brightness up in Settings, Board.'))),
+        h('div', { class: 'row end' }, h('button', { class: 'btn ghost', onclick: () => this.back() }, 'Back'), h('button', { class: 'btn ghost', onclick: () => this.app.ledShow('walk') }, 'Show again'), h('button', { class: 'btn primary', onclick: () => this.next() }, 'I saw the lights')));
     },
 
     homeWifi() {
@@ -2166,12 +2854,12 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
       const list = h('div', { class: 'wifi-list' }, w.list ? '' : 'Looking for networks…');
       const pass = h('input', { type: 'password', placeholder: 'Wi-Fi password', autocomplete: 'new-password' });
       const manual = h('input', { type: 'text', placeholder: 'or type the network name', value: w.pick });
-      const status = h('div', { class: 'okline' }, w.joined ? `✓ Joined ${w.joined}. Your board is at http://chessboard.local` : '');
+      const status = this.ok(w.joined ? `Joined ${w.joined}. Your board is at http://chessboard.local` : '');
       const draw = () => {
         list.innerHTML = '';
         for (const n of w.list || []) {
-          const bars = n.rssi > -55 ? '▂▄▆█' : n.rssi > -67 ? '▂▄▆' : n.rssi > -75 ? '▂▄' : '▂';
-          list.appendChild(h('button', { class: 'wifi' + (w.pick === n.ssid ? ' on' : ''), onclick: () => { w.pick = n.ssid; manual.value = n.ssid; draw(); } }, h('span', {}, n.ssid), h('span', { class: 'dim' }, (n.auth ? '🔒 ' : '') + bars)));
+          list.appendChild(h('button', { class: 'wifi' + (w.pick === n.ssid ? ' on' : ''), onclick: () => { w.pick = n.ssid; manual.value = n.ssid; draw(); } },
+            h('span', {}, n.ssid), h('span', { class: 'dim with-icon', html: (n.auth ? Pix.svg('lock', { px: 10 }) : '') + Pix.bars(n.rssi, 10) })));
         }
       };
       if (!w.list) L.scan().then((r) => { w.list = r; draw(); }).catch((e) => { list.textContent = 'This board can’t scan yet (' + e.message + '). Type the name below.'; w.list = []; });
@@ -2185,7 +2873,7 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
           pass.value = '';
           const st = await L.state();
           w.joined = ssid;
-          status.textContent = `✓ Joined ${ssid}${st.ip ? ' as ' + st.ip : ''}. Your board is at http://chessboard.local`;
+          status.replaceWith(this.ok(`Joined ${ssid}${st.ip ? ' as ' + st.ip : ''}. Your board is at http://chessboard.local`));
           CB.Speech.chime('ok', 0.15);
         } catch (e) { status.textContent = 'Could not join: ' + e.message; }
       };
@@ -2203,35 +2891,56 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
       return h('div', {},
         h('h2', {}, 'Who’s playing?'),
         h('div', { class: 'field' }, h('label', {}, 'Your name'), h('input', { type: 'text', value: s.playerName === 'You' ? '' : s.playerName, placeholder: 'You', onchange: (e) => Store.set('playerName', e.target.value.trim() || 'You') })),
-        h('div', { class: 'field' }, h('label', {}, 'Name the board'), h('input', { type: 'text', value: s.boardName, onchange: (e) => Store.set('boardName', e.target.value.trim() || 'ChessBoard') })),
+        h('div', { class: 'field' }, h('label', {}, 'Name the board'), h('input', { type: 'text', value: s.boardName, onchange: (e) => Store.set('boardName', e.target.value.trim() || 'CHESSBOARD') })),
         h('div', { class: 'field' }, h('label', {}, 'How should the board talk to you? (change it any time)'),
           this.app.personaPicker(s.persona, (id) => { Store.set('persona', id); this.app.gamePersona = id; this.show(); })),
         this.nav());
     },
 
     pieces() {
-      const t = this.app.table;
+      const t = this.app.table, L = this.app.link;
       const start = C.parseFEN(C.START).b;
       const count = h('div', { class: 'okline' });
-      const update = () => { count.textContent = t.setup ? `${t.setupMissing()} squares to go` : '✓ All 32 pieces found'; };
+      const update = () => { count.textContent = t.setup ? `${t.setupMissing()} squares to go` : 'All 32 pieces found'; };
       const off = () => { t.handlers.change = (t.handlers.change || []).filter((f) => f !== update); };
       t.on('change', update);
       t.startSetup(start, () => {
-        off();
+        off(); this.stopTimer();
+        // a new board learns each piece's NFC tag from the starting position
+        if (this.real && !(this.known >= 32)) L.cmd('learn').catch(() => {});
         this.app.say('setupDone');
         CB.Speech.chime('ok', 0.15);
-        const L = {}; for (let s = 0; s < 64; s++) if (start[s]) L[s] = { color: 'ok', effect: 'breathe', speed: 1 };
-        t.extraLeds = L; t.changed();
+        const Ls = {}; for (let s = 0; s < 64; s++) if (start[s]) Ls[s] = { color: 'ok', effect: 'breathe', speed: 1 };
+        t.extraLeds = Ls; t.changed();
         setTimeout(() => { t.extraLeds = null; t.newGame({ quiet: true }); this.next(); }, 1600);
       });
+      if (this.real && t.setup) t.setup.own = true;   // read here, not by the mirror
+      if (this.real) {
+        // follow the real pieces: a tag on a square counts; known tags must be the right piece
+        if (L.cmd) L.cmd('new').catch(() => {});
+        const poll = async () => {
+          try {
+            const s = await L.state();
+            this.known = s.pieces;
+            if (!t.setup || !Array.isArray(s.sq)) return;
+            t.phys = s.sq.map((q, i) => {
+              if (!q.uid) return null;
+              const p = q.p && /[pnbrqkPNBRQK]/.test(q.p) ? q.p : null;
+              return p || start[i] || 'x';
+            });
+            t.changed(); t.checkSetup();
+          } catch (e) { /* keep waiting */ }
+        };
+        setTimeout(() => { poll(); this.timer = setInterval(poll, 600); }, 0);
+      }
       update();
       return h('div', {},
         h('h2', {}, 'Set up the pieces'),
-        h('p', {}, 'Every square that needs a piece glows. Put the right piece there and its light goes out; a wrong piece flashes red. On a new board this also teaches it which piece is which: each one has its own NFC tag.'),
-        h('p', { class: 'dim small' }, 'Demo: tap a glowing square to put its piece there.'),
+        h('p', {}, 'Every square that needs a piece glows. Put the right piece there and its light goes out; a wrong piece glows red. On a new board this also teaches it which piece is which: each one has its own NFC tag.'),
+        !this.real && h('p', { class: 'dim small' }, 'Demo: tap a glowing square to put its piece there.'),
         count,
         h('div', { class: 'row end' }, h('button', { class: 'btn ghost', onclick: () => { off(); t.setup = null; t.newGame({ quiet: true }); this.back(); } }, 'Back'),
-          h('button', { class: 'btn', onclick: () => t.fillSetup() }, 'Place all (demo)')));
+          !this.real && h('button', { class: 'btn', onclick: () => t.fillSetup() }, 'Place all (demo)')));
     },
 
     done() {
@@ -2240,24 +2949,30 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
         h('h2', {}, 'All set.'),
         h('p', {}, 'Bookmark your board: on your home Wi-Fi it lives at ', h('code', {}, url), '. Scan this to open it on another phone.'),
         h('div', { class: 'qr big', html: CB.QR.svg(url) }),
-        h('p', {}, 'Want the two-minute tour of the lights and the game modes?'),
+        h('p', {}, 'Want a two-minute tutorial on the board itself? Not chess rules: what the lights mean, how it feels your moves, and the game modes.'),
         h('div', { class: 'row end' },
-          h('button', { class: 'btn ghost', onclick: () => { Store.data.tourDone = true; this.close(true); toast('You can replay the tour from Settings → Help'); } }, 'Skip, I know chess'),
-          h('button', { class: 'btn primary', onclick: () => { this.close(true); CB.Tour.start(this.app); } }, 'Start the tour')));
+          h('button', { class: 'btn ghost', onclick: () => { Store.data.tourDone = true; this.close(true); toast('The tutorial is in Settings, Help, whenever you want it'); } }, 'I’ll figure it out'),
+          h('button', { class: 'btn primary', onclick: () => { this.close(true); CB.Tour.start(this.app); } }, 'Show me how it works')));
     },
   };
 
-  // The base and the 4 tiles from above, with the assembly order
-  function tilesSVG() {
-    const tile = (x, y, name, n, usb) => `<g><rect x="${x}" y="${y}" width="96" height="96" fill="#000" stroke="#fff" stroke-width="1.2"/>
-      <text x="${x + 48}" y="${y + 44}" fill="#fff" font-size="11" text-anchor="middle">${name}</text>
-      <text x="${x + 48}" y="${y + 62}" fill="#9aa" font-size="9" text-anchor="middle">step ${n}</text>
-      ${usb ? `<rect x="${x - 6}" y="${y + 70}" width="8" height="12" fill="#fff"/><text x="${x - 10}" y="${y + 93}" fill="#fff" font-size="8" text-anchor="end">USB-C</text>` : ''}</g>`;
-    return `<svg viewBox="-30 -10 260 225" xmlns="http://www.w3.org/2000/svg" font-family="Roboto Mono, monospace">
-      <rect x="-6" y="-6" width="212" height="212" fill="none" stroke="#555" stroke-dasharray="4 3"/>
-      ${tile(4, 4, 'A5-D8', 2)}${tile(104, 4, 'E5-H8', 3)}${tile(4, 104, 'A1-D4', 1, true)}${tile(104, 104, 'E1-H4', 2)}
-      <circle cx="104" cy="104" r="6" fill="#fff"/><text x="112" y="100" fill="#fff" font-size="8">link post</text>
-      <text x="100" y="218" fill="#9aa" font-size="9" text-anchor="middle">white sits on this side ↓</text></svg>`;
+  // The 4 tiles from above, cut like the PCBs, pulled slightly apart; tiles = null while asking
+  function tilesSVG(tiles) {
+    const G = CB.BoardGeo, gap = 7;
+    const state = (name) => (tiles ? (tiles.find((t) => t.name === name) || {}).present : null);
+    const parts = TILES.map(([name, x, y]) => {
+      const dx = x ? gap : -gap, dy = y ? gap : -gap, st = state(name);
+      const stroke = st === false ? 'var(--check)' : st ? '#fff' : '#555';
+      const cls = st === false ? 't-missing' : '';
+      const sub = st === false ? 'NOT FOUND' : st ? 'FOUND' : '…';
+      return `<g transform="translate(${dx} ${dy})" class="${cls}"><path d="${G.toPath(G.outline(x, y, x + 224, y + 224))}" fill="#000" stroke="${stroke}" stroke-width="${st === false ? 4 : 2}"/>
+        <text x="${x + 112}" y="${y + 108}" fill="${st === false ? 'var(--check)' : '#fff'}" font-size="26" text-anchor="middle">${name}</text>
+        <text x="${x + 112}" y="${y + 140}" fill="${st === false ? 'var(--check)' : st ? 'var(--target)' : '#888'}" font-size="16" text-anchor="middle" letter-spacing="3">${sub}</text></g>`;
+    }).join('');
+    return `<svg viewBox="-40 -24 528 520" xmlns="http://www.w3.org/2000/svg" font-family="Roboto Mono, monospace">${parts}
+      <rect x="-${gap + 5}" y="${355 + gap - 9}" width="6" height="18" fill="#fff"/><text x="${-gap + 8}" y="${355 + gap + 5}" fill="#9aa" font-size="13">USB-C</text>
+      <circle cx="224" cy="224" r="7" fill="#fff"/>
+      <text x="224" y="486" fill="#9aa" font-size="15" text-anchor="middle">White sits on this side</text></svg>`;
   }
 
   CB.Onboarding = Onboarding;
@@ -2265,34 +2980,61 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
 </script>
 <script>
 /* js/tour.js */
-/* The two-minute tour: what the lights mean, by doing it on the board, then the
- * game modes and the commentary. Skippable, replayable from Settings. */
+/* The board tutorial: how this board works (not chess rules). What the lights
+ * mean, by doing it, then the game modes and the commentary. On the demo board
+ * the app moves pieces into each position; on a real board the player sets each
+ * position up, guided by the lights and a checklist. Skippable, replayable. */
 (function () {
   const CB = globalThis.CB;
   const { h, $ } = CB.UI;
-  const C = CB.Chess, Store = CB.Store, P = CB.Personas;
+  const C = CB.Chess, Store = CB.Store, Pix = CB.Pix;
   const sq = C.sqIndex;
+  const NAME = (p) => `${p === p.toUpperCase() ? 'white' : 'black'} ${C.NAMES[p.toLowerCase()]}`;
+
+  // What to change on the board to go from one position to another, as plain steps
+  function changes(from, to) {
+    const off = [], on = [];
+    for (let s = 0; s < 64; s++) {
+      if (from[s] && from[s] !== to[s]) off.push(s);
+      if (to[s] && to[s] !== from[s]) on.push(s);
+    }
+    const out = [];
+    for (const dst of on.slice()) {
+      const p = to[dst];
+      const k = off.findIndex((s) => from[s] === p);
+      if (k < 0) continue;
+      const src = off.splice(k, 1)[0];
+      on.splice(on.indexOf(dst), 1);
+      out.push({ text: `Move the ${NAME(p)} from ${C.sqName(src)} to ${C.sqName(dst)}`, done: (b) => b[dst] === p && b[src] !== p });
+    }
+    for (const s of off) out.push({ text: `Take the ${NAME(from[s])} off ${C.sqName(s)}`, done: (b) => b[s] !== from[s] });
+    for (const s of on) out.push({ text: `Put a ${NAME(to[s])} on ${C.sqName(s)}`, done: (b) => b[s] === to[s] });
+    return out;
+  }
 
   const Tour = {
+    changes,
     offer(app) {
       this.app = app;
       const ov = $('#overlay'); ov.className = 'tour-wrap';
       ov.innerHTML = '';
       ov.appendChild(h('div', { class: 'tour panel' },
-        h('div', { class: 'eyebrow' }, 'TOUR'),
-        h('p', {}, 'Two minutes on what the lights mean and the game modes?'),
-        h('div', { class: 'row end' }, h('button', { class: 'btn ghost', onclick: () => this.finish() }, 'No thanks'), h('button', { class: 'btn primary', onclick: () => this.start(app) }, 'Show me'))));
+        h('div', { class: 'eyebrow' }, 'HOW THE BOARD WORKS'),
+        h('p', {}, 'A two-minute tutorial on the board itself, not on chess: what the lights mean, how it feels your moves, and the game modes.'),
+        h('div', { class: 'row end' }, h('button', { class: 'btn ghost', onclick: () => this.finish() }, 'I’ll figure it out'), h('button', { class: 'btn primary', onclick: () => this.start(app) }, 'Show me how it works'))));
     },
     start(app) {
       this.app = app; this.i = 0; this.wait = null;
+      this.real = app.link && app.link.kind === 'real';
       app.setTab('play'); app.playView = 'tour'; app.render();
       this.show();
     },
     finish() {
       const app = this.app;
+      clearInterval(this.wait); this.offChange();
       $('#overlay').innerHTML = ''; $('#overlay').className = '';
       app.squareHook = null; app.ledOverride = null; app.promptOverride = null;
-      app.table.paused = false;
+      app.table.paused = false; app.table.setup = null;
       app.table.showDanger = Store.s.showDanger;
       app.table.newGame({ quiet: true });
       app.playView = 'modes'; app.render();
@@ -2300,29 +3042,34 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
     },
     steps() {
       const app = this.app, t = app.table;
-      const position = (fen, mode = 'face') => { t.newGame({ mode, fen, quiet: true, userColor: 'w' }); app.view.setFlip(false); };
       return [
-        { title: 'Lights under every square', text: 'Each square has 4 lights hidden round its ring, shining through the slits. Brightness flows round the ring; the faster it spins, the more it wants your attention.',
-          enter() { position(C.START); app.ledOverride = { [sq('c3')]: { color: 'target', effect: 'breathe' }, [sq('d4')]: { color: 'bot', effect: 'spin' }, [sq('e5')]: { color: 'friend', effect: 'spin', speed: 0.6 }, [sq('f6')]: { color: 'check', effect: 'spin', speed: 2 } }; app.sync(); } },
-        { title: 'Pick up a piece', text: 'Lift the pawn on e2 (tap it). The board feels it leave through the NFC reader under the square.', interactive: true,
-          enter() { app.ledOverride = null; position(C.START); this.hook((s) => s === sq('e2')); this.waitFor(() => t.held === sq('e2')); } },
-        { title: 'Green means it can go there', text: 'The green squares are its legal moves. Put it on e4.', interactive: true,
+        { title: 'Lights under every square', fen: C.START, text: 'Each square has LEDs hidden under the board, shining through the slits. Brightness flows around the ring; the faster it spins, the more it wants your attention.',
+          enter() { app.ledOverride = { [sq('c3')]: { color: 'target', effect: 'breathe' }, [sq('d4')]: { color: 'bot', effect: 'spin' }, [sq('e5')]: { color: 'friend', effect: 'spin', speed: 0.6 }, [sq('f6')]: { color: 'check', effect: 'spin', speed: 2 } }; app.sync(); } },
+        { title: 'Pick up a piece', fen: C.START, interactive: true, text: () => (this.real ? 'Lift the pawn on e2. The board feels it leave through the NFC reader under the square.' : 'Lift the pawn on e2 (tap it). The board feels it leave through the NFC reader under the square.'),
+          doneText: 'Felt it.',
+          enter() { app.ledOverride = null; this.hook((s) => s === sq('e2')); this.waitFor(() => t.held === sq('e2')); } },
+        { title: 'Green means it can go there', fen: C.START, interactive: true, text: 'The green squares are its legal moves. Put it on e4.', doneText: 'Pawn to e4.',
           enter() { this.hook((s) => s === sq('e4') || s === sq('e2')); this.waitFor(() => t.game.history.length === 1 && t.game.history[0].san === 'e4'); } },
-        { title: "Your opponent's move", text: 'When the bot moves, its piece spins cyan and the square to put it on glows. A friend’s move is pink. Lift the black pawn on e7 and put it on e5.', interactive: true,
+        { title: "Your opponent's move", fen: 'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1', interactive: true, text: 'When the bot moves, its piece spins cyan and the square to put it on glows. A friend’s move is pink. Lift the black pawn on e7 and put it on e5.',
+          doneText: 'That is how you make the bot’s or a friend’s moves for them.',
           enter() { t.mode = 'bot'; t.userColor = 'w'; t.oppKind = 'bot'; t.remoteMove('e5'); app.oppName = 'the bot'; this.hook(null); this.waitFor(() => !t.pending && t.game.history.length === 2); } },
-        { title: 'Amber is danger, orange is a capture', text: 'Your e4 pawn glows amber: a black knight can take it. Your knight can take the pawn on e5: lift the knight on f3 and put it on e5 (it lights orange).', interactive: true,
-          enter() { position('rnbqkb1r/pppp1ppp/5n2/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3', 'face'); t.showDanger = true; this.hook(null); this.waitFor(() => t.game.history.some((e) => e.san === 'Nxe5')); } },
-        { title: 'Red spinning is check', text: 'The black queen checks your king. Block it: move the g2 pawn to g3.', interactive: true,
-          enter() { position('rnb1kbnr/pppp1ppp/8/4p3/4P2q/5P2/PPPP2PP/RNBQKBNR w KQkq - 1 3', 'face'); this.hook(null); this.waitFor(() => t.game.history.some((e) => e.san === 'g3')); } },
-        { title: 'A red flash: not allowed', text: 'Put a piece somewhere it can’t go and its square flashes red (the board says so too). Try it: lift the knight on b1 and tap b3.', interactive: true,
-          enter() { position(C.START); this.hook(null); this.wrongSeen = false; const f = () => { this.wrongSeen = true; }; t.on('wrong', f); this.waitFor(() => this.wrongSeen, () => { t.handlers.wrong = t.handlers.wrong.filter((x) => x !== f); }); } },
+        { title: 'Amber is danger, orange is a capture', fen: 'rnbqkb1r/pppp1ppp/5n2/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3', interactive: true,
+          text: 'Your e4 pawn glows amber: the black knight can take it. Your knight can take the pawn on e5: lift the knight on f3 and put it on e5 (that square glows orange).', doneText: 'Knight takes e5.',
+          enter() { t.showDanger = true; this.hook(null); this.waitFor(() => t.game.history.some((e) => e.san === 'Nxe5')); } },
+        { title: 'Red spinning is check', fen: 'rnb1kbnr/pppp1ppp/8/4p3/4P2q/5P2/PPPP2PP/RNBQKBNR w KQkq - 1 3', interactive: true,
+          text: 'The black queen checks your king: its square spins red. Get out of check: block with the g2 pawn, or move the king.', doneText: 'Out of check.',
+          enter() { this.hook(null); this.waitFor(() => t.game.history.length >= 1 && !C.inCheck(t.game.pos)); } },
+        { title: 'A red flash: not allowed', fen: C.START, interactive: true,
+          text: () => (this.real ? 'Put a piece somewhere it can’t go and its square flashes red (the board says so too). Try it: put the knight from b1 on b3, then back.' : 'Put a piece somewhere it can’t go and its square flashes red (the board says so too). Try it: lift the knight on b1 and tap b3.'),
+          doneText: 'That is the red flash. Put the knight back on b1.',
+          enter() { this.hook(null); this.wrongSeen = false; const f = () => { this.wrongSeen = true; }; t.on('wrong', f); this.waitFor(() => this.wrongSeen, () => { t.handlers.wrong = t.handlers.wrong.filter((x) => x !== f); }); } },
         { title: 'Four ways to play', html: true,
-          body: () => h('div', { class: 'tour-modes' }, app.MODES.map((m) => h('div', { class: `mini c-${m.color}` }, h('b', {}, m.emoji + ' ' + m.name), h('span', {}, m.blurb)))),
-          enter() { position(C.START); app.ledOverride = { [sq('d4')]: { color: 'bot', effect: 'spin' }, [sq('e4')]: { color: 'friend', effect: 'spin' }, [sq('d5')]: { color: 'hint', effect: 'spin' }, [sq('e5')]: { color: 'target', effect: 'breathe' } }; app.sync(); } },
+          body: () => h('div', { class: 'tour-modes' }, app.MODES.map((m) => h('div', { class: `mini c-${m.color}` }, h('b', { class: 'with-icon', html: Pix.svg(m.icon, { px: 14 }) + `<span>${m.name}</span>` }), h('span', {}, m.blurb)))),
+          enter() { app.ledOverride = { [sq('d4')]: { color: 'bot', effect: 'spin' }, [sq('e4')]: { color: 'friend', effect: 'spin' }, [sq('d5')]: { color: 'hint', effect: 'spin' }, [sq('e5')]: { color: 'target', effect: 'breathe' } }; app.sync(); } },
         { title: 'Pick a personality', html: true,
-          body: () => h('div', {}, h('p', { class: 'small' }, 'The board talks while you play. Choose how nice it is, per game. Tap ▶ to hear one.'), app.personaPicker(Store.s.persona, (id) => { Store.set('persona', id); this.show(); })),
+          body: () => h('div', {}, h('p', { class: 'small' }, 'The board talks while you play. Choose how nice it is, per game. Tap the play button to hear one.'), app.personaPicker(Store.s.persona, (id) => { Store.set('persona', id); this.show(); })),
           enter() { app.ledOverride = null; app.sync(); } },
-        { title: 'That’s it', text: 'Replay this any time from Settings → Help. Have fun, and be nice to the knights.',
+        { title: 'That’s it', text: 'Replay this any time from Settings, Help. Have fun, and be nice to the knights.',
           enter() { const L = {}; for (let s = 0; s < 64; s += 1) if ((s + (s >> 3)) % 5 === 0) L[s] = { effect: 'chase', speed: 0.8 }; app.ledOverride = L; app.sync(); } },
       ];
     },
@@ -2332,35 +3079,78 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
     waitFor(cond, cleanup) {
       clearInterval(this.wait);
       this.wait = setInterval(() => {
-        if (cond()) {
-          clearInterval(this.wait);
-          if (cleanup) cleanup();
-          CB.Speech.chime('ok', 0.12);
-          this.doneStep = true;
-          setTimeout(() => this.next(), 700);
-        }
+        if (!cond()) return;
+        clearInterval(this.wait);
+        if (cleanup) cleanup();
+        CB.Speech.chime('ok', 0.12);
+        this.doneStep = true;
+        this.panel();
       }, 120);
     },
+    offChange() {
+      const t = this.app && this.app.table;
+      if (t && this.onChange) t.handlers.change = (t.handlers.change || []).filter((f) => f !== this.onChange);
+      this.onChange = null;
+    },
+
+    // A step: put its position on the board (the real board: the player does it), then the step itself
     show() {
-      const steps = this.steps(), st = steps[this.i], app = this.app;
-      clearInterval(this.wait); this.doneStep = false;
-      app.squareHook = null;
+      const steps = this.steps(), st = steps[this.i], app = this.app, t = app.table;
+      clearInterval(this.wait); this.offChange();
+      this.doneStep = false; this.setupList = null;
+      app.squareHook = null; app.ledOverride = null; t.setup = null;
+      const [fenBoard, fenTurn] = st.fen ? st.fen.split(' ') : [];
+      const need = st.fen && (this.i === 0 || Tour.placement(t.phys) !== fenBoard || Tour.placement(t.game.pos.b) !== fenBoard || t.game.pos.turn !== fenTurn);
+      if (need) {
+        const from = t.phys.slice();
+        t.newGame({ mode: 'face', fen: st.fen, quiet: true, userColor: 'w' });
+        app.view.setFlip(false);
+        if (this.real && Tour.placement(from) !== st.fen.split(' ')[0]) {
+          const target = t.game.pos.b.slice();
+          this.setupList = changes(from, target);
+          t.phys = from;
+          t.startSetup(target, () => { this.setupList = null; this.offChange(); st.enter.call(this); this.panel(); }, { clear: false });
+          if (t.setup) {
+            this.onChange = () => { if (this.setupList) this.panel(); };
+            t.on('change', this.onChange);
+            this.panel();
+            return;
+          }
+        }
+      }
       st.enter.call(this);
+      this.panel();
+    },
+    panel() {
+      const steps = this.steps(), st = steps[this.i], t = this.app.table;
+      const last = this.i === steps.length - 1;
+      const text = typeof st.text === 'function' ? st.text() : st.text;
       const ov = $('#overlay'); ov.className = 'tour-wrap'; ov.innerHTML = '';
+      let body;
+      if (this.setupList) {
+        body = h('div', {},
+          h('p', {}, 'First set up this position on your board. The squares to fill glow; pieces to take off glow red.'),
+          h('ol', { class: 'setup-list' }, this.setupList.map((c) => h('li', { class: c.done(t.phys) ? 'done' : '' }, c.text))));
+      } else body = st.html ? st.body() : h('p', {}, text);
+      const done = this.doneStep && st.interactive;
       ov.appendChild(h('div', { class: 'tour panel' },
-        h('div', { class: 'row' }, h('div', { class: 'eyebrow' }, `TOUR ${this.i + 1}/${steps.length}`), h('button', { class: 'btn tiny ghost', onclick: () => this.finish() }, 'Skip tour')),
-        h('div', { class: 'tour-title' }, st.title),
-        st.html ? st.body() : h('p', {}, st.text),
+        h('div', { class: 'row' }, h('div', { class: 'eyebrow' }, `HOW THE BOARD WORKS ${this.i + 1}/${steps.length}`), h('button', { class: 'btn tiny ghost', onclick: () => this.finish() }, 'End tutorial')),
+        h('div', { class: 'tour-title' }, this.setupList ? `Set up: ${st.title.toLowerCase()}` : st.title),
+        body,
+        done && h('div', { class: 'doneline' }, h('span', { html: Pix.svg('check', { px: 12 }) }), h('span', {}, st.doneText || 'Done.')),
         h('div', { class: 'row end' },
           this.i > 0 && h('button', { class: 'btn ghost', onclick: () => { this.i--; this.show(); } }, 'Back'),
-          st.interactive && h('button', { class: 'btn ghost', onclick: () => this.next() }, 'Skip step'),
-          !st.interactive && h('button', { class: 'btn primary', onclick: () => (this.i === steps.length - 1 ? this.finish() : this.next()) }, this.i === steps.length - 1 ? 'Finish' : 'Next'))));
+          (st.interactive || this.setupList) && !done && h('button', { class: 'btn ghost', onclick: () => this.next() }, this.setupList ? 'Skip set-up' : 'Skip step'),
+          (!st.interactive || done) && !this.setupList && h('button', { class: 'btn primary', onclick: () => (last ? this.finish() : this.next()) }, last ? 'Finish' : 'Next step'))));
     },
     next() {
-      clearInterval(this.wait);
+      clearInterval(this.wait); this.offChange();
+      const t = this.app.table;
+      if (this.setupList && t.setup) { t.setup = null; t.phys = t.game.pos.b.slice(); this.setupList = null; t.changed(); }
       if (this.i >= this.steps().length - 1) return this.finish();
       this.i++; this.show();
     },
+    placement(b) { return C.toFEN({ b, turn: 'w', castle: '', ep: -1, half: 0, full: 1 }).split(' ')[0]; },
   };
 
   CB.Tour = Tour;
@@ -2436,12 +3226,12 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
         if (msg.ply !== this.game.history.length + 1) return this.out({ t: 'sync?' });
         const e = this.game.play(msg.uci);
         if (!e) return;
-        if (e.move.capture && this.rand() < 0.4) this.later(() => this.out({ t: 'emoji', e: this.rand() < 0.5 ? '😱' : '😤' }), 700);
+        if (e.move.capture && this.rand() < 0.4) this.later(() => this.out({ t: 'emoji', e: this.rand() < 0.5 ? 'shock' : 'angry' }), 700);
         this.maybeMove();
       } else if (msg.t === 'nudge') {
-        this.later(() => this.out({ t: 'emoji', e: '😅' }), 600);
+        this.later(() => this.out({ t: 'emoji', e: 'laugh' }), 600);
         this.hurry = true;
-      } else if (msg.t === 'resign') this.later(() => this.out({ t: 'emoji', e: '👏' }), 800);
+      } else if (msg.t === 'resign') this.later(() => this.out({ t: 'emoji', e: 'trophy' }), 800);
       else if (msg.t === 'rematch') {
         this.color = C.other(msg.color); this.game = new C.Game();
         this.maybeMove();
@@ -2461,7 +3251,7 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
         if (!m) return;
         const e = g.play(m);
         this.out({ t: 'move', ply: g.history.length, uci: C.uci(e.move) });
-        if (e.san.includes('#')) this.later(() => this.out({ t: 'emoji', e: '🔥' }), 900);
+        if (e.san.includes('#')) this.later(() => this.out({ t: 'emoji', e: 'flame' }), 900);
       }, think);
     }
   }
@@ -2536,7 +3326,7 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
         case 'sync?': this.send({ t: 'sync', moves: this.moves }); break;
         case 'sync': this.merge(m.moves || []); break;
         case 'nudge': this.emit('nudge'); break;
-        case 'emoji': this.emit('emoji', String(m.e || '').slice(0, 4)); break;
+        case 'emoji': { const r = react(m.e); if (r) this.emit('emoji', r); break; }
         case 'resign': this.emit('resign'); break;
         case 'rematch':
           this.color = C.other(m.color); this.moves = []; this.fen = C.START;
@@ -2562,9 +3352,18 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
     return { at, quiet: inQuiet(hour, quietFrom, quietTo) };
   }
 
-  // ---- LED ripples for nudges and emoji ----
-  const EMOJI = { '❤️': 'friend', '😂': 'gold', '😱': 'bot', '👏': 'target', '🔥': 'take', '😤': 'check', '😅': 'gold', '♟️': 'source' };
-  const REACTIONS = ['❤️', '👏', '😂', '😱', '🔥', '😤'];
+  // ---- reactions (8-bit icons) and the LED ripples they send ----
+  // id: [icon, LED colour, what it says]. The wire carries the id.
+  const REACT = {
+    heart: ['heart', 'friend', 'Love it'], trophy: ['trophy', 'target', 'Well played'], laugh: ['laugh', 'gold', 'Ha'],
+    shock: ['shock', 'bot', 'What?!'], flame: ['flame', 'take', 'On fire'], angry: ['angry', 'check', 'Grr'],
+  };
+  const REACTIONS = Object.keys(REACT);
+  const EMOJI = Object.fromEntries(REACTIONS.map((k) => [k, REACT[k][1]]));   // id -> LED colour
+  // a friend on an older app version still sends emoji
+  const LEGACY = { '\u2764\uFE0F': 'heart', '\u2764': 'heart', '\u{1F44F}': 'trophy', '\u{1F602}': 'laugh', '\u{1F605}': 'laugh',
+    '\u{1F631}': 'shock', '\u{1F525}': 'flame', '\u{1F624}': 'angry' };
+  function react(e) { e = String(e || '').slice(0, 12); return REACT[e] ? e : LEGACY[e] || null; }
   // A ring that grows out of the centre square: t in seconds, about 1.6 s end to end.
   function ripple(center, t, color = 'friend') {
     const L = {}, cx = center & 7, cy = center >> 3, r = t * 5;
@@ -2577,7 +3376,7 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
     return L;
   }
 
-  CB.LDRCore = { WORDS, makeCode, normCode, memoryPair, channel, PretendFriend, Session, inQuiet, nextReminder, ripple, EMOJI, REACTIONS };
+  CB.LDRCore = { WORDS, makeCode, normCode, memoryPair, channel, PretendFriend, Session, inQuiet, nextReminder, ripple, EMOJI, REACTIONS, REACT, react };
 })();
 </script>
 <script>
@@ -2588,7 +3387,7 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
 (function () {
   const CB = globalThis.CB;
   const { h, $, toast, modal } = CB.UI;
-  const C = CB.Chess, Core = CB.LDRCore, Store = CB.Store, S = CB.Speech;
+  const C = CB.Chess, Core = CB.LDRCore, Store = CB.Store, S = CB.Speech, Pix = CB.Pix;
   const SAVE = 'chessboard.ldr.';        // + code + '.' + role, in localStorage
   const MINE = 'chessboard.ldr.mine';    // this tab's game, in sessionStorage
 
@@ -2638,9 +3437,9 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
       s.kind = kind;
       this.session = s;
       s.on('joined', (who, myColor, list) => {
-        if (this.info && this.info.code === code && this.app.table.mode === 'ldr' && this.app.playView === 'game') { toast(`💌 ${who} is back`); return; }
+        if (this.info && this.info.code === code && this.app.table.mode === 'ldr' && this.app.playView === 'game') { toast(`${who} is back`); return; }
         this.begin(list || s.moves);
-        toast(`💌 ${who} joined. You play ${myColor === 'w' ? 'White' : 'Black'}.`, 4000);
+        toast(`${who} joined. You play ${myColor === 'w' ? 'White' : 'Black'}.`, 4000);
       });
       s.on('move', (uci) => this.friendMove(uci));
       s.on('resync', (list) => { toast('Caught up with ' + s.friend); this.begin(list, true); });
@@ -2651,7 +3450,7 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
         this.rippleShow(27, 'friend', 2);
       });
       s.on('emoji', (e) => {
-        toast(`${s.friend}: ${e}`, 3000);
+        toast(`${s.friend}: ${Core.REACT[e][2]}`, 3000);
         const last = this.app.table.game.lastMove();
         this.rippleShow(last ? last.move.to : 27, Core.EMOJI[e] || 'friend', 1);
       });
@@ -2665,7 +3464,7 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
         t.changed();
       });
       s.on('rematch', (myColor, fromFriend) => {
-        if (fromFriend) toast(`💌 ${s.friend} wants a rematch. You play ${myColor === 'w' ? 'White' : 'Black'}.`, 4000);
+        if (fromFriend) toast(`${s.friend} wants a rematch. You play ${myColor === 'w' ? 'White' : 'Black'}.`, 4000);
         this.begin([]);
       });
       s.on('left', () => toast(`${s.friend} closed the game. It waits here until they come back.`, 4000));
@@ -2755,9 +3554,9 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
       if (now - (this.lastNudge || 0) < 30000) return toast('Nudged already. Give them a moment.');
       this.lastNudge = now;
       this.session.nudge();
-      toast(`👋 Nudged ${this.info.friend}: their board chimes and ripples pink`);
+      toast(`Nudged ${this.info.friend}: their board chimes and ripples pink`);
     },
-    react(e) { this.session.emoji(e); toast(`Sent ${e}`); this.rippleShow(27, Core.EMOJI[e] || 'friend', 1); },
+    react(e) { this.session.emoji(e); toast(`Sent: ${Core.REACT[e][2]}`); this.rippleShow(27, Core.EMOJI[e] || 'friend', 1); },
     rippleShow(center, color, times = 1) {
       const app = this.app, t = app.table, t0 = Date.now(), len = 1.7;
       cancelAnimationFrame(this.anim);
@@ -2786,8 +3585,8 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
       const box = h('div', { class: 'ldr-extras' });
       box.appendChild(h('div', { class: 'kv' }, h('span', {}, 'Playing'), h('b', {}, `${i.friend} · ${via} · ${i.code}`)));
       box.appendChild(h('div', { class: 'row wrap' },
-        h('button', { class: 'btn', title: 'Their board chimes and ripples pink', onclick: () => this.nudge() }, '👋 Nudge'),
-        ...Core.REACTIONS.map((e) => h('button', { class: 'btn emoji', title: 'Send ' + e, onclick: () => this.react(e) }, e))));
+        h('button', { class: 'btn', title: 'Their board chimes and ripples pink', onclick: () => this.nudge() }, 'Nudge'),
+        ...Core.REACTIONS.map((e) => h('button', { class: 'btn react', title: 'Send: ' + Core.REACT[e][2], 'aria-label': Core.REACT[e][2], onclick: () => this.react(e), html: Pix.svg(Core.REACT[e][0], { px: 16 }) }))));
       box.appendChild(h('div', { class: 'field' }, h('label', {}, 'Remind me it is my move'),
         h('div', { class: 'seg' }, ...CADENCE.map(([v, l]) => h('button', { class: s.reminderMins === v ? 'on' : '', onclick: () => { Store.set('reminderMins', v); app.render(); } }, l)))));
       const hour = (key) => h('select', { onchange: (e) => Store.set(key, +e.target.value) }, Array.from({ length: 24 }, (_, k) => h('option', { value: k, selected: s[key] === k }, String(k).padStart(2, '0') + ':00')));
@@ -2801,7 +3600,7 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
     renderSetup(app) {
       const wrap = h('div', {});
       const back = () => { if (this.view === 'menu') { app.playView = 'modes'; } else { if (this.view === 'lobby' && this.session && !this.info) { this.session.t.close(); this.session = null; } this.view = 'menu'; } app.render(); };
-      wrap.appendChild(h('div', { class: 'row' }, h('button', { class: 'btn tiny', onclick: back }, '← Back'), h('div', { class: 'panel-title' }, '💌 Long Distance Relationship')));
+      wrap.appendChild(h('div', { class: 'row' }, h('button', { class: 'btn tiny', onclick: back }, '← Back'), h('div', { class: 'panel-title with-icon', html: Pix.svg('letter', { px: 16 }) + '<span>Long Distance Relationship</span>' })));
       const v = this.view;
       if (v === 'host') wrap.appendChild(this.hostForm(app));
       else if (v === 'join') wrap.appendChild(this.joinForm(app));
@@ -2810,17 +3609,17 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
         wrap.appendChild(h('p', { class: 'dim' }, 'Your friend moves a piece on their board and it lights up pink on yours, with the speaker calling it out. You make their move on your board, then yours goes back to them. No clock: play over a coffee or over a week.'));
         if (this.session && this.info && !this.info.over) {
           wrap.appendChild(h('button', { class: 'mode-card c-friend', onclick: () => this.begin(this.session.moves, true) },
-            h('div', { class: 'mode-emoji' }, '▶'), h('div', {}, h('div', { class: 'mode-name' }, `Back to the game with ${this.info.friend}`), h('div', { class: 'mode-blurb' }, `${this.session.moves.length} moves so far · ${this.info.code}`))));
+            h('div', { class: 'mode-icon', html: Pix.svg('play', { px: 22 }) }), h('div', {}, h('div', { class: 'mode-name' }, `Back to the game with ${this.info.friend}`), h('div', { class: 'mode-blurb' }, `${this.session.moves.length} moves so far · ${this.info.code}`))));
         } else {
           for (const g of this.saved().slice(0, 3)) {
             wrap.appendChild(h('button', { class: 'mode-card c-friend', onclick: () => this.resume(g) },
-              h('div', { class: 'mode-emoji' }, '▶'), h('div', {}, h('div', { class: 'mode-name' }, `Resume with ${g.info.friend}`), h('div', { class: 'mode-blurb' }, `${g.moves.length} moves · ${g.info.code} · ${new Date(g.at).toLocaleString()}`))));
+              h('div', { class: 'mode-icon', html: Pix.svg('play', { px: 22 }) }), h('div', {}, h('div', { class: 'mode-name' }, `Resume with ${g.info.friend}`), h('div', { class: 'mode-blurb' }, `${g.moves.length} moves · ${g.info.code} · ${new Date(g.at).toLocaleString()}`))));
           }
         }
         wrap.appendChild(h('button', { class: 'mode-card c-friend', onclick: () => { this.view = 'host'; app.render(); } },
-          h('div', { class: 'mode-emoji' }, '✉️'), h('div', {}, h('div', { class: 'mode-name' }, 'Invite a friend'), h('div', { class: 'mode-blurb' }, 'Get a code and a link to send them.'))));
+          h('div', { class: 'mode-icon', html: Pix.svg('letter', { px: 22 }) }), h('div', {}, h('div', { class: 'mode-name' }, 'Invite a friend'), h('div', { class: 'mode-blurb' }, 'Get a code and a link to send them.'))));
         wrap.appendChild(h('button', { class: 'mode-card c-bot', onclick: () => { this.view = 'join'; app.render(); } },
-          h('div', { class: 'mode-emoji' }, '🔑'), h('div', {}, h('div', { class: 'mode-name' }, 'Join with a code'), h('div', { class: 'mode-blurb' }, 'Your friend sent you something like ROOK-4821.'))));
+          h('div', { class: 'mode-icon', html: Pix.svg('key', { px: 22 }) }), h('div', {}, h('div', { class: 'mode-name' }, 'Join with a code'), h('div', { class: 'mode-blurb' }, 'Your friend sent you something like ROOK-4821.'))));
       }
       return wrap;
     },
@@ -2912,16 +3711,16 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
     {
       id: 'u1', title: 'First mates', blurb: 'Checkmate in one move with the big pieces.', n: 1,
       lessons: [
-        { id: 'u1-queen', title: 'Queen and king', emoji: '♛',
+        { id: 'u1-queen', title: 'Queen and king', icon: 'Q',
           tip: 'The queen gives check; your king guards the squares next to her so the enemy king can’t take her or slip out.',
           puzzles: [P('8/4Q3/8/8/8/8/2K5/k7 w - - 0 1'), P('k7/8/K5Q1/8/8/8/8/8 w - - 0 1'), P('8/8/8/1Q6/8/4K3/8/3k4 w - - 0 1'), P('6k1/8/5QK1/8/8/8/8/8 w - - 0 1'), P('8/8/8/8/1Q6/6K1/8/6k1 w - - 0 1')] },
-        { id: 'u1-rook', title: 'Rook and king', emoji: '♜',
+        { id: 'u1-rook', title: 'Rook and king', icon: 'R',
           tip: 'Pin the king to the edge: the rook checks along the edge, your king stands in front to cover the escape row.',
           puzzles: [P('8/6R1/8/8/k1K5/8/8/8 w - - 0 1'), P('8/5K1k/8/8/6R1/8/8/8 w - - 0 1'), P('8/8/8/8/8/6K1/4R3/7k w - - 0 1'), P('4R3/8/8/8/8/1K6/8/1k6 w - - 0 1'), P('k7/2R5/K7/8/8/8/8/8 w - - 0 1')] },
-        { id: 'u1-rooks', title: 'Two rooks', emoji: '♜♜',
+        { id: 'u1-rooks', title: 'Two rooks', icon: 'R',
           tip: 'One rook holds a row, the other checks on the next one. No king needed.',
           puzzles: [P('2R5/8/8/8/8/2K4R/8/2k5 w - - 0 1'), P('8/1R6/8/8/k7/8/1R6/2K5 w - - 0 1'), P('1k6/8/1K2RR2/8/8/8/8/8 w - - 0 1'), P('3k4/1R4R1/8/2K5/8/8/8/8 w - - 0 1'), P('3K4/2R5/8/8/8/6R1/8/7k w - - 0 1')] },
-        { id: 'u1-back', title: 'The back rank', emoji: '🚪',
+        { id: 'u1-back', title: 'The back rank', icon: 'door',
           tip: 'A king behind its own pawns has no way out. A rook or queen on that last row is mate.',
           puzzles: [P('6k1/5ppp/8/8/8/8/8/R5K1 w - - 0 1'), P('3r2k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1'), P('1k6/ppp5/8/8/8/8/5PPP/4R1K1 w - - 0 1'), P('6k1/5ppp/8/8/8/8/1q3PPP/3R2K1 w - - 0 1'), P('r5k1/5ppp/8/8/8/8/5PPP/6K1 b - - 0 1', 'Now as Black')] },
       ],
@@ -2929,16 +3728,16 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
     {
       id: 'u2', title: 'Famous patterns', blurb: 'Mates with names. Learn the picture, spot it in your games.', n: 1,
       lessons: [
-        { id: 'u2-smother', title: 'Smothered mate', emoji: '♞',
+        { id: 'u2-smother', title: 'Smothered mate', icon: 'N',
           tip: 'The king is walled in by its own pieces. A knight check can’t be blocked.',
           puzzles: [P('6rk/6pp/8/6N1/8/8/8/6K1 w - - 0 1'), P('kr6/pp6/8/1N6/8/8/8/1K6 w - - 0 1'), P('6rk/6pp/8/4N3/8/8/8/6K1 w - - 0 1'), P('6k1/8/8/8/6n1/8/6PP/6RK b - - 0 1', 'Now as Black'), P('1k6/8/8/8/1n6/8/PP6/KR6 b - - 0 1', 'Now as Black')] },
-        { id: 'u2-arabian', title: 'Arabian mate', emoji: '🐫',
+        { id: 'u2-arabian', title: 'Arabian mate', icon: 'camel',
           tip: 'Rook next to the cornered king, knight guarding the rook and the last square. One of the oldest mates on record.',
           puzzles: [P('7k/R7/5N2/8/8/8/8/6K1 w - - 0 1'), P('k7/7R/2N5/8/8/8/8/1K6 w - - 0 1'), P('7k/8/5N2/8/8/8/8/6RK w - - 0 1'), P('6k1/8/8/8/8/5n2/r7/7K b - - 0 1', 'Now as Black')] },
-        { id: 'u2-boden', title: 'Boden’s mate', emoji: '✖',
+        { id: 'u2-boden', title: 'Boden’s mate', icon: 'xcross',
           tip: 'Two bishops on crossing diagonals: one checks, the other covers the escape squares.',
           puzzles: [P('2kr4/3p4/8/8/5B2/8/8/5BK1 w - - 0 1', 'Boden, 1853'), P('4rk2/4p3/8/8/2B5/8/8/1KB5 w - - 0 1'), P('5bk1/8/8/5b2/8/8/3P4/2KR4 b - - 0 1', 'Now as Black'), P('1kb5/8/8/2b5/8/8/4P3/4RK2 b - - 0 1', 'Now as Black')] },
-        { id: 'u2-traps', title: 'Early traps', emoji: '🪤',
+        { id: 'u2-traps', title: 'Early traps', icon: 'trap',
           tip: 'f7 and h7 are guarded only by the king. Queen plus a helper on them is mate.',
           puzzles: [P('r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4', 'Scholar’s mate'), P('rnbqkbnr/pppp1ppp/8/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 2 3'), P('r1bq1rk1/pppp1ppp/2n5/8/8/3B3Q/PPPP1PPP/RNB1K2R w KQ - 0 1', 'The h7 square'), P('rnbqkbnr/pppp1ppp/8/4p3/6P1/5P2/PPPPP2P/RNBQKBNR b KQkq - 0 2', 'Fool’s mate, as Black')] },
       ],
@@ -2946,13 +3745,13 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
     {
       id: 'u3', title: 'Mate in two', blurb: 'One quiet or sharp move first, then the mate. The defence fights back.', n: 2,
       lessons: [
-        { id: 'u3-queen', title: 'Queen, two moves', emoji: '♛',
+        { id: 'u3-queen', title: 'Queen, two moves', icon: 'Q',
           tip: 'Take squares away first. Watch out for stalemate: the king must always have a move until the mate.',
           puzzles: [P('8/8/8/4Q3/8/5K2/8/6k1 w - - 0 1'), P('8/k7/3K4/8/8/8/1Q6/8 w - - 0 1'), P('8/8/8/8/6K1/8/Q7/6k1 w - - 0 1'), P('4k3/8/8/3K4/8/8/7Q/8 w - - 0 1'), P('8/4K2k/8/8/8/8/8/4Q3 w - - 0 1')] },
-        { id: 'u3-ladder', title: 'The ladder', emoji: '🪜',
+        { id: 'u3-ladder', title: 'The ladder', icon: 'ladder',
           tip: 'Rooks take turns: check, step up, check. Keep them away from the king so it can’t take one.',
           puzzles: [P('8/2k5/5R2/8/8/7R/2K5/8 w - - 0 1'), P('2k5/3R4/1K3R2/8/8/8/8/8 w - - 0 1'), P('6k1/8/5K2/8/8/8/1R6/5R2 w - - 0 1'), P('2R5/8/8/5K2/8/k7/1R6/8 w - - 0 1'), P('8/7k/8/7K/4R3/8/1R6/8 w - - 0 1')] },
-        { id: 'u3-sac', title: 'Sacrifice first', emoji: '💥',
+        { id: 'u3-sac', title: 'Sacrifice first', icon: 'boom',
           tip: 'Give up the queen to drag a defender away, then mate with what is left.',
           puzzles: [P('r6k/6pp/7N/8/8/1Q6/6PP/6K1 w - - 0 1', 'Philidor’s smothered mate'), P('4kb1r/p2n1ppp/4q3/4p1B1/4P3/1Q6/PPP2PPP/2KR4 w k - 1 16', 'Morphy, the Opera Game, 1858'), P('2kr4/ppp2ppp/1q6/4p3/4P1b1/4Q3/P2N1PPP/4KB1R b K - 0 1', 'The Opera Game, as Black'),P('6k1/6pp/1q6/8/8/7n/6PP/R6K b - - 0 1', 'Philidor, as Black')] },
       ],
@@ -3024,9 +3823,8 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
 (function () {
   const CB = globalThis.CB;
   const { h, $, toast, modal } = CB.UI;
-  const C = CB.Chess, E = CB.Engine, L = CB.Lessons, Store = CB.Store, S = CB.Speech, P = CB.Personas;
+  const C = CB.Chess, E = CB.Engine, L = CB.Lessons, Store = CB.Store, S = CB.Speech, P = CB.Personas, Pix = CB.Pix;
   const PALETTE = ['K', 'Q', 'R', 'B', 'N', 'P', 'k', 'q', 'r', 'b', 'n', 'p'];
-  const GLYPH = { K: '♔', Q: '♕', R: '♖', B: '♗', N: '♘', P: '♙', k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' };
 
   const Tutor = {
     app: null, lesson: null, p: null, state: 'path', coachLine: '', edit: null,
@@ -3057,7 +3855,7 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
       let lesson;
       if (review) {
         if (!pr.missed.length) return toast('Nothing to review: no missed puzzles.');
-        lesson = { id: 'review', title: 'Review', emoji: '🔁', tip: 'Puzzles you missed. No hearts lost here, and each one you solve first try gives a heart back.', puzzles: pr.missed.slice(0, 5).map((m) => ({ fen: m.fen, name: m.name || '', n: m.n })), review: true };
+        lesson = { id: 'review', title: 'Review', icon: 'repeat', tip: 'Puzzles you missed. No hearts lost here, and each one you solve first try gives a heart back.', puzzles: pr.missed.slice(0, 5).map((m) => ({ fen: m.fen, name: m.name || '', n: m.n })), review: true };
       } else {
         const l = L.find(id);
         if (!l) return;
@@ -3179,6 +3977,7 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
     solved() {
       const p = this.p, l = this.lesson, pr = Store.data.progress;
       p.phase = 'solved';
+      if (CB.Secrets) for (const id of CB.Secrets.afterPuzzle(p)) CB.Secrets.unlock(id, this.app);
       const xp = L.puzzleXP(p);
       l.xp += xp;
       if (xp === 10) l.solvedFirst++;
@@ -3238,7 +4037,7 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
       const p = this.p, t = this.app.table;
       if (!p || t.setup || t.pending) return null;
       const side = p.side === 'w' ? 'White' : 'Black';
-      if (p.phase === 'play') return { text: `${side} to move · mate in ${p.left}${p.n > 1 && p.left < p.n ? ' (keep going)' : ''}`, btn: h('button', { class: 'btn tiny', onclick: () => this.hint() }, '💡 Hint') };
+      if (p.phase === 'play') return { text: `${side} to move · mate in ${p.left}${p.n > 1 && p.left < p.n ? ' (keep going)' : ''}`, btn: h('button', { class: 'btn tiny', onclick: () => this.hint() }, 'Hint') };
       if (p.phase === 'reply') return { text: 'The defence is answering…' };
       if (p.phase === 'wrong') return { text: 'Not that one. The move goes back.' };
       if (p.phase === 'solved') return { text: 'Checkmate!', btn: h('button', { class: 'btn tiny', onclick: () => this.next() }, 'Next →') };
@@ -3294,7 +4093,7 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
         return;
       }
       this.app.squareHook = null;
-      this.lesson = { id: 'sandbox', title: 'Your position', emoji: '🧩', tip: `There is a forced mate in ${n}. Find it.`, puzzles: [{ fen, n, name: 'Your position' }], i: 0, mistakes: 0, hints: 0, xp: 0, solvedFirst: 0, review: true };
+      this.lesson = { id: 'sandbox', title: 'Your position', icon: 'board', tip: `There is a forced mate in ${n}. Find it.`, puzzles: [{ fen, n, name: 'Your position' }], i: 0, mistakes: 0, hints: 0, xp: 0, solvedFirst: 0, review: true };
       this.state = 'lesson';
       this.app.promptOverride = () => this.prompt();
       this.coach('lessonStart', {}, `Mate in ${n}. Over to you.`);
@@ -3320,11 +4119,10 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
     },
     statsRow() {
       const pr = this.pr(), mins = Math.ceil(L.nextHeartIn(pr) / 60000);
-      const hearts = '❤️'.repeat(pr.hearts) + '🤍'.repeat(L.HEARTS - pr.hearts);
       return h('div', { class: 'tutor-stats' },
-        h('span', { title: 'Days in a row' }, `🔥 ${L.liveStreak(pr)}`),
-        h('span', { title: 'Experience' }, `⚡ ${pr.xp} XP`),
-        h('span', { title: pr.hearts < L.HEARTS ? `Next heart in ${mins} min` : 'Full' }, hearts));
+        h('span', { title: 'Days in a row', html: Pix.svg('flame', { px: 14 }) + ` ${L.liveStreak(pr)}` }),
+        h('span', { title: 'Experience', html: Pix.svg('bolt', { px: 14 }) + ` ${pr.xp} XP` }),
+        h('span', { class: 'hearts', title: pr.hearts < L.HEARTS ? `Next heart in ${mins} min` : 'Full', html: Pix.row('heart', 'heartOff', pr.hearts, L.HEARTS, 13) }));
     },
     view() {
       if (this.state === 'lesson' && this.lesson) return this.lessonView();
@@ -3334,7 +4132,7 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
     },
     pathView() {
       const pr = this.pr(), wrap = h('div', {});
-      wrap.appendChild(h('div', { class: 'row' }, h('div', { class: 'panel-title' }, '🎓 Tutoring'), this.statsRow()));
+      wrap.appendChild(h('div', { class: 'row' }, h('div', { class: 'panel-title with-icon', html: Pix.svg('cap', { px: 16 }) + '<span>Tutoring</span>' }), this.statsRow()));
       if (this.state === 'nohearts' || pr.hearts <= 0) {
         wrap.appendChild(h('div', { class: 'notice' }, `Out of hearts. One comes back every 20 minutes (next in ${Math.ceil(L.nextHeartIn(pr) / 60000)} min). Review puzzles cost none and give hearts back.`));
         this.state = 'path';
@@ -3345,34 +4143,34 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
         u.lessons.forEach((l, i) => {
           const open = L.unlocked(l.id, pr.lessons), stars = (pr.lessons[l.id] || {}).stars || 0;
           path.appendChild(h('button', { class: 'node' + (open ? '' : ' locked') + (stars ? ' done' : ''), style: { marginLeft: [0, 46, 92, 46][i % 4] + 'px' }, onclick: () => (open ? this.startLesson(l.id) : toast('Finish the lesson before it first')) },
-            h('span', { class: 'node-dot' }, open ? l.emoji : '🔒'),
-            h('span', { class: 'node-text' }, h('b', {}, l.title), h('span', { class: 'stars' }, '★'.repeat(stars) + '☆'.repeat(3 - stars), ` · ${l.puzzles.length} puzzles`))));
+            h('span', { class: 'node-dot', html: Pix.svg(open ? l.icon : 'lock', { px: 22 }) }),
+            h('span', { class: 'node-text' }, h('b', {}, l.title), h('span', { class: 'stars' }, h('span', { html: Pix.row('star', null, stars, 3, 11) }), ` · ${l.puzzles.length} puzzles`))));
         });
         wrap.appendChild(path);
       }
       wrap.appendChild(h('div', { class: 'panel-title small' }, 'Practice'));
       wrap.appendChild(h('button', { class: 'mode-card c-hint', disabled: !pr.missed.length, onclick: () => this.startLesson(null, { review: true }) },
-        h('div', { class: 'mode-emoji' }, '🔁'), h('div', {}, h('div', { class: 'mode-name' }, `Review (${pr.missed.length})`), h('div', { class: 'mode-blurb' }, 'Puzzles you missed or needed hints for. Solving them gives hearts back.'))));
+        h('div', { class: 'mode-icon', html: Pix.svg('repeat', { px: 22 }) }), h('div', {}, h('div', { class: 'mode-name' }, `Review (${pr.missed.length})`), h('div', { class: 'mode-blurb' }, 'Puzzles you missed or needed hints for. Solving them gives hearts back.'))));
       wrap.appendChild(h('button', { class: 'mode-card c-target', onclick: () => this.startEdit() },
-        h('div', { class: 'mode-emoji' }, '🧩'), h('div', {}, h('div', { class: 'mode-name' }, 'Your own position'), h('div', { class: 'mode-blurb' }, 'Set up any position. The coach looks for a mate and walks you through it.'))));
+        h('div', { class: 'mode-icon', html: Pix.svg('board', { px: 22 }) }), h('div', {}, h('div', { class: 'mode-name' }, 'Your own position'), h('div', { class: 'mode-blurb' }, 'Set up any position. The coach looks for a mate and walks you through it.'))));
       return wrap;
     },
     lessonView() {
       const l = this.lesson, p = this.p, wrap = h('div', { class: 'lesson' });
-      wrap.appendChild(h('div', { class: 'row' }, h('button', { class: 'btn tiny', onclick: () => this.leave() }, '✕ Leave'), h('div', { class: 'panel-title' }, `${l.emoji} ${l.title}`), l.review ? h('span', {}) : this.statsRow()));
+      wrap.appendChild(h('div', { class: 'row' }, h('button', { class: 'btn tiny', onclick: () => this.leave() }, 'Leave'), h('div', { class: 'panel-title with-icon' }, h('span', { html: Pix.svg(l.icon || 'cap', { px: 16 }) }), h('span', {}, l.title)), l.review ? h('span', {}) : this.statsRow()));
       const bar = h('div', { class: 'lesson-bar' }, h('div', { style: { width: ((l.i + (p && p.phase === 'solved' ? 1 : 0)) / l.puzzles.length * 100) + '%' } }));
       wrap.appendChild(bar);
-      wrap.appendChild(h('div', { class: 'coach' }, h('span', { class: 'coach-emoji' }, this.app.persona().emoji), h('span', { id: 'coach-line' }, this.coachLine || l.tip)));
+      wrap.appendChild(h('div', { class: 'coach' }, h('span', { class: 'coach-icon', html: Pix.svg(this.app.persona().icon, { px: 20 }) }), h('span', { id: 'coach-line' }, this.coachLine || l.tip)));
       if (l.i === 0 && p && p.phase === 'setup') wrap.appendChild(h('p', { class: 'dim small' }, l.tip));
       if (p && p.name) wrap.appendChild(h('div', { class: 'puzzle-name' }, p.name));
       wrap.appendChild(h('div', { id: 'tutor-status', class: 'status-line' }, this.statusText()));
       const t = this.app.table;
       wrap.appendChild(h('div', { class: 'row wrap' },
         t.setup && h('button', { class: 'btn', onclick: () => t.fillSetup() }, 'Place all (demo)'),
-        p && p.phase === 'play' && h('button', { class: 'btn', onclick: () => this.hint() }, p.hintLevel ? '💡 Bigger hint' : '💡 Hint'),
+        p && p.phase === 'play' && h('button', { class: 'btn', onclick: () => this.hint() }, p.hintLevel ? 'Bigger hint' : 'Hint'),
         p && p.phase === 'play' && p.misses > 0 && !p.shown && h('button', { class: 'btn', onclick: () => { this.showAnswer(); t.changed(); this.render(); } }, 'Show me'),
-        p && p.phase === 'play' && CB.Claude && CB.Claude.enabled() && h('button', { class: 'btn', disabled: !!this.asking, onclick: () => this.askClaude('hint') }, this.asking ? '💬 Asking…' : '💬 Ask Claude'),
-        p && p.phase === 'solved' && CB.Claude && CB.Claude.enabled() && h('button', { class: 'btn', disabled: !!this.asking, onclick: () => this.askClaude('why') }, this.asking ? '💬 Asking…' : '💬 Why it works'),
+        p && p.phase === 'play' && CB.Claude && CB.Claude.enabled() && h('button', { class: 'btn', disabled: !!this.asking, onclick: () => this.askClaude('hint') }, this.asking ? 'Asking…' : 'Ask Claude'),
+        p && p.phase === 'solved' && CB.Claude && CB.Claude.enabled() && h('button', { class: 'btn', disabled: !!this.asking, onclick: () => this.askClaude('why') }, this.asking ? 'Asking…' : 'Why it works'),
         p && p.phase === 'solved' && h('button', { class: 'btn primary', onclick: () => this.next() }, l.i + 1 < l.puzzles.length ? 'Next puzzle →' : 'Finish →')));
       wrap.appendChild(h('p', { class: 'dim small' }, `Puzzle ${l.i + 1} of ${l.puzzles.length}. Any move that keeps the mate going counts.`));
       return wrap;
@@ -3380,10 +4178,10 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
     doneView() {
       const l = this.lesson, wrap = h('div', { class: 'lesson done' });
       wrap.appendChild(h('div', { class: 'panel-title' }, l.id === 'sandbox' ? 'Solved' : l.review ? 'Review done' : 'Lesson complete'));
-      wrap.appendChild(h('div', { class: 'big-stars' }, '★'.repeat(l.stars) + '☆'.repeat(3 - l.stars)));
+      wrap.appendChild(h('div', { class: 'big-stars', html: Pix.row('star', null, l.stars, 3, 30) }));
       wrap.appendChild(h('div', { class: 'kv' }, h('span', {}, 'XP'), h('b', {}, '+' + l.xp)));
       wrap.appendChild(h('div', { class: 'kv' }, h('span', {}, 'First try'), h('b', {}, `${l.solvedFirst} of ${l.puzzles.length}`)));
-      wrap.appendChild(h('div', { class: 'kv' }, h('span', {}, 'Streak'), h('b', {}, `🔥 ${l.streak} day${l.streak === 1 ? '' : 's'}`)));
+      wrap.appendChild(h('div', { class: 'kv' }, h('span', {}, 'Streak'), h('b', { class: 'with-icon', html: Pix.svg('flame', { px: 14 }) + `<span>${l.streak} day${l.streak === 1 ? '' : 's'}</span>` })));
       const list = L.all(), i = list.findIndex((x) => x.id === l.id), nxt = list[i + 1];
       if (l.id === 'sandbox') {
         wrap.appendChild(h('div', { class: 'row wrap' },
@@ -3399,10 +4197,10 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
     },
     editView() {
       const e = this.edit, wrap = h('div', {});
-      wrap.appendChild(h('div', { class: 'row' }, h('button', { class: 'btn tiny', onclick: () => this.leave() }, '← Back'), h('div', { class: 'panel-title' }, '🧩 Your own position')));
+      wrap.appendChild(h('div', { class: 'row' }, h('button', { class: 'btn tiny', onclick: () => this.leave() }, '← Back'), h('div', { class: 'panel-title with-icon', html: Pix.svg('board', { px: 16 }) + '<span>Your own position</span>' })));
       wrap.appendChild(h('p', { class: 'dim small' }, 'On the real board, just put the pieces down: the readers see them. Here, pick a piece and tap squares (tap again to remove).'));
       const pal = h('div', { class: 'palette' });
-      for (const pc of PALETTE.concat(['x'])) pal.appendChild(h('button', { class: 'btn pal' + (e.piece === pc ? ' on' : ''), onclick: () => { e.piece = pc; this.render(); } }, pc === 'x' ? '⌫' : GLYPH[pc]));
+      for (const pc of PALETTE.concat(['x'])) pal.appendChild(h('button', { class: 'btn pal' + (e.piece === pc ? ' on' : ''), onclick: () => { e.piece = pc; this.render(); }, title: pc === 'x' ? 'Remove' : (pc === pc.toUpperCase() ? 'White ' : 'Black ') + C.NAMES[pc.toLowerCase()], html: pc === 'x' ? Pix.svg('cross', { px: 18 }) : Pix.pieceSvg(pc, pc === pc.toUpperCase(), 24) }));
       wrap.appendChild(pal);
       wrap.appendChild(h('div', { class: 'field' }, h('label', {}, 'To move'), h('div', { class: 'seg' }, ...[['w', 'White'], ['b', 'Black']].map(([v, lbl]) => h('button', { class: e.side === v ? 'on' : '', onclick: () => { e.side = v; this.render(); } }, lbl)))));
       const t = this.app.table;
@@ -3501,7 +4299,8 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
     const voice = persona.id === 'library'
       ? 'The voice is "Library": silent. Always leave the comment empty.'
       : `The voice is "${persona.name}": ${persona.tagline} One or two short sentences, at most 25 words, to be spoken aloud by a small speaker in the board. ` +
-        'React to the game: the player\'s last move, your plan, a threat, the score. Do not name your own move; the board announces it. Plain words only: no emoji, no markdown, no move notation like Nf6 (say "knight" or "f6" instead).';
+        'React to the game: the player\'s last move, your plan, a threat, the score. Do not name your own move; the board announces it. Plain words only: no emoji, no markdown, no move notation like Nf6 (say "knight" or "f6" instead). ' +
+        `You speak for your own side, ${color === 'w' ? 'White' : 'Black'}: pleased when your pieces do well, teasing when the player's do badly, never cheering the player on.`;
     const swears = persona.id === 'bongcloud'
       ? `Swearing fits this voice. Wrap every swear word in [bleep:...], like [bleep:damn]; the app ${bleep ? 'bleeps' : 'speaks'} them. Nothing hateful, nothing about real people.`
       : 'Keep it clean: no swearing.';
@@ -3732,15 +4531,36 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
 (function () {
   const CB = globalThis.CB;
   const { h, $, toast, modal } = CB.UI;
+  const Pix = CB.Pix, X = CB.Secrets;
   const C = CB.Chess, E = CB.Engine, S = CB.Speech, P = CB.Personas, Store = CB.Store;
   const VERSION = '1.4.0';
 
   const MODES = [
-    { id: 'bot', name: 'Bot Lover', color: 'bot', emoji: '🤖', blurb: 'Play an AI. It tells you its moves with the lights and a voice: "Knight to g4."' },
-    { id: 'ldr', name: 'Long Distance Relationship', color: 'friend', emoji: '💌', blurb: 'Your friend moves a piece on their board, anywhere in the world, and it lights up on yours.' },
-    { id: 'tutor', name: 'Tutoring', color: 'hint', emoji: '🎓', blurb: 'The lights help you set up famous positions, then you find the checkmate. Bite-size lessons.' },
-    { id: 'face', name: 'Face to Face', color: 'target', emoji: '♟', blurb: 'Two players, one board. The classic, with the board keeping score.' },
+    { id: 'bot', name: 'Bot Lover', color: 'bot', icon: 'bot', blurb: 'Play an AI. It tells you its moves with the lights and a voice: "Knight to g4."' },
+    { id: 'ldr', name: 'Long Distance Relationship', color: 'friend', icon: 'letter', blurb: 'Your friend moves a piece on their board, anywhere in the world, and it lights up on yours.' },
+    { id: 'tutor', name: 'Tutoring', color: 'hint', icon: 'cap', blurb: 'The lights help you set up famous positions, then you find the checkmate. Bite-size lessons.' },
+    { id: 'face', name: 'Face to Face', color: 'target', icon: 'pawn', blurb: 'Two players, one board. The classic, with the board keeping score.' },
   ];
+
+  const SHOW = { stampede: 'stampede', rainbow: 'rainbow-run' };
+  function hslRgb(hue) {
+    const f = (n) => { const k = (n + hue / 30) % 12; return Math.round(255 * (0.5 - 0.5 * Math.max(-1, Math.min(k - 3, 9 - k, 1)))); };
+    return [f(0), f(8), f(4)];
+  }
+  // A closed knight's tour (Warnsdorff's rule from a1), for the Stampede show
+  function knightTour() {
+    const J = [[1, 2], [2, 1], [2, -1], [1, -2], [-1, -2], [-2, -1], [-2, 1], [-1, 2]];
+    const next = (s, seen) => J.map(([df, dr]) => [(s & 7) + df, (s >> 3) + dr]).filter(([f, r]) => f >= 0 && f < 8 && r >= 0 && r < 8 && !seen.has(r * 8 + f)).map(([f, r]) => r * 8 + f);
+    const path = [0], seen = new Set([0]);
+    while (path.length < 64) {
+      const opts = next(path[path.length - 1], seen);
+      if (!opts.length) break;
+      opts.sort((a, b) => next(a, seen).length - next(b, seen).length);
+      path.push(opts[0]); seen.add(opts[0]);
+    }
+    for (let s = 0; s < 64; s++) if (!seen.has(s)) path.push(s);
+    return path;
+  }
 
   const App = {
     VERSION, MODES,
@@ -3765,7 +4585,14 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
       this.renderTabs();
       this.render();
       $('#version').textContent = 'v' + VERSION;
-      $('#version').onclick = () => this.showChangelog();
+      $('#mark').innerHTML = Pix.svg('N', { px: 14 });
+      $('#speaker-icon').innerHTML = Pix.svg('speaker', { px: 16 });
+      let taps = 0, tapT = 0;
+      $('#version').onclick = () => {
+        const now = Date.now(); taps = now - tapT < 600 ? taps + 1 : 1; tapT = now;
+        if (taps >= 7) { taps = 0; return this.workshop(); }
+        clearTimeout(this.clTimer); this.clTimer = setTimeout(() => { if (taps && taps < 3) this.showChangelog(); taps = 0; }, 650);
+      };
       const params = new URLSearchParams(location.search);
       this.link = params.get('board') ? new CB.Link.RealLink(params.get('board').replace(/\/$/, '')) : await CB.Link.detect();
       this.updateConn();
@@ -3796,7 +4623,13 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
     // ---- commentary ----
     persona() { return P.byId[this.gamePersona || Store.s.persona] || P.byId.pbp; },
     say(event, vars = {}, extra = '') {
-      const p = this.persona();
+      const p = this.persona(), t = this.table;
+      if (t.mode === 'bot' && event in P.RIVAL) {
+        event = P.RIVAL[event];
+        if (!event) return null;
+        const me = t.userColor === 'w' ? 'White' : 'Black';
+        vars = Object.assign({ side: me === 'White' ? 'Black' : 'White', you: me }, vars);
+      }
       if (!P.speaks(Store.s.chattiness, event) && !extra) return null;
       let line = P.speaks(Store.s.chattiness, event) ? P.line(p.id, event, Object.assign({ name: this.oppName || 'your opponent', me: Store.s.playerName }, vars)) : null;
       if (extra) line = line ? line + ' ' + extra : extra;
@@ -3805,9 +4638,9 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
       return line;
     },
     speakLine(line, p = this.persona()) {
-      this.lastLine = { text: line, emoji: p.emoji, name: p.name };
+      this.lastLine = { text: line, icon: p.icon, name: p.name };
       const box = $('#speaker-text');
-      if (box) { box.textContent = S.display(line, Store.s.bleep); $('#speaker-emoji').textContent = p.emoji; $('#speaker').classList.add('on'); }
+      if (box) { box.textContent = S.display(line, Store.s.bleep); $('#speaker-icon').innerHTML = Pix.svg(p.icon, { px: 18 }); $('#speaker').classList.add('on'); }
       S.say(line, Object.assign({}, p.voice, { voice: Store.s.voiceName, volume: Store.s.volume, bleep: Store.s.bleep }));
     },
 
@@ -3823,8 +4656,8 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
         }
         return;
       }
+      for (const id of X.afterMove(this.table.game, entry, by, this.table.mode)) X.unlock(id, this);
       if (by === 'user') {
-        this.checkBongcloud();
         if (this.table.game.over()) return;   // onOver speaks
         const check = entry.san.includes('+');
         const quick = () => {
@@ -3849,8 +4682,18 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
         // a real board shows the opponent's move on its own LEDs (firmware: hint <uci>)
         if (this.link && this.link.kind === 'real') this.link.cmd('hint ' + C.uci(m)).catch(() => {});
         const words = S.sanToWords(entry.san);
+        if (this.table.mode === 'bot') {
+          // the bot calls its own move, then cheers its side (or Claude's own comment)
+          if (this.table.game.over()) { this.speakLine(words + '.'); return; }
+          const ev = entry.san.includes('+') ? 'rCheck' : m.capture ? 'rTake' : 'rMove';
+          const said = comment ? null : P.speaks(s.chattiness, ev) && (ev !== 'rMove' || Math.random() < 0.5)
+            ? P.line(this.persona().id, ev, { move: words, piece: capName, name: this.oppName, me: s.playerName, side: this.table.userColor === 'w' ? 'Black' : 'White', you: this.table.userColor === 'w' ? 'White' : 'Black' }) : null;
+          const text = comment ? `${words}. ${comment}` : said ? (ev === 'rMove' && said.toLowerCase().includes(words.toLowerCase()) ? said : `${words}. ${said}`) : `${words}.`;
+          this.speakLine(text);
+          return;
+        }
         let extra = '';
-        if (m.capture && !comment && Math.random() < 0.5) extra =P.line(this.persona().id, 'theyCapture', { piece: capName, name: this.oppName }) || '';
+        if (m.capture && !comment && Math.random() < 0.5) extra = P.line(this.persona().id, 'theyCapture', { piece: capName, name: this.oppName }) || '';
         if (comment) extra = (extra ? extra + ' ' : '') + comment;
         const line = this.say('oppMove', { move: words, name: this.oppName }, extra);
         if (!line) this.speakLine(words + '.');
@@ -3880,6 +4723,9 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
       if (s.voice) S.chime(ev === 'draw' ? 'ok' : ev, 0.12 * s.volume);
       this.say(ev);
       this.saveGame();
+      if (ev === 'win' && s.winShow && s.winShow !== 'classic' && X.has(s.winShow)) setTimeout(() => this.ledShow(SHOW[s.winShow]), 600);
+      const userWon = status === 'mate' && (t.mode === 'face' || ev === 'win');
+      for (const id of X.afterGame(t.game, { mode: t.mode, userWon, level: s.botLevel })) X.unlock(id, this);
       if (this.onGameOver) this.onGameOver(ev);
     },
     onWrong(sq, why) {
@@ -3899,16 +4745,17 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
         if (t.pending || (t.mode === 'face') || (t.game.turn === t.userColor && !t.thinking)) this.say('idle');
       }, secs * 1000);
     },
-    checkBongcloud() {
-      const sans = this.table.game.history.map((e) => e.san);
-      const white = sans[0] === 'e4' && sans[1] === 'e5' && sans[2] === 'Ke2';
-      const black = sans[1] === 'e5' && sans[3] === 'Ke7';
-      if ((white || black) && !Store.s.bongUnlocked) {
-        Store.set('bongUnlocked', true);
-        toast('☁️ Full Bongcloud unlocked. Find it in Settings → Commentary.', 5000);
-        this.speakLine('Bongcloud detected. Something has been unlocked. God help us all.', P.byId.bongcloud);
+    // A secret was found: say so once, in its own voice if it is one
+    onSecret(x) {
+      const where = { voice: 'Pick it under Commentary.', pieces: 'Pick it in Settings, Board.', show: 'Pick it in Settings, Board.' }[x.kind];
+      toast(`Secret found: ${x.name}, a new ${X.KIND[x.kind]}. ${where}`, 6000);
+      if (x.kind === 'voice' && P.byId[x.id]) {
+        const intro = x.id === 'bongcloud' ? 'Bongcloud detected. Something has been unlocked. God help us all.' : (P.line(x.id, 'start') || x.name);
+        setTimeout(() => this.speakLine(intro, P.byId[x.id]), 900);
       }
+      if (this.tab === 'settings') this.render();
     },
+    visiblePersonas() { return P.list.filter((p) => !p.secret || X.has(p.secret)); },
     async askPromotion(moves, done) {
       const pick = await modal('Promote to…', 'Which piece do you want?', ['q', 'r', 'b', 'n'].map((p) => ({ label: C.NAMES[p], value: p, primary: p === 'q' })));
       done(moves.find((m) => m.promo === (pick || 'q')));
@@ -3950,7 +4797,7 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
           return { move };
         };
       } else if (mode === 'ldr') {
-        oppName = opts.friend || s.friendName; oppKind = 'friend'; this.oppLabel = '💌 ' + oppName;
+        oppName = opts.friend || s.friendName; oppKind = 'friend'; this.oppLabel = 'Friend · ' + oppName;
         opponent = opts.opponent || null;
       } else {
         oppName = ''; this.oppLabel = 'Face to Face';
@@ -3983,7 +4830,7 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
       const wrap = h('div', {}, h('div', { class: 'panel-title' }, 'Choose a game'));
       for (const m of MODES) {
         wrap.appendChild(h('button', { class: `mode-card c-${m.color}`, onclick: () => this.pickMode(m.id) },
-          h('div', { class: 'mode-emoji' }, m.emoji),
+          h('div', { class: 'mode-icon', html: Pix.svg(m.icon, { px: 26 }) }),
           h('div', {}, h('div', { class: 'mode-name' }, m.name), h('div', { class: 'mode-blurb' }, m.blurb))));
       }
       if (Store.data.games.length) {
@@ -3996,7 +4843,7 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
       return wrap;
     },
     pickMode(id) {
-      if (id === 'bot') { this.playView = 'setup-bot'; this.render(); }
+      if (id === 'bot') { this.botPick = null; this.playView = 'setup-bot'; this.render(); }
       else if (id === 'face') this.startGame('face');
       else if (id === 'tutor') this.setTab('learn');
       else if (id === 'ldr') { if (!CB.LDR) return toast('Long Distance Relationship arrives in the next version'); this.playView = 'setup-ldr'; this.render(); }
@@ -4004,14 +4851,13 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
 
     personaPicker(current, onPick) {
       const box = h('div', { class: 'personas' });
-      for (const p of P.list) {
-        const locked = p.hidden && !Store.s.bongUnlocked;
-        const row = h('div', { class: 'persona' + (p.id === current ? ' on' : '') + (locked ? ' locked' : '') },
-          h('span', { class: 'p-emoji' }, locked ? '🔒' : p.emoji),
-          h('div', { class: 'p-text', onclick: () => { if (!locked) onPick(p.id); } },
-            h('div', { class: 'p-name' }, locked ? '??? · rank ' + p.rank : p.name),
-            h('div', { class: 'p-tag' }, locked ? 'Hidden. Rumour says it appears when a king walks out on move two.' : p.tagline)),
-          !locked && h('button', { class: 'btn tiny', title: 'Hear it', onclick: (e) => { e.stopPropagation(); this.speakLine(P.line(p.id, 'start') || p.name, p); } }, '▶'));
+      for (const p of this.visiblePersonas()) {
+        const row = h('div', { class: 'persona' + (p.id === current ? ' on' : '') + (p.secret ? ' found' : '') },
+          h('span', { class: 'p-icon', html: Pix.svg(p.icon, { px: 18 }) }),
+          h('div', { class: 'p-text', onclick: () => onPick(p.id) },
+            h('div', { class: 'p-name' }, p.name),
+            h('div', { class: 'p-tag' }, p.tagline)),
+          h('button', { class: 'btn tiny icon', title: 'Hear it', 'aria-label': 'Hear ' + p.name, html: Pix.svg('play', { px: 10 }), onclick: (e) => { e.stopPropagation(); this.speakLine(P.line(p.id, 'start') || p.name, p); } }));
         box.appendChild(row);
       }
       return box;
@@ -4019,10 +4865,10 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
 
     renderBotSetup() {
       const s = Store.s;
-      const st = { brain: s.botBrain, level: s.botLevel, color: s.botColor, persona: s.persona };
+      const st = { brain: s.botBrain, level: s.botLevel, color: this.botPick || null, persona: s.persona };
       const wrap = h('div', {});
       const redraw = () => { const p = $('#panel'); p.innerHTML = ''; p.appendChild(this.renderBotSetup()); };
-      wrap.appendChild(h('div', { class: 'row' }, h('button', { class: 'btn tiny', onclick: () => { this.playView = 'modes'; this.render(); } }, '← Back'), h('div', { class: 'panel-title' }, '🤖 Bot Lover')));
+      wrap.appendChild(h('div', { class: 'row' }, h('button', { class: 'btn tiny', onclick: () => { this.playView = 'modes'; this.render(); } }, '← Back'), h('div', { class: 'panel-title with-icon', html: Pix.svg('bot', { px: 16 }) + '<span>Bot Lover</span>' })));
       const hasClaude = !!CB.Claude;
       wrap.appendChild(h('div', { class: 'field' }, h('label', {}, 'Opponent'),
         h('div', { class: 'seg' },
@@ -4036,29 +4882,33 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
       const L = E.LEVELS[st.level];
       wrap.appendChild(h('div', { class: 'field' }, h('label', {}, `Strength: ${st.level} · ${L.name} (about ${L.elo})`),
         h('input', { type: 'range', min: 1, max: 8, value: st.level, oninput: (e) => { Store.set('botLevel', +e.target.value); redraw(); } })));
-      wrap.appendChild(h('div', { class: 'field' }, h('label', {}, 'You play'),
-        h('div', { class: 'seg' }, ...[['w', 'White'], ['b', 'Black'], ['random', 'Random']].map(([v, l]) => h('button', { class: st.color === v ? 'on' : '', onclick: () => { Store.set('botColor', v); redraw(); } }, l)))));
+      wrap.appendChild(h('div', { class: 'field' + (st.color ? '' : ' need') }, h('label', {}, st.color ? 'You play' : 'Pick your colour: the bot cheers for the other side'),
+        h('div', { class: 'seg' }, ...[['w', 'White'], ['b', 'Black'], ['random', 'Random']].map(([v, l]) => h('button', { class: st.color === v ? 'on' : '', onclick: () => { this.botPick = v; redraw(); } }, l)))));
       wrap.appendChild(h('div', { class: 'field' }, h('label', {}, 'Commentary'), this.personaPicker(st.persona, (id) => { Store.set('persona', id); redraw(); })));
-      wrap.appendChild(h('button', { class: 'btn primary wide', onclick: () => this.startGame('bot', { brain: Store.s.botBrain, level: Store.s.botLevel, color: Store.s.botColor, persona: Store.s.persona }) }, 'Start game'));
+      wrap.appendChild(h('button', { class: 'btn primary wide', disabled: !st.color, onclick: () => {
+        let color = this.botPick;
+        if (color === 'random') { color = Math.random() < 0.5 ? 'w' : 'b'; toast(`You play ${color === 'w' ? 'White' : 'Black'}. The bot plays ${color === 'w' ? 'Black' : 'White'}.`, 4000); }
+        this.startGame('bot', { brain: Store.s.botBrain, level: Store.s.botLevel, color, persona: Store.s.persona });
+      } }, st.color ? 'Start game' : 'Pick a colour first'));
       return wrap;
     },
 
     renderGame() {
       const t = this.table, mode = MODES.find((m) => m.id === t.mode) || MODES[3];
       const wrap = h('div', { id: 'game-panel' });
-      wrap.appendChild(h('div', { class: 'row' }, h('div', { class: 'panel-title' }, `${mode.emoji} ${mode.name}`), h('span', { class: 'dim small' }, this.oppLabel || '')));
+      wrap.appendChild(h('div', { class: 'row' }, h('div', { class: 'panel-title with-icon', html: Pix.svg(mode.icon, { px: 16 }) + `<span>${mode.name}</span>` }), h('span', { class: 'dim small' }, this.oppLabel || '')));
       wrap.appendChild(h('div', { id: 'game-status', class: 'status-line' }));
       wrap.appendChild(h('div', { id: 'moves', class: 'moves' }));
       const btns = h('div', { class: 'row wrap' },
-        h('button', { class: 'btn', onclick: () => this.giveHint() }, '💡 Hint'),
-        t.mode !== 'ldr' && h('button', { class: 'btn', onclick: () => { if (this.table.undo()) this.say('takeback'); } }, '↶ Undo'),
-        h('button', { class: 'btn', onclick: () => { this.view.setFlip(!this.view.flip); this.sync(); } }, '⇅ Flip'),
+        h('button', { class: 'btn', onclick: () => this.giveHint() }, 'Hint'),
+        t.mode !== 'ldr' && h('button', { class: 'btn', onclick: () => { if (this.table.undo()) this.say('takeback'); } }, 'Undo'),
+        h('button', { class: 'btn', onclick: () => { this.view.setFlip(!this.view.flip); this.sync(); } }, 'Flip'),
         h('button', { class: 'btn', onclick: () => this.copy(t.game.pgn(this.pgnTags()), 'PGN copied') }, 'PGN'),
-        h('button', { class: 'btn', onclick: () => this.resign() }, '🏳 Resign'),
+        h('button', { class: 'btn', onclick: () => this.resign() }, 'Resign'),
         h('button', { class: 'btn', onclick: () => { this.playView = 'modes'; this.table.newGame({ quiet: true }); this.render(); } }, 'Menu'));
       wrap.appendChild(btns);
       const sel = h('select', { onchange: (e) => { this.gamePersona = e.target.value; this.speakLine(P.line(e.target.value, 'start') || '', P.byId[e.target.value]); } },
-        P.list.filter((p) => !p.hidden || Store.s.bongUnlocked).map((p) => h('option', { value: p.id, selected: p.id === this.persona().id }, `${p.emoji} ${p.name}`)));
+        this.visiblePersonas().map((p) => h('option', { value: p.id, selected: p.id === this.persona().id }, p.name)));
       wrap.appendChild(h('div', { class: 'field' }, h('label', {}, 'Commentary'), sel));
       if (CB.LDR && t.mode === 'ldr') wrap.appendChild(CB.LDR.gameExtras(this));
       setTimeout(() => this.refreshGamePanel(), 0);
@@ -4126,7 +4976,7 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
     },
     rematch() {
       const t = this.table;
-      if (t.mode === 'bot') this.startGame('bot', { brain: Store.s.botBrain, level: Store.s.botLevel, color: t.userColor === 'w' ? 'b' : 'w', persona: this.gamePersona });
+      if (t.mode === 'bot') this.startGame('bot', { brain: Store.s.botBrain, level: Store.s.botLevel, color: t.userColor === 'w' ? 'b' : 'w', persona: this.gamePersona });   // sides swap
       else if (t.mode === 'ldr' && CB.LDR) CB.LDR.rematch(this);
       else this.startGame(t.mode);
     },
@@ -4201,8 +5051,10 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
     },
     updateConn() {
       const c = $('#conn'); if (!c || !this.link) return;
-      if (this.link.kind === 'demo') { c.textContent = '● DEMO BOARD'; c.className = 'conn demo'; }
-      else { c.textContent = (this.online === false ? '○ OFFLINE · ' : '● ') + (this.link.name || 'BOARD'); c.className = 'conn ' + (this.online === false ? 'off' : 'on'); }
+      c.innerHTML = '';
+      c.appendChild(h('span', { class: 'dot' }));
+      if (this.link.kind === 'demo') { c.appendChild(document.createTextNode('DEMO BOARD')); c.className = 'conn demo'; }
+      else { c.appendChild(document.createTextNode((this.online === false ? 'OFFLINE · ' : '') + (this.link.name || 'BOARD'))); c.className = 'conn ' + (this.online === false ? 'off' : 'on'); }
     },
 
     // LED shows on the virtual board (and the real one gets "led walk")
@@ -4218,6 +5070,22 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
           for (let s = 0; s < 64; s++) { const order = (s >> 3) % 2 ? (s >> 3) * 8 + 7 - (s & 7) : s; if (Math.abs(order - n % 80) < 4) L[s] = { color: 'source', level: 1 - Math.abs(order - n % 80) / 4 }; }
           if (k > 4.2) { clearInterval(this.showTimer); this.ledOverride = null; this.sync(); return; }
         } else if (kind === 'rainbow') { for (let s = 0; s < 64; s += (s % 9 === 0 ? 1 : 3)) L[s] = { effect: 'chase', speed: 0.7, phase: s / 64 }; }
+        else if (kind === 'stampede') {
+          // a knight's tour of light: one hop every 0.18 s, the last few hops fading behind it
+          const tour = this.knightTour || (this.knightTour = knightTour());
+          const n = Math.floor(k / 0.18);
+          for (let j = 0; j < 6; j++) { const s = tour[((n - j) % 64 + 64) % 64]; L[s] = { color: j ? 'friend' : 'gold', level: 1 - j / 6 }; }
+          if (k > 6) { clearInterval(this.showTimer); this.ledOverride = null; this.sync(); return; }
+        } else if (kind === 'rainbow-run') {
+          // a rainbow running round the outer ring of squares
+          const ring = [];
+          for (let f = 0; f < 8; f++) ring.push(f);
+          for (let r = 1; r < 8; r++) ring.push(r * 8 + 7);
+          for (let f = 6; f >= 0; f--) ring.push(56 + f);
+          for (let r = 6; r > 0; r--) ring.push(r * 8);
+          ring.forEach((s, i) => { const hue = ((i / ring.length) * 360 + k * 240) % 360; L[s] = { color: hslRgb(hue), level: 0.9 }; });
+          if (k > 6) { clearInterval(this.showTimer); this.ledOverride = null; this.sync(); return; }
+        }
         else if (kind === 'legend') {
           const legend = ['place', 'source', 'target', 'take', 'danger', 'check', 'hint', 'bot', 'friend', 'wrong', 'gold'];
           legend.forEach((c, i) => { L[16 + i + (i >= 8 ? 0 : 0)] = { color: c, effect: c === 'bot' || c === 'friend' ? 'spin' : c === 'wrong' ? 'flash' : 'breathe' }; });
@@ -4247,7 +5115,10 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
       wrap.appendChild(h('div', { class: 'panel-title' }, 'Board'));
       wrap.appendChild(h('div', { class: 'field' }, h('label', {}, `LED brightness ${Math.round(s.brightness * 100)}%`), h('input', { type: 'range', min: 0.1, max: 1, step: 0.05, value: s.brightness, oninput: (e) => { Store.set('brightness', +e.target.value); this.view.brightness = +e.target.value; } })));
       wrap.appendChild(h('div', { class: 'field' }, h('label', {}, 'Pieces on screen'),
-        h('div', { class: 'seg' }, ...[['glyph', 'Classic'], ['components', 'Components (the real pieces, from above)']].map(([v, l]) => h('button', { class: s.pieceSet === v ? 'on' : '', onclick: () => { Store.set('pieceSet', v); this.view.pieceSet = v; this.view.drawPieces(); redraw(); } }, l)))));
+        h('div', { class: 'seg' }, ...[['pixel', '8-bit'], ['components', 'Components (the real parts, from above)']].concat(X.has('ghost') ? [['ghost', 'Ghost']] : []).map(([v, l]) => h('button', { class: s.pieceSet === v ? 'on' : '', onclick: () => { Store.set('pieceSet', v); this.view.pieceSet = v; this.view.drawPieces(); redraw(); } }, l)))));
+      const shows = X.found().filter((x) => x.kind === 'show');
+      if (shows.length) wrap.appendChild(h('div', { class: 'field' }, h('label', {}, 'When you win, the lights'),
+        h('div', { class: 'seg' }, ...[['classic', 'Classic']].concat(shows.map((x) => [x.id, x.name])).map(([v, l]) => h('button', { class: (s.winShow || 'classic') === v ? 'on' : '', onclick: () => { Store.set('winShow', v); if (v !== 'classic') this.ledShow(SHOW[v]); redraw(); } }, l)))));
       wrap.appendChild(toggle('showDanger', 'Show my pieces in danger (amber)', (v) => { this.table.showDanger = v; this.sync(); }));
       wrap.appendChild(toggle('autoQueen', 'Always promote to a queen', (v) => { this.table.autoQueen = v; }));
       wrap.appendChild(toggle('autoOpp', "Demo: move the opponent's pieces for me", (v) => { this.table.autoOpp = v; }));
@@ -4260,9 +5131,17 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
       wrap.appendChild(txt('boardName', "Board's name"));
       if (CB.Claude) wrap.appendChild(CB.Claude.settings(this));
 
+      const found = X.found();
+      if (found.length) {
+        wrap.appendChild(h('div', { class: 'panel-title' }, `Secrets ${found.length}/${X.LIST.length}`));
+        wrap.appendChild(h('div', { class: 'collection' }, X.LIST.map((x) => X.has(x.id)
+          ? h('div', { class: 'slot found', title: `${x.name} · ${X.KIND[x.kind]}` }, h('span', { html: Pix.svg(x.icon, { px: 22 }) }), h('span', { class: 'small' }, x.name))
+          : h('div', { class: 'slot' }, h('span', { html: Pix.svg('lock', { px: 18 }) }), h('span', { class: 'small dim' }, '???')))));
+      }
+
       wrap.appendChild(h('div', { class: 'panel-title' }, 'Help'));
       wrap.appendChild(h('div', { class: 'row wrap' },
-        h('button', { class: 'btn', onclick: () => CB.Tour.start(this) }, '▶ Replay the tour'),
+        h('button', { class: 'btn', onclick: () => CB.Tour.start(this) }, 'How the board works'),
         h('button', { class: 'btn', onclick: () => CB.Onboarding.start(this) }, 'Set up a board'),
         h('button', { class: 'btn', onclick: () => this.showChangelog() }, "What's new"),
         h('button', { class: 'btn', onclick: async () => { if (await modal('Reset everything?', 'Settings, progress and saved games are deleted from this browser.', [{ label: 'Cancel', value: false }, { label: 'Reset', value: true, primary: true }])) { Store.reset(); location.reload(); } } }, 'Reset app')));
@@ -4270,6 +5149,13 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
       return wrap;
     },
 
+    // Hidden: for the people building the board
+    async workshop() {
+      const pick = await modal('Workshop', `Secrets found: ${X.found().length} of ${X.LIST.length}.`, [{ label: 'Close', value: '' }, { label: 'Lock all', value: 'lock' }, { label: 'Unlock all', value: 'unlock', primary: true }]);
+      if (pick === 'unlock') { X.unlockAll(); toast('Everything unlocked'); }
+      if (pick === 'lock') { X.lockAll(); if (P.byId[Store.s.persona] && P.byId[Store.s.persona].secret) Store.set('persona', 'pbp'); toast('Locked again'); }
+      this.render();
+    },
     showChangelog() {
       const body = h('div', { class: 'changelog' }, (CB.CHANGELOG || []).map(([v, items]) => h('div', {}, h('b', {}, 'v' + v), h('ul', {}, items.map((i) => h('li', {}, i))))));
       modal("What's new", body);
