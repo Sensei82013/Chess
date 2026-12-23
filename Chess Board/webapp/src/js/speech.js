@@ -53,6 +53,15 @@
 
   // ---- Phone voice (browser only) ----
   let audio = null, queue = Promise.resolve(), muted = false;
+  // Browsers start audio only after a tap; open the audio on the first one, so a voice
+  // line that arrives later (the bot's move, a friend's) still plays
+  if (globalThis.document && document.addEventListener) {
+    const unlock = () => {
+      try { audio = audio || new (globalThis.AudioContext || globalThis.webkitAudioContext)(); if (audio.state === 'suspended') audio.resume(); } catch (e) { /* */ }
+    };
+    document.addEventListener('pointerdown', unlock, { once: true, capture: true });
+    document.addEventListener('keydown', unlock, { once: true, capture: true });
+  }
   const synth = () => (typeof speechSynthesis !== 'undefined' ? speechSynthesis : null);
 
   function beep(ms = 260, freq = 1000, vol = 0.25) {
@@ -115,7 +124,153 @@
     return chooseVoice(s.getVoices(), want, name);
   }
 
-  function sayOne(text, opt) {
+  // ---- Natural voices: Kokoro-82M (Apache 2.0), run in the browser ----
+  // The library (2 MB) comes from jsDelivr and the model from Hugging Face the first time;
+  // the browser caches both, so later visits load from disk and work offline. With a
+  // graphics chip (WebGPU) the full-precision model (~330 MB) runs about 3x faster than
+  // real time; without one the 8-bit model (~90 MB) runs on the CPU, about 2x slower
+  // than real time (measured on an Intel laptop). Half precision gave NaN audio on
+  // WebGPU, so it isn't used. Anything that fails falls back to the browser's voices.
+  const KOKORO_URL = 'https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/dist/kokoro.web.js';
+  const KOKORO_MODEL = 'onnx-community/Kokoro-82M-v1.0-ONNX';
+  // Some browsers (the desktop app's, at least) refuse one cache entry over ~300 MB, so
+  // the 326 MB GPU model would download again on every visit. This stores big files in
+  // parts under the library's own cache and puts them back together when it asks.
+  const PART = 96e6;
+  function chunkedCaches() {
+    const cs = globalThis.caches;
+    if (!cs || cs.__cbChunked) return;
+    const open = cs.open.bind(cs);
+    cs.open = async (name) => {
+      const c = await open(name);
+      if (name !== 'transformers-cache') return c;
+      return {
+        keys: (...a) => c.keys(...a), delete: (...a) => c.delete(...a),
+        async match(key) {
+          const k = String(key && key.url || key);
+          const hit = await c.match(k);
+          if (hit) return hit;
+          const man = await c.match(k + '?cbparts');
+          if (!man) return undefined;
+          const { n, headers } = await man.json();
+          const parts = [];
+          for (let i = 0; i < n; i++) { const r = await c.match(k + '?cbpart=' + i); if (!r) return undefined; parts.push(await r.blob()); }
+          return new Response(new Blob(parts), { headers });
+        },
+        async put(key, res) {
+          const k = String(key && key.url || key);
+          const buf = new Uint8Array(await res.arrayBuffer());
+          if (buf.length <= 2 * PART) return c.put(k, new Response(buf, { headers: res.headers }));
+          const n = Math.ceil(buf.length / PART);
+          for (let i = 0; i < n; i++) await c.put(k + '?cbpart=' + i, new Response(buf.subarray(i * PART, (i + 1) * PART)));
+          const headers = {}; res.headers.forEach((v, h) => { headers[h] = v; });
+          return c.put(k + '?cbparts', new Response(JSON.stringify({ n, headers })));   // (the cache ignores #fragments, so parts go in the query)
+        },
+      };
+    };
+    cs.__cbChunked = true;
+  }
+
+  const Natural = {
+    status: 'off', progress: 0, error: '', tts: null, device: '', listeners: new Set(), cache: new Map(),
+    on(fn) { this.listeners.add(fn); return () => this.listeners.delete(fn); },
+    emit() { for (const fn of this.listeners) { try { fn(this); } catch (e) { /* */ } } },
+    ready() { return this.status === 'ready' && !!this.tts; },
+    load() {
+      if (this.loading) return this.loading;
+      this.status = 'loading'; this.progress = 0; this.error = ''; this.emit();
+      const files = {};
+      const progress_callback = (p) => {
+        if (p && p.status === 'progress' && p.total) {
+          files[p.file] = [p.loaded || 0, p.total];
+          let got = 0, all = 0;
+          for (const [g, t] of Object.values(files)) { got += g; all += t; }
+          this.progress = all ? got / all : 0; this.emit();
+        }
+      };
+      this.loading = (async () => {
+        try {
+          chunkedCaches();
+          const lib = await import(KOKORO_URL);
+          let gpu = false;
+          try { gpu = !!(globalThis.navigator && navigator.gpu && await navigator.gpu.requestAdapter()); } catch (e) { gpu = false; }
+          this.device = gpu ? 'webgpu' : 'wasm';
+          try {
+            this.tts = await lib.KokoroTTS.from_pretrained(KOKORO_MODEL, gpu ? { dtype: 'fp32', device: 'webgpu', progress_callback } : { dtype: 'q8', device: 'wasm', progress_callback });
+          } catch (e) {
+            if (!gpu) throw e;
+            this.device = 'wasm';
+            this.tts = await lib.KokoroTTS.from_pretrained(KOKORO_MODEL, { dtype: 'q8', device: 'wasm', progress_callback });
+          }
+          await this.tts.generate('Ready.', { voice: 'af_heart' });   // compiles the GPU shaders once, not on the first real line
+          this.status = 'ready'; this.progress = 1;
+        } catch (e) {
+          this.status = 'failed'; this.error = (e && e.message) || String(e); this.tts = null; this.loading = null;
+        }
+        this.emit();
+        return this.ready();
+      })();
+      return this.loading;
+    },
+    // One sentence as an AudioBuffer (cached)
+    async render(text, voice, speed) {
+      const key = voice + '|' + speed + '|' + text;
+      let buf = this.cache.get(key);
+      if (buf) return buf;
+      audio = audio || new (globalThis.AudioContext || globalThis.webkitAudioContext)();
+      const out = await this.tts.generate(text, { voice, speed });
+      const pcm = out.audio;
+      for (let i = 0; i < pcm.length; i++) { const v = pcm[i]; pcm[i] = isFinite(v) ? Math.max(-1, Math.min(1, v)) : 0; }
+      buf = audio.createBuffer(1, pcm.length, out.sampling_rate);
+      buf.copyToChannel(pcm, 0);
+      this.cache.set(key, buf);
+      if (this.cache.size > 120) this.cache.delete(this.cache.keys().next().value);
+      return buf;
+    },
+    // Speak text, a sentence at a time: the next sentence renders while this one plays
+    async speak(text, voice = 'af_heart', speed = 1, volume = 1) {
+      const parts = splitSentences(text);
+      let next = this.render(parts[0], voice, speed);
+      for (let i = 0; i < parts.length; i++) {
+        const buf = await next;
+        if (i + 1 < parts.length) next = this.render(parts[i + 1], voice, speed);
+        await this.play(buf, volume);
+      }
+    },
+    async play(buf, volume) {
+      if (audio.state === 'suspended') { try { await audio.resume(); } catch (e) { /* */ } }
+      return new Promise((res) => {
+        const src = audio.createBufferSource(), g = audio.createGain();
+        g.gain.value = volume;
+        src.buffer = buf; src.connect(g); g.connect(audio.destination);
+        src.onended = res;
+        this.playing = src;
+        src.start();
+        setTimeout(res, buf.duration * 1000 + 800);
+      });
+    },
+    stop() { try { if (this.playing) this.playing.stop(); } catch (e) { /* */ } this.playing = null; },
+  };
+
+  // Sentences, for rendering a long line in pieces (short ones stay whole)
+  function splitSentences(text) {
+    const out = [];
+    for (const s of String(text).split(/(?<=[.!?…])\s+/)) {
+      if (!s.trim()) continue;
+      if (out.length && (out[out.length - 1].length < 12 || s.length < 12)) out[out.length - 1] += ' ' + s;
+      else out.push(s);
+    }
+    return out.length ? out : [String(text)];
+  }
+
+  async function sayOne(text, opt) {
+    if (opt.natural && opt.kokoro && Natural.ready() && text.trim()) {
+      try { return await Natural.speak(text, opt.kokoro, Math.min(1.3, Math.max(0.75, opt.rate || 1)), opt.volume == null ? 1 : opt.volume); }
+      catch (e) { /* fall through to the browser voice */ }
+    }
+    return sayBrowser(text, opt);
+  }
+  function sayBrowser(text, opt) {
     return new Promise((res) => {
       const s = synth();
       if (!s || !text.trim()) return res();
@@ -140,9 +295,9 @@
     });
     return queue;
   }
-  function stop() { const s = synth(); if (s) s.cancel(); queue = Promise.resolve(); }
+  function stop() { const s = synth(); if (s) s.cancel(); Natural.stop(); queue = Promise.resolve(); }
   function setMuted(m) { muted = m; if (m) stop(); }
 
-  CB.Speech = { sanToWords, CLIP_WORDS, segments, display, say, stop, beep, chime, setMuted, chooseVoice, voiceScore, genderOf,
+  CB.Speech = { sanToWords, CLIP_WORDS, segments, display, say, stop, beep, chime, setMuted, chooseVoice, voiceScore, genderOf, Natural, KOKORO_URL, KOKORO_MODEL, splitSentences,
     voices: () => (synth() ? synth().getVoices() : []) };
 })();

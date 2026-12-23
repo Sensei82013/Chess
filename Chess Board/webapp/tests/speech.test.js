@@ -37,4 +37,13 @@
     eq(S.chooseVoice(list.slice(0, 2), { gender: 'f' }).name, list[1].name, 'basic voices still matched by gender');
     for (const p of CB.Personas.list) ok(p.voice.want && p.voice.pitch >= 0.9 && p.voice.pitch <= 1.1, p.id + ' voice');
   });
+  test('natural voices: one per personality, long lines split by sentence', () => {
+    const S = CB.Speech;
+    const ok_ = new Set(['af_heart', 'af_bella', 'af_nicole', 'af_aoede', 'af_kore', 'af_sarah', 'bf_emma', 'bf_isabella', 'am_michael', 'am_fenrir', 'am_puck', 'bm_george', 'bm_fable']);
+    for (const p of CB.Personas.list) ok(ok_.has(p.voice.kokoro), p.id + ' has a good Kokoro voice: ' + p.voice.kokoro);
+    eq(S.splitSentences('Knight to g4.'), ['Knight to g4.']);
+    eq(S.splitSentences('Knight to g4. Bold. That knight is going places, my friend.'), ['Knight to g4. Bold.', 'That knight is going places, my friend.']);
+    eq(S.Natural.status, 'off', 'nothing downloads until switched on');
+    ok(/kokoro-js@\d+\.\d+\.\d+\//.test(S.KOKORO_URL), 'library version pinned');
+  });
 })();

@@ -208,3 +208,5 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
   .wizard { max-height: 72vh; }
   .tour-wrap { left: 8px; right: 8px; bottom: 8px; width: auto; }
 }
+.small.warn { color: var(--danger); }
+.field.natural .lesson-bar { margin: 6px 0; }
