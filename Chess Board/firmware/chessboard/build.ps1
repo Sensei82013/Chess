@@ -17,6 +17,15 @@ if (-not (Test-Path $work)) { New-Item -ItemType Junction -Path $work -Target $h
 $build = Join-Path $env:USERPROFILE "esp\chessboard-build"
 if ($Clean -and (Test-Path $build)) { Remove-Item -Recurse -Force $build }
 
+# The version label comes from git describe, read only when CMake configures: when it
+# would change, touch CMakeLists.txt so the label and its build time stay current.
+$desc = Join-Path $build "project_description.json"
+if (Test-Path $desc) {
+    $was = (Get-Content $desc -Raw | ConvertFrom-Json).project_version
+    $now = git -C $here describe --always --tags --dirty 2>$null
+    if ($now -and $was -ne $now) { (Get-Item (Join-Path $here "CMakeLists.txt")).LastWriteTime = Get-Date }
+}
+
 $ErrorActionPreference = "Continue"
 . (Join-Path $idf "export.ps1") | Out-Null
 

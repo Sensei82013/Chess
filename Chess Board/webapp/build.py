@@ -18,6 +18,13 @@ SRC = HERE / "src"
 OUT = HERE / "dist" / "chessboard.html"
 # the board serves the same app from its own web server (web.c embeds this)
 FW_COPY = HERE.parent / "firmware" / "chessboard" / "main" / "web" / "app.html.gz"
+# and tells an open app which version it carries, so the app can reload after a flash
+FW_VERSION = FW_COPY.with_name("app_version.h")
+
+
+def version_header(version):
+    return ("/* Written by webapp/build.py: the web app version in app.html.gz. */\n"
+            f'#define WEB_APP_VERSION "{version}"\n')
 
 
 def read(path):
@@ -54,12 +61,15 @@ def main():
         fw = gzip.decompress(FW_COPY.read_bytes()).decode("utf-8") if FW_COPY.exists() else ""
         if fw != html:
             sys.exit("the firmware's copy of the app is out of date: run python build.py")
+        if (read(FW_VERSION) if FW_VERSION.exists() else "") != version_header(read(HERE / "VERSION").strip()):
+            sys.exit("the firmware's app_version.h is out of date: run python build.py")
         print("dist and the firmware copy are up to date")
         return
     OUT.parent.mkdir(exist_ok=True)
     OUT.write_text(html, encoding="utf-8", newline="\n")
     data = html.encode("utf-8")
     FW_COPY.write_bytes(gzip.compress(data, compresslevel=9, mtime=0))
+    FW_VERSION.write_text(version_header(read(HERE / "VERSION").strip()), encoding="utf-8", newline="\n")
     print(f"wrote {OUT.relative_to(HERE)} ({len(data) // 1024} KB) and the firmware copy "
           f"({FW_COPY.stat().st_size // 1024} KB gzipped)")
 

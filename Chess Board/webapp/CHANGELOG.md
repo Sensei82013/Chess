@@ -2,6 +2,15 @@
 
 Every push to main is a version. The app shows the same list under "What's new".
 
+## v1.7.2 (2026-12-23)
+
+The user's "Boot sweep did nothing, only the power-on ripple turned the LEDs on": the page was still v1.7.0. It had stayed open while the board was flashed with v1.7.1, and v1.7.0's button sent `led walk` (one LED every 0.7 s, mostly on the missing tiles).
+
+- **The app reloads itself after the board is updated**: `/api/state` now says which app version the board carries (`app`, from `main/web/app_version.h`, written by `build.py`) and a build id (`build`, the first 8 digits of the firmware's SHA-256). A page served by the board that finds a newer app there reloads once. The Board tab shows both.
+- **The firmware label stays current**: `build.ps1` re-runs CMake's configure step when `git describe` has moved, so the version and build time on the Board tab change with every release (both still said v1.7.0 16:37 after the v1.7.1 flash).
+- **`led walk` skips missing tiles**, so it no longer looks dead with one tile in.
+- Console shortcuts: `led sweep` and `led ripple`.
+
 ## v1.7.1 (2026-12-23)
 
 From the user's first run of setup on Tile 1:

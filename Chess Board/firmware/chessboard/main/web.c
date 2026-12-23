@@ -18,8 +18,10 @@
 #include "scanner.h"
 #include "st25r100.h"
 #include "voice.h"
+#include "web/app_version.h"
 
 static const char *TAG = "web";
+static char build_id[9];               /* first 8 hex digits of the ELF's SHA-256: new on every build */
 
 extern const char index_html_start[] asm("_binary_index_html_start");
 extern const char index_html_end[] asm("_binary_index_html_end");
@@ -150,8 +152,8 @@ static esp_err_t get_state(httpd_req_t *req)
     char ap[33], home[33], ip[16];
     net_info(ap, sizeof ap, home, sizeof home, ip, sizeof ip);
     const esp_app_desc_t *d = esp_app_get_description();
-    sb_printf(&b, "{\"fw\":\"%s %s %s\",\"uptime\":%lld,\"ap\":\"%s\",\"home\":\"%s\",\"ip\":\"%s\",",
-              d->version, d->date, d->time, esp_timer_get_time() / 1000000, ap, home, ip);
+    sb_printf(&b, "{\"fw\":\"%s %s %s\",\"build\":\"%s\",\"app\":\"%s\",\"uptime\":%lld,\"ap\":\"%s\",\"home\":\"%s\",\"ip\":\"%s\",",
+              d->version, d->date, d->time, build_id, WEB_APP_VERSION, esp_timer_get_time() / 1000000, ap, home, ip);
     sb_printf(&b, "\"voice\":\"%s\",\"voicePack\":%d,", voice_get(), voice_ready());
 
     app_lock();
@@ -342,6 +344,7 @@ static void mark_good(void *arg)
 
 void web_start(void)
 {
+    esp_app_get_elf_sha256(build_id, sizeof build_id);
     httpd_config_t cfg = HTTPD_DEFAULT_CONFIG();
     cfg.stack_size = 10240;
     cfg.recv_wait_timeout = 15;

@@ -475,7 +475,7 @@
       // console
       const out = h('pre', { id: 'console-out', class: 'console' }, L && L.kind === 'demo' ? 'Demo board. Commands answer like the real one.\n' : '');
       const input = h('input', { type: 'text', placeholder: 'command, e.g. status', id: 'console-in', onkeydown: (e) => { if (e.key === 'Enter') { this.runCmd(e.target.value); e.target.value = ''; } } });
-      const quick = ['status', 'selftest', 'stats', 'board', 'scan on', 'scan off', 'learn', 'new', 'led walk', 'led game', 'help'];
+      const quick = ['status', 'selftest', 'stats', 'board', 'scan on', 'scan off', 'learn', 'new', 'led sweep', 'led ripple', 'led walk', 'led game', 'help'];
       wrap.appendChild(h('div', { class: 'panel-title small' }, 'Console'));
       wrap.appendChild(h('div', { class: 'row wrap' }, quick.map((c) => h('button', { class: 'btn tiny', onclick: () => this.runCmd(c) }, c))));
       wrap.appendChild(input);
@@ -521,7 +521,8 @@
         const s = await this.link.state();
         box.innerHTML = '';
         box.appendChild(h('div', { class: 'kv' }, h('span', {}, 'Board'), h('b', {}, this.link.kind === 'demo' ? 'Demo (simulated)' : (s.ap || 'Chess board'))));
-        box.appendChild(h('div', { class: 'kv' }, h('span', {}, 'Firmware'), h('b', {}, s.fw)));
+        box.appendChild(h('div', { class: 'kv' }, h('span', {}, 'Firmware'), h('b', {}, s.fw + (s.build ? ' · ' + s.build : ''))));
+        if (s.app) box.appendChild(h('div', { class: 'kv' }, h('span', {}, 'App on the board'), h('b', {}, 'v' + s.app + (s.app === VERSION ? '' : ` (this page: v${VERSION})`))));
         box.appendChild(h('div', { class: 'kv' }, h('span', {}, 'Own Wi-Fi'), h('b', {}, s.ap || '')));
         box.appendChild(h('div', { class: 'kv' }, h('span', {}, 'Home Wi-Fi'), h('b', {}, s.home ? `${s.home} · ${s.ip}` : 'not set')));
         box.appendChild(h('div', { class: 'kv' }, h('span', {}, 'Readers'), h('b', {}, `${s.readers} of 64`)));
@@ -529,6 +530,16 @@
         for (const t of s.tiles || []) tiles.appendChild(h('div', { class: 'tile' + (t.present ? ' ok' : '') }, h('b', {}, t.name), h('span', {}, t.present ? `${t.ma} mA` : 'absent')));
         box.appendChild(tiles);
       } catch (e) { box.textContent = 'No answer from the board: ' + e.message; }
+    },
+    // Served by the board and the board now carries a newer app (it was flashed while
+    // this page stayed open): reload once, so the buttons send what the board expects.
+    checkBoardApp() {
+      const s = this.link && this.link.last, app = s && s.app;
+      if (!app || app === VERSION || this.link.base || !/^https?:$/.test(location.protocol)) return;
+      const key = 'cb-reloaded-for';
+      try { if (sessionStorage.getItem(key) === app) return; sessionStorage.setItem(key, app); } catch (e) { return; }
+      toast(`The board was updated to v${app}: reloading`, 2500);
+      setTimeout(() => location.reload(), 1500);
     },
     async runCmd(line) {
       const out = $('#console-out'); if (!out) return;
@@ -541,7 +552,7 @@
     poll() {
       clearInterval(this.pollTimer);
       this.pollTimer = setInterval(async () => {
-        try { await this.link.state(); this.online = true; } catch (e) { this.online = false; }
+        try { await this.link.state(); this.online = true; this.checkBoardApp(); } catch (e) { this.online = false; }
         this.updateConn();
         if (this.tab === 'board') this.refreshHardware();
       }, 3000);
