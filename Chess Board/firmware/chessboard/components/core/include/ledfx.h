@@ -34,6 +34,12 @@ void ledfx_render(const board_view_t *v, const uint8_t seen[64], uint32_t now_ms
 #define LEDFX_RIPPLE_MS 2400
 bool ledfx_ripple(uint32_t t_ms, led_frame_t *out);
 
+/* The light check (setup's "Check the lights"): a band of white runs over every
+ * square, a1-h1, then h2-a2 and so on, 20 squares a second, the same as the app
+ * shows. Returns false, with the frame dark, once it is over. */
+#define LEDFX_SWEEP_MS 3600
+bool ledfx_sweep(uint32_t t_ms, led_frame_t *out);
+
 /* Where an LED sits on the board: mm from a1's south-west corner, x east, y north. */
 void ledfx_led_mm(int square, int corner, float *x, float *y);
 

@@ -44,7 +44,7 @@ static void put(const char *key, const void *data, size_t size)
 void store_load(settings_t *settings, piece_table_t *pieces)
 {
     if (!get("settings", settings, sizeof *settings))
-        *settings = (settings_t){.volume = 50, .brightness = 40, .led_budget_ma = 250,
+        *settings = (settings_t){.volume = 80, .brightness = 40, .led_budget_ma = 250,
                                  .show_danger = 1, .fields = TILE_COUNT};
     if (!get("pieces", pieces, sizeof *pieces) || pieces->count > PIECE_TABLE_MAX)
         memset(pieces, 0, sizeof *pieces);

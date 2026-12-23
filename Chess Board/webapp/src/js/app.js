@@ -332,14 +332,16 @@
     },
 
     personaPicker(current, onPick) {
-      const box = h('div', { class: 'personas' });
+      const box = h('div', { class: 'personas' }), self = this;
       for (const p of this.visiblePersonas()) {
+        // picking a voice plays it, and playing one picks it
+        const choose = () => { S.stop(); self.speakLine(P.line(p.id, 'start') || p.name, p); onPick(p.id); };
         const row = h('div', { class: 'persona' + (p.id === current ? ' on' : '') + (p.secret ? ' found' : '') },
           h('span', { class: 'p-icon', html: Pix.svg(p.icon, { px: 18 }) }),
-          h('div', { class: 'p-text', onclick: () => onPick(p.id) },
+          h('div', { class: 'p-text', onclick: () => choose() },
             h('div', { class: 'p-name' }, p.name),
             h('div', { class: 'p-tag' }, p.tagline)),
-          h('button', { class: 'btn tiny icon', title: 'Hear it', 'aria-label': 'Hear ' + p.name, html: Pix.svg('play', { px: 10 }), onclick: (e) => { e.stopPropagation(); this.speakLine(P.line(p.id, 'start') || p.name, p); } }));
+          h('button', { class: 'btn tiny icon', title: 'Pick and hear it', 'aria-label': 'Pick and hear ' + p.name, html: Pix.svg('play', { px: 10 }), onclick: (e) => { e.stopPropagation(); choose(); } }));
         box.appendChild(row);
       }
       return box;
@@ -482,7 +484,7 @@
       wrap.appendChild(h('div', { class: 'panel-title small' }, 'Lights'));
       wrap.appendChild(h('div', { class: 'row wrap' },
         h('button', { class: 'btn tiny', onclick: () => this.ledShow('ripple') }, 'Power-on ripple'),
-        h('button', { class: 'btn tiny', onclick: () => this.ledShow('walk') }, 'Boot sweep'),
+        h('button', { class: 'btn tiny', onclick: () => this.ledShow('walk') }, 'Light check'),
         h('button', { class: 'btn tiny', onclick: () => this.ledShow('rainbow') }, 'Rainbow'),
         h('button', { class: 'btn tiny', onclick: () => this.ledShow('legend') }, 'Colour legend'),
         h('button', { class: 'btn tiny', onclick: () => this.ledShow(null) }, 'Off')));
@@ -533,7 +535,7 @@
       out.textContent += '> ' + line + '\n';
       try { out.textContent += (await this.link.cmd(line)) + '\n'; } catch (e) { out.textContent += 'error: ' + e.message + '\n'; }
       out.scrollTop = out.scrollHeight;
-      if (line.startsWith('led walk')) this.ledShow('walk');
+      if (line.startsWith('led sweep')) this.ledShow('walk', { local: true });
       if (line.startsWith('led ripple')) this.view.ripple();
     },
     poll() {
@@ -553,7 +555,7 @@
     },
 
     // LED shows on the virtual board (and the real one gets "led walk")
-    ledShow(kind) {
+    ledShow(kind, opts = {}) {
       clearInterval(this.showTimer); this.ledOverride = null;
       if (!kind) { this.sync(); return; }
       if (kind === 'ripple') {   // red rings from the USB-C socket, as at power-on
@@ -561,14 +563,14 @@
         if (this.link && this.link.kind === 'real') this.link.cmd('led ripple').catch(() => {});
         return;
       }
-      if (this.link && this.link.kind === 'real' && kind === 'walk') this.link.cmd('led walk').catch(() => {});
+      // the board runs the same light check, then goes back to its game lights
+      if (this.link && this.link.kind === 'real' && kind === 'walk' && !opts.local) this.link.cmd('led sweep').catch(() => {});
       const t0 = Date.now();
       const frame = () => {
         const k = (Date.now() - t0) / 1000, L = {};
-        if (kind === 'walk') {
-          const n = Math.floor(k * 20);
-          for (let s = 0; s < 64; s++) { const order = (s >> 3) % 2 ? (s >> 3) * 8 + 7 - (s & 7) : s; if (Math.abs(order - n % 80) < 4) L[s] = { color: 'source', level: 1 - Math.abs(order - n % 80) / 4 }; }
-          if (k > 4.2) { clearInterval(this.showTimer); this.ledOverride = null; this.sync(); return; }
+        if (kind === 'walk') {   // CB.Sweep: as fast as the board's own (ledfx_sweep)
+          for (let s = 0; s < 64; s++) { const v = CB.Sweep.level(s, k * 1000); if (v > 0) L[s] = { color: 'source', level: v }; }
+          if (k * 1000 >= CB.Sweep.MS) { clearInterval(this.showTimer); this.ledOverride = null; this.sync(); return; }
         } else if (kind === 'rainbow') { for (let s = 0; s < 64; s += (s % 9 === 0 ? 1 : 3)) L[s] = { effect: 'chase', speed: 0.7, phase: s / 64 }; }
         else if (kind === 'stampede') {
           // a knight's tour of light: one hop every 0.18 s, the last few hops fading behind it

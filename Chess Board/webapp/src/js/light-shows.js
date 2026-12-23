@@ -1,6 +1,7 @@
-/* The board's power-on ripple: red rings run out from the USB-C socket across the
- * board when it gets power. The same numbers as ledfx_ripple() in the firmware
- * (components/core/ledfx.c), so the app shows what the board does. DOM-free. */
+/* The board's light shows, with the same numbers as the firmware
+ * (components/core/ledfx.c), so the app shows what the board does. DOM-free.
+ *   Ripple (ledfx_ripple): at power-on, red rings run out from the USB-C socket.
+ *   Sweep (ledfx_sweep): setup's light check, a white band over every square. */
 (function () {
   const CB = globalThis.CB = globalThis.CB || {};
   // mm from a1's south-west corner, x east, y north
@@ -29,4 +30,14 @@
   }
 
   CB.Ripple = { MS, USB, ledMm, level, color: [255, 0, 0] };
+
+  // The light check: a1-h1, h2-a2, ... at 20 squares a second, a band 4 squares wide each side
+  const SWEEP_MS = 3600, PER_MS = 0.020, HALF = 4;
+  const sweepOrder = (sq) => { const r = sq >> 3, f = sq & 7; return r * 8 + (r & 1 ? 7 - f : f); };
+  function sweepLevel(sq, t) {
+    if (t < 0 || t >= SWEEP_MS) return 0;
+    const d = Math.abs(sweepOrder(sq) - (PER_MS * t - HALF));
+    return d < HALF ? 1 - d / HALF : 0;
+  }
+  CB.Sweep = { MS: SWEEP_MS, order: sweepOrder, level: sweepLevel };
 })();

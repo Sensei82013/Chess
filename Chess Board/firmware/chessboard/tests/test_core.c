@@ -402,6 +402,53 @@ static void test_ripple(void)
     printf("ripple: at most %d LEDs lit, %d over a quarter, %d mA per tile (%d at full brightness)\n", max_lit, max_bright, max_ma, max_ma_full);
 }
 
+/* The light check: one white band over every square in order, then dark */
+static void test_sweep(void)
+{
+    static led_frame_t f;
+    static int first[64];
+    int max_lit = 0, late = 0, colour = 0;
+    for (int s = 0; s < 64; s++) first[s] = -1;
+    for (uint32_t t = 0; t <= LEDFX_SWEEP_MS + 100; t += 10) {
+        bool on = ledfx_sweep(t, &f);
+        int lit = 0;
+        for (int s = 0; s < 64; s++) {
+            rgb_t c = f.px[s][0];
+            if (c.r != c.g || c.g != c.b || memcmp(&f.px[s][0], &f.px[s][3], sizeof c)) colour++;
+            if (!c.r) continue;
+            lit++;
+            if (first[s] < 0) first[s] = (int)t;
+        }
+        if (t >= LEDFX_SWEEP_MS && (on || lit)) late++;
+        if (lit > max_lit) max_lit = lit;
+    }
+    CHECK(!late && !colour);
+    CHECK(max_lit <= 8);
+    for (int s = 0; s < 64; s++) CHECK(first[s] >= 0);
+    CHECK(first[sq("a1")] < first[sq("h1")] && first[sq("h1")] < first[sq("h2")]);
+    CHECK(first[sq("h2")] < first[sq("a2")] && first[sq("a2")] < first[sq("a3")]);
+    CHECK(first[sq("a8")] > 3000);
+}
+
+/* Setting up on an empty board: the 32 starting squares glow, nothing else */
+static void test_setup_lights(void)
+{
+    static led_frame_t f;
+    game_t e;
+    game_init(&e);
+    board_view_t v;
+    game_view(&e, &v);
+    CHECK(v.phase == GAME_SETUP);
+    ledfx_render(&v, e.seen, 500, 1, &f);
+    int lit = 0, wrong = 0;
+    for (int s = 0; s < 64; s++) {
+        int on = f.px[s][0].r > 0;
+        lit += on;
+        if (on != (SQ_RANK(s) < 2 || SQ_RANK(s) > 5)) wrong++;
+    }
+    CHECK(lit == 32 && !wrong);
+}
+
 static void test_dns(void)
 {
     static const uint8_t ip[4] = {192, 168, 4, 1};
@@ -601,6 +648,8 @@ int main(void)
     test_tile_map();
     test_leds();
     test_ripple();
+    test_sweep();
+    test_setup_lights();
     test_dns();
     test_voice_norm();
     test_voice_resolve();

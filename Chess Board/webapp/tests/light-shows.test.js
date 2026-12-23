@@ -1,4 +1,4 @@
-/* The power-on ripple matches the firmware's: from the USB-C socket outwards */
+/* The light shows match the firmware's: the power-on ripple and the light check sweep */
 (function () {
   const { test, eq, ok } = CB.T;
   const R = CB.Ripple, C = CB.Chess;
@@ -39,5 +39,20 @@
     ok(Math.abs(dist - 33.59) < 0.05, 'a4 NW distance ' + dist);
     ok(Math.abs(R.level(sq('a4'), 0, 112) - 248) <= 1, 'a4 NW at 112 ms: ' + R.level(sq('a4'), 0, 112));
     eq(R.level(sq('h8'), 1, 100), 0);
+  });
+
+  test('sweep: every square once, in the board\'s order, 3.6 s, then dark', () => {
+    const W = CB.Sweep, first = [];
+    let most = 0;
+    for (let t = 0; t <= W.MS + 100; t += 10) {
+      let lit = 0;
+      for (let s = 0; s < 64; s++) if (W.level(s, t) > 0) { lit++; if (first[s] == null) first[s] = t; }
+      most = Math.max(most, lit);
+      if (t >= W.MS) eq(lit, 0, 'dark at ' + t);
+    }
+    ok(most <= 8, 'band ' + most);
+    eq(first.filter((x) => x != null).length, 64);
+    ok(first[sq('a1')] < first[sq('h1')] && first[sq('h1')] < first[sq('h2')] && first[sq('h2')] < first[sq('a2')]);
+    ok(first[sq('a8')] > 3000, 'a8 last');
   });
 })();

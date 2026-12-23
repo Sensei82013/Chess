@@ -2,6 +2,16 @@
 
 Every push to main is a version. The app shows the same list under "What's new".
 
+## v1.7.1 (2026-12-23)
+
+From the user's first run of setup on Tile 1:
+
+- **Light check as fast as the app**: the board's "Check the lights" was `led walk`, one LED every 0.7 s (3 minutes for a tile) that never stopped. New `ledfx_sweep()`: a white band over every square, a1-h1, h2-a2 ..., 20 squares a second, 3.6 s, then the game's lights come back. The app sends `led sweep` and draws the same band (`CB.Sweep` in `light-shows.js`, was `ripple.js`). `led walk` stays as the LED map check.
+- **Set-up lights on an empty board**: the firmware kept an empty board dark on purpose, and the endless walk covered the rest, so "Set up the pieces" showed nothing. Now every square still waiting for its piece glows from the start (32 squares on an empty board, ~160 mA on a tile at the default brightness), and the step sends `led game` first.
+- **Louder speaker**: speech peaks were held to 0.46 of full scale (tones too), about 5 mW of speech at volume 50 on a 0.7 W speaker. Speech may now peak at 0.9 (just under the amp's 5 V rail), tones at 0.62 (0.61 W as a sine); the voice pack is high-passed at 300 Hz (was 140; a 13 mm speaker plays no bass) and levelled to about -12 dBFS RMS behind a soft limiter (was ~-14.5); samples are clamped, and new boards start at volume 80 (was 50). At volume 100 speech averages about 0.2 W: roughly 25 times the power it had at volume 50, which sounds about 2.5 to 3 times as loud.
+- **Voices**: tapping a voice plays it, and its play button picks it too; on a board with the voice pack the board switches to that voice and says the line.
+- Tests: firmware sweep and empty-board setup lights; app sweep (86 web tests).
+
 ## v1.7.0 (2026-12-23)
 
 The power-on ripple (the user: "an LED Power On sequence to help verify the USB cable is inserted properly ... a ripple of red LEDs emerging from the USB port outwards"):

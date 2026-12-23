@@ -39,6 +39,8 @@ void app_unlock(void);
 void app_set_scanning(bool on);
 /* Plays the power-on ripple (from the USB-C socket outwards) over the LEDs. */
 void app_ripple(void);
+/* Plays the light check: a white band over every square in 3.6 s. */
+void app_sweep(void);
 uint32_t app_millis(void);
 
 #endif
