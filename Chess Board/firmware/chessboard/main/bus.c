@@ -185,9 +185,11 @@ bool bus_reader_xfer(const uint8_t *tx, uint8_t *rx, size_t len)
     return true;
 }
 
+static bool held;       /* bus_hold(): one reader's select held on for a meter */
+
 bool bus_send_leds(int tile, const uint8_t *buf, size_t len)
 {
-    if (!(present & (1 << tile)) || !len) return false;
+    if (held || !(present & (1 << tile)) || !len) return false;
     int a = TILE_MAP[tile].exp_addr;
     bus_deselect();
     /* LED_DIN = MOSI AND LED_EN AND EXP_CS: the chain only hears bytes sent
@@ -297,14 +299,102 @@ void bus_diag(int tile, int code)
             printf("\n");
         }
     }
-    /* 4. does anything drive MISO while the reader is selected? */
-    gpio_set_pull_mode(PIN_MISO, GPIO_PULLUP_ONLY);
-    bus_select(tile, code);
-    uint8_t up = reader_read_with(dev_rd, 0x3F);
+    /* 4. Does the reader drive MISO at all? The tile's MISO line has no pull
+     * resistor (the ST25R100 leaves MISO floating except while it sends data), so
+     * with nothing driving it the line keeps the last level put on it. The
+     * expander puts a known level there (the last bit of a register read), then a
+     * read with nothing selected (the control: it must give that level back) and a
+     * read of the reader show whether the reader overwrote it. */
+    spi_device_handle_t none = add_device(READER_SPI_HZ, 1, -1);
+    printf("4. tile MISO left high or low by the expander, then read:\n");
+    for (int lvl = 0; lvl < 2; lvl++) {
+        uint8_t v = lvl ? 0x00 : 0xFF;
+        bus_select(tile, code);
+        exp_write(a, X_DEFVALA, v);
+        exp_read(a, X_DEFVALA);
+        uint8_t ctl = reader_read_with(none, 0x3F);
+        exp_read(a, X_DEFVALA);
+        uint8_t rdv = reader_read_with(dev_rd, 0x3F);
+        bus_deselect();
+        printf("   left %s: nothing selected %02X, reader %02X\n", lvl ? "low " : "high", ctl, rdv);
+    }
+    /* how fast the line falls once the expander lets go: 32 bits clocked out
+     * right after it, nothing selected, at three speeds */
+    {
+        static const int dhz[3] = {8000000, 1000000, 100000};
+        for (int s = 0; s < 3; s++) {
+            spi_device_handle_t d = add_device(dhz[s], 1, -1);
+            bus_select(tile, code);
+            exp_write(a, X_DEFVALA, 0xFF);
+            uint8_t back = exp_read(a, X_DEFVALA);
+            uint8_t tx[4] = {0}, rx[4] = {0};
+            spi_transaction_t tr = {.length = 32, .tx_buffer = tx, .rx_buffer = rx};
+            spi_device_polling_transmit(d, &tr);
+            bus_deselect();
+            spi_bus_remove_device(d);
+            printf("   expander read back %02X, then 32 bits at %4d kHz (%3d us): %02X %02X %02X %02X\n",
+                   back, dhz[s] / 1000, 32000 / (dhz[s] / 1000), rx[0], rx[1], rx[2], rx[3]);
+        }
+    }
+    printf("   every reader, left high:");
+    for (int c = 0; c < 16; c++) {
+        bus_select(tile, c);
+        exp_write(a, X_DEFVALA, 0xFF);
+        exp_read(a, X_DEFVALA);
+        printf(" %02X", reader_read_with(dev_rd, 0x3F));
+    }
     bus_deselect();
-    gpio_set_pull_mode(PIN_MISO, GPIO_PULLDOWN_ONLY);
-    printf("4. same read with MISO pulled up instead of down: %02X (FF = nothing answers, 00 = something holds it low)\n", up);
-    printf("   (a working ST25R100 answers 0x3F with its IC type in bits 7..3)\n");
+    printf("\n");
+    /* 5. the same control with every reader held in reset (all their blocks off):
+     * a pull-down that goes away in reset comes from a reader that is alive */
+    for (int pass = 0; pass < 2; pass++) {
+        bus_select(tile, code);
+        exp_write(a, X_OLATB, pass == 0 ? B_RD_RESET : 0);
+        esp_rom_delay_us(pass == 0 ? 200 : 2000);
+        exp_write(a, X_DEFVALA, 0xFF);
+        uint8_t back = exp_read(a, X_DEFVALA);
+        uint8_t tx[4] = {0}, rx[4] = {0};
+        spi_transaction_t tr = {.length = 32, .tx_buffer = tx, .rx_buffer = rx};
+        spi_device_polling_transmit(none, &tr);
+        uint8_t rdv = reader_read_with(dev_rd, 0x3F);
+        bus_deselect();
+        printf("5. readers %s: expander %02X, then nothing selected %02X %02X %02X %02X, reader %02X\n",
+               pass == 0 ? "in reset " : "released ", back, rx[0], rx[1], rx[2], rx[3], rdv);
+    }
+    printf("   bus errors so far (expander read-backs that came back wrong): %lu\n", (unsigned long)errors);
+    spi_bus_remove_device(none);
+    printf("   control right (FF then 00) and reader FF/00 = it never drives MISO: not selected,\n"
+           "   not powered or held in reset. Reader 00 both times = it is selected and sends\n"
+           "   zeros, so it is alive but reads our command wrong. A working ST25R100 answers\n"
+           "   0x3F with its IC type in bits 7..3.\n");
+}
+
+/* Holds one reader selected, with RD_CS driven low as a plain pin, so every level
+ * on the select path is steady for a meter (console: diag <square> hold). The
+ * LEDs stop meanwhile; bus_release() hands RD_CS back to the SPI driver. */
+void bus_hold(int tile, int code)
+{
+    bus_release();
+    if (!bus_select(tile, code)) return;
+    spi_bus_remove_device(dev_rd);
+    gpio_reset_pin(PIN_RD_CS);
+    gpio_set_level(PIN_RD_CS, 0);
+    gpio_set_direction(PIN_RD_CS, GPIO_MODE_OUTPUT);
+    held = true;
+}
+
+void bus_release(void)
+{
+    if (!held) return;
+    gpio_set_level(PIN_RD_CS, 1);
+    dev_rd = add_device(READER_SPI_HZ, 1, PIN_RD_CS);
+    held = false;
+    bus_deselect();
+}
+
+bool bus_is_held(void)
+{
+    return held;
 }
 
 uint32_t bus_error_count(void)
