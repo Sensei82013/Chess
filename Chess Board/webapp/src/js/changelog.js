@@ -8,6 +8,9 @@
       'Settings → Chess engine: Stockfish or the built-in engine.',
       'Fixed: the eye button on the Claude API key field sat below the field.',
     ]],
+    ['1.7.6', [
+      'More wiring checks on the board (diag), and a hold mode for measuring with a meter.',
+    ]],
     ['1.7.5', [
       'Bigger, more detailed 8-bit icons for the game modes.',
       'The board can check its own wiring (diag on the Board tab console).',

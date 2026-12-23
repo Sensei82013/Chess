@@ -12,6 +12,13 @@ From the user: "Can you add stockfish as the chess engine to decide where to mov
 - **Settings → Chess engine**: Stockfish or the built-in engine, how Stockfish is doing (loading, ready, or why it couldn't load, with Try again), and credit with links to Stockfish's source (it is free software, GPL-3.0; the app loads it at run time and never bundles it). Bot Lover names the engine on its Opponent button and the game label ("Stockfish · Park shark").
 - **Fixed** (found while checking this version): the eye button on the Claude API key field sat in a tall empty box under the field (v1.7.3). The box is now as tall as its field everywhere; a UI test checks every eye button.
 - **Tests:** `tests/browser.py` now runs headless Chrome on real time, and the test pages post their results back to its server. The old `--virtual-time-budget` jumped the page's clocks ahead while a worker computed, so Stockfish timed out. A new UI test downloads the real engine and plays Bot Lover with it (a mate it must find, Claude's candidates, a hint, every level); with no internet it checks that the built-in engine takes over. New unit tests cover the UCI parsing, mate scores, the levels and the fallback.
+## v1.7.6 (2026-12-23)
+
+From the user: no bad joints by eye, nothing warm; "did we miss any capacitors, resistors that are not included in this version?" (the expander, decoder and buffer were never on the 2x2 test board).
+
+- Checked against the ST25R100, MCP23S17, 74HC154 and 74LVC125A datasheets and every LCSC part in Tile 1's order: nothing the chips need is missing, the parts fitted are the right ones, and each reader cell matches the test board's value for value. The one thing missing is a pull resistor on the tile's MISO line (rev B).
+- **Firmware `diag`** now leaves the tile's MISO high or low with the expander and reads it back with nothing selected and with the reader selected, also with every reader held in reset. On Tile 1 the line is pulled low within microseconds by something static. This corrects v1.7.5's note that no reader drives MISO: that test pulled up the far side of the buffer, so it could not tell.
+- **`diag <square> hold`** keeps one reader selected with every level steady, and prints what a meter should read on U5, U4 and that reader's supply; `diag off` lets go.
 
 ## v1.7.5 (2026-12-23)
 
