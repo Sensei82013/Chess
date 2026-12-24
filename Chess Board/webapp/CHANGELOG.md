@@ -2,6 +2,14 @@
 
 Every push to main is a version. The app shows the same list under "What's new".
 
+## v1.8.1 (2026-12-23)
+
+From the user, after metering Tile 1: "is it possible the NFC tag is not getting read or is the chip literally not responding?" and "keep trying :)".
+
+- **The readers answer.** A reader's chip select reaches it through the bus buffer U5 and the decoder U4, about 50 ns after the ESP32 sets it, and the ESP32's SPI hardware started clocking right after setting it, before the select had arrived. The ST25R100 never answered. Every chip select now leads and trails the clock by 2 clocks. On Tile 1 all 16 readers answer and start, 14 scan steadily, and a1 reads a tag. Three (b1, d1, d3) reset at full drive and run at reduced drive; two (a3, c4) fail every poll with no tag on them, still to look into.
+- **Firmware `diag <square> timing`** reads a reader's identity with the select held early, with the select driven by hand, and with the whole transfer done by hand. It is how this was found.
+- `ota.ps1` (firmware over Wi-Fi) didn't start: a PowerShell parse error. Fixed; Tile 1 is now updated over Wi-Fi.
+
 ## v1.8.0 (2026-12-23)
 
 From the user: "Can you add stockfish as the chess engine to decide where to move pieces?"

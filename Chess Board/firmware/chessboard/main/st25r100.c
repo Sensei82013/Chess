@@ -132,8 +132,8 @@ bool st_ready(int sq)
         if (esp_timer_get_time() >= end) return false;
         esp_rom_delay_us(200);
     }
-    /* Registers should survive power-down (not yet seen on hardware: the test
-     * board never powered its readers down). If not, write them again. */
+    /* The registers in the RD domain don't survive power-down (seen on Tile 1:
+     * gone after every wake), so they are written again here. */
     if (settings_kept(sq)) return true;
     readers[sq].resets++;
     apply_settings(sq);

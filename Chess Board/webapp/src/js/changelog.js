@@ -2,6 +2,9 @@
 (function () {
   const CB = globalThis.CB = globalThis.CB || {};
   CB.CHANGELOG = [
+    ['1.8.1', [
+      'The board\'s readers answer: their chip select now arrives before the clock starts. Pieces can be seen.',
+    ]],
     ['1.8.0', [
       'Stockfish now picks the bot\'s moves, the hints and Claude\'s choices. It downloads once (1.9 MB); with no internet the built-in engine plays.',
       'Two new strength levels: Grandmaster and Full Stockfish.',

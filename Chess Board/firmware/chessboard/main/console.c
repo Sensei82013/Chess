@@ -185,6 +185,11 @@ static int cmd_diag(int argc, char **argv)
                'a' + sq % 8, sq / 8 + 1, n, code, ypin, code, ypin == 1 ? 2 : 1, n, n, n);
         return 0;
     }
+    if (argc == 3 && !strcmp(argv[2], "timing")) {
+        if (!scan_must_be_off()) return 1;
+        bus_diag_timing(tile, code);
+        return 0;
+    }
     bus_diag(tile, code);
     return 0;
 }
@@ -501,7 +506,7 @@ static int cmd_wifi(int argc, char **argv)
     X(stats,    "per-reader poll counts") \
     X(reg,      "<sq> <reg> [val]: read/write a reader register") \
     X(dump,     "<sq>: all reader registers") \
-    X(diag,     "[sq] [hold] | off: check the bus wiring; hold keeps one reader selected for a meter") \
+    X(diag,     "[sq] [hold|timing] | off: check the bus wiring; hold keeps one reader selected for a meter; timing tries other read timings") \
     X(field,    "<sq> on|off") \
     X(poll,     "<sq> [n]: read the tag n times") \
     X(fields,   "1..4: fields on at once") \
