@@ -8,7 +8,14 @@
 #include "tile_map.h"
 
 #define TAG_UID_MAX 10
-#define TRACKER_MISSES_TO_REMOVE 3    /* the weakest test-board square read 8 of 10 */
+#define TRACKER_MISSES_TO_REMOVE 3    /* silent reads since the last good one; the weakest test-board square read 8 of 10 */
+/* Unidentified answers in a row before an empty square counts as taken by an
+ * unknown piece. A troubled reader decodes its own noise as an answer: on Tile 1,
+ * a3 with nothing on it did so on ~16 % of polls, and at 2 in a row its LEDs lit
+ * now and then. The reader now sorts most noise out (READ_NOISE); this is the
+ * second guard. A real piece that can't be identified answers every poll (~2 s at
+ * 4 polls/s). */
+#define TRACKER_UNIDENT_TO_ADD 8
 #define PIECE_TABLE_MAX 48            /* 32 pieces plus spares (extra queens) */
 
 typedef struct {
@@ -19,8 +26,9 @@ typedef struct {
 typedef enum {
     READ_NONE,              /* no answer: nothing there */
     READ_TAG,               /* UID read */
-    READ_UNIDENTIFIED,      /* something answered, UID not read (collision, bad frame) */
+    READ_UNIDENTIFIED,      /* a tag answered (a well-formed ATQA) but its UID was not read */
     READ_FAULT,             /* the reader did not work: says nothing about the square */
+    READ_NOISE,             /* something came back that no tag sends (noise): no evidence either way */
 } read_t;
 
 typedef struct {
@@ -42,6 +50,10 @@ typedef struct {
 } piece_table_t;
 
 void tracker_reset(tracker_t *t);
+/* True if a reply to WUPA is a tag's ATQA (ISO/IEC 14443-3, 6.4.2): 16 bits, exactly
+ * one bit-frame anticollision bit (b1-b5) set, the RFU bits (b6, b13-b16) zero and
+ * the UID size (b7-b8) not 11. Our NTAG213s send 44 00. Random bytes pass ~1 in 270. */
+bool tracker_atqa_valid(const uint8_t *atqa, int len);
 /* Feeds one read of one square; true if the picture changed. */
 bool tracker_feed(tracker_t *t, int square, read_t result, const tag_uid_t *uid);
 /* The board as piece codes: PIECE_EMPTY, a known piece, or PIECE_UNKNOWN. */

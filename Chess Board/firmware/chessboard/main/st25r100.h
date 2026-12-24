@@ -32,6 +32,7 @@ typedef struct {
     uint8_t regc;        /* regulator setting after adjust */
     uint8_t dres;        /* driver resistance d_res<3:0>: 0 = full drive */
     uint32_t polls, tags, errors, brownouts;
+    uint32_t noise;                     /* answers no tag sends: not counted as errors */
     uint32_t resets;     /* woke from power-down with its settings gone */
 } reader_t;
 

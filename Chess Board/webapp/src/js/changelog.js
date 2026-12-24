@@ -2,6 +2,10 @@
 (function () {
   const CB = globalThis.CB = globalThis.CB || {};
   CB.CHANGELOG = [
+    ['1.8.4', [
+      'Fixed: a square\'s lights could turn on with nothing on it (a3 on Tile 1). The board now tells a tag\'s answer from noise on every square.',
+      'A lifted piece is noticed sooner on squares whose readers are noisy.',
+    ]],
     ['1.8.3', [
       'Fixed: d1 on Tile 1 could lose its piece after a while. Its reader now stays at the power where it hears the tag.',
     ]],

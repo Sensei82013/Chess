@@ -375,12 +375,17 @@ read_t st_poll_tag(int sq, tag_uid_t *uid)
         readers[sq].errors++;
         return READ_FAULT;
     }
-    /* a collision or a garbled answer still means something is there */
-    if (r == T_OK && len >= 2 && read_uid(sq, uid)) {
+    /* A bad frame, a collision on the ATQA (our tags all send the same one) or a
+     * frame no tag sends is the reader hearing its own noise, not a tag. */
+    if (r != T_OK || !tracker_atqa_valid(atqa, len)) {
+        readers[sq].noise++;
+        return READ_NOISE;
+    }
+    if (read_uid(sq, uid)) {
         readers[sq].tags++;
         return READ_TAG;
     }
-    readers[sq].errors++;
+    readers[sq].errors++;                  /* a tag answered, its UID didn't come through */
     uid->len = 0;
     return READ_UNIDENTIFIED;
 }

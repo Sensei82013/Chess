@@ -132,7 +132,18 @@ built A1-D4 has R31 = 33 Ω (the files now say 220 Ω), so a bridge there can ki
    tries per level before going a step weaker, and a reset while scanning only brings it
    back to 11 (one hiccup had put d1 on 12, where it read half its polls).** After that
    all 8 tags read: the healthy squares 100 %, b1 and d2 93-98 %, d1 75-97 % (the board
-   holds the piece through the misses); a3 (no tag) still decodes noise on ~13 % of polls. The real fix is the rev B matching network
+   holds the piece through the misses); a3 (no tag) still decodes noise on ~16 % of polls.
+   That noise made ghost pieces (two garbled answers in a row counted as an unknown
+   piece, and a3's LEDs lit) and could keep a lifted piece on a square (a garbled answer
+   reset the silence count). Since v1.8.4, on every square: a reply to WUPA that isn't a
+   well-formed ATQA (ISO 14443-3: 16 bits, one anticollision bit, reserved bits zero; our
+   tags send `44 00`), or that came back as a bad frame or a collision, is `READ_NOISE`
+   (`stats` column `noise`) and neither adds, keeps nor removes a piece; an empty square
+   needs 8 unidentified answers in a row to count as taken (`TRACKER_UNIDENT_TO_ADD`);
+   and a known piece stays only while its own ID reads: 3 silent reads since the last
+   good one remove it (`tracker.c`, host test `test_tracker_noise`). Not yet checked on
+   the board: that every healthy square still reads 100 % (the ATQA length check is
+   exact) and how a3's noise splits between `noise` and `errors`. The real fix is the rev B matching network
    (measure the tile coils, recompute with ST's tool). `dres <square> [n]` sets a
    reader's drive by hand (it still climbs if the reader has trouble there).
 3. `scan off`, then `poll a1 20` with a tag on a1. Repeat per square; this also
