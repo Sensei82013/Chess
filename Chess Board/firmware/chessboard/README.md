@@ -112,12 +112,27 @@ built A1-D4 has R31 = 33 Ω (the files now say 220 Ω), so a bridge there can ki
    and out of reset (VDD_D 0.87-0.89 V, VDD_DR and VDD_AM 3.3 V), continuity of SCLK,
    MOSI, MISO and BSS from U3/U4 to the readers' pads, MISO to ground 1 Mohm. With any
    of the timings in (6) all 16 answer `A9`, so every chip select now leads and trails
-   the clock by 2 clocks (`CS_LEAD_CLOCKS`, `main/bus.c`). After that: 14 of 16 scan
-   steadily and a1 reads a tag; b1, d1 and d3 reset at full drive and run at `d_res`
-   10-12 (like B2 on the test board); a3 and c4 fail every poll with no tag on them
-   (not looked into yet). The test (4) note that MISO is "pulled low by something
+   the clock by 2 clocks (`CS_LEAD_CLOCKS`, `main/bus.c`). The test (4) note that MISO is "pulled low by something
    static" was wrong: with nothing selected the line simply reads 0, which the test
    could not tell apart from a silent reader.
+   **Tile 1, 2026-12-23: six squares can't run at full drive** (b1, d1, d2, d3, a3, c4,
+   plus d4 now and then). At full drive b1 resets, d1 hits the current limit and loses
+   ~30 % of its SPI reads, and the others reset or decode noise as frames. `iq <square>`
+   prints the reader's own field (I/Q, DS14139 5.14.10) at every `d_res`: the healthy
+   squares fall smoothly from ~21 at `d_res` 0 to ~3 at 11; d1's readings are junk below
+   9; b1's field drops out below 10 and at 10 reads 32, more than a1's at full drive. So
+   those antennas draw far more current than the others: the matching network was never
+   retuned for the tile coils (the 2x2 board's demo values, see the sim's prediction that
+   it resonates at ~17 MHz), and the coils' surroundings differ by square. With 8 tags
+   on ranks 1-2 and 10 polls per level: the healthy squares read at `d_res` 0-11 and not
+   from 12; d1 only at 10-11, b1 only at 11-12, d2 at 8-11. Between 0 and 9 d1 and b1 can
+   pass the field-on check yet never hear the tag. **So a reader that shows any trouble
+   at full drive (reset, current limit, one bad read in 32 spread over 10 ms) goes
+   straight to `d_res` 11 (`SAFE_DRES`, `main/st25r100.c`), then a step at a time.** After
+   that all 8 tags read: the healthy squares 100 %, b1, d1 and d2 96-98 %; a3 (no tag)
+   still decodes noise on ~13 % of polls. The real fix is the rev B matching network
+   (measure the tile coils, recompute with ST's tool). `dres <square> [n]` sets a
+   reader's drive by hand (it still climbs if the reader has trouble there).
 3. `scan off`, then `poll a1 20` with a tag on a1. Repeat per square; this also
    proves the decoder table. `field a1 on` leaves a field up for measurements.
 4. `scan on`: squares print as tags come and go. `board`, `stats`.

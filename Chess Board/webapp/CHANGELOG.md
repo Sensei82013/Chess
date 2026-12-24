@@ -2,6 +2,13 @@
 
 Every push to main is a version. The app shows the same list under "What's new".
 
+## v1.8.2 (2026-12-23)
+
+From the user, setting up pieces on Tile 1: "got pretty far setting up pieces! tho seems like d1 isn't working?"
+
+- **d1 sees its piece.** Six squares on Tile 1 (b1, d1, d2, d3, a3, c4) can't run their reader at full drive: their antennas draw far more current than the others (new firmware command `iq <square>` shows each reader's own field at every drive level). The firmware turned them down one step at a time and stopped too early: d1 kept running but couldn't hear the tag anywhere below level 10, b1 below 11. Every tagged square reads at level 11, so a reader that shows any trouble at full drive now goes straight there. On Tile 1 all 8 tags read: the healthy squares every time, b1, d1 and d2 96-98 % of the time; c4 no longer reports errors.
+- Firmware `dres <square> [n]` shows or sets a reader's drive level by hand.
+
 ## v1.8.1 (2026-12-23)
 
 From the user, after metering Tile 1: "is it possible the NFC tag is not getting read or is the chip literally not responding?" and "keep trying :)".

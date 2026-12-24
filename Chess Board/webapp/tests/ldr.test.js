@@ -85,6 +85,8 @@
       const n = s.moves.length;
       await until(() => s.moves.length === n + 1 || pf.game.over());
     }
+    // the friend's last move reaches the session a tick after the friend plays it
+    await until(() => s.moves.length === pf.game.history.length);
     eq(pf.game.history.map((e) => C.uci(e.move)), s.moves);
     pf.close();
   });

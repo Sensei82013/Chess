@@ -43,6 +43,7 @@ void st_write(int sq, uint8_t reg, uint8_t value);
 /* Full start-up: identity, defaults, oscillator, regulator adjust, settings.
  * Steps the driver down if the field resets the chip. Leaves it powered down. */
 bool st_bring_up(int sq);
+void st_iq_sweep(int sq);              /* console: I/Q of the own field at each d_res */
 
 void st_wake(int sq);               /* start the oscillator (allow ~1 ms) */
 bool st_ready(int sq);              /* waits for the oscillator, checks the settings */
