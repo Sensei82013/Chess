@@ -13,6 +13,7 @@
 #define NET_AP_NAME "CHESSBOARD"
 #define NET_AP_PASSWORD "chessboard"     /* WPA2; at least 8 characters */
 #define NET_AP_IP 192, 168, 4, 1         /* the access point's address (ESP-IDF default) */
+#define NET_HOSTNAME "chessboard"        /* DHCP name, and http://chessboard.local/ (mDNS) */
 
 typedef struct {
     char ssid[33];

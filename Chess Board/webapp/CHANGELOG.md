@@ -2,6 +2,13 @@
 
 Every push to main is a version. The app shows the same list under "What's new".
 
+## v1.8.6 (2026-12-24)
+
+From the user: "Add chessboard.local", and, after the board restarted, "looks like d1 didn't read well after the reboot, its the only white tile rn".
+
+- **The board answers at http://chessboard.local/** on the home network and on its own, whatever address the router hands out (multicast DNS: Espressif's `mdns` component 1.16.1, fetched by ESP-IDF's component manager, Apache-2.0). It also announces its web server, so network browsers list it as "Chess board". A second board on the same network becomes `chessboard-2.local`. From this laptop the name resolves to the board and the page loads in ~25 ms once Windows has it cached (the first lookup ~3 s). `ota.ps1` tries the name before asking over USB. The set-up's last screen also shows the board's address, for phones that can't open `.local` names.
+- **Fixed: d1 could start the session deaf.** At start-up a troubled reader whose check at level 11 failed three times in a row was turned down to 12, where d1 heard its tag on none of 226 polls. Those failures were a lost read or the current limit, not a reset: at the console d1 then passed 6 of 6 checks at 11 and read 20 of 20. A reader now only goes weaker than 11 if the chip actually resets.
+
 ## v1.8.5 (2026-12-24)
 
 From the user: the board had dropped off Wi-Fi for me although it was "plugged in this whole time"; "root cause why that may be through the USB to laptop connection if you can".

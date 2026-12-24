@@ -2,6 +2,10 @@
 (function () {
   const CB = globalThis.CB = globalThis.CB || {};
   CB.CHANGELOG = [
+    ['1.8.6', [
+      'Your board now answers at http://chessboard.local, even after your router hands it a new address.',
+      'Fixed: after a restart one square (d1 on Tile 1) could stop seeing its piece.',
+    ]],
     ['1.8.5', [
       'The board now remembers why it last restarted and when it lost your Wi-Fi, so a dropout can be explained afterwards.',
       'While your router is away, the board\'s own CHESSBOARD network stays usable.',

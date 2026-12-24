@@ -27,8 +27,13 @@ been built and is waiting for bring-up).
 - A text console on the master's USB-C.
 - Wi-Fi: its own network `CHESSBOARD` (password `chessboard`, address
   192.168.4.1) always, plus the home network once given one (`wifi` command or
-  the app). On its own network a tiny DNS answers every name with the board,
-  so a phone that joins it opens the app by itself (captive portal).
+  the app). On both it answers to `http://chessboard.local/` (multicast DNS: the
+  `espressif/mdns` component, which ESP-IDF's component manager fetches into
+  `managed_components/` on the first build; `dependencies.lock` pins it), so it can
+  be found whatever address the router hands out. A second board on the same
+  network becomes `chessboard-2.local`. On its own network a tiny DNS answers
+  every name with the board, so a phone that joins it opens the app by itself
+  (captive portal).
 - Web server (both networks):
   - `/` the web app (`webapp/`, embedded gzipped from
     `main/web/app.html.gz`, which `python webapp/build.py` writes)
@@ -62,9 +67,8 @@ been built and is waiting for bring-up).
   CHESSBOARD network saved it may switch to it when the home network drops (it did
   at 8:17 on 2026-12-24), where only 192.168.4.1 answers.
 
-Not done yet: remote play, an engine opponent, mDNS
-(`chessboard.local`; the home router may already resolve `chessboard`),
-threefold repetition and insufficient-material draws.
+Not done yet: remote play, an engine opponent, threefold repetition and
+insufficient-material draws.
 
 ## Build, flash, test
 
@@ -147,9 +151,10 @@ built A1-D4 has R31 = 33 Ω (the files now say 220 Ω), so a bridge there can ki
    from 12; d1 only at 10-11, b1 only at 11-12, d2 at 8-11. Between 0 and 9 d1 and b1 can
    pass the field-on check yet never hear the tag. **So a reader that shows any trouble
    at full drive (reset, current limit, one bad read in 32 spread over 10 ms) goes
-   straight to `d_res` 11 (`SAFE_DRES`, `main/st25r100.c`); from there it gets three
-   tries per level before going a step weaker, and a reset while scanning only brings it
-   back to 11 (one hiccup had put d1 on 12, where it read half its polls).** After that
+   straight to `d_res` 11 (`SAFE_DRES`, `main/st25r100.c`) and stays there unless the chip
+   resets: three failed checks in a row at 11 that were only a lost read or the current
+   limit keep it at 11 (v1.8.6; before, they put d1 on 12, where it heard its tag on none
+   of 226 polls), and a reset while scanning only brings it back to 11.** After that
    all 8 tags read: the healthy squares 100 %, b1 and d2 93-98 %, d1 75-97 % (the board
    holds the piece through the misses); a3 (no tag) still decodes noise on ~16 % of polls.
    That noise made ghost pieces (two garbled answers in a row counted as an unknown

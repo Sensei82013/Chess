@@ -9,6 +9,7 @@
 #include "esp_netif.h"
 #include "esp_timer.h"
 #include "esp_wifi.h"
+#include "mdns.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "nvs.h"
@@ -128,13 +129,30 @@ static void apply_home(const char *ssid, const char *pass)
     if (have_home) esp_wifi_connect();
 }
 
+/* The board answers to NET_HOSTNAME.local on both networks (multicast DNS), so it can
+ * be found whatever address the router hands out: after a router restart Tile 1 came
+ * back at a new one (2026-12-24). A second board on the same network finds the name
+ * taken and answers to chessboard-2.local instead (mdns adds the number). */
+static void start_mdns(void)
+{
+    esp_err_t err = mdns_init();
+    if (err == ESP_OK) err = mdns_hostname_set(NET_HOSTNAME);
+    if (err == ESP_OK) err = mdns_instance_name_set("Chess board");
+    if (err == ESP_OK) {
+        mdns_txt_item_t txt[] = {{"path", "/"}};
+        err = mdns_service_add("Chess board", "_http", "_tcp", 80, txt, 1);
+    }
+    if (err == ESP_OK) printf("wifi: also at http://%s.local/\n", NET_HOSTNAME);
+    else printf("wifi: no %s.local (%s)\n", NET_HOSTNAME, esp_err_to_name(err));
+}
+
 void net_start(void)
 {
     ESP_ERROR_CHECK(esp_netif_init());
     ESP_ERROR_CHECK(esp_event_loop_create_default());
     esp_netif_create_default_wifi_ap();
     sta_if = esp_netif_create_default_wifi_sta();
-    esp_netif_set_hostname(sta_if, "chessboard");
+    esp_netif_set_hostname(sta_if, NET_HOSTNAME);
 
     wifi_init_config_t cfg = WIFI_INIT_CONFIG_DEFAULT();
     ESP_ERROR_CHECK(esp_wifi_init(&cfg));
@@ -164,6 +182,7 @@ void net_start(void)
     printf("wifi: access point %s (password %s), the app at http://192.168.4.1/\n", ap_ssid,
            NET_AP_PASSWORD);
     if (have_home) printf("wifi: joining %s\n", home_ssid);
+    start_mdns();
     ESP_LOGI(TAG, "started");
 }
 
