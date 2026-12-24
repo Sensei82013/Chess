@@ -6,6 +6,13 @@ void tracker_reset(tracker_t *t)
     memset(t, 0, sizeof *t);
 }
 
+bool tracker_atqa_valid(const uint8_t *a, int len)
+{
+    if (len != 2) return false;
+    uint8_t ac = a[0] & 0x1F;
+    return ac && !(ac & (ac - 1)) && !(a[0] & 0x20) && (a[0] >> 6) != 3 && !(a[1] & 0xF0);
+}
+
 bool tag_uid_equal(const tag_uid_t *a, const tag_uid_t *b)
 {
     return a->len == b->len && memcmp(a->b, b->b, a->len) == 0;
@@ -34,10 +41,22 @@ bool tracker_feed(tracker_t *t, int square, read_t result, const tag_uid_t *uid)
         clear_square(t, square);
         return true;
 
+    case READ_NOISE:
+        /* Not an answer: it breaks a run of unidentified answers on an empty square,
+         * and neither keeps nor removes a piece. */
+        if (!q->occupied) q->unident = 0;
+        return false;
+
     case READ_UNIDENTIFIED:
-        q->misses = 0;
-        if (q->occupied) return false;               /* keep what we knew */
-        if (++q->unident < 2) return false;
+        /* Noise that passes the reader's check can still look like this, so it
+         * neither proves a known tag is still there (only its own UID does) nor that
+         * it has gone. For an unknown occupant it is all there ever is, so there it
+         * counts as present. */
+        if (q->occupied) {
+            if (!q->uid.len) q->misses = 0;
+            return false;
+        }
+        if (++q->unident < TRACKER_UNIDENT_TO_ADD) return false;
         q->occupied = true;
         return true;
 

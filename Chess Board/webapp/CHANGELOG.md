@@ -2,6 +2,15 @@
 
 Every push to main is a version. The app shows the same list under "What's new".
 
+## v1.8.4 (2026-12-24)
+
+From the user: a3's LEDs turn on every now and then with nothing on it; "we should be careful" that the board doesn't keep a piece that was lifted or fell over; and "add this fix for every tile, not just a3 - i.e, make sure noise is not a reply (if possible)".
+
+- **Noise is not a reply**, on every square of every tile. A tag's first answer (its ATQA) has a fixed form (ISO 14443-3: 16 bits, one anticollision bit set, the reserved bits zero; our tags send `44 00`). Anything else that comes back, a bad frame, a collision on that answer, or a frame no tag sends, is now counted as noise (new `noise` column in `stats`): it can't put a piece on a square, keep one there or take one away. Random noise passes the check about 1 time in 270. Built and host-tested; **not yet run on the board** (it was offline).
+- **No ghost pieces on noisy squares.** A troubled reader decoded its own noise as a garbled answer (a3, empty, on ~16 % of polls), and two of those in a row made an empty square count as holding an unknown piece, so its LEDs lit. As a second guard behind the noise check, an empty square now needs 8 unidentified answers in a row (about 2 s) before it counts as taken; a real piece that can't be identified answers every poll and still shows.
+- **A lifted piece goes as soon as the square is silent.** A garbled answer used to count as proof the piece was still there, so on a noisy square a lifted piece could linger. Now only the piece's own ID keeps it: three silent reads since the last good one remove it (about 0.75 s), whatever garbled answers come between. A piece that is still there keeps reading its ID (d1: 76 % of polls), so it stays.
+- Firmware host tests for all three, with the noise measured on Tile 1 (an empty square at a3's noise level for 200,000 polls, a lifted piece, d1's piece, every two-byte frame through the check).
+
 ## v1.8.3 (2026-12-24)
 
 - **d1 keeps its piece while scanning.** A troubled reader that hiccupped once at level 11 was turned down to 12, where d1 reads only half its polls. Now a reader at level 11 or weaker gets three tries before it goes a step weaker, and a reset while scanning only ever brings it back to 11. On Tile 1 d1 then shows its piece in every check (it reads 75-97 % of polls; the board holds the piece through the misses).

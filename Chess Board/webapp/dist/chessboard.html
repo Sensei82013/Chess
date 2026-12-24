@@ -3237,6 +3237,10 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
 (function () {
   const CB = globalThis.CB = globalThis.CB || {};
   CB.CHANGELOG = [
+    ['1.8.4', [
+      'Fixed: a square\'s lights could turn on with nothing on it (a3 on Tile 1). The board now tells a tag\'s answer from noise on every square.',
+      'A lifted piece is noticed sooner on squares whose readers are noisy.',
+    ]],
     ['1.8.3', [
       'Fixed: d1 on Tile 1 could lose its piece after a while. Its reader now stays at the power where it hears the tag.',
     ]],
@@ -5195,7 +5199,7 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
   const { h, $, toast, modal } = CB.UI;
   const Pix = CB.Pix, X = CB.Secrets;
   const C = CB.Chess, E = CB.Engine, S = CB.Speech, P = CB.Personas, Store = CB.Store;
-  const VERSION = '1.8.3';
+  const VERSION = '1.8.4';
 
   const MODES = [
     { id: 'bot', name: 'Bot Lover', color: 'bot', icon: 'bot', blurb: 'Play an AI. It tells you its moves with the lights and a voice: "Knight to g4."' },

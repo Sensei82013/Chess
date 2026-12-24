@@ -127,13 +127,14 @@ static int cmd_board(int argc, char **argv)
 
 static int cmd_stats(int argc, char **argv)
 {
-    printf("square  polls   tags errors brownouts lost-settings d_res\n");
+    printf("square  polls   tags errors  noise brownouts lost-settings d_res\n");
     for (int s = 0; s < SQUARE_COUNT; s++) {
         if (!readers[s].polls) continue;
         char name[3];
         square_name(s, name);
-        printf("%s  %8u %6u %6u %9u %13u %5u\n", name, (unsigned)readers[s].polls,
-               (unsigned)readers[s].tags, (unsigned)readers[s].errors, (unsigned)readers[s].brownouts,
+        printf("%s  %8u %6u %6u %6u %9u %13u %5u\n", name, (unsigned)readers[s].polls,
+               (unsigned)readers[s].tags, (unsigned)readers[s].errors, (unsigned)readers[s].noise,
+               (unsigned)readers[s].brownouts,
                (unsigned)readers[s].resets, readers[s].dres);
     }
     return 0;

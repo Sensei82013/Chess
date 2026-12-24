@@ -248,6 +248,8 @@ static void test_tracker(void)
     CHECK(!tracker_feed(&t, 8, READ_FAULT, NULL));
     CHECK(!tracker_feed(&t, 8, READ_UNIDENTIFIED, NULL));
     CHECK(t.sq[8].occupied && t.sq[8].uid.len == 7);
+    CHECK(t.sq[8].misses == 1);                   /* a garbled answer is not a good read */
+    CHECK(!tracker_feed(&t, 8, READ_TAG, &a));
     CHECK(!tracker_feed(&t, 16, READ_TAG, &a));   /* still read on 8: ignore */
     tracker_feed(&t, 8, READ_NONE, NULL);
     CHECK(tracker_feed(&t, 16, READ_TAG, &a));    /* now it has moved */
@@ -269,6 +271,105 @@ static void test_tracker(void)
     chess_start(&start);
     tracker_board(&full, &table, seen);
     CHECK(!memcmp(seen, start.sq, 64));
+}
+
+/* Noisy readers (Tile 1, 2026-12-23): a3 with nothing on it decoded noise as a
+ * garbled answer on ~16 % of polls, d1 with its tag read it 76 % of polls,
+ * answered garbled 22 % and was silent 2 %. */
+static uint32_t lcg = 12345;
+static int roll(void)                               /* 0..99 */
+{
+    lcg = lcg * 1103515245u + 12345u;
+    return (int)((lcg >> 16) % 100);
+}
+
+static void test_tracker_noise(void)
+{
+    static tracker_t t;
+    tag_uid_t a = uid_of(1);
+
+    /* an empty noisy square never shows a piece */
+    tracker_reset(&t);
+    bool ghost = false;
+    for (int i = 0; i < 200000; i++) {
+        tracker_feed(&t, 20, roll() < 16 ? READ_UNIDENTIFIED : READ_NONE, NULL);
+        ghost |= t.sq[20].occupied;
+    }
+    CHECK(!ghost);
+    /* nor with noise in bursts, up to one short of the limit, faults in between */
+    tracker_reset(&t);
+    for (int i = 0; i < 1000; i++) {
+        for (int k = 0; k < TRACKER_UNIDENT_TO_ADD - 1; k++) {
+            tracker_feed(&t, 20, READ_UNIDENTIFIED, NULL);
+            if (k == 3) tracker_feed(&t, 20, READ_FAULT, NULL);
+        }
+        tracker_feed(&t, 20, READ_NONE, NULL);
+        ghost |= t.sq[20].occupied;
+    }
+    CHECK(!ghost);
+
+    /* a real piece that never gives its UID still shows, after the limit */
+    tracker_reset(&t);
+    for (int k = 1; k < TRACKER_UNIDENT_TO_ADD; k++) CHECK(!tracker_feed(&t, 20, READ_UNIDENTIFIED, NULL));
+    CHECK(tracker_feed(&t, 20, READ_UNIDENTIFIED, NULL));
+    CHECK(t.sq[20].occupied && !t.sq[20].uid.len);
+    for (int i = 0; i < 50; i++) tracker_feed(&t, 20, i % 10 ? READ_UNIDENTIFIED : READ_NONE, NULL);
+    CHECK(t.sq[20].occupied);                       /* its answers keep it */
+
+    /* a piece lifted off a noisy square goes within a few polls */
+    int worst = 0;
+    for (int trial = 0; trial < 2000; trial++) {
+        tracker_reset(&t);
+        tracker_feed(&t, 20, READ_TAG, &a);
+        int n = 0;
+        while (t.sq[20].occupied && n < 100) {
+            tracker_feed(&t, 20, roll() < 16 ? READ_UNIDENTIFIED : READ_NONE, NULL);
+            n++;
+        }
+        if (n > worst) worst = n;
+    }
+    CHECK(worst <= 10);                             /* 3 is the least, 2.5 s at worst */
+
+    /* the reader's noise check: real ATQAs pass, nearly all random frames don't */
+    const uint8_t ntag[2] = {0x44, 0x00}, mifare1k[2] = {0x04, 0x00}, desfire[2] = {0x44, 0x03};
+    CHECK(tracker_atqa_valid(ntag, 2) && tracker_atqa_valid(mifare1k, 2) && tracker_atqa_valid(desfire, 2));
+    CHECK(!tracker_atqa_valid(ntag, 1) && !tracker_atqa_valid(ntag, 3));
+    const uint8_t bad[][2] = {{0x00, 0x00}, {0x46, 0x00}, {0x64, 0x00}, {0xC4, 0x00}, {0x44, 0x10}};
+    for (int i = 0; i < 5; i++) CHECK(!tracker_atqa_valid(bad[i], 2));
+    int pass = 0;
+    for (int i = 0; i < 65536; i++) {
+        uint8_t f[2] = {(uint8_t)i, (uint8_t)(i >> 8)};
+        pass += tracker_atqa_valid(f, 2);
+    }
+    CHECK(pass == 5 * 3 * 16);                      /* 240 of 65536 two-byte frames */
+
+    /* what the reader now sorts out as noise never adds, keeps or removes a piece */
+    tracker_reset(&t);
+    for (int i = 0; i < 1000; i++) tracker_feed(&t, 20, READ_NOISE, NULL);
+    CHECK(!t.sq[20].occupied);
+    for (int k = 1; k < TRACKER_UNIDENT_TO_ADD; k++) tracker_feed(&t, 20, READ_UNIDENTIFIED, NULL);
+    tracker_feed(&t, 20, READ_NOISE, NULL);          /* breaks the run */
+    CHECK(!tracker_feed(&t, 20, READ_UNIDENTIFIED, NULL) && !t.sq[20].occupied);
+    tracker_reset(&t);
+    tracker_feed(&t, 20, READ_TAG, &a);
+    for (int i = 0; i < 1000; i++) tracker_feed(&t, 20, READ_NOISE, NULL);
+    CHECK(t.sq[20].occupied && !t.sq[20].misses);   /* noise is not a miss */
+    for (int i = 0; i < 2; i++) tracker_feed(&t, 20, READ_NONE, NULL);
+    for (int i = 0; i < 20; i++) tracker_feed(&t, 20, READ_NOISE, NULL);
+    CHECK(tracker_feed(&t, 20, READ_NONE, NULL) && !t.sq[20].occupied);   /* nor a good read */
+
+    /* a piece on d1's reader stays put (by chance it drops about once in 9 hours) */
+    tracker_reset(&t);
+    tracker_feed(&t, 3, READ_TAG, &a);
+    bool dropped = false;
+    for (int i = 0; i < 20000; i++) {
+        int r = roll();
+        if (r < 76) tracker_feed(&t, 3, READ_TAG, &a);
+        else if (r < 98) tracker_feed(&t, 3, READ_UNIDENTIFIED, NULL);
+        else tracker_feed(&t, 3, READ_NONE, NULL);
+        dropped |= !t.sq[3].occupied;
+    }
+    CHECK(!dropped);
 }
 
 /* ----------------------------------------------------------- map, LEDs */
@@ -671,6 +772,7 @@ int main(void)
     test_mate_illegal_restart();
     test_danger_and_hint();
     test_tracker();
+    test_tracker_noise();
     test_tile_map();
     test_leds();
     test_ripple();
