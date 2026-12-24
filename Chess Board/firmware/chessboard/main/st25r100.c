@@ -4,6 +4,8 @@
  *   direct command  C7 1 1 C4..C0
  *   FIFO write 0x5F, FIFO read 0xDF */
 #include "st25r100.h"
+#include <math.h>
+#include <stdio.h>
 #include <string.h>
 #include "bus.h"
 #include "esp_rom_sys.h"
@@ -23,6 +25,12 @@
 #define CMD_CLEAR_RX_GAIN   0x66
 #define CMD_ADJUST_REGS     0x68
 #define CMD_TRANSMIT        0x6A
+#define CMD_CLEAR_WU_CAL    0x76
+#define CMD_IQ_MEASURE      0x7A
+
+#define R_RX_ANALOG2  0x07      /* afe_gain_rw<7:4>, afe_gain_td<3:0> (gain for I/Q measurements) */
+#define R_I_ADC       0x2C
+#define R_Q_ADC       0x31
 
 /* IRQ bits as one 24-bit word: status1 | status2 << 8 | status3 << 16 */
 #define I_TXE   (1u << 1)
@@ -190,17 +198,46 @@ static bool alive_with_field(int sq)
            st_read(sq, R_DRIVER) == readers[sq].dres;
 }
 
+/* True if the chip runs with its field on, isn't current-limiting and every
+ * read gets through. On Tile 1 (2026-12-23) six squares fail this at full drive:
+ * b1 resets, d1 hits the current limit and ~30 % of its SPI reads come back
+ * empty. Their antennas draw far more than the healthy squares' (b1's own-field
+ * I/Q at d_res 10 is larger than a1's at full drive), see README. */
+#define FIELD_READS 32      /* spread over ~10 ms: d1's bad reads come in bursts */
+static bool clean_with_field(int sq)
+{
+    if (!alive_with_field(sq)) return false;
+    for (int i = 0; i < FIELD_READS; i++) {
+        if ((st_read(sq, R_IC_IDENTITY) >> 3) != 0x15) return false;
+        if (st_read(sq, R_DISPLAY1) & 0x80) return false;                   /* i_lim */
+        esp_rom_delay_us(250);
+    }
+    return alive_with_field(sq);
+}
+
+/* Where a troubled reader goes. On Tile 1 every tagged square read its tag at
+ * d_res 11, and none of the troubled ones did anywhere below 10: at a stronger
+ * drive the check above can pass while the receiver still can't hear the tag. */
+#define SAFE_DRES 11
+
+static uint8_t next_dres(uint8_t d)
+{
+    return d < SAFE_DRES ? SAFE_DRES : (uint8_t)(d + 1);
+}
+
 bool st_bring_up(int sq)
 {
     reader_t *r = &readers[sq];
     r->ok = false;
     /* A reader whose supply dips with the field on (seen on test-board B2)
-     * resets itself: raise the driver resistance until it survives. */
-    for (; r->dres < 15; r->dres++) {
+     * resets itself, and one whose own field upsets its SPI reads (Tile 1's d1)
+     * loses reads: raise the driver resistance (straight to SAFE_DRES, then a
+     * step at a time) until it does neither. */
+    for (; r->dres < 15; r->dres = next_dres(r->dres)) {
         if (!init_once(sq)) break;
         st_field(sq, true);
         vTaskDelay(pdMS_TO_TICKS(6));
-        bool alive = alive_with_field(sq);
+        bool alive = clean_with_field(sq);
         st_field(sq, false);
         if (alive) {
             r->ok = true;
@@ -213,11 +250,47 @@ bool st_bring_up(int sq)
     return r->ok;
 }
 
+/* Prints the I and Q of the reader's own field at every driver resistance
+ * (DS14139 5.14.10), at the lowest measurement gain, so squares can be
+ * compared: a receiver swamped by its own field can't hear a tag. */
+void st_iq_sweep(int sq)
+{
+    reader_t *r = &readers[sq];
+    st_wake(sq);
+    vTaskDelay(pdMS_TO_TICKS(2));
+    if (!st_ready(sq)) {
+        printf("reader not ready\n");
+        return;
+    }
+    uint8_t rx2 = st_read(sq, R_RX_ANALOG2);
+    st_write(sq, R_RX_ANALOG2, (uint8_t)((rx2 & 0xF0) | 10));        /* -4 dB */
+    for (int d = 0; d <= 14; d++) {
+        st_write(sq, R_DRIVER, (uint8_t)d);
+        st_field(sq, true);
+        vTaskDelay(pdMS_TO_TICKS(2));
+        command(sq, CMD_CLEAR_WU_CAL);
+        read_irqs(sq);
+        command(sq, CMD_IQ_MEASURE);
+        uint32_t irq = wait_irq(sq, I_DCT, 50, 10000);
+        int i = (int8_t)st_read(sq, R_I_ADC), q = (int8_t)st_read(sq, R_Q_ADC);
+        uint8_t disp = st_read(sq, R_DISPLAY1);
+        bool on = st_read(sq, R_OPERATION) & OP_TX_EN;
+        st_field(sq, false);
+        printf("d_res %2d  I %4d  Q %4d  |IQ| %3d%s%s%s\n", d, i, q, (int)lroundf(sqrtf((float)(i * i + q * q))),
+               irq & I_DCT ? "" : "  no-dct", disp & 0x80 ? "  i_lim" : "", on ? "" : "  field-dropped");
+        vTaskDelay(pdMS_TO_TICKS(1));
+    }
+    st_write(sq, R_RX_ANALOG2, rx2);
+    st_write(sq, R_DRIVER, r->dres);
+    st_sleep(sq);
+}
+
 bool st_field_survived(int sq)
 {
-    if (alive_with_field(sq)) return true;
+    /* one lost read is not a reset: look again before turning the drive down */
+    if (alive_with_field(sq) || alive_with_field(sq)) return true;
     readers[sq].brownouts++;
-    if (readers[sq].dres < 14) readers[sq].dres++;
+    if (readers[sq].dres < 14) readers[sq].dres = next_dres(readers[sq].dres);
     st_bring_up(sq);
     return false;
 }

@@ -2,6 +2,9 @@
 (function () {
   const CB = globalThis.CB = globalThis.CB || {};
   CB.CHANGELOG = [
+    ['1.8.2', [
+      'Fixed: some squares (d1 on Tile 1) didn\'t see their piece. Their readers now run at a lower power where they can hear the tag.',
+    ]],
     ['1.8.1', [
       'The board\'s readers answer: their chip select now arrives before the clock starts. Pieces can be seen.',
     ]],

@@ -258,6 +258,39 @@ static int cmd_poll(int argc, char **argv)
     return 0;
 }
 
+static int cmd_dres(int argc, char **argv)
+{
+    int sq = argc >= 2 ? arg_square(argv[1]) : -1;
+    if (sq < 0) {
+        printf("use: dres <square> [0..14]   (driver resistance: 0 = full drive)\n");
+        return 1;
+    }
+    if (argc == 3) {
+        if (!scan_must_be_off() || !present_mask_has(sq)) return 1;
+        int n = atoi(argv[2]);
+        readers[sq].dres = (uint8_t)(n < 0 ? 0 : n > 14 ? 14 : n);
+        bool ok = st_bring_up(sq);                  /* raises it again if the field upsets the chip */
+        bus_deselect();
+        printf("%s: %s at d_res %d\n", argv[1], ok ? "ok" : "FAILED", readers[sq].dres);
+        return ok ? 0 : 1;
+    }
+    printf("%s: d_res %d\n", argv[1], readers[sq].dres);
+    return 0;
+}
+
+static int cmd_iq(int argc, char **argv)
+{
+    int sq = argc == 2 ? arg_square(argv[1]) : -1;
+    if (sq < 0) {
+        printf("use: iq <square>   (the reader's own field at each d_res)\n");
+        return 1;
+    }
+    if (!scan_must_be_off() || !present_mask_has(sq)) return 1;
+    st_iq_sweep(sq);
+    bus_deselect();
+    return 0;
+}
+
 static int cmd_fields(int argc, char **argv)
 {
     int n = argc == 2 ? atoi(argv[1]) : 0;
@@ -510,6 +543,8 @@ static int cmd_wifi(int argc, char **argv)
     X(field,    "<sq> on|off") \
     X(poll,     "<sq> [n]: read the tag n times") \
     X(fields,   "1..4: fields on at once") \
+    X(iq,       "<sq>: I/Q of the reader's own field at each d_res") \
+    X(dres,     "<sq> [0..14]: a reader's driver resistance (0 = full drive)") \
     X(learn,    "learn all 32 pieces from the starting position") \
     X(assign,   "<sq> <piece>: name the tag on a square") \
     X(forget,   "<sq>|all") \
