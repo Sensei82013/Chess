@@ -7,6 +7,8 @@
 #include "bus.h"
 #include "esp_console.h"
 #include "esp_rom_sys.h"
+#include "esp_timer.h"
+#include "health.h"
 #include "voice.h"
 #include "net.h"
 #include "freertos/FreeRTOS.h"
@@ -54,6 +56,13 @@ static uint8_t present_mask_has(int sq)
 static int cmd_status(int argc, char **argv)
 {
     static const char *const PHASE[] = {"waiting for the pieces to be set up", "playing", "over"};
+    restart_t r;
+    health_log(&r, 1);
+    char d[24];
+    printf("start %u: %s, up %s", (unsigned)r.boot, health_reason_name(r.reason),
+           health_duration((uint32_t)(esp_timer_get_time() / 1000000), d, sizeof d));
+    if (r.prev_known) printf("; the run before lasted %s", health_duration(r.prev_up_s, d, sizeof d));
+    printf("   ('restarts' lists the last %d)\n", HEALTH_LOG);
     for (int t = 0; t < TILE_COUNT; t++)
         printf("tile %s (expander %u): %s, %u LEDs, ~%d mA\n", TILE_MAP[t].name, TILE_MAP[t].exp_addr,
                bus_present() & (1 << t) ? "present" : "absent", TILE_MAP[t].led_count, app.led_ma[t]);
@@ -527,12 +536,36 @@ static int cmd_wifi(int argc, char **argv)
     net_info(ap, sizeof ap, home, sizeof home, ip, sizeof ip);
     printf("own network %s (password %s) at 192.168.4.1; home network %s%s%s\n", ap, NET_AP_PASSWORD,
            home[0] ? home : "none", ip[0] ? " at " : "", ip);
+    if (home[0]) {
+        net_stats_t s;
+        net_stats(&s);
+        uint32_t up = (uint32_t)(esp_timer_get_time() / 1000000);
+        if (ip[0]) printf("on it for %u min", (unsigned)((up - s.joined_at_s) / 60));
+        else printf("not on it: %u tries so far", (unsigned)s.tries);
+        printf("; since this start: joined %u, lost %u", (unsigned)s.joins, (unsigned)s.drops);
+        if (s.drops) printf(", last %u min ago (%s)", (unsigned)((up - s.lost_at_s) / 60),
+                            net_reason_name(s.last_reason));
+        printf("\n");
+    }
+    return 0;
+}
+
+static int cmd_restarts(int argc, char **argv)
+{
+    restart_t log[HEALTH_LOG];
+    int n = health_log(log, HEALTH_LOG);
+    char d[24];
+    printf("start  why                                       the run before lasted\n");
+    for (int i = 0; i < n; i++)
+        printf("%5u  %-40s  %s\n", (unsigned)log[i].boot, health_reason_name(log[i].reason),
+               log[i].prev_known ? health_duration(log[i].prev_up_s, d, sizeof d) : "not known");
     return 0;
 }
 
 /* Every command runs with the board task held off. */
 #define COMMANDS(X) \
     X(status,   "tiles, readers, settings, game") \
+    X(restarts, "why the board last started, newest first") \
     X(selftest, "restart and test every reader") \
     X(scan,     "on|off") \
     X(watch,    "on|off: print squares as they change") \

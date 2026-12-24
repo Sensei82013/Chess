@@ -5,6 +5,7 @@
 #include "bus.h"
 #include "console.h"
 #include "dns.h"
+#include "health.h"
 #include "net.h"
 #include "web.h"
 #include "scanner.h"
@@ -15,6 +16,7 @@ void app_main(void)
 {
     printf("\nChess board firmware\n");
     store_init();
+    health_start();
     store_load(&app.settings, &app.pieces);
     ESP_ERROR_CHECK(bus_init());
     audio_init();

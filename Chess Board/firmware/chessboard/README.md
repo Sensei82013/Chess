@@ -41,7 +41,26 @@ been built and is waiting for bring-up).
     pack); unknown paths redirect to the app. `GET /api/state?app=1` tells the
     board the app is open, so it leaves the talking to the app
 - Over-the-air updates: `ota.ps1` sends a build over Wi-Fi; `voice.ps1` the
-  voice pack.
+  voice pack. With no `-Board`, or when that address doesn't answer, `ota.ps1`
+  asks the board over USB where it is (opening the port doesn't restart it), then
+  tries 192.168.4.1; `ota.ps1 -Find` only prints the address. The home router
+  hands out the address, and after a router restart the board can come back at a
+  new one (Tile 1, 2026-12-24: .28 became .10, and the laptop's own .23 was
+  refused too).
+- What happened while nobody watched: `status` (first line) and `restarts` say
+  why the board last started (power on, a restart, a crash or watchdog, a
+  brownout, a USB reset) and how long the run before lasted (RTC memory, so not
+  after a loss of power), the last 8 kept in NVS; `wifi` counts the times the home
+  network was lost and why. The same is in `/api/state` (`start`, `startWhy`,
+  `prevUp` (-1 if not known), `wifiJoins`, `wifiDrops`, `wifiLost`). While the
+  home network is gone the board retries with growing gaps (up to 30 s), because
+  each try scans every channel and its own network drops its clients meanwhile.
+- **Powered from a laptop:** Windows resets the ESP32's USB when the laptop goes
+  idle (event log "USB device draining system power when system is idle", then a
+  platform-level reset; five times on the night of 2026-12-23), which may cut the
+  board's power. For long runs, power it from a charger, and if the laptop has the
+  CHESSBOARD network saved it may switch to it when the home network drops (it did
+  at 8:17 on 2026-12-24), where only 192.168.4.1 answers.
 
 Not done yet: remote play, an engine opponent, mDNS
 (`chessboard.local`; the home router may already resolve `chessboard`),
