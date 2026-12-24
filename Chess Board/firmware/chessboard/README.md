@@ -128,9 +128,11 @@ built A1-D4 has R31 = 33 Ω (the files now say 220 Ω), so a bridge there can ki
    from 12; d1 only at 10-11, b1 only at 11-12, d2 at 8-11. Between 0 and 9 d1 and b1 can
    pass the field-on check yet never hear the tag. **So a reader that shows any trouble
    at full drive (reset, current limit, one bad read in 32 spread over 10 ms) goes
-   straight to `d_res` 11 (`SAFE_DRES`, `main/st25r100.c`), then a step at a time.** After
-   that all 8 tags read: the healthy squares 100 %, b1, d1 and d2 96-98 %; a3 (no tag)
-   still decodes noise on ~13 % of polls. The real fix is the rev B matching network
+   straight to `d_res` 11 (`SAFE_DRES`, `main/st25r100.c`); from there it gets three
+   tries per level before going a step weaker, and a reset while scanning only brings it
+   back to 11 (one hiccup had put d1 on 12, where it read half its polls).** After that
+   all 8 tags read: the healthy squares 100 %, b1 and d2 93-98 %, d1 75-97 % (the board
+   holds the piece through the misses); a3 (no tag) still decodes noise on ~13 % of polls. The real fix is the rev B matching network
    (measure the tile coils, recompute with ST's tool). `dres <square> [n]` sets a
    reader's drive by hand (it still climbs if the reader has trouble there).
 3. `scan off`, then `poll a1 20` with a tag on a1. Repeat per square; this also
