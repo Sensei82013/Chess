@@ -233,7 +233,7 @@ bool st_bring_up(int sq)
      * resets itself, and one whose own field upsets its SPI reads (Tile 1's d1)
      * loses reads: raise the driver resistance (straight to SAFE_DRES, then a
      * step at a time) until it does neither. */
-    for (; r->dres < 15; r->dres = next_dres(r->dres)) {
+    for (int tries = 0; r->dres < 15;) {
         if (!init_once(sq)) break;
         st_field(sq, true);
         vTaskDelay(pdMS_TO_TICKS(6));
@@ -244,6 +244,11 @@ bool st_bring_up(int sq)
             break;
         }
         r->brownouts++;
+        /* At SAFE_DRES and weaker, one bad check is often a hiccup, and a step
+         * weaker costs the tag (d1 read half its polls at 12): three tries first. */
+        if (r->dres >= SAFE_DRES && ++tries < 3) continue;
+        tries = 0;
+        r->dres = next_dres(r->dres);
     }
     if (r->dres >= 15) r->dres = 0;               /* nothing helped: start over next time */
     st_sleep(sq);
@@ -290,7 +295,7 @@ bool st_field_survived(int sq)
     /* one lost read is not a reset: look again before turning the drive down */
     if (alive_with_field(sq) || alive_with_field(sq)) return true;
     readers[sq].brownouts++;
-    if (readers[sq].dres < 14) readers[sq].dres = next_dres(readers[sq].dres);
+    if (readers[sq].dres < SAFE_DRES) readers[sq].dres = SAFE_DRES;   /* bring-up decides past that */
     st_bring_up(sq);
     return false;
 }

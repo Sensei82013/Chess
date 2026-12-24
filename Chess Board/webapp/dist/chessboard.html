@@ -3237,6 +3237,9 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
 (function () {
   const CB = globalThis.CB = globalThis.CB || {};
   CB.CHANGELOG = [
+    ['1.8.3', [
+      'Fixed: d1 on Tile 1 could lose its piece after a while. Its reader now stays at the power where it hears the tag.',
+    ]],
     ['1.8.2', [
       'Fixed: some squares (d1 on Tile 1) didn\'t see their piece. Their readers now run at a lower power where they can hear the tag.',
     ]],
@@ -5192,7 +5195,7 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
   const { h, $, toast, modal } = CB.UI;
   const Pix = CB.Pix, X = CB.Secrets;
   const C = CB.Chess, E = CB.Engine, S = CB.Speech, P = CB.Personas, Store = CB.Store;
-  const VERSION = '1.8.2';
+  const VERSION = '1.8.3';
 
   const MODES = [
     { id: 'bot', name: 'Bot Lover', color: 'bot', icon: 'bot', blurb: 'Play an AI. It tells you its moves with the lights and a voice: "Knight to g4."' },

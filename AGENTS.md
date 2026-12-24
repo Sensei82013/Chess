@@ -1592,7 +1592,7 @@ same.
   captured stays on screen; UI regression tests in headless Chrome on every push), v1.7.5
   (bigger game-mode icons; `diag` wiring check in the firmware), v1.7.6 (`diag` MISO tests and
   a hold mode for a meter), v1.8.0 (Stockfish picks the moves, levels 9 and 10, Settings →
-  Chess engine), v1.8.1 (the readers answer: chip select timing; `diag <sq> timing`), v1.8.2 (troubled readers run at d_res 11; `iq`, `dres`).
+  Chess engine), v1.8.1 (the readers answer: chip select timing; `diag <sq> timing`), v1.8.2 (troubled readers run at d_res 11; `iq`, `dres`), v1.8.3 (they stay at 11 while scanning).
 - **Checks once the board works:** listed in `firmware/chessboard/README.md` ("Checks
   with the web app"), first of all **tile sensing**: unplug USB, take a tile out, plug
   in, and the setup must show that tile missing.
@@ -1867,7 +1867,7 @@ waiting on a decision or not started go into *Backlog*.
    preview for J2 when ordering, and confirm the 0.6 mm pegs and 0.6 × 1.4 / 1.7 mm slots pass JLC's drill check; (b) the new USB
    fan-out has not been plugged in: check on the first board that VBUS, CC and D+/D− still work and the shell sits flush.
    **The A1-D4 the user has and will test soon has R31 = 33 Ω, not the 220 Ω now in the files** (2026-12-19): unplug USB before lifting a tile.
-6. **Tile 1 bring-up** (2026-12-21): J2 reflowed by the user (2026-12-23); the board joins the home Wi-Fi, serves the app and takes firmware over Wi-Fi (`ota.ps1 -Board <ip>`). **Readers fixed 2026-12-23 (v1.8.1)**: the chip select now leads and trails the clock. **v1.8.2**: b1, d1, d2, d3, a3 and c4 (and d4 now and then) can't run at full drive, because their antennas draw far more current (`iq <square>`; b1's own field at d_res 10 is bigger than a1's at full drive); they now run at d_res 11, where all 8 of the user's tags read (b1, d1, d2 96-98 %, the rest 100 %). Left: a3 decodes noise on ~13 % of polls with no tag; test a3-d4 with tags; confirm the ripple and the voice by eye and ear. **Rev B: retune the readers' matching network** for the tile coils (measure them; the 2x2 board's demo values were never recomputed, and the sim predicted they resonate at ~17 MHz).
+6. **Tile 1 bring-up** (2026-12-21): J2 reflowed by the user (2026-12-23); the board joins the home Wi-Fi, serves the app and takes firmware over Wi-Fi (`ota.ps1 -Board <ip>`). **Readers fixed 2026-12-23 (v1.8.1)**: the chip select now leads and trails the clock. **v1.8.2**: b1, d1, d2, d3, a3 and c4 (and d4 now and then) can't run at full drive, because their antennas draw far more current (`iq <square>`; b1's own field at d_res 10 is bigger than a1's at full drive); they now run at d_res 11, where all 8 of the user's tags read (v1.8.3: b1 and d2 93-98 %, d1 75-97 % but shown steadily, the rest 100 %). Left: a3 decodes noise on ~13 % of polls with no tag; test a3-d4 with tags; confirm the ripple and the voice by eye and ear. **Rev B: retune the readers' matching network** for the tile coils (measure them; the 2x2 board's demo values were never recomputed, and the sim predicted they resonate at ~17 MHz).
 7. **Web app** (2026-12-22): keep iterating in versions (see *Web app*). Open for the user: where the hosted setup page lives, the Claude API key for boards given away (proxy), the long-distance transport (Lichess Board API or a relay). Kokoro voices done in v1.6.0: on Tile 1, USB-flash the new partition table, upload `voice\voice.bin`, and listen.
 
 ### Backlog

@@ -2,6 +2,11 @@
 
 Every push to main is a version. The app shows the same list under "What's new".
 
+## v1.8.3 (2026-12-24)
+
+- **d1 keeps its piece while scanning.** A troubled reader that hiccupped once at level 11 was turned down to 12, where d1 reads only half its polls. Now a reader at level 11 or weaker gets three tries before it goes a step weaker, and a reset while scanning only ever brings it back to 11. On Tile 1 d1 then shows its piece in every check (it reads 75-97 % of polls; the board holds the piece through the misses).
+- A unit test (the pretend friend's game) could compare the move lists a tick before the friend's last move arrived; it flaked once on CI. It waits for it now.
+
 ## v1.8.2 (2026-12-23)
 
 From the user, setting up pieces on Tile 1: "got pretty far setting up pieces! tho seems like d1 isn't working?"
