@@ -1,0 +1,7 @@
+## Components fetched by ESP-IDF's component manager from components.espressif.com on
+## the first build, into managed_components/ (not checked in); dependencies.lock pins them.
+dependencies:
+  idf:
+    version: '>=5.5.0'
+  # http://chessboard.local/ (multicast DNS), Apache-2.0; added 2026-12-24 with the user's OK
+  espressif/mdns: '^1.16.1'

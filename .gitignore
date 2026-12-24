@@ -16,3 +16,6 @@ tools/vendor/
 Chess Board/tools/vendor/
 *.jar
 Chess Board/_build/
+
+# ESP-IDF component manager downloads (dependencies.lock pins them)
+managed_components/

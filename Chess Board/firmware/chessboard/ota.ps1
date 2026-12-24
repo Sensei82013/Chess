@@ -1,14 +1,15 @@
 # Sends the built firmware to the board over Wi-Fi (no USB needed).
-#   .\ota.ps1                       finds the board: asks it over USB for its address if it's
-#                                   plugged into this computer, else tries its own network
-#                                   (join CHESSBOARD, password chessboard)
-#   .\ota.ps1 -Board 192.168.1.42   board on the home network (address shown on the dashboard);
-#                                   if nothing answers there it looks for the board as above
+#   .\ota.ps1                       finds the board: chessboard.local (v1.8.6 and later), else
+#                                   asks it over USB for its address if it's plugged into this
+#                                   computer, else its own network (join CHESSBOARD, password
+#                                   chessboard)
+#   .\ota.ps1 -Board 192.168.1.42   that address first; if nothing answers there it looks for
+#                                   the board as above
 #   -Find                           only print where the board is
 #   -Build                          build first
 #
 # The home router hands out addresses, and after a router restart the board can come
-# back at a new one (Tile 1, 2026-12-24: 192.168.1.28 became .10). Asking over USB finds it.
+# back at a new one (Tile 1, 2026-12-24: 192.168.1.28 became .10). The name doesn't change.
 param([string]$Board = "", [switch]$Build, [switch]$Find)
 $ErrorActionPreference = "Stop"
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -51,6 +52,7 @@ function Find-Board([string]$first) {
         if (Test-Board $first) { return $first }
         Write-Host "no answer at $first; looking for the board"
     }
+    if (Test-Board "chessboard.local") { return "chessboard.local" }
     $ip = Get-UsbAddress
     if ($ip) {
         Write-Host "  over USB it says it is at $ip"

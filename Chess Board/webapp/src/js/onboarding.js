@@ -170,6 +170,7 @@
           pass.value = '';
           const st = await L.state();
           w.joined = ssid;
+          w.ip = st.ip || '';
           status.replaceWith(this.ok(`Joined ${ssid}${st.ip ? ' as ' + st.ip : ''}. Your board is at http://chessboard.local`));
           CB.Speech.chime('ok', 0.15);
         } catch (e) { status.textContent = 'Could not join: ' + e.message; }
@@ -247,6 +248,7 @@
         h('h2', {}, 'All set.'),
         h('p', {}, 'Bookmark your board: on your home Wi-Fi it lives at ', h('code', {}, url), '. Scan this to open it on another phone.'),
         h('div', { class: 'qr big', html: CB.QR.svg(url) }),
+        this.wifi && this.wifi.ip && h('p', { class: 'dim small' }, 'If a phone can’t open that name, use ', h('code', {}, 'http://' + this.wifi.ip), ' (it can change if your router restarts).'),
         h('p', {}, 'Want a two-minute tutorial on the board itself? Not chess rules: what the lights mean, how it feels your moves, and the game modes.'),
         h('div', { class: 'row end' },
           h('button', { class: 'btn ghost', onclick: () => { Store.data.tourDone = true; this.close(true); toast('The tutorial is in Settings, Help, whenever you want it'); } }, 'I’ll figure it out'),

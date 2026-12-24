@@ -233,21 +233,33 @@ bool st_bring_up(int sq)
      * resets itself, and one whose own field upsets its SPI reads (Tile 1's d1)
      * loses reads: raise the driver resistance (straight to SAFE_DRES, then a
      * step at a time) until it does neither. */
-    for (int tries = 0; r->dres < 15;) {
+    for (int tries = 0, resets = 0; r->dres < 15;) {
         if (!init_once(sq)) break;
         st_field(sq, true);
         vTaskDelay(pdMS_TO_TICKS(6));
-        bool alive = clean_with_field(sq);
+        bool clean = clean_with_field(sq);
+        bool alive = clean || alive_with_field(sq);    /* still running with its field on */
         st_field(sq, false);
-        if (alive) {
+        if (clean) {
             r->ok = true;
             break;
         }
         r->brownouts++;
-        /* At SAFE_DRES and weaker, one bad check is often a hiccup, and a step
-         * weaker costs the tag (d1 read half its polls at 12): three tries first. */
-        if (r->dres >= SAFE_DRES && ++tries < 3) continue;
-        tries = 0;
+        /* At SAFE_DRES and weaker, a step weaker costs the tag: d1 read half its
+         * polls at 12 on 2026-12-23, and none of 226 after a start-up on 2026-12-24
+         * where its check at 11 failed three times in a row (a lost read or the
+         * current limit; at the console it then passed 6 of 6 and read 20 of 20).
+         * So three tries, and if the chip never reset, it stays: it runs there
+         * while scanning anyway. Only a chip that resets goes weaker. */
+        if (r->dres >= SAFE_DRES) {
+            if (!alive) resets++;
+            if (++tries < 3) continue;
+            if (!resets) {
+                r->ok = true;
+                break;
+            }
+        }
+        tries = resets = 0;
         r->dres = next_dres(r->dres);
     }
     if (r->dres >= 15) r->dres = 0;               /* nothing helped: start over next time */
