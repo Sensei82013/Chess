@@ -98,25 +98,26 @@ built A1-D4 has R31 = 33 Ω (the files now say 220 Ω), so a bridge there can ki
    (3) the reader's identity register in SPI modes 0-3 at 1 MHz and 100 kHz, before and
    after a reset, (4) the tile's MISO line left high or low by the expander, then read
    with nothing selected (the control) and with the reader selected, (5) the same with
-   every reader held in reset. `diag <square> hold` keeps one reader selected, with every
-   level on its select path steady, and prints what a meter should read on U5, U4 and
-   that reader's supply capacitors; `diag off` lets go (needs `scan off`; LEDs pause).
-   **Tile 1, 2026-12-23:** both chip selects rise in 10-12 us (IO9 and its path to R13
-   are connected), the expander's pins are right for every code with reset low, and
-   every reader read is 00 in every mode and speed. Everything the expander shares with
-   the readers works (SCLK, MOSI, MISO through U5, +3V3, reset), so the fault is in what
-   only the readers use: **U5's chip-select channel (pin 9 in, pin 8 out) to U4's E2
-   (pin 19), the decoder U4 (74HC154, at the b3/c3/b2/c2 corner) and its BSS outputs, or
-   the readers themselves** (their supply or solder joints under the QFNs). Test (4)
-   also shows the tile's MISO pulled to 0 within microseconds whenever no chip drives it,
-   in or out of reset, so a static path pulls it low (a healthy ST25R100 leaves MISO
-   floating and its own 10k pull-downs are off by default). That pull is strong enough
-   to beat leakage but weak enough for the expander to drive FF over it. Checked against
-   the datasheets (ST25R100 DS14139, MCP23S17, 74HC154, 74LVC125A) and the parts JLC
-   fitted (every LCSC number in the order): nothing the chips need is missing, and each
-   reader cell matches the 2x2 test board's value for value. Next: a meter on the
-   `diag a1 hold` levels, and with power off the resistance from U5 pin 12 (tile MISO)
-   to ground (megohms when healthy).
+   every reader held in reset, (6) with `diag <square> timing`, the reader's identity
+   read with the chip select 16 clocks early, with IO9 driven by hand 50 us before and
+   after, and with the whole transfer done by hand (MOSI never changing near a clock
+   edge). `diag <square> hold` keeps one reader selected, with every level on its select
+   path steady, and prints what a meter should read on U5, U4 and that reader's supply
+   capacitors; `diag off` lets go (needs `scan off`; LEDs pause).
+   **Tile 1, 2026-12-23: all 16 readers silent, found and fixed.** A reader's select
+   (BSS) is RD_CS_N passed through U5 and the decoder U4, so it falls ~50 ns after IO9.
+   With no setup phase the SPI hardware clocked right after IO9 fell, before BSS had,
+   and the ST25R100 never answered (00 in every mode and speed). The user's meter showed
+   everything else right first: the select path under `diag a1 hold`, each reader alive
+   and out of reset (VDD_D 0.87-0.89 V, VDD_DR and VDD_AM 3.3 V), continuity of SCLK,
+   MOSI, MISO and BSS from U3/U4 to the readers' pads, MISO to ground 1 Mohm. With any
+   of the timings in (6) all 16 answer `A9`, so every chip select now leads and trails
+   the clock by 2 clocks (`CS_LEAD_CLOCKS`, `main/bus.c`). After that: 14 of 16 scan
+   steadily and a1 reads a tag; b1, d1 and d3 reset at full drive and run at `d_res`
+   10-12 (like B2 on the test board); a3 and c4 fail every poll with no tag on them
+   (not looked into yet). The test (4) note that MISO is "pulled low by something
+   static" was wrong: with nothing selected the line simply reads 0, which the test
+   could not tell apart from a silent reader.
 3. `scan off`, then `poll a1 20` with a tag on a1. Repeat per square; this also
    proves the decoder table. `field a1 on` leaves a field up for measurements.
 4. `scan on`: squares print as tags come and go. `board`, `stats`.
@@ -149,8 +150,9 @@ only real hardware can show.
 
 ## Unproven until there is hardware
 
-- Waking readers from power-down for each poll (the 2x2 test board never powered
-  them down). `stats` counts `lost-settings`.
+- Waking readers from power-down for each poll. Seen on Tile 1: the settings in the
+  RD domain (`R_DRIVER`, `R_CORR5`, ...) are gone after every power-down and are written
+  again (`stats`: `lost-settings` = polls).
 - Timing: guard time, quiet wait while a reader listens, scan speed.
 - Four fields at once, one per tile (`fields 1` to turn that off).
 - 3.2 MHz LED data on the long bus; the LED idle current assumed in `ledfx.h`.
@@ -162,7 +164,7 @@ only real hardware can show.
 |---|---|
 | ESP32 pins | SCLK 12, MOSI 11, MISO 13, expander CS 10, reader CS 9, I2S BCLK/LRCLK/DIN 4/5/6, amp on 7 |
 | Expander (SPI **mode 0**) | GPA0-3 decoder code, GPA4 TILE_EN_N, GPB0 RD_RESET, GPB1 LED_EN |
-| Readers (SPI **mode 1**) | framed by RD_CS_N; the expander is only written while it is high |
+| Readers (SPI **mode 1**) | framed by RD_CS_N, which must lead the first clock (it reaches BSS through U5 and U4, ~50 ns late): 2 clocks of setup and hold; the expander is only written while it is high |
 | Expander start-up | IOCON.HAEN is written to addresses 0 **and 4**: with HAEN off, a chip with A2 high only answers with A2 = 1 (Microchip errata DS80311A) |
 | MISO | only the enabled tile drives it, so an expander can only be read while its tile is enabled |
 | LEDs | data = MOSI AND LED_EN AND EXP_CS; SK6812 as 4 SPI bits per bit at 3.2 MHz, GRB |

@@ -40,6 +40,7 @@ uint32_t bus_error_count(void);
 /* Wiring checks without a meter: chip-select rise times, expander pins, one
  * reader read every way (console: diag) */
 void bus_diag(int tile, int code);
+void bus_diag_timing(int tile, int code);   /* reader reads with other timings */
 void bus_hold(int tile, int code);     /* one reader selected, held for a meter */
 void bus_release(void);
 bool bus_is_held(void);            /* expander read-backs that failed */

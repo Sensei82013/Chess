@@ -7,7 +7,7 @@ $ErrorActionPreference = "Stop"
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 if ($Build) { & (Join-Path $here "build.ps1"); if ($LASTEXITCODE) { exit $LASTEXITCODE } }
 $bin = Join-Path $env:USERPROFILE "esp\chessboard-build\chessboard.bin"
-if (-not (Test-Path $bin)) { Write-Error "no $bin: run .\build.ps1 first" }
+if (-not (Test-Path $bin)) { Write-Error "no ${bin}: run .\build.ps1 first" }
 $size = (Get-Item $bin).Length
 Write-Host "sending $([math]::Round($size / 1024)) KB to http://$Board/api/ota ..."
 try {

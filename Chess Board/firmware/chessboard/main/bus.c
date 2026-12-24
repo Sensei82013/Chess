@@ -56,11 +56,19 @@ static void disable_tile(int tile)
     for (int i = 0; i < 2; i++) exp_write(TILE_MAP[tile].exp_addr, X_OLATA, A_TILE_EN_N);
 }
 
+/* A reader's select (BSS) is RD_CS_N passed through U5 and the decoder U4, so it
+ * goes low ~50 ns after IO9 does. With no setup phase the SPI hardware clocks
+ * right after its chip select falls, before BSS has, and the ST25R100 never
+ * answers (Tile 1, 2026-12-23: all 16 silent; with the select 2 clocks early they
+ * all answer). So every chip select leads and trails the clock by 2 clocks. */
+#define CS_LEAD_CLOCKS 2
+
 static spi_device_handle_t add_device(int hz, int mode, int cs)
 {
     spi_device_interface_config_t cfg = {
         .clock_speed_hz = hz, .mode = mode, .spics_io_num = cs, .queue_size = 1,
-        .cs_ena_posttrans = cs >= 0 ? 1 : 0,
+        .cs_ena_pretrans = cs >= 0 ? CS_LEAD_CLOCKS : 0,
+        .cs_ena_posttrans = cs >= 0 ? CS_LEAD_CLOCKS : 0,
     };
     spi_device_handle_t h;
     ESP_ERROR_CHECK(spi_bus_add_device(SPI2_HOST, &cfg, &h));
@@ -367,6 +375,138 @@ void bus_diag(int tile, int code)
            "   not powered or held in reset. Reader 00 both times = it is selected and sends\n"
            "   zeros, so it is alive but reads our command wrong. A working ST25R100 answers\n"
            "   0x3F with its IC type in bits 7..3.\n");
+}
+
+/* 6. The reader's chip select reaches it through U5 and U4, ~50 ns after IO9,
+ * and the SPI driver starts clocking right after IO9 falls; the readers are also
+ * at the far ends of ~1 m of branching bus. Reads the reader's identity with other
+ * timings, to see if any of them gets an answer (console: diag <square> timing). */
+static void bb_init(void)
+{
+    const int out[2] = {PIN_SCLK, PIN_MOSI};
+    for (int i = 0; i < 2; i++) {
+        gpio_reset_pin(out[i]);
+        gpio_set_level(out[i], 0);
+        gpio_set_direction(out[i], GPIO_MODE_OUTPUT);
+        gpio_set_drive_capability(out[i], GPIO_DRIVE_CAP_1);
+    }
+    gpio_reset_pin(PIN_MISO);
+    gpio_set_direction(PIN_MISO, GPIO_MODE_INPUT);
+    gpio_set_pull_mode(PIN_MISO, GPIO_PULLDOWN_ONLY);
+}
+
+/* SPI mode 1 by hand: SCLK idles low, the reader shifts out on the rising edge
+ * and samples MOSI on the falling edge. MOSI changes in the middle of the low
+ * phase, away from both edges. MISO is sampled just before each falling edge
+ * (where the bit belongs) and just before each rising edge (anything driven). */
+static void bb_xfer(const uint8_t *tx, int n, int half_us, uint8_t *at_fall, uint8_t *at_rise)
+{
+    gpio_set_level(PIN_RD_CS, 0);
+    esp_rom_delay_us(50);
+    for (int i = 0; i < n; i++) {
+        uint8_t f = 0, r = 0;
+        for (int b = 7; b >= 0; b--) {
+            gpio_set_level(PIN_MOSI, (tx[i] >> b) & 1);
+            esp_rom_delay_us(half_us);
+            r |= gpio_get_level(PIN_MISO) << b;
+            gpio_set_level(PIN_SCLK, 1);
+            esp_rom_delay_us(half_us);
+            f |= gpio_get_level(PIN_MISO) << b;
+            gpio_set_level(PIN_SCLK, 0);
+            esp_rom_delay_us(half_us);
+        }
+        at_fall[i] = f;
+        at_rise[i] = r;
+    }
+    gpio_set_level(PIN_MOSI, 0);
+    esp_rom_delay_us(50);
+    gpio_set_level(PIN_RD_CS, 1);
+    esp_rom_delay_us(50);
+}
+
+void bus_diag_timing(int tile, int code)
+{
+    bus_release();
+    if (!bus_select(tile, code)) { printf("tile %d not present\n", tile); return; }
+    printf("6. reader (code %d) IC identity 0x3F with other timings; a working ST25R100\n"
+           "   answers A8..AF (and the byte after it repeats the next registers)\n", code);
+    static const int hz[3] = {1000000, 100000, 20000};
+    uint8_t tx[4] = {0xBF, 0, 0, 0}, rx[4];
+
+    /* a. the driver's chip select, held 16 clocks before and after */
+    spi_bus_remove_device(dev_rd);
+    for (int s = 0; s < 3; s++) {
+        spi_device_interface_config_t cfg = {
+            .clock_speed_hz = hz[s], .mode = 1, .spics_io_num = PIN_RD_CS, .queue_size = 1,
+            .cs_ena_pretrans = 16, .cs_ena_posttrans = 16,
+        };
+        spi_device_handle_t d;
+        ESP_ERROR_CHECK(spi_bus_add_device(SPI2_HOST, &cfg, &d));
+        memset(rx, 0, sizeof rx);
+        spi_transaction_t t = {.length = 32, .tx_buffer = tx, .rx_buffer = rx};
+        spi_device_polling_transmit(d, &t);
+        spi_bus_remove_device(d);
+        printf("   a. select 16 clocks early, %4d kHz:          %02X %02X %02X %02X\n",
+               hz[s] / 1000, rx[0], rx[1], rx[2], rx[3]);
+    }
+
+    /* b. IO9 as a plain pin, low 50 us before the first clock and after the last */
+    spi_device_handle_t none;
+    gpio_reset_pin(PIN_RD_CS);
+    gpio_set_level(PIN_RD_CS, 1);
+    gpio_set_direction(PIN_RD_CS, GPIO_MODE_OUTPUT);
+    for (int s = 0; s < 3; s++) {
+        none = add_device(hz[s], 1, -1);
+        memset(rx, 0, sizeof rx);
+        gpio_set_level(PIN_RD_CS, 0);
+        esp_rom_delay_us(50);
+        spi_transaction_t t = {.length = 32, .tx_buffer = tx, .rx_buffer = rx};
+        spi_device_polling_transmit(none, &t);
+        esp_rom_delay_us(50);
+        gpio_set_level(PIN_RD_CS, 1);
+        spi_bus_remove_device(none);
+        printf("   b. select by hand, 50 us margins, %4d kHz:  %02X %02X %02X %02X\n",
+               hz[s] / 1000, rx[0], rx[1], rx[2], rx[3]);
+    }
+
+    /* c. the whole transfer by hand, MOSI never changing near a clock edge */
+    spi_bus_remove_device(dev_exp);
+    spi_bus_remove_device(dev_led);
+    spi_bus_free(SPI2_HOST);
+    bb_init();
+    static const int half[3] = {5, 50, 500};
+    for (int s = 0; s < 3; s++) {
+        uint8_t f[4], r[4];
+        bb_xfer(tx, 4, half[s], f, r);
+        printf("   c. by hand, %3d us per half clock: at falling %02X %02X %02X %02X, at rising %02X %02X %02X %02X\n",
+               half[s], f[0], f[1], f[2], f[3], r[0], r[1], r[2], r[3]);
+    }
+    /* the same, with every reader on the tile */
+    printf("   c. every reader by hand, 50 us:");
+    gpio_set_level(PIN_RD_CS, 1);
+    gpio_set_direction(PIN_RD_CS, GPIO_MODE_OUTPUT);
+    ESP_ERROR_CHECK(bus_init());
+    int a = TILE_MAP[tile].exp_addr;
+    for (int c = 0; c < 16; c++) {
+        bus_select(tile, c);
+        spi_bus_remove_device(dev_exp);
+        spi_bus_remove_device(dev_rd);
+        spi_bus_remove_device(dev_led);
+        spi_bus_free(SPI2_HOST);
+        bb_init();
+        gpio_reset_pin(PIN_RD_CS);
+        gpio_set_level(PIN_RD_CS, 1);
+        gpio_set_direction(PIN_RD_CS, GPIO_MODE_OUTPUT);
+        uint8_t f[4], r[4];
+        bb_xfer(tx, 2, 50, f, r);
+        printf(" %02X", f[1]);
+        ESP_ERROR_CHECK(bus_init());
+        enabled = -1;                     /* bus_init forgot nothing on the tile: deselect it */
+        exp_write(a, X_OLATA, A_TILE_EN_N);
+    }
+    printf("\n");
+    bus_deselect();
+    printf("   bus errors so far: %lu\n", (unsigned long)errors);
 }
 
 /* Holds one reader selected, with RD_CS driven low as a plain pin, so every level

@@ -1316,7 +1316,10 @@ LINK_RDCS through U5 to U4's E2, U4, RD_RESET on U3 GPB0, the readers' 3.3 V), a
 **the USB-C J2 has a bad solder joint that carries power too**: the board runs only
 while J2 is pressed, so Wi-Fi OTA can't replace the cable until J2 is reflowed (user
 reflows it 2026-12-22). Every boot and console output is logged to
-`firmware/chessboard/lab/2026-12-21/serial-log.txt`.
+`firmware/chessboard/lab/2026-12-21/serial-log.txt`. **The readers were fixed on
+2026-12-23 (v1.8.1):** a reader's select reaches it through U5 and U4 ~50 ns after IO9,
+and the SPI hardware clocked right after IO9 fell; with 2 clocks of chip-select setup
+and hold all 16 answer (firmware README, bring-up step 2).
 `components/core/tile_map_gen.c` is generated from the tile schematics
 (`python tools/gen_tile_map.py`): **rerun it after changing the LED chain, U3's
 address straps, U4's outputs, or adding LEDs to a tile.**
@@ -1368,7 +1371,11 @@ Facts the hardware fixes:
    2026-11-22). Write the expander only while RD_CS_N is high (no reader
    selected), to pick the tile and reader; then frame each reader SPI transfer
    with RD_CS_N low ... high, like a normal chip select. Never clock the bus
-   while a reader is selected unless the bytes are meant for it.
+   while a reader is selected unless the bytes are meant for it. **RD_CS_N must
+   lead the first clock and trail the last** (it reaches the reader's BSS through U5
+   and U4, ~50 ns late): the driver gives every chip select 2 clocks of setup and
+   hold (`cs_ena_pretrans`/`posttrans`, `CS_LEAD_CLOCKS` in `bus.c`). Without it no
+   reader answers (Tile 1, 2026-12-23).
 2. At start-up, write IOCON.HAEN = 1 to the expanders (until then all four
    answer address 0), set GPA0–4 and GPB0 as outputs with TILE_EN_N high, and
    pulse RD_RESET if the readers need a reset.
@@ -1585,7 +1592,7 @@ same.
   captured stays on screen; UI regression tests in headless Chrome on every push), v1.7.5
   (bigger game-mode icons; `diag` wiring check in the firmware), v1.7.6 (`diag` MISO tests and
   a hold mode for a meter), v1.8.0 (Stockfish picks the moves, levels 9 and 10, Settings →
-  Chess engine).
+  Chess engine), v1.8.1 (the readers answer: chip select timing; `diag <sq> timing`).
 - **Checks once the board works:** listed in `firmware/chessboard/README.md` ("Checks
   with the web app"), first of all **tile sensing**: unplug USB, take a tile out, plug
   in, and the setup must show that tile missing.
@@ -1860,7 +1867,7 @@ waiting on a decision or not started go into *Backlog*.
    preview for J2 when ordering, and confirm the 0.6 mm pegs and 0.6 × 1.4 / 1.7 mm slots pass JLC's drill check; (b) the new USB
    fan-out has not been plugged in: check on the first board that VBUS, CC and D+/D− still work and the shell sits flush.
    **The A1-D4 the user has and will test soon has R31 = 33 Ω, not the 220 Ω now in the files** (2026-12-19): unplug USB before lifting a tile.
-6. **Tile 1 bring-up** (2026-12-21): J2 reflowed by the user (2026-12-23); v1.7.0 (new flash layout, power-on ripple) and the voice pack flashed over USB the same day, both verified; the board reports 11 voices loaded, joins the home Wi-Fi and serves the app. Left: confirm the ripple and the voice by eye and ear, move flashing to Wi-Fi OTA (`ota.ps1`), and find why all 16 readers answer "NO ANSWER". **Narrowed 2026-12-23 with `diag`** (firmware README, bring-up step 2): IO9, the expander, reset, +3V3 and U5's SCLK/MOSI/MISO channels work; no reader ever answers, so the fault is U5's chip-select channel to U4 E2, U4 itself, or the readers (supply, joints under the QFNs). The user found no bad joints by eye and nothing warm; the design was checked against all four datasheets and the order's LCSC parts: nothing missing. The tile's MISO is also pulled low by something static when no chip drives it. Next: a meter on `diag a1 hold`'s levels and U5 pin 12 to ground with power off.
+6. **Tile 1 bring-up** (2026-12-21): J2 reflowed by the user (2026-12-23); the board joins the home Wi-Fi, serves the app and now takes firmware over Wi-Fi (`ota.ps1 -Board <ip>`, first used 2026-12-23). **Readers fixed 2026-12-23 (v1.8.1):** all 16 were silent because the ESP32 clocked before the chip select had passed U5 and U4 (BSS ~50 ns late); every chip select now leads and trails the clock by 2 clocks, and all 16 answer and start (found with `diag <sq> timing`, after the user metered the select path, the readers' own supplies and the bus continuity). Left: a1 reads a tag; **b1, d1, d3 reset at full drive** and run at reduced drive (`d_res` 10-12, like B2 on the 2x2 board), **a3 and c4 fail every poll** with no tag on them; test each square with a tag, then look at those five (antenna path, supply). Also confirm the ripple and the voice by eye and ear.
 7. **Web app** (2026-12-22): keep iterating in versions (see *Web app*). Open for the user: where the hosted setup page lives, the Claude API key for boards given away (proxy), the long-distance transport (Lichess Board API or a relay). Kokoro voices done in v1.6.0: on Tile 1, USB-flash the new partition table, upload `voice\voice.bin`, and listen.
 
 ### Backlog
@@ -2245,6 +2252,7 @@ waiting on a decision or not started go into *Backlog*.
 - **2026-12-22:** **Web app started** (user): onboarding with Wi-Fi setup, a skippable tutorial, game modes Long Distance Relationship, Bot Lover (Claude Sonnet) and Tutoring (Duolingo-style), and commentary personalities named Tesla-style (Library → Full Bongcloud). Versioned `vX.Y.Z`, each merged to main through a PR after the tests and CI pass. See *Web app*.
 - **2026-12-22:** Web app v1.1 (Long Distance Relationship over a pretend friend or a second tab), v1.2 (Tutoring: 11 Duolingo-style lessons, 49 proven puzzles) and v1.3 (Claude Sonnet 5.5 as the Bot Lover opponent and the tutor's coach, with the player's own API key) shipped, each merged to main after CI.
 - **2026-12-23:** **Stockfish picks the moves** (user: "add stockfish as the chess engine to decide where to move pieces"): Stockfish 19 lite in the web app, downloaded once from unpkg, for the bot, the pretend friend, hints and Claude's candidates, with the built-in engine as the offline fallback and for Tutoring. Two new strength levels (Grandmaster, Full Stockfish). Web app v1.8.0.
+- **2026-12-23:** **Tile 1's readers answer** (user, after metering the select path, the readers' supplies and the bus continuity: "is it possible the NFC tag is not getting read or is the chip literally not responding?", then "keep trying"): the chips were alive and wired, but the ESP32 started clocking before the chip select had passed U5 and U4. Every chip select now leads and trails the clock by 2 clocks; all 16 readers answer, a1 reads a tag, five squares still misbehave (b1, d1, d3 reset at full drive; a3, c4 fail every poll). Firmware sent over Wi-Fi for the first time. Web app v1.8.1.
 - **2026-12-23:** User asked whether a capacitor or resistor is missing round the expander, decoder and buffer (first used on Tile 1, never on the 2x2 board): checked against the ST25R100, MCP23S17, 74HC154 and 74LVC125A datasheets and the LCSC parts in the order, nothing is missing; the reader cells match the test board value for value. Found the tile's MISO pulled low by something static; the earlier "no reader drives MISO" claim from test 4 was withdrawn (the pull-up was on the far side of U5). `diag` got the MISO tests and `diag <sq> hold` for a meter. Rev B: add a 100k pull-down on the tile MISO (it floats whenever no chip is selected). Web app v1.7.6.
 - **2026-12-23:** The user's pieces and tags weren't seen on Tile 1: the readers still answer NO ANSWER. New `diag` console command checks the wiring without a meter; it clears the ESP32, IO9, the expander, reset and the bus buffer's MISO path, leaving U5's chip-select channel, decoder U4 or the readers' +3V3. Game-mode icons redrawn on larger 8-bit canvases (user: "a little too compact"). Web app v1.7.5.
 - **2026-12-23:** Bug found by the user: on White's turn a black piece that White could take vanished from the screen when tapped (it was "taken off" for a capture-first move); it now shows in hand. The user asked for an automated regression check on every update: UI tests that click through the built app in headless Chrome, run locally and in CI on every push. Web app v1.7.4.
