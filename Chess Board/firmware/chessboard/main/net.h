@@ -26,6 +26,18 @@ void net_set_home(const char *ssid, const char *password);
 /* "CHESSBOARD", the home SSID ("" if none), and the home address ("" until joined). */
 void net_info(char *ap_ssid, size_t ap_len, char *home_ssid, size_t home_len, char *home_ip, size_t ip_len);
 
+/* The home network since this start, so a board that went missing from Wi-Fi
+ * can say afterwards whether, when and why it was dropped. */
+typedef struct {
+    uint32_t joins, drops;     /* times joined, and lost after joining */
+    uint8_t last_reason;       /* why it was last lost (wifi_err_reason_t); 0 if never */
+    uint32_t lost_at_s;        /* uptime when it was last lost */
+    uint32_t joined_at_s;      /* uptime when it was last joined */
+    uint32_t tries;            /* attempts since it was last joined, lost or set */
+} net_stats_t;
+void net_stats(net_stats_t *out);
+const char *net_reason_name(uint8_t reason);
+
 /* Scans for networks in reach, strongest first, one entry per name (hidden
  * networks and other boards left out). Returns the count, or -1 on failure.
  * Blocks for about two seconds. */

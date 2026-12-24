@@ -2,6 +2,18 @@
 
 Every push to main is a version. The app shows the same list under "What's new".
 
+## v1.8.5 (2026-12-24)
+
+From the user: the board had dropped off Wi-Fi for me although it was "plugged in this whole time"; "root cause why that may be through the USB to laptop connection if you can".
+
+- **What happened (from the laptop's own logs):** at 8:17 the home router restarted. The laptop lost the home network for two minutes, and when it came back the router refused its old address (192.168.1.23) and gave it a new one. The board was handed a new address the same way, 192.168.1.10 instead of .28, and was on Wi-Fi the whole time while the tools kept asking .28. Separately, the board restarted at 8:45 (its USB dropped off the laptop); the firmware kept no record of why, so this version starts keeping one.
+- **The board says why it last started**: power on, a restart (an update or a command), a crash, a watchdog, a brownout or a USB reset, and how long the run before lasted (kept in RTC memory, which survives every restart but a loss of power). In `status`, a new `restarts` command (the last 8, kept in NVS) and `/api/state` (`start`, `startWhy`, `prevUp`).
+- **It counts the times it lost the home network** and why (the router stopped answering, not found, password refused...): `wifi` and `/api/state` (`wifiJoins`, `wifiDrops`, `wifiLost`).
+- **Its own network stays usable while the home network is gone.** Each try to rejoin scans every channel, and CHESSBOARD shares the radio, so while the router was away a laptop on CHESSBOARD kept being dropped. Tries now wait longer and longer between them (up to 30 s).
+- Fixed: if the home network dropped during a Wi-Fi scan (the app's set-up), the board never tried to rejoin.
+- **`ota.ps1` finds the board**: when the address it was given doesn't answer, it asks the board over USB where it is, then tries its own network; `-Find` only prints the address. Opening the port doesn't restart the board.
+- v1.8.4 ran on Tile 1: every tagged square reads (a1, c1, a2, b2, c2 354 of 354; b1, d1, d2 98-99 %), and a3's junk goes to the noise column (46 of 353 reads) with no piece shown and no square change in 90 s of watching.
+
 ## v1.8.4 (2026-12-24)
 
 From the user: a3's LEDs turn on every now and then with nothing on it; "we should be careful" that the board doesn't keep a piece that was lifted or fell over; and "add this fix for every tile, not just a3 - i.e, make sure noise is not a reply (if possible)".

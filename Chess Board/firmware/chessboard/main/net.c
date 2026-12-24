@@ -7,6 +7,7 @@
 #include "esp_log.h"
 #include "esp_mac.h"
 #include "esp_netif.h"
+#include "esp_timer.h"
 #include "esp_wifi.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
@@ -22,18 +23,83 @@ static char home_ip[16];
 static bool have_home;
 static volatile bool scanning;      /* hold the reconnect loop while a scan runs */
 
+static esp_timer_handle_t retry_timer;
+static net_stats_t stats;
+
+static uint32_t now_s(void) { return (uint32_t)(esp_timer_get_time() / 1000000); }
+
+const char *net_reason_name(uint8_t r)
+{
+    static char other[32];
+    switch (r) {
+    case 0:                                  return "-";
+    case WIFI_REASON_BEACON_TIMEOUT:         return "it stopped answering";
+    case WIFI_REASON_NO_AP_FOUND:
+    case WIFI_REASON_NO_AP_FOUND_W_COMPATIBLE_SECURITY:
+    case WIFI_REASON_NO_AP_FOUND_IN_AUTHMODE_THRESHOLD:
+    case WIFI_REASON_NO_AP_FOUND_IN_RSSI_THRESHOLD:
+                                             return "not found";
+    case WIFI_REASON_AUTH_FAIL:
+    case WIFI_REASON_HANDSHAKE_TIMEOUT:
+    case WIFI_REASON_4WAY_HANDSHAKE_TIMEOUT: return "password refused, or a weak signal";
+    case WIFI_REASON_CONNECTION_FAIL:
+    case WIFI_REASON_ASSOC_FAIL:             return "the router turned it away";
+    default:
+        snprintf(other, sizeof other, "the router let it go (code %u)", r);
+        return other;
+    }
+}
+
+static void retry(void *arg)
+{
+    if (have_home && !scanning && !home_ip[0]) esp_wifi_connect();
+}
+
+/* Each try scans every channel, and the board's own network shares the radio,
+ * so CHESSBOARD stops answering while a try runs. When the home network is gone
+ * for a while (Tile 1, 2026-12-24: the router restarted and was away for two
+ * minutes, and a laptop on CHESSBOARD kept getting dropped), wait longer between
+ * tries so the board's own network stays usable meanwhile. */
+static void retry_later(void)
+{
+    static const uint8_t DELAY_S[] = {0, 1, 2, 5, 10, 20, 30};
+    const unsigned last = sizeof DELAY_S / sizeof *DELAY_S - 1;
+    uint8_t d = DELAY_S[stats.tries < last ? stats.tries : last];
+    stats.tries++;
+    esp_timer_stop(retry_timer);
+    if (!d) esp_wifi_connect();
+    else esp_timer_start_once(retry_timer, d * 1000000ULL);
+}
+
 static void on_event(void *arg, esp_event_base_t base, int32_t id, void *data)
 {
     if (base == WIFI_EVENT && id == WIFI_EVENT_STA_START && have_home) {
         esp_wifi_connect();
     } else if (base == WIFI_EVENT && id == WIFI_EVENT_STA_DISCONNECTED) {
+        const wifi_event_sta_disconnected_t *e = data;
+        if (home_ip[0]) {                       /* was on it: a drop */
+            stats.drops++;
+            stats.last_reason = e->reason;
+            stats.lost_at_s = now_s();
+            stats.tries = 0;
+            printf("wifi: lost %s (%s), trying again\n", home_ssid, net_reason_name(e->reason));
+        }
         home_ip[0] = 0;
-        if (have_home && !scanning) esp_wifi_connect();   /* keep trying; the AP stays up meanwhile */
+        if (have_home && !scanning) retry_later();   /* keep trying; the AP stays up meanwhile */
     } else if (base == IP_EVENT && id == IP_EVENT_STA_GOT_IP) {
         const ip_event_got_ip_t *e = data;
         snprintf(home_ip, sizeof home_ip, IPSTR, IP2STR(&e->ip_info.ip));
-        printf("wifi: joined %s, the app at http://%s/\n", home_ssid, home_ip);
+        stats.joins++;
+        stats.joined_at_s = now_s();
+        printf("wifi: joined %s after %u tries, the app at http://%s/\n", home_ssid,
+               (unsigned)stats.tries, home_ip);
+        stats.tries = 0;
     }
+}
+
+void net_stats(net_stats_t *out)
+{
+    *out = stats;
 }
 
 static void load_home(char *ssid, char *pass)
@@ -53,6 +119,7 @@ static void apply_home(const char *ssid, const char *pass)
     snprintf(home_ssid, sizeof home_ssid, "%s", ssid);
     home_ip[0] = 0;
     have_home = ssid[0] != 0;
+    stats.tries = 0;
     esp_wifi_disconnect();
     wifi_config_t sta = {0};
     snprintf((char *)sta.sta.ssid, sizeof sta.sta.ssid, "%s", ssid);
@@ -74,6 +141,8 @@ void net_start(void)
     ESP_ERROR_CHECK(esp_wifi_set_storage(WIFI_STORAGE_RAM));
     ESP_ERROR_CHECK(esp_event_handler_register(WIFI_EVENT, ESP_EVENT_ANY_ID, on_event, NULL));
     ESP_ERROR_CHECK(esp_event_handler_register(IP_EVENT, IP_EVENT_STA_GOT_IP, on_event, NULL));
+    const esp_timer_create_args_t rt = {.callback = retry, .name = "wifi retry"};
+    ESP_ERROR_CHECK(esp_timer_create(&rt, &retry_timer));
 
     snprintf(ap_ssid, sizeof ap_ssid, "%s", NET_AP_NAME);
     wifi_config_t ap = {.ap = {.channel = 6, .max_connection = 4, .authmode = WIFI_AUTH_WPA2_PSK}};
@@ -162,7 +231,11 @@ int net_scan(net_ap_t *out, int max)
         printf("wifi: scan failed: %s\n", esp_err_to_name(err));
     }
     scanning = false;
-    if (pause) esp_wifi_connect();
+    /* Not only if it was paused: a drop during the scan skipped its retry. */
+    if (have_home && !home_ip[0]) {
+        stats.tries = 0;
+        retry_later();
+    }
     if (k >= 0) printf("wifi: scan found %d networks\n", k);
     return k;
 }

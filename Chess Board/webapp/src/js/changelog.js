@@ -2,6 +2,10 @@
 (function () {
   const CB = globalThis.CB = globalThis.CB || {};
   CB.CHANGELOG = [
+    ['1.8.5', [
+      'The board now remembers why it last restarted and when it lost your Wi-Fi, so a dropout can be explained afterwards.',
+      'While your router is away, the board\'s own CHESSBOARD network stays usable.',
+    ]],
     ['1.8.4', [
       'Fixed: a square\'s lights could turn on with nothing on it (a3 on Tile 1). The board now tells a tag\'s answer from noise on every square.',
       'A lifted piece is noticed sooner on squares whose readers are noisy.',

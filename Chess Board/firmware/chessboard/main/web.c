@@ -14,6 +14,7 @@
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
+#include "health.h"
 #include "net.h"
 #include "scanner.h"
 #include "st25r100.h"
@@ -155,6 +156,13 @@ static esp_err_t get_state(httpd_req_t *req)
     sb_printf(&b, "{\"fw\":\"%s %s %s\",\"build\":\"%s\",\"app\":\"%s\",\"uptime\":%lld,\"ap\":\"%s\",\"home\":\"%s\",\"ip\":\"%s\",",
               d->version, d->date, d->time, build_id, WEB_APP_VERSION, esp_timer_get_time() / 1000000, ap, home, ip);
     sb_printf(&b, "\"voice\":\"%s\",\"voicePack\":%d,", voice_get(), voice_ready());
+    restart_t rs;
+    health_log(&rs, 1);
+    net_stats_t ns;
+    net_stats(&ns);
+    sb_printf(&b, "\"start\":%u,\"startWhy\":\"%s\",\"prevUp\":%d,\"wifiJoins\":%u,\"wifiDrops\":%u,\"wifiLost\":\"%s\",",
+              (unsigned)rs.boot, health_reason_name(rs.reason), rs.prev_known ? (int)rs.prev_up_s : -1, (unsigned)ns.joins,
+              (unsigned)ns.drops, net_reason_name(ns.last_reason));
 
     app_lock();
     sb_printf(&b, "\"tiles\":[");
