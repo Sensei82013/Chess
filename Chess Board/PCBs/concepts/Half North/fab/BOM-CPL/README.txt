@@ -1,0 +1,16 @@
+Half North: JLCPCB order files (written by tools/merge/fab_merged.py)
+
+QUOTE ONLY, DO NOT ORDER: the tiles are joined as they are (see tools/merge/README.md).
+
+Gerbers: ../Half-North-gerbers.zip
+Board: 448 x 224 mm, 2 layers, FR4 1.6 mm, black solder mask, white silkscreen, lead-free HASL, 1 oz copper.
+Plated slots: 0.5 mm wide (the LED slits), in the PTH drill file.
+Vias: 0.3 mm hole / 0.6 mm pad, so "Min via hole size" 0.3 mm (the standard option). Via covering: Tented (not Plugged or filled: the 0.5 mm slits must stay open for the LED light).
+Order number: choose "Remove Mark" (or specify a location), so JLC prints nothing on the art.
+Assembly: bottom side only. The CPL is in JLC's own terms: each part's angle and centre are for
+JLC's footprint of that LCSC part (bottom side: counter-clockwise as seen from below), checked
+so that every part's pads land on ours. Glance at JLC's placement preview all the same.
+
+Parts placed by JLC: 1432 on 31 BOM lines.
+
+LCSC numbers: 21 lines from tools/jlc_parts.json (looked up on JLC 2026-12-06: part, rating, stock), the rest from the boards' LCSC fields.

@@ -1050,7 +1050,8 @@ so the whole board can be one PCB. No V-cut is needed.
 | JLC bare-board prices (online calculator, 2026-11-21, 5 pcs, 2-layer, black, lead-free HASL, before coupons) | **448 × 448, 1.6 mm: $241.10** (of which "Large Size" surcharge $134.90; UPS duties-paid shipping estimate $55.37, 3.62 kg). 448 × 448, 2.0 mm: $304.35. **224 × 224, 1.6 mm: $30.40 per design**, so 4 tile designs = $121.60 |
 | First build, single board (agent's estimate; assembly not quoted) | Parts for 2 sets $350–490 (+ ~$15–20 per set for ESP32 + speaker, see below); fabrication $241 (or $304 at 2.0 mm); assembly fees **one design** $70–130; shipping ~$55–80; support posts $5–15. **About $720–960** without the ESP32/speaker, ~$750–1,000 with them |
 | Same estimate, 4 tiles + master tile | Parts $350–480; fabrication $122; assembly fees 4 designs $160–320; shipping ~$60–90; link mechanics and post PCB $20–30. **About $710–1,040** |
-| Verdict | **Same price either way**; the single board's extra fabrication cost (the large-size surcharge) roughly cancels the 3 sets of assembly fees it saves. Choose on other grounds |
+| Verdict | The 2026-11-21 estimate said the same price either way. **Real JLC quotes (2026-12-25) make the whole board cheaper by about $140** (row below). The tiles stay the design; no change decided |
+| Quoted in full (2026-12-25, user: "try all configurations") | 5 bare PCBs, 2 assembled, black, lead-free HASL, Economic PCBA, bottom side, U10 hand-fitted. **4 tiles $1,003.22** (PCB $121.60 + PCBA $881.62; 9.75 kg), **2 halves 448 x 224 $999.00** ($170.00 + $829.00; 7.80 kg), **whole 448 x 448 $894.56** ($241.10 + $653.46; 6.40 kg). UPS Express Saver DDP to the US about $112 / $95 / $82 (interpolated from JLC's estimator, which takes only a country). Tariffs not included. The joined files (`PCBs/concepts/Whole Board`, `Half South`, `Half North`; `tools/merge/README.md`) are the tiles joined as they are: **quote-grade, not to be fabricated** |
 | For one board | No inter-tile link at all (no spring pins, no centre post contacts, no shared UART across boards); no seams in the playing area, so the art can run across the old joins; one stiff piece; one design to maintain; one USB |
 | Against | **Reflow sag and bow:** JLC recommends ≤ 250 × 250 mm for stable SMT soldering, and IPC allows up to 0.75 % bow (≈ 3.4 mm over 448 mm), so consider 2.0 mm FR4 (+$63) and rely on the support posts. One bad board loses a whole set of parts. Bigger, heavier parcel. Reverses the original "4 equally sized PCBs" vision and means merging the four tile layouts (now the user's) into one new board |
 | Base | Unchanged outside (same 448 mm pocket, chamfers and 16 M4 holes). The inner support keeps plain posts for flatness; the seam magnets and centre contact post are no longer needed |
@@ -1635,7 +1636,8 @@ Chess/
     │   │   └── piece boards/<mfr part>/   ←   one 12.7 mm round board per candidate part (+ STATUS.md, pieces-overview.png)
     │   ├── concepts/
     │   │   ├── Board Overview/            ←   assembled 448 mm overview (Chess Board.kicad_pro), PREVIEW ONLY, never fab; preview-overview.png
-    │   │   └── ESP32 fit/                 ←   scale drawing of where the ESP32 module fits
+    │   │   ├── ESP32 fit/                 ←   scale drawing of where the ESP32 module fits
+    │   │   └── Whole Board/, Half South/, Half North/  ← the tiles joined for a JLC quote (tools/merge); QUOTE ONLY, never fab
     │   └── lib/                           ← PROJECT LIBRARY (the copies KiCad uses)
     │       ├── ChessBoard.pretty/         ←   footprints
     │       ├── ChessBoard.kicad_sym       ←   symbols
@@ -1659,6 +1661,7 @@ Chess/
     ├── webapp/                            ← THE WEB APP (see *Web app*): src/, build.py → dist/chessboard.html, tests/, CHANGELOG.md
     ├── _build/                            ← rebuildable cache: preview meshes (STL) and render scratch, not CAD
     └── tools/                             ← generators, paths.py, per-part tweaks (pieces.json)
+        ├── merge/                         ←   joins the tiles into halves / one board, with their order files (README.md)
         ├── spi_route/                     ←   the SPI bus router used on A1-D4 (see KICAD_SKILLS.md)
         ├── led_route/                     ←   LED data-chain templates, router, ground-cluster and stitch tools (2026-12-02)
         ├── nfc_sim/                       ←   NFC coil / VNA simulator (README.md); results in each board's sim/ folder
@@ -2269,3 +2272,4 @@ waiting on a decision or not started go into *Backlog*.
 - **2026-12-23:** Power-on ripple (user: an LED "Power On" sequence to check the USB cable is in properly, "a ripple of red LEDs emerging from the USB port outwards"): three red rings run out from J2's socket across all four tiles for 2.4 s at every power-up, within the LED budget; `led ripple` replays it. The app's board shows the same ripple. Web app v1.7.0.
 - **2026-12-23:** Kokoro natural voices (user: "try all"): in the app (download on demand, WebGPU) and on the board (a voice pack of 1,780 clips in the personalities' voices, 16 kHz ADPCM, played by the firmware's new voice module). The board's partition table changed (app slots 2 MB, voice storage 11.9 MB at 0x420000), so Tile 1 needs one USB flash. Web app v1.6.0.
 - **2026-12-22:** Web app v1.5 from the user's notes: no emoji (8-bit drawings only), flat pieces, board drawn from the edge cuts, no scrollbars, QR codes without background, "Connect your device", one network name **CHESSBOARD** (firmware too), automatic tile check, a tutorial about the board (not chess) with "Next step" and real-board set-ups, a colour pick in Bot Lover so the bot roots for its side, hidden unlockables (designers' list in `webapp/SECRETS.md`), and better voice choice; Kokoro-82M recommended for natural voices.
+- **2026-12-25:** User asked whether the board could be two halves or one piece, and had all three configurations quoted at JLC (new `tools/merge/`, joined projects in `PCBs/concepts/`): whole board $894.56, halves $999.00, tiles $1,003.22 before shipping and tariffs. No design change decided; the tiles stay. The joined files were then tidied and committed (user: neat silkscreen before committing): one board ID, frame lines and ticks carried across the old seams, no label over pads or another label, DRC clean of silkscreen warnings (`tools/merge/tidy_silk.py`; a whole-board check also caught the ESP32 keep-out not moving with its tile, fixed). The product tiles are unchanged.

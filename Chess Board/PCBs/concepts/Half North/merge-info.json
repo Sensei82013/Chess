@@ -1,0 +1,62 @@
+{
+ "config": "Half North",
+ "tiles": [
+  "A5-D8",
+  "E5-H8"
+ ],
+ "root_uuid": "31a730c3-07fa-5de9-bff6-9f928b4047bf",
+ "sheet_uuids": {
+  "A5-D8": "8a737f7b-a184-5bff-9039-c2fe955c7754",
+  "E5-H8": "5870fed0-1b0d-53e7-8518-e121d19984b6"
+ },
+ "collide": [
+  "+3V3",
+  "5V_FB1",
+  "5V_FB10",
+  "5V_FB2",
+  "5V_FB3",
+  "5V_FB4",
+  "5V_FB5",
+  "5V_FB6",
+  "5V_FB7",
+  "5V_FB8",
+  "5V_FB9",
+  "DEC_A0",
+  "DEC_A1",
+  "DEC_A2",
+  "DEC_A3",
+  "EXP_CS",
+  "EXP_RST",
+  "LED_DIN",
+  "LED_DO",
+  "LED_EN",
+  "LED_GATE",
+  "MISO",
+  "MISO_OUT",
+  "MOSI",
+  "MOSI_IN",
+  "RDCS_IN",
+  "RD_CS_N",
+  "RD_RESET",
+  "SCLK",
+  "SCLK_IN",
+  "TILE_EN_N"
+ ],
+ "shared": [
+  "+5V",
+  "GND",
+  "LINK_CS",
+  "LINK_MISO",
+  "LINK_MOSI",
+  "LINK_RDCS",
+  "LINK_SCLK"
+ ],
+ "ref_offsets": {
+  "A5-D8": 6000,
+  "E5-H8": 4000
+ },
+ "tags": {
+  "A5-D8": "A5D8",
+  "E5-H8": "E5H8"
+ }
+}
