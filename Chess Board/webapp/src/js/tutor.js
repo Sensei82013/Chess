@@ -1,5 +1,6 @@
 /* Tutoring: the Learn tab. A path of lessons (Duolingo-style), the puzzle player
- * (the lights guide the set-up, you find the mate, the defence answers in cyan),
+ * (voice and lights guide the set-up one piece at a time, you find the mate, the
+ * defence answers in cyan),
  * hints that escalate, hearts, XP, streak, review of missed puzzles, and a
  * sandbox: set up any position and the coach looks for a mate. */
 (function () {
@@ -10,12 +11,16 @@
 
   const Tutor = {
     app: null, lesson: null, p: null, state: 'path', coachLine: '', edit: null,
+    // Setting up: the step is said once, again every REPEAT_MS until it is done, and no more
+    // after MAX_REPEATS with nothing moving on the board (until something does)
+    REPEAT_MS: 20000, MAX_REPEATS: 15, SETTLE_MS: 1500, step: null, talking: null,
 
     setup(app) {
       if (this.app) return;
       this.app = app;
       const t = app.table;
       t.on('move', (e, by, before) => { if (t.mode === 'tutor' && this.lesson) this.onMove(e, by, before); });
+      t.on('change', () => this.guide());
       t.on('pendingDone', () => { if (t.mode === 'tutor' && this.p && this.p.phase === 'answer') { this.p.phase = 'play'; this.render(); } });
     },
     pr() { return L.refill(Store.data.progress); },
@@ -25,9 +30,63 @@
       if (extra) line = line ? line + ' ' + extra : extra;
       if (!line) return;
       this.coachLine = S.display(line, Store.s.bleep);
-      this.app.speakLine(line, p);
+      this.talk(line);
       const box = $('#coach-line'); if (box) box.textContent = this.coachLine;
     },
+    talk(line) {
+      const done = Promise.resolve(this.app.speakLine(line, this.app.persona())).catch(() => {}).then(() => { if (this.talking === done) this.talking = null; });
+      this.talking = done;
+    },
+
+    // ---- setting up, one piece at a time ----
+    stepNow() {
+      const t = this.app && this.app.table;
+      return t && this.p && this.p.phase === 'setup' ? t.setupStep() : null;
+    },
+    stepText: (st) => L.stepText(st),
+    // Called on every change on the board: a new step is said; the same one only starts its
+    // 20 seconds again, because something is happening
+    guide() {
+      const st = this.stepNow();
+      if (!st) return this.stopGuide();
+      const t = this.app.table, key = this.stepText(st), left = t.setupMissing(), was = this.step;
+      if (was && was.key === key && was.left === left) return;
+      const g = this.step = was || { timer: 0, repeats: 0 };
+      const same = g.sq === st.sq, done = g.sq == null || t.phys[g.sq] === t.setup.target[g.sq];
+      const lifted = same && !st.off && st.from == null;          // the piece asked for is in the air
+      const news = g.key !== key && !lifted;
+      Object.assign(g, { key, left, sq: st.sq, repeats: 0 });
+      if (news) this.later(done ? 0 : this.SETTLE_MS, true);      // a piece sliding past isn't put down yet
+      else if (!g.news && !g.waiting) this.later(this.REPEAT_MS);
+    },
+    // news: a step that turns out to be the one just said again waits for its repeat
+    later(ms, news = false) {
+      const g = this.step;
+      clearTimeout(g.timer);
+      g.news = news;                                              // a new step is still to be said
+      g.timer = setTimeout(() => {
+        const st = this.step === g && this.stepNow();
+        g.news = false;
+        if (!st) return;
+        if (news && g.said === this.stepText(st)) this.later(this.REPEAT_MS);
+        else this.sayStep();
+      }, ms);
+    },
+    // Says the step as it is now, after whatever is being said (never a queue of old ones)
+    sayStep() {
+      const g = this.step, st = this.stepNow();
+      if (!g || !st) return;
+      if (this.talking) {
+        clearTimeout(g.timer);
+        if (!g.waiting) { g.waiting = true; this.talking.then(() => { g.waiting = false; if (this.step === g) this.sayStep(); }); }
+        return;
+      }
+      g.said = this.stepText(st);
+      this.talk(g.said);
+      clearTimeout(g.timer);
+      g.timer = setTimeout(() => { if (this.step === g && ++g.repeats <= this.MAX_REPEATS) this.sayStep(); }, this.REPEAT_MS);
+    },
+    stopGuide() { if (this.step) clearTimeout(this.step.timer); this.step = null; },
 
     // ---- lessons ----
     startLesson(id, { review = false } = {}) {
@@ -58,7 +117,7 @@
       const t = this.app.table;
       t.extraLeds = null; t.hint = null;
       this.app.view.setFlip(Store.s.flip !== (pos.turn === 'b'));
-      t.startSetup(pos.b, () => this.beginPlay(), { clear: false });
+      t.startSetup(pos.b, () => this.beginPlay(), { clear: false, guide: true });
       this.render();
     },
     beginPlay() {
@@ -197,7 +256,7 @@
     },
     leave() {
       if (!this.app) return;
-      clearTimeout(this.nextTimer);
+      clearTimeout(this.nextTimer); this.stopGuide();
       const t = this.app.table;
       this.lesson = null; this.p = null; this.state = 'path'; this.edit = null;
       this.app.promptOverride = null; this.app.squareHook = null;
@@ -217,6 +276,8 @@
     // ---- the board's prompt line while in a lesson ----
     prompt() {
       const p = this.p, t = this.app.table;
+      const st = this.stepNow();
+      if (st) return { text: `${this.stepText(st)} ${t.setupMissing()} to go.`, btn: h('button', { class: 'btn tiny', onclick: () => this.sayStep() }, 'Say it again') };
       if (!p || t.setup || t.pending) return null;
       const side = p.side === 'w' ? 'White' : 'Black';
       if (p.phase === 'play') return { text: `${side} to move · mate in ${p.left}${p.n > 1 && p.left < p.n ? ' (keep going)' : ''}`, btn: h('button', { class: 'btn tiny', onclick: () => this.hint() }, 'Hint') };
@@ -286,11 +347,25 @@
     refresh() {
       if (this.app.tab !== 'learn') return;
       const st = $('#tutor-status'); if (st) st.textContent = this.statusText();
+      const box = $('#setup-step'), step = this.stepNow();
+      if (box && step && box.dataset.step !== this.stepText(step)) box.replaceWith(this.stepView(step));
+    },
+    // The step on screen: which piece, where, and a button to hear it again
+    stepView(st) {
+      const text = this.stepText(st);
+      return h('div', { id: 'setup-step', class: 'setup-step', 'data-step': text },
+        h('span', { class: 'step-piece', html: st.piece === 'x' ? Pix.svg('cross', { px: 30 }) : Pix.pieceSvg(st.piece, C.colorOf(st.piece) === 'w', 40) }),
+        h('b', {}, text),
+        h('button', { class: 'btn tiny', onclick: () => this.sayStep() }, 'Say it again'));
     },
     statusText() {
       const p = this.p, t = this.app.table;
       if (!p) return '';
-      if (t.setup) return `Set up the position: ${t.setupMissing()} square${t.setupMissing() === 1 ? '' : 's'} to go. Pieces go on the glowing squares; red ones come off.`;
+      if (t.setup) {
+        const n = t.setupMissing(), gone = t.setup.gone;
+        return `Set up the position: ${n} square${n === 1 ? '' : 's'} to go. The bright square is next; red ones come off.` +
+          (gone ? ` ${gone} piece${gone === 1 ? ' is' : 's are'} on tiles that aren't plugged in and count${gone === 1 ? 's' : ''} as placed.` : '');
+      }
       if (t.pending) return `The defence played ${t.pending.san}. Make that move on the board (cyan).`;
       return { play: `${p.side === 'w' ? 'White' : 'Black'} to move. Mate in ${p.left}.`, reply: 'Good move. The defence is thinking…', wrong: 'Not quite: that lets the king out. Try again.', solved: 'Checkmate!', answer: '' }[p.phase] || '';
     },
@@ -345,6 +420,8 @@
       wrap.appendChild(h('div', { class: 'coach' }, h('span', { class: 'coach-icon', html: Pix.svg(this.app.persona().icon, { px: 20 }) }), h('span', { id: 'coach-line' }, this.coachLine || l.tip)));
       if (l.i === 0 && p && p.phase === 'setup') wrap.appendChild(h('p', { class: 'dim small' }, l.tip));
       if (p && p.name) wrap.appendChild(h('div', { class: 'puzzle-name' }, p.name));
+      const step = this.stepNow();
+      if (step) wrap.appendChild(this.stepView(step));
       wrap.appendChild(h('div', { id: 'tutor-status', class: 'status-line' }, this.statusText()));
       const t = this.app.table;
       wrap.appendChild(h('div', { class: 'row wrap' },
@@ -401,7 +478,7 @@
     // another game is starting on the board: drop the lesson without touching the table
     abandon() {
       if (!Tutor.app || (!Tutor.lesson && Tutor.state !== 'edit')) return;
-      clearTimeout(Tutor.nextTimer);
+      clearTimeout(Tutor.nextTimer); Tutor.stopGuide();
       const app = Tutor.app, t = app.table;
       Tutor.lesson = null; Tutor.p = null; Tutor.edit = null; Tutor.state = 'path';
       app.promptOverride = null; app.squareHook = null;

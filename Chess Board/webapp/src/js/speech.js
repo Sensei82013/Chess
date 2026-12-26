@@ -32,7 +32,10 @@
   const CLIP_WORDS = ['king', 'queen', 'rook', 'bishop', 'knight', 'pawn', 'to', 'takes', 'from',
     'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', '1', '2', '3', '4', '5', '6', '7', '8',
     'castles', 'kingside', 'queenside', 'promotes', 'check', 'checkmate', 'stalemate', 'draw',
-    'your move', 'white wins', 'black wins'];
+    'your move', 'white wins', 'black wins',
+    'white', 'black', 'take the', 'piece', 'off'];
+  // Said whole, in every voice (kind "line" in the board's voice pack)
+  const SETUP_CLEAR = 'Take the pieces off the red squares.';   // setting up: "Black king to a1", "Take the black king off e1"
 
   // "[bleep:word]" marks a swear. Returns [{text}|{bleep, word}] segments.
   function segments(line) {
@@ -298,6 +301,6 @@
   function stop() { const s = synth(); if (s) s.cancel(); Natural.stop(); queue = Promise.resolve(); }
   function setMuted(m) { muted = m; if (m) stop(); }
 
-  CB.Speech = { sanToWords, CLIP_WORDS, segments, display, say, stop, beep, chime, setMuted, chooseVoice, voiceScore, genderOf, Natural, KOKORO_URL, KOKORO_MODEL, splitSentences,
+  CB.Speech = { sanToWords, CLIP_WORDS, SETUP_CLEAR, segments, display, say, stop, beep, chime, setMuted, chooseVoice, voiceScore, genderOf, Natural, KOKORO_URL, KOKORO_MODEL, splitSentences,
     voices: () => (synth() ? synth().getVoices() : []) };
 })();

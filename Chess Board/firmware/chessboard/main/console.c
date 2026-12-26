@@ -482,6 +482,31 @@ static int cmd_hint(int argc, char **argv)
     return 0;
 }
 
+/* The app's lessons: which square the next piece goes on, while setting up */
+static int cmd_guide(int argc, char **argv)
+{
+    uint64_t squares = 0;
+    bool off = argc == 2 && !strcmp(argv[1], "off");
+    if (argc < 2) {
+        printf("use: guide <square> [<square> ...] | 0x<mask, bit 0 = a1> | off, while setting up\n");
+        return 1;
+    }
+    for (int i = 1; i < argc && !off; i++) {
+        if (!strncmp(argv[i], "0x", 2)) {                    /* many squares: a line holds ~30 words */
+            squares |= strtoull(argv[i] + 2, NULL, 16);
+            continue;
+        }
+        int sq = arg_square(argv[i]);
+        if (sq < 0) return 1;
+        squares |= 1ULL << sq;
+    }
+    if (!game_set_guide(&app.game, squares)) {
+        printf("nothing is being set up\n");
+        return 1;
+    }
+    return 0;
+}
+
 static int cmd_danger(int argc, char **argv)
 {
     bool on;
@@ -651,6 +676,7 @@ static int cmd_restarts(int argc, char **argv)
     X(new,      "new game") \
     X(fen,      "<fen>: set up a position") \
     X(hint,     "<move>: light a suggested move") \
+    X(guide,    "<square>... | off: while setting up, light these brighter than the rest") \
     X(danger,   "on|off: light pieces in danger") \
     X(led,      "game|off|sweep|ripple|walk|fill r g b") \
     X(bright,   "0..100: LED brightness") \

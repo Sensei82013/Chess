@@ -159,7 +159,10 @@ void game_view(const game_t *g, board_view_t *v)
             else { missing_them++; them_sq = s; }
         }
     }
-    if (g->phase == GAME_SETUP) return;
+    if (g->phase == GAME_SETUP) {
+        v->guide = g->guide;
+        return;
+    }
 
     v->status = chess_status(&g->pos);
     if (v->status == CHESS_CHECK || v->status == CHESS_CHECKMATE)
@@ -198,5 +201,12 @@ bool game_set_hint(game_t *g, const char *uci)
 {
     if (g->phase != GAME_PLAY || !chess_parse_move(&g->pos, uci, &g->hint)) return false;
     g->has_hint = true;
+    return true;
+}
+
+bool game_set_guide(game_t *g, uint64_t squares)
+{
+    if (g->phase != GAME_SETUP) return false;
+    g->guide = squares;
     return true;
 }

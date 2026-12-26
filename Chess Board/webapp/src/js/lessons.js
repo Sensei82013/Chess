@@ -118,5 +118,15 @@
   }
   const nFor = (lesson) => lesson.unit.n;
 
-  CB.Lessons = { UNITS, judge, mateDepth, refill, loseHeart, nextHeartIn, stars, puzzleXP, bumpStreak, liveStreak, dayKey, all, find, unlocked, nFor, HEARTS, HEART_MS };
+  // A set-up step (Table.setupStep) in words the board has clips for:
+  // "Black king to a1.", "White king from e1 to a3.", "Take the white queen off d4."
+  function stepText(st) {
+    const C = CB.Chess;
+    if (st.all) return CB.Speech.SETUP_CLEAR;
+    const name = st.piece === 'x' ? 'piece' : `${C.colorOf(st.piece) === 'w' ? 'white' : 'black'} ${C.NAMES[st.piece.toLowerCase()]}`;
+    if (st.off) return `Take the ${name} off ${C.sqName(st.sq)}.`;
+    return `${name[0].toUpperCase()}${name.slice(1)} ${st.from == null ? '' : `from ${C.sqName(st.from)} `}to ${C.sqName(st.sq)}.`;
+  }
+
+  CB.Lessons = { stepText, UNITS, judge, mateDepth, refill, loseHeart, nextHeartIn, stars, puzzleXP, bumpStreak, liveStreak, dayKey, all, find, unlocked, nFor, HEARTS, HEART_MS };
 })();

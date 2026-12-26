@@ -53,7 +53,9 @@ cached model.</p>
       ['promotes to', 'promotes to'], ['en passant', { ph: 'ˌɑn pɑsˈɑnt' }],
       ['check', 'Check!'], ['checkmate', 'Checkmate!'], ['stalemate', 'Stalemate.'], ['draw', 'Draw.'],
       ['your move', 'Your move.'], ['white wins', 'White wins.'], ['black wins', 'Black wins.'],
-      ['new game', 'New game.']);
+      ['new game', 'New game.'],
+      // setting up a lesson: "Black king to a1.", "Take the white queen off d4."
+      ['white', 'White'], ['black', 'Black'], ['take the', 'Take the'], ['piece', 'piece'], ['off', 'off']);
     for (const cw of S.CLIP_WORDS) if (!w.some(([k]) => k === cw)) w.push([cw, cw + '.']);
     return w;
   }
@@ -67,6 +69,7 @@ cached model.</p>
         out.push({ event, line, parts: S.segments(line) });
       }
     }
+    out.push({ event: 'setupClear', line: S.SETUP_CLEAR, parts: S.segments(S.SETUP_CLEAR) });
     return out;
   }
 
@@ -93,13 +96,16 @@ cached model.</p>
     const N = S.Natural;
     document.getElementById('state').textContent = 'loading Kokoro…';
     if (!(await N.load())) throw new Error('Kokoro did not load: ' + N.error);
-    await fetch(SERVER + '/reset', { method: 'POST' });
-    const W = words();
+    // ?words=white,black renders only those words (or whole lines) and keeps the clips already there: point the
+    // server at a new folder and add its manifest to the full one
+    const only = (new URLSearchParams(location.search).get('words') || '').split(',').filter(Boolean);
+    if (!only.length) await fetch(SERVER + '/reset', { method: 'POST' });
+    const W = words().filter(([k]) => !only.length || only.includes(k));
     const jobs = [];
     for (const p of P.list) {
       const voice = p.voice.kokoro, speed = Math.min(1.25, Math.max(0.8, p.voice.rate || 1));
       for (const [key, text] of W) jobs.push({ p, voice, speed, kind: 'word', key, event: '', parts: [{ text }] });
-      for (const l of lines(p)) jobs.push({ p, voice, speed, kind: 'line', key: l.line, event: l.event, parts: l.parts });
+      for (const l of lines(p)) if (!only.length || only.includes(l.line)) jobs.push({ p, voice, speed, kind: 'line', key: l.line, event: l.event, parts: l.parts });
     }
     window.__voiceJobs = jobs.length;
     let done = 0;

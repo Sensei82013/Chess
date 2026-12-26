@@ -40,11 +40,49 @@
       const newGame = t.newGame.bind(t), startSetup = t.startSetup.bind(t);
       t.newGame = (opts = {}) => { newGame(opts); this.send('fen ' + C.toFEN(t.game.pos)); };
       t.startSetup = (target, onDone, opts) => {
+        this.quiet = true;                       // the position goes to the board before its first step
         startSetup(target, onDone, opts);
-        if (t.setup) this.send('fen ' + C.toFEN(Object.assign({}, t.game.pos, { b: target.slice() })));
+        this.quiet = false;
+        this.sendSetup(t);
       };
+      t.on('change', () => this.guide(t));
     },
-    send(line) { if (this.link && this.link.cmd) this.link.cmd(line).catch(() => {}); },
+    sendSetup(t) {
+      if (!t.setup) return;
+      this.send('fen ' + C.toFEN(this.setupPos(t)));
+      this.lastGuide = null; this.astray = 0;
+      this.guide(t);
+    },
+    setupPos: (t) => Object.assign({}, t.game.pos, { b: t.setup.target.slice() }),
+    // A guided set-up: the board lights the square of the step it is on brighter than the rest
+    guide(t) {
+      if (this.quiet) return;
+      const st = t.setupStep();
+      const line = !st ? null : st.all ? 'guide 0x' + this.squaresMask(st.all) : 'guide ' + (st.from == null ? '' : C.sqName(st.from) + ' ') + C.sqName(st.sq);
+      if (line && line !== this.lastGuide) this.send(line);
+      this.lastGuide = line;
+    },
+    // maskSquares() the other way round: 16 hex digits, bit n = square n
+    squaresMask(list) {
+      const d = new Array(16).fill(0);
+      for (const s of list) d[15 - (s >> 2)] |= 1 << (s & 3);
+      return d.map((x) => x.toString(16)).join('');
+    },
+    // One at a time, in order: a "guide" that overtook its "fen" would be lost
+    send(line) {
+      const L = this.link;
+      if (L && L.cmd) this.sending = (this.sending || Promise.resolve()).then(() => L.cmd(line)).catch(() => {});
+    },
+    // Squares of the tiles that aren't plugged in: nothing there can be read
+    unplugged(s) {
+      const out = [];
+      for (const x of Array.isArray(s.tiles) ? s.tiles : []) {
+        const m = /^([A-H])([1-8])-([A-H])([1-8])$/.exec(x.name || '');
+        if (!m || x.present) continue;
+        for (let r = +m[2]; r <= +m[4]; r++) for (let f = m[1].charCodeAt(0); f <= m[3].charCodeAt(0); f++) out.push((r - 1) * 8 + f - 65);
+      }
+      return out;
+    },
     async tick() {
       if (this.busy) return;
       this.busy = true;
@@ -65,7 +103,14 @@
         if (t.setup.own) return;   // the setup wizard reads the board itself
         const pcs = boardPieces(s);
         if (pcs) {
-          t.phys = pcs.map((p, i) => (p === '?' ? (t.setup.target[i] ? 'x' : 'x') : p));
+          t.phys = pcs.map((p) => (p === '?' ? 'x' : p));
+          // a missing tile's pieces count as placed, so a board with fewer tiles can still set up
+          const gone = this.unplugged(s);
+          for (const i of gone) t.phys[i] = t.setup.target[i];
+          t.setup.gone = gone.length ? gone.filter((i) => t.setup.target[i]).length : 0;
+          // the board forgot the position (it restarted): send it again
+          if (s.fen.split(' ')[0] === placement(this.setupPos(t))) this.astray = 0;
+          else if (t.setup.guide && (this.astray = (this.astray || 0) + 1) >= 4) this.sendSetup(t);
           t.changed(); t.checkSetup();
         }
         return;

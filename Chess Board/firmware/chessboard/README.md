@@ -15,7 +15,9 @@ been built and is waiting for bring-up).
   slide that paused on the way, check, mate, stalemate, 50-move draw, restart by
   setting the pieces up again.
 - LEDs: legal moves of a lifted piece, pieces in danger, check, wrong or missing
-  pieces, a suggested move (`hint`), within a current budget per tile.
+  pieces, a suggested move (`hint`), within a current budget per tile. While a
+  position is set up, `guide <square>...` lights those squares brighter than the
+  rest: the app's lessons use it to ask for one piece at a time.
 - Speaker: tones for move, capture, check, mate, take-back and illegal move,
   and a **voice** (below). Volume is capped for the 0.7 W speaker.
 - Voice: clips rendered with Kokoro-82M (Apache 2.0) on a PC, one voice per
@@ -100,6 +102,9 @@ Making it (once, or after the personalities' lines change):
    `http://localhost:8790/tools/voice-pack.html`, press *Render all* (Kokoro in the
    browser, ~30 minutes with a graphics chip for ~1,900 clips; keep the page in
    view).
+   To add single words later, add them to the page's word list, start the server on
+   a new folder (`voice_server.py newclips`), open the page with
+   `?words=white,black` and append its manifest to the full one.
 3. `python tools\voice\make_voice_pack.py` writes `voice\voice.bin` (IMA ADPCM)
    and `voice\voice.json`.
 4. `.\voice.ps1` sends it over Wi-Fi, or USB:

@@ -312,6 +312,72 @@
     check(ctx, 'after the setup');
   });
 
+  // asked for on 2026-12-25: "make sure LEDs and voice tells you where to set up pieces for
+  // tutoring ... and also to make sure it repeats instructions after 20 seconds"
+  test('UI: a lesson says and lights one piece at a time, repeats it, and starts when all are placed', async () => {
+    const ctx = await openApp();
+    const said = [], T = ctx.w.CB.Tutor._, t = ctx.A.table;
+    eq(T.REPEAT_MS, 20000, 'the instruction comes again after 20 seconds');
+    T.REPEAT_MS = 400; T.SETTLE_MS = 60;
+    const speak = ctx.A.speakLine;
+    ctx.A.speakLine = function (line, p) { said.push(line); return speak.call(this, line, p); };
+    press(ctx, /^Learn$/); await wait(50);
+    ctx.d.querySelector('.node').click();
+    await wait(80);
+    ok(t.setup && t.setup.guide, 'the puzzle is being set up');
+    // from the full board the lesson starts on: one instruction for all the spare pieces
+    const clear = 'Take the pieces off the red squares.';
+    for (let i = 0; i < 40 && said[said.length - 1] !== clear; i++) await wait(50);
+    eq(said[said.length - 1], clear, 'the spare pieces come off in one go');
+    for (let n; (n = t.setupStep()).all;) { t.phys[n.sq] = null; t.changed(); await wait(60); }
+    eq(said.filter((x) => x === clear).length, 1, 'not said again while pieces are coming off');
+    t.phys = new Array(64).fill(null); t.changed(); await wait(80);     // an empty board
+    const want = () => T.stepText(t.setupStep());
+    let first = want();
+    ok(/^(Black|White) king to [a-h][1-8]\.$/.test(first), 'kings first: ' + first);
+    for (let i = 0; i < 20 && said[said.length - 1] !== first; i++) await wait(50);
+    eq(said[said.length - 1], first, 'it is said');
+    ok(ctx.d.querySelector('#setup-step').textContent.includes(first), 'and shown');
+    ok(prompt(ctx).includes(first), 'under the board too');
+    const n = said.length;
+    await wait(1000);
+    ok(said.length >= n + 2 && said.slice(n).every((x) => x === first), 'repeated while nothing happens: ' + JSON.stringify(said.slice(n)));
+    // the step's square is brighter than one that comes later
+    const st = t.setupStep(), later = t.setup.target.findIndex((p, s) => p && !t.phys[s] && s !== st.sq);
+    let hi = 0, lo = 0;
+    for (let i = 0; i < 8; i++) { hi = Math.max(hi, glow(ctx, ctx.C.sqName(st.sq))); lo = Math.max(lo, glow(ctx, ctx.C.sqName(later))); await wait(60); }
+    ok(hi > lo * 2 && lo > 0, `the square to fill is the bright one (${hi.toFixed(2)} against ${lo.toFixed(2)})`);
+    // do what it says until everything is placed
+    T.REPEAT_MS = 20000;
+    let steps = 0;
+    while (t.setup && steps < 40) {
+      const text = want(), sq = ctx.C.sqName(t.setupStep().sq);
+      for (let i = 0; i < 40 && said[said.length - 1] !== text; i++) await wait(20);
+      eq(said[said.length - 1], text, 'step ' + (steps + 1) + ' is said');
+      click(ctx, sq); await wait(20); check(ctx, 'after ' + text); steps++;
+    }
+    ok(!t.setup && T.p.phase === 'play', 'then the puzzle starts');
+    eq(ctx.d.querySelector('#setup-step'), null, 'and the step is gone');
+    const m = said.length; T.REPEAT_MS = 100; await wait(400);
+    ok(!said.slice(m).some((x) => / to [a-h][1-8]\.$/.test(x) && /^(Black|White)/.test(x)), 'no more set-up instructions');
+    press(ctx, /^Leave$/); await wait(50);
+    ctx.noErrors('in the lesson');
+  });
+  test('UI: leaving a lesson stops the set-up voice', async () => {
+    const ctx = await openApp();
+    const said = [], T = ctx.w.CB.Tutor._;
+    T.REPEAT_MS = 100;
+    ctx.A.speakLine = (line) => { said.push(line); return Promise.resolve(); };
+    press(ctx, /^Learn$/); await wait(50);
+    ctx.d.querySelector('.node').click(); await wait(300);
+    ctx.A.table.phys = new Array(64).fill(null); ctx.A.table.changed(); await wait(300);
+    ok(said.length > 2, 'it was talking');
+    press(ctx, /^Leave$/); await wait(20);
+    const n = said.length; await wait(500);
+    eq(said.length, n, 'silence after leaving');
+    ctx.noErrors('after leaving');
+  });
+
   // found by hand in v1.7.5: in Settings the API key's eye sat in a 160 px tall box under the field
   test('UI: every eye button sits inside its field (Settings, Board tab)', async () => {
     const ctx = await openApp();

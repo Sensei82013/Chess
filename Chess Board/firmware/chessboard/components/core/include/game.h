@@ -42,6 +42,7 @@ typedef struct {
     bool illegal_reported;
     bool has_hint;
     move_t hint;
+    uint64_t guide;              /* SETUP: the squares of the step being guided, or 0 */
 } game_t;
 
 /* What the LEDs (and later the web app) should show. Bit n = square n. */
@@ -50,6 +51,7 @@ typedef struct {
     chess_status_t status;
     uint64_t wrong;              /* a piece that does not belong there */
     uint64_t missing;            /* a piece that should be there */
+    uint64_t guide;              /* setting up: these squares now, the others later (0: all alike) */
     int lifted;                  /* square of the piece in hand, or -1 */
     uint64_t targets;            /* where it may go */
     uint64_t captures;           /* targets that capture */
@@ -69,5 +71,8 @@ game_event_t game_update(game_t *g, const uint8_t seen[64], uint32_t now_ms);
 void game_view(const game_t *g, board_view_t *v);
 /* Shows a move for the side to move to make (remote opponent, engine, helper). */
 bool game_set_hint(game_t *g, const char *uci);
+/* While setting up: light these squares brighter than the rest (0: all alike again).
+ * Forgotten when another position is set up. False if nothing is being set up. */
+bool game_set_guide(game_t *g, uint64_t squares);
 
 #endif
