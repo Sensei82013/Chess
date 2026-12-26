@@ -1,10 +1,11 @@
 """Checks a voice pack with the firmware's own matching code.
 
-    python tools/voice/check_pack.py [voice/voice.bin] [--wav DIR]
+    python tools/voice/check_pack.py [voice/voice.bin] [--wav DIR [--say FILE]]
 
 Every line the renderer sent (from tools/voice/out/manifest.jsonl) must resolve
 in its voice, and every legal move in a few positions, in words, in every voice.
---wav decodes a few utterances to WAV files to listen to.
+--wav decodes a few utterances to WAV files to listen to (--say: those of FILE,
+"voice<TAB>text" per line).
 """
 import argparse
 import json
@@ -25,6 +26,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("pack", nargs="?", default=os.path.join(FW, "voice", "voice.bin"))
     ap.add_argument("--wav")
+    ap.add_argument("--say")
     ap.add_argument("--clips", default=os.path.join(HERE, "out"))
     a = ap.parse_args()
     with tempfile.TemporaryDirectory() as tmp:
@@ -40,7 +42,7 @@ def main():
         srcs = [os.path.join(CORE, s) for s in ("voicepack.c", "chess.c", "tile_map.c", "tile_map_gen.c")]
         subprocess.run(compiler() + ["-std=gnu11", "-O2", "-I", os.path.join(CORE, "include"), "-o", exe,
                                      os.path.join(HERE, "check_pack.c")] + srcs, check=True)
-        args = [exe, a.pack, lines] + ([a.wav] if a.wav else [])
+        args = [exe, a.pack, lines] + ([a.wav] + ([a.say] if a.say else []) if a.wav else [])
         if a.wav:
             os.makedirs(a.wav, exist_ok=True)
         sys.exit(subprocess.run(args).returncode)

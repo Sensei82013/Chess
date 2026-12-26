@@ -98,6 +98,11 @@ input[type=range] { width: 100%; accent-color: #fff; }
 .toggle { display: flex; gap: 10px; align-items: flex-start; margin: 8px 0; font-size: 13px; cursor: pointer; line-height: 1.4; }
 .toggle input { accent-color: #fff; margin-top: 3px; }
 .toggle.warn span { color: var(--danger); }
+/* the board speaker's sliders: name, track, value */
+.eq-row { display: grid; grid-template-columns: 82px 1fr 62px; align-items: center; gap: 10px; margin: 6px 0; font-size: 12px; }
+.eq-row span { color: var(--dim); }
+.eq-row b { text-align: right; font-weight: 500; }
+.eq-row input:disabled { opacity: .35; }
 
 .personas { display: flex; flex-direction: column; border: 1px solid var(--line); }
 .persona { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border-bottom: 1px solid var(--line); cursor: pointer; }

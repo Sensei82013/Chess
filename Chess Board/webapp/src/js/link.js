@@ -57,6 +57,7 @@
     constructor() {
       this.kind = 'demo'; this.name = 'Demo board'; this.ssid = 'CHESSBOARD'; this.home = ''; this.ip = '';
       this.missing = new Set();   // demo: tiles to pretend are unplugged
+      this.volume = 80; this.eq = [400, 0, -2, 0, 4, 0, 7500];
       this.started = Date.now();
     }
     async state() {
@@ -64,14 +65,17 @@
       return {
         fw: 'demo', uptime: up, ap: this.ssid, home: this.home, ip: this.ip,
         tiles: ['A1-D4', 'E1-H4', 'A5-D8', 'E5-H8'].map((name, i) => ({ name, present: !this.missing.has(name), ma: this.missing.has(name) ? 0 : 180 + i * 7 })),
+        volume: this.volume, eq: this.eq.slice(), eqOn: 1,
         readers: 64 - 16 * this.missing.size, scan: true, rounds: Math.floor(up * 6), buserr: 0, pieces: 32, phase: 'play', status: 'play',
       };
     }
     async cmd(line) {
-      const c = line.trim().split(/\s+/)[0];
-      const help = ['status', 'selftest', 'scan on|off', 'board', 'stats', 'learn', 'new', 'fen <fen>', 'hint <move>', 'led game|off|walk', 'bright 0..100', 'volume 0..100', 'beep <n>', 'wifi [<ssid> [pass]]'];
+      const [c, ...args] = line.trim().split(/\s+/);
+      const help = ['status', 'selftest', 'scan on|off', 'board', 'stats', 'learn', 'new', 'fen <fen>', 'hint <move>', 'led game|off|walk', 'bright 0..100', 'volume 0..100', 'eq [default|flat|7 numbers]', 'beep <n>', 'wifi [<ssid> [pass]]'];
       await new Promise((r) => setTimeout(r, 150));
       switch (c) {
+        case 'volume': if (args.length) this.volume = Math.max(0, Math.min(100, Math.round(+args[0]) || 0)); return `volume ${this.volume}`;
+        case 'eq': if (args.length === 7) this.eq = args.map(Number); return 'eq ' + this.eq.join(' ');
         case 'help': return help.map((x) => '  ' + x).join('\n');
         case 'status': return `demo board, firmware demo\ntiles: A1-D4 E1-H4 A5-D8 E5-H8 (all present)\nreaders working: 64 of 64\nown network: ${this.ssid}  home: ${this.home || '(none)'}`;
         case 'selftest': return 'all 64 readers answer (id 0x2A)';

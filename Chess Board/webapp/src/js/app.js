@@ -644,10 +644,13 @@
       wrap.appendChild(h('div', { class: 'field' }, h('label', {}, 'Who speaks'),
         h('div', { class: 'seg' }, ...[['board', 'The board'], ['device', 'This device']].map(([v, l]) => h('button', { class: (s.speaker || 'board') === v ? 'on' : '', onclick: () => { Store.set('speaker', v); redraw(); } }, l)))));
       wrap.appendChild(h('p', { class: 'dim small' }, 'The board says moves and the lines it knows in each personality’s voice (it always bleeps); anything else comes from this device.'));
-      wrap.appendChild(h('div', { class: 'field' }, h('label', {}, `Volume ${Math.round(s.volume * 100)}%`), h('input', { type: 'range', min: 0, max: 1, step: 0.05, value: s.volume, onchange: (e) => { Store.set('volume', +e.target.value); redraw(); } })));
+      wrap.appendChild(h('div', { class: 'field' }, h('label', {}, `Volume on this device ${Math.round(s.volume * 100)}%`), h('input', { type: 'range', min: 0, max: 1, step: 0.05, value: s.volume, onchange: (e) => { Store.set('volume', +e.target.value); redraw(); } })));
 
       wrap.appendChild(h('div', { class: 'panel-title' }, 'Board'));
       wrap.appendChild(h('div', { class: 'field' }, h('label', {}, `LED brightness ${Math.round(s.brightness * 100)}%`), h('input', { type: 'range', min: 0.1, max: 1, step: 0.05, value: s.brightness, oninput: (e) => { Store.set('brightness', +e.target.value); this.view.brightness = +e.target.value; } })));
+      wrap.appendChild(h('div', { class: 'panel-title small' }, 'Board speaker'));
+      wrap.appendChild(CB.Speaker.settings(this));
+      wrap.appendChild(h('div', { class: 'panel-title small' }, 'Screen and play'));
       wrap.appendChild(h('div', { class: 'field' }, h('label', {}, 'Pieces on screen'),
         h('div', { class: 'seg' }, ...[['pixel', '8-bit'], ['components', 'Components (the real parts, from above)']].concat(X.has('ghost') ? [['ghost', 'Ghost']] : []).map(([v, l]) => h('button', { class: s.pieceSet === v ? 'on' : '', onclick: () => { Store.set('pieceSet', v); this.view.pieceSet = v; this.view.drawPieces(); redraw(); } }, l)))));
       const shows = X.found().filter((x) => x.kind === 'show');

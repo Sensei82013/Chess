@@ -9,6 +9,7 @@
 
 void voice_init(void);
 bool voice_ready(void);
+bool voice_shapeable(void);   /* the pack is flat, so the equaliser applies */
 const char *voice_get(void);
 bool voice_set(const char *id);                 /* false if the pack has no such voice */
 /* Says text if every sentence is a line or words of the voice; false (and

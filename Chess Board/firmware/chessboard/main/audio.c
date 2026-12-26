@@ -21,6 +21,11 @@
  * (Until 2026-12-23 both were capped at 0.46, and Tile 1 was far too quiet.) */
 #define TONE_FULL_SCALE   0.62f
 #define SPEECH_FULL_SCALE 0.90f
+/* With the equaliser, whatever it is set to: peaks stay at SPEECH_FULL_SCALE and
+ * the average over 0.2 s at this, about 0.5 W into 8 ohm. */
+#define SPEECH_LOUDEST    0.39f
+/* Flat packs are stored this much quieter, for headroom (make_voice_pack.py). */
+#define SPEECH_FLAT_GAIN  2.0f
 
 typedef struct { uint16_t hz, ms; } note_t;        /* hz 0 = rest */
 
@@ -52,6 +57,24 @@ static QueueHandle_t queue;
 static volatile int volume = 50;
 static int RATE = 16000;
 static bool (*reader)(uint32_t off, void *buf, size_t len);
+static portMUX_TYPE eq_mux = portMUX_INITIALIZER_UNLOCKED;
+static eq_settings_t eq_set;                 /* written under eq_mux */
+static volatile bool shaped, eq_stale = true;
+static eq_t eq;                              /* the audio task's own */
+static int eq_rate;
+
+/* Before a sentence: rebuild the filters if the settings or the rate changed. */
+static void eq_ready(void)
+{
+    if (eq_stale || eq_rate != RATE) {
+        portENTER_CRITICAL(&eq_mux);
+        eq_settings_t s = eq_set;
+        eq_stale = false;
+        portEXIT_CRITICAL(&eq_mux);
+        eq_build(&eq, &s, eq_rate = RATE);
+    }
+    eq_reset(&eq);
+}
 
 static void write_note(note_t n)
 {
@@ -94,10 +117,15 @@ static void write_clip(audio_clip_t c)
         size_t bytes = ((size_t)ns + 1) / 2;
         if (!reader(pos, in, bytes)) return;
         adpcm_decode(&st, in, ns, pcm, &phase);
-        for (int i = 0; i < ns; i++) {
-            float v = pcm[i] * gain;                       /* ADPCM can overshoot: clamp */
-            int16_t s = (int16_t)(v > 32767.0f ? 32767.0f : v < -32767.0f ? -32767.0f : v);
-            out[2 * i] = out[2 * i + 1] = s;
+        if (shaped) {
+            eq_run(&eq, pcm, pcm, ns, gain * SPEECH_FLAT_GAIN, 32767.0f * SPEECH_FULL_SCALE, 32767.0f * SPEECH_LOUDEST);
+            for (int i = 0; i < ns; i++) out[2 * i] = out[2 * i + 1] = pcm[i];
+        } else {
+            for (int i = 0; i < ns; i++) {
+                float v = pcm[i] * gain;                   /* ADPCM can overshoot: clamp */
+                int16_t s = (int16_t)(v > 32767.0f ? 32767.0f : v < -32767.0f ? -32767.0f : v);
+                out[2 * i] = out[2 * i + 1] = s;
+            }
         }
         size_t written;
         i2s_channel_write(tx, out, (size_t)ns * 4, &written, portMAX_DELAY);
@@ -123,6 +151,7 @@ static void audio_task(void *arg)
             on = true;
         }
         if (m.is_speech) {
+            eq_ready();
             for (int i = 0; i < m.n; i++) write_clip(m.clips[i]);
             free(m.clips);
         } else {
@@ -150,7 +179,7 @@ void audio_init(void)
     ESP_ERROR_CHECK(i2s_channel_enable(tx));
 
     queue = xQueueCreate(8, sizeof(msg_t));
-    xTaskCreate(audio_task, "audio", 4096, NULL, 6, NULL);
+    xTaskCreate(audio_task, "audio", 6144, NULL, 6, NULL);   /* the equaliser does float maths */
 }
 
 void audio_play(sound_t s)
@@ -160,6 +189,16 @@ void audio_play(sound_t s)
 }
 
 void audio_set_reader(bool (*read)(uint32_t off, void *buf, size_t len)) { reader = read; }
+
+void audio_set_shaped(bool on) { shaped = on; }
+
+void audio_set_eq(const eq_settings_t *s)
+{
+    portENTER_CRITICAL(&eq_mux);
+    eq_set = *s;
+    eq_stale = true;
+    portEXIT_CRITICAL(&eq_mux);
+}
 
 bool audio_say(const audio_clip_t *clips, int n)
 {

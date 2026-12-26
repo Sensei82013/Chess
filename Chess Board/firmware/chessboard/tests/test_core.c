@@ -10,6 +10,7 @@
 #include "tracker.h"
 #include "tuning.h"
 #include "voicepack.h"
+#include "eq.h"
 #include <math.h>
 
 static int failures, checks;
@@ -830,9 +831,60 @@ static void test_tuning(void)
     CHECK(middle_of("", &lo, &hi) == -1);
 }
 
+/* one tone through the equaliser: its level out over in, in dB, once settled */
+static float eq_gain_db(const eq_settings_t *set, float hz, float amp, float *top, float *mean_rms)
+{
+    static int16_t in[16000], out[16000];
+    eq_t e;
+    eq_build(&e, set, 16000);
+    for (int i = 0; i < 16000; i++) in[i] = (int16_t)(amp * sinf(6.2831853f * hz * i / 16000));
+    eq_run(&e, in, out, 16000, 1.0f, 29490.0f, 12779.0f);
+    double a = 0, b = 0;
+    float peak = 0;
+    for (int i = 8000; i < 16000; i++) { a += (double)in[i] * in[i]; b += (double)out[i] * out[i]; }
+    for (int i = 0; i < 16000; i++) if (fabsf((float)out[i]) > peak) peak = fabsf((float)out[i]);
+    if (top) *top = peak;
+    if (mean_rms) *mean_rms = (float)sqrt(b / 8000);
+    return 10.0f * (float)log10(b / a);
+}
+
+static void test_equaliser(void)
+{
+    eq_settings_t def, flat;
+    eq_default(&def);
+    eq_flat(&flat);
+    /* flat: only the bass cut */
+    CHECK(fabsf(eq_gain_db(&flat, 1500, 3000, NULL, NULL)) < 0.3f);
+    CHECK(eq_gain_db(&flat, 100, 3000, NULL, NULL) < -40);
+    /* the default lifts 3.9 kHz about 4 dB and eases 900 Hz */
+    float high = eq_gain_db(&def, 3900, 3000, NULL, NULL), mid = eq_gain_db(&def, 900, 3000, NULL, NULL);
+    CHECK(high > 3.0f && high < 4.5f);
+    CHECK(mid > -2.6f && mid < -1.4f);
+    CHECK(eq_gain_db(&def, 7900, 3000, NULL, NULL) < -10);
+    /* every band as high as it goes: the peaks and the average still stay inside the speaker's limits */
+    eq_settings_t loud = def;
+    for (int i = 0; i < EQ_BANDS; i++) loud.gain[i] = EQ_DB_MAX;
+    float top, rms;
+    eq_gain_db(&loud, 3900, 30000, &top, &rms);
+    CHECK(top <= 29491);
+    CHECK(rms < 12779 * 1.02f);
+    /* parsing, formatting, ranges */
+    char *ok[] = {"250", "1", "-2", "3", "-4", "5", "6000"}, *bad[] = {"250", "x", "0", "0", "0", "0", "6000"};
+    char *wild[] = {"5", "40", "-40", "0", "0", "0", "99999"};
+    eq_settings_t s;
+    char text[64];
+    CHECK(eq_parse(&s, 7, ok));
+    eq_format(&s, text, sizeof text);
+    CHECK(!strcmp(text, "250 1 -2 3 -4 5 6000"));
+    CHECK(!eq_parse(&s, 7, bad) && !eq_parse(&s, 6, ok));
+    CHECK(eq_parse(&s, 7, wild));
+    CHECK(s.hp_hz == EQ_HP_MIN && s.gain[0] == EQ_DB_MAX && s.gain[1] == -EQ_DB_MAX && s.lp_hz == EQ_LP_OFF);
+}
+
 int main(void)
 {
     test_perft();
+    test_equaliser();
     test_simple_move_and_takeback();
     test_capture_either_order();
     test_castling();

@@ -581,6 +581,26 @@ static int cmd_volume(int argc, char **argv)
     return 0;
 }
 
+static int cmd_eq(int argc, char **argv)
+{
+    eq_settings_t s = app.eq;
+    if (argc == 2 && !strcmp(argv[1], "default")) eq_default(&s);
+    else if (argc == 2 && !strcmp(argv[1], "flat")) eq_flat(&s);
+    else if (argc > 1 && !eq_parse(&s, argc - 1, argv + 1)) {
+        printf("use: eq [default | flat | <bass cut Hz> <500> <900> <2k> <3.9k> <6.2k dB> <treble cut Hz>]\n");
+        return 1;
+    }
+    if (argc > 1) {
+        app.eq = s;
+        audio_set_eq(&s);
+        store_save_eq(&s);
+    }
+    char text[64];
+    eq_format(&app.eq, text, sizeof text);
+    printf("eq %s%s\n", text, voice_shapeable() ? "" : " (not applied: this voice pack has its tone built in)");
+    return 0;
+}
+
 static int cmd_beep(int argc, char **argv)
 {
     int v = setting(argc, argv, SND_COUNT - 1, "(sound number)");
@@ -682,6 +702,7 @@ static int cmd_restarts(int argc, char **argv)
     X(bright,   "0..100: LED brightness") \
     X(budget,   "LED mA per tile") \
     X(volume,   "0..100") \
+    X(eq,       "[default|flat|<7 numbers>]: the speaker's equaliser") \
     X(beep,     "<n>: play a sound") \
     X(voice,    "[<id>]: the speaker's voice (a personality)") \
     X(say,      "<words>: e.g. say Knight to g4. Check!") \

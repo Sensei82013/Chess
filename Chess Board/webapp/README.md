@@ -20,6 +20,7 @@ or `?board=http://192.168.1.37` to talk to a board on your network.
 | `src/js/board-view.js` | the board drawn like the PCB, with the 4 LEDs per square |
 | `src/js/personas.js` | commentary personalities and their lines |
 | `src/js/speech.js` | "Knight to g4", the board speaker's word list, the phone's voice and bleeps |
+| `src/js/speaker.js` | Settings, Board speaker: try a voice, set the board's volume and equaliser |
 | `src/js/onboarding.js`, `tour.js` | first-run setup and the tour |
 | `src/js/link.js` | the real board's HTTP API, or the demo board |
 | `src/js/qr.js` | QR codes (Wi-Fi join sticker, links) |

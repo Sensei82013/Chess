@@ -165,6 +165,10 @@ static esp_err_t get_state(httpd_req_t *req)
               (unsigned)ns.drops, net_reason_name(ns.last_reason));
 
     app_lock();
+    const eq_settings_t *q_eq = &app.eq;
+    sb_printf(&b, "\"volume\":%u,\"eq\":[%u,%d,%d,%d,%d,%d,%u],\"eqOn\":%d,",
+              app.settings.volume, q_eq->hp_hz, q_eq->gain[0], q_eq->gain[1], q_eq->gain[2], q_eq->gain[3],
+              q_eq->gain[4], q_eq->lp_hz, voice_shapeable());
     sb_printf(&b, "\"tiles\":[");
     for (int t = 0; t < TILE_COUNT; t++)
         sb_printf(&b, "%s{\"name\":\"%s\",\"present\":%d,\"ma\":%d}", t ? "," : "", TILE_MAP[t].name,

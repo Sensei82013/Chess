@@ -2,6 +2,11 @@
 (function () {
   const CB = globalThis.CB = globalThis.CB || {};
   CB.CHANGELOG = [
+    ['1.10.0', [
+      'Settings has a Board speaker section: try any voice, set the volume and shape the sound with the equaliser.',
+      'Play moves or a voice\u2019s own lines on the board to hear each change. The board remembers your setting.',
+      'It needs the new board firmware and voice pack.',
+    ]],
     ['1.9.0', [
       'Tutoring tells you where each piece goes, one at a time: the voice says "Black king to a1", and that square lights up brighter than the rest.',
       'It says it again after 20 seconds if nothing has moved. "Say it again" repeats it right away.',

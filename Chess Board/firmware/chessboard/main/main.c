@@ -22,6 +22,8 @@ void app_main(void)
     ESP_ERROR_CHECK(bus_init());
     audio_init();
     audio_set_volume(app.settings.volume);
+    store_load_eq(&app.eq);
+    audio_set_eq(&app.eq);
     voice_init();
     app_start();
     audio_play(SND_READY);

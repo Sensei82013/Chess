@@ -105,12 +105,26 @@ Making it (once, or after the personalities' lines change):
    To add single words later, add them to the page's word list, start the server on
    a new folder (`voice_server.py newclips`), open the page with
    `?words=white,black` and append its manifest to the full one.
-3. `python tools\voice\make_voice_pack.py` writes `voice\voice.bin` (IMA ADPCM)
-   and `voice\voice.json`.
+3. `python tools\voice\make_voice_pack.py` writes `voice\voice.bin` (IMA ADPCM,
+   flat: no tone tuning baked in) and `voice\voice.json`. It needs numpy and
+   scipy. Each voice is levelled so the board's default sound is as loud as the
+   version picked by ear (`tools/voice/speaker_eq.py`; another speaker needs its
+   own curve there).
 4. `.\voice.ps1` sends it over Wi-Fi, or USB:
    `python -m esptool --chip esp32s3 write_flash 0x420000 voice\voice.bin`
 
 Console: `voice` (status), `voice zen` (switch), `say Knight to g4. Check!`.
+
+## The speaker's sound
+
+The board equalises the speech as it plays it (`components/core/eq.c`): a bass
+cut, bands at 500, 900, 2000, 3900 and 6200 Hz, and a treble cut. The web app's
+Settings, Board speaker section sets it and plays test words; on the console it
+is `eq` (show), `eq default`, `eq flat`, or `eq <bass cut Hz> <5 dB values>
+<treble cut Hz, 8000 = none>`. The board saves it. Peaks are held at 90 % of
+full scale and the average over 0.2 s at about 0.5 W, whatever is set. It applies
+only to a flat voice pack (header flag `VP_FLAG_FLAT`); an older pack plays as
+it always did. `GET /api/state` reports `volume`, `eq` and `eqOn`.
 
 ## First tile bring-up (type `help` for all commands)
 
@@ -290,6 +304,7 @@ Rerun it after the LED chain changes and when the other three tiles get LEDs
 | `main/app.c` | The board task: scan, follow the game, draw |
 | `main/audio.c`, `store.c`, `console.c` | Sound, saved settings and pieces (NVS), USB console |
 | `main/voice.c`, `components/core/voicepack.c` | The voice pack: index, matching text to clips, ADPCM, moves in words |
+| `components/core/eq.c` | The speaker's equaliser and the limits that protect it |
 | `tools/voice/` | Voice pack tools: clip server, packer (the renderer is `webapp/tools/voice-pack.html`) |
 | `main/net.c`, `dns.c`, `web.c`, `web/` | Wi-Fi (access point + home network, scan), captive-portal DNS, web server, the dashboard page and the app's gzipped copy |
 | `tests/`, `tools/` | Host tests, tile map generator |

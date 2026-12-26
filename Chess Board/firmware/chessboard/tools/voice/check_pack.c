@@ -1,8 +1,9 @@
 /* Checks a voice pack with the firmware's own code (components/core/voicepack.c):
- *   check_pack <voice.bin> <lines.txt> [wav_dir]
+ *   check_pack <voice.bin> <lines.txt> [wav_dir [say.txt]]
  * lines.txt: "voice<TAB>text" per line, each must resolve. Every legal move in a
  * few positions, in words, must resolve in every voice. With wav_dir, a few
- * utterances are decoded to WAV files. Built and run by check_pack.py. */
+ * utterances (or those of say.txt, same form as lines.txt) are decoded to WAV
+ * files. Built and run by check_pack.py. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -119,18 +120,34 @@ int main(int argc, char **argv)
             {"zen", "Castles kingside"}, {"bongcloud", "Queen to h4, checkmate. White wins."},
             {"grandma", "Pawn to e4."}, {"library", "Your move."},
         };
-        for (unsigned i = 0; i < sizeof SAY / sizeof SAY[0]; i++) {
-            int n = vpack_resolve(&v, vpack_voice(&v, SAY[i][0]), SAY[i][1], items, VP_MAX_ITEMS);
-            if (n <= 0) { printf("  wav: cannot say %s\n", SAY[i][1]); fails++; continue; }
+        FILE *sf = argc > 4 ? fopen(argv[4], "rb") : NULL;
+        if (argc > 4 && !sf) { perror(argv[4]); return 2; }
+        for (unsigned i = 0; sf || i < sizeof SAY / sizeof SAY[0]; i++) {
+            const char *who, *what;
+            if (sf) {
+                if (!fgets(buf, sizeof buf, sf)) break;
+                buf[strcspn(buf, "\r\n")] = 0;
+                char *tab = strchr(buf, '\t');
+                if (!tab) continue;
+                *tab = 0;
+                who = buf;
+                what = tab + 1;
+            } else {
+                who = SAY[i][0];
+                what = SAY[i][1];
+            }
+            int n = vpack_resolve(&v, vpack_voice(&v, who), what, items, VP_MAX_ITEMS);
+            if (n <= 0) { printf("  wav: cannot say %s\n", what); fails++; continue; }
             int len = decode(items, n, pcm, (int)(sizeof pcm / sizeof pcm[0]));
             long sum = 0; int peak = 0;
             for (int k = 0; k < len; k++) { int a = abs(pcm[k]); if (a > peak) peak = a; sum += (long)pcm[k] * pcm[k] / 1000; }
             char path[600];
-            snprintf(path, sizeof path, "%s/say%u-%s.wav", argv[3], i, SAY[i][0]);
+            snprintf(path, sizeof path, "%s/say%u-%s.wav", argv[3], i, who);
             wav(path, pcm, len, v.rate);
-            printf("  %s \"%s\": %d clips, %.2f s, peak %.2f\n", SAY[i][0], SAY[i][1], (n + 1) / 2,
+            printf("  %s \"%s\": %d clips, %.2f s, peak %.2f\n", who, what, (n + 1) / 2,
                    (double)len / v.rate, peak / 32768.0);
         }
+        if (sf) fclose(sf);
     }
     return fails || mfails ? 1 : 0;
 }

@@ -56,6 +56,15 @@ void store_save_settings(const settings_t *settings)
     put("settings", settings, sizeof *settings);
 }
 
+/* Its own entry: growing settings_t would throw the saved settings away. */
+void store_load_eq(eq_settings_t *eq)
+{
+    if (!get("eq", eq, sizeof *eq)) eq_default(eq);
+    eq_clean(eq);
+}
+
+void store_save_eq(const eq_settings_t *eq) { put("eq", eq, sizeof *eq); }
+
 void store_save_pieces(const piece_table_t *pieces)
 {
     put("pieces", pieces, sizeof *pieces);

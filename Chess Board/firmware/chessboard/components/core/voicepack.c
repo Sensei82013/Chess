@@ -25,6 +25,7 @@ bool vpack_open(vpack_t *v, const uint8_t *index, size_t len)
     v->index_size = need;
     v->rate = rd16(index + 6);
     v->voices = rd16(index + 8);
+    v->flags = rd16(index + 10);
     v->clips = rd32(index + 12);
     v->strings_off = rd32(index + 16);
     v->strings_size = rd32(index + 20);
