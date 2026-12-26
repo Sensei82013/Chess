@@ -18,6 +18,7 @@ void app_main(void)
     store_init();
     health_start();
     store_load(&app.settings, &app.pieces);
+    store_load_tuning();
     ESP_ERROR_CHECK(bus_init());
     audio_init();
     audio_set_volume(app.settings.volume);

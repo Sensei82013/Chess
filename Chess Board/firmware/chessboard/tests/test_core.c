@@ -8,6 +8,7 @@
 #include "dnswire.h"
 #include "tile_map.h"
 #include "tracker.h"
+#include "tuning.h"
 #include "voicepack.h"
 #include <math.h>
 
@@ -761,6 +762,31 @@ static void test_adpcm(void)
     CHECK(!memcmp(got, WANT, sizeof got));
 }
 
+/* what Tile 1's readers read on 2026-12-25, '*' = every time */
+static int middle_of(const char *map, int *lo, int *hi)
+{
+    bool pass[32];
+    int n = (int)strlen(map);
+    for (int i = 0; i < n; i++) pass[i] = map[i] == '*';
+    return tuning_middle(pass, n, lo, hi);
+}
+
+static void test_tuning(void)
+{
+    int lo = -9, hi = -9;
+    CHECK(middle_of("....********...", &lo, &hi) == 7 && lo == 4 && hi == 11);     /* a healthy square */
+    CHECK(middle_of("...........**..", &lo, &hi) == 11 && lo == 11 && hi == 12);   /* b1: the stronger of two */
+    CHECK(middle_of("...........*...", &lo, &hi) == 11 && lo == 11 && hi == 11);   /* a3: only one */
+    CHECK(middle_of(".........***...", &lo, &hi) == 10 && lo == 9 && hi == 11);    /* d1 */
+    CHECK(middle_of("***********.....", &lo, &hi) == 5 && lo == 0 && hi == 10);    /* gain, from the top */
+    CHECK(middle_of("**.*****..***", &lo, &hi) == 5 && lo == 3 && hi == 7);        /* the longest run wins */
+    CHECK(middle_of("**..**", &lo, &hi) == 0 && lo == 0 && hi == 1);              /* equal: the first */
+    CHECK(middle_of("***", NULL, NULL) == 1);
+    lo = hi = -9;
+    CHECK(middle_of("...............", &lo, &hi) == -1 && lo == -9 && hi == -9);   /* no tag */
+    CHECK(middle_of("", &lo, &hi) == -1);
+}
+
 int main(void)
 {
     test_perft();
@@ -784,6 +810,7 @@ int main(void)
     test_voice_resolve();
     test_move_words();
     test_adpcm();
+    test_tuning();
     printf("%d checks, %d failures\n", checks, failures);
     return failures ? 1 : 0;
 }

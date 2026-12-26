@@ -70,7 +70,8 @@ if (-not $addr) {
 if ($Find) { Write-Host "the board is at http://$addr/"; exit 0 }
 
 if ($Build) { & (Join-Path $here "build.ps1"); if ($LASTEXITCODE) { exit $LASTEXITCODE } }
-$bin = Join-Path $env:USERPROFILE "esp\chessboard-build\chessboard.bin"
+$name = if ($here -match "\\worktrees\\([^\\]+)\\") { "chessboard-" + $Matches[1] } else { "chessboard" }   # as build.ps1
+$bin = Join-Path $env:USERPROFILE "esp\$name-build\chessboard.bin"
 if (-not (Test-Path $bin)) { Write-Error "no ${bin}: run .\build.ps1 first" }
 $size = (Get-Item $bin).Length
 Write-Host "sending $([math]::Round($size / 1024)) KB to http://$addr/api/ota ..."

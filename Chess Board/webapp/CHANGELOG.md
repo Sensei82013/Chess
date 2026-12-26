@@ -2,6 +2,16 @@
 
 Every push to main is a version. The app shows the same list under "What's new".
 
+## v1.8.7 (2026-12-25)
+
+From the user, with a tag on all 16 squares of Tile 1: "can you calibrate these tiles? make sure all pieces read cleanly, find their needed speed etc. here are their labels, I'll move them around later to test".
+
+- **Every reader has its own settings, found by the board itself.** The new `calibrate` command steps a reader's drive up from the weakest level, then tries every receiver gain, takes the middle of what works, confirms it with 60 reads and saves it. On Tile 1 all 16 squares then read every poll for 45 s (139 or 140 each, no error, no noise). b1 read 62 % before: its own field was swamping its receiver, and a lower starting gain fixed it.
+- **No reader starts at full drive any more.** An uncalibrated one starts at level 11 with 34 dB gain, where every square of Tile 1 read. Driving d1 hard during the tests cut the power to the whole board, and the old start-up did that to every reader at each power-on.
+- The tags answered within 1 ms of the field coming on, on every square; the scan already waits 6 ms, so its timing stays as it is.
+- `stats` shows each reader's gain and whether it is calibrated. `iq` goes from weak to strong and stops where the chip resets. New `trial` command: count reads at one setting.
+- `build.ps1` and `ota.ps1` build and send the checkout they are run from, also in a git worktree.
+
 ## v1.8.6 (2026-12-24)
 
 From the user: "Add chessboard.local", and, after the board restarted, "looks like d1 didn't read well after the reboot, its the only white tile rn".

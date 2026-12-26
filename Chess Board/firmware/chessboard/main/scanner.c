@@ -20,7 +20,6 @@ int scanner_bring_up_tile(int tile)
     bus_reset_readers(tile);
     for (int slot = 0; slot < SCAN_SLOTS; slot++) {
         int sq = tile_square(tile, slot);
-        readers[sq].dres = 0;
         good += st_bring_up(sq);
     }
     bus_deselect();

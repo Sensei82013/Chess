@@ -114,7 +114,7 @@ built A1-D4 has R31 = 33 Ω (the files now say 220 Ω), so a bridge there can ki
 
 1. `status`: tile A1-D4 present? If not, check +5V, +3V3 at U3 and the link lines.
 2. `selftest`: all 16 readers `ok`. `NO ANSWER` = chip select, power or MISO;
-   `d_res` above 0 = that reader resets at full drive (as B2 on the test board).
+   `d_res` above its calibration (or 11) = its chip resets there (as B2 on the test board).
    `diag [square]` narrows a `NO ANSWER` down without a meter: (1) how fast each chip
    select comes back up after being held low (R13/R14 pull them up in ~10 us; an open
    joint stays low), (2) the expander's real pin levels for all 16 decoder codes,
@@ -149,12 +149,8 @@ built A1-D4 has R31 = 33 Ω (the files now say 220 Ω), so a bridge there can ki
    it resonates at ~17 MHz), and the coils' surroundings differ by square. With 8 tags
    on ranks 1-2 and 10 polls per level: the healthy squares read at `d_res` 0-11 and not
    from 12; d1 only at 10-11, b1 only at 11-12, d2 at 8-11. Between 0 and 9 d1 and b1 can
-   pass the field-on check yet never hear the tag. **So a reader that shows any trouble
-   at full drive (reset, current limit, one bad read in 32 spread over 10 ms) goes
-   straight to `d_res` 11 (`SAFE_DRES`, `main/st25r100.c`) and stays there unless the chip
-   resets: three failed checks in a row at 11 that were only a lost read or the current
-   limit keep it at 11 (v1.8.6; before, they put d1 on 12, where it heard its tag on none
-   of 226 polls), and a reset while scanning only brings it back to 11.** After that
+   pass the field-on check yet never hear the tag. Until v1.8.7 every reader started at
+   full drive and one with any trouble there went to `d_res` 11; now see *Calibration*. After that
    all 8 tags read: the healthy squares 100 %, b1 and d2 93-98 %, d1 75-97 % (the board
    holds the piece through the misses); a3 (no tag) still decodes noise on ~16 % of polls.
    That noise made ghost pieces (two garbled answers in a row counted as an unknown
@@ -169,7 +165,7 @@ built A1-D4 has R31 = 33 Ω (the files now say 220 Ω), so a bridge there can ki
    the board: that every healthy square still reads 100 % (the ATQA length check is
    exact) and how a3's noise splits between `noise` and `errors`. The real fix is the rev B matching network
    (measure the tile coils, recompute with ST's tool). `dres <square> [n]` sets a
-   reader's drive by hand (it still climbs if the reader has trouble there).
+   reader's drive by hand until the next start (it goes weaker if the chip resets there).
 3. `scan off`, then `poll a1 20` with a tag on a1. Repeat per square; this also
    proves the decoder table. `field a1 on` leaves a field up for measurements.
 4. `scan on`: squares print as tags come and go. `board`, `stats`.
@@ -181,7 +177,50 @@ built A1-D4 has R31 = 33 Ω (the files now say 220 Ω), so a bridge there can ki
    per tile.
 6. `volume 30`, `beep 4`. Raise the volume caps (`TONE_FULL_SCALE`, `SPEECH_FULL_SCALE`, `main/audio.c`)
    only after checking by ear and with the amp's supply current.
-7. With the full board: set up the pieces, `learn`, and play.
+7. `calibrate` with a tag on every square (next section).
+8. With the full board: set up the pieces, `learn`, and play. `assign <square> <piece>`
+   names a single tag (`p n b r q k` black, `P N B R Q K` white).
+
+## Calibration (v1.8.7)
+
+`calibrate <square>` (about 5 s; without a square: every square that shows a tag) finds the
+settings a reader reads its tag best with and saves them in NVS; the reader starts there from then
+on. Send it a square at a time over Wi-Fi (`POST /api/cmd`), since the board answers nothing else
+meanwhile. `calibrate forget <square>|all` goes back to the default. `stats` shows each reader's
+`d_res` and `gain`, and whether it is calibrated.
+
+- **Drive** (`d_res`, 0 = full, 14 = weakest): 8 reads at each level from the weakest up, with no
+  bad SPI read and no current limit, stopping at the first level that fails after one worked and
+  never past 4. It takes the middle of the levels that work.
+- **Start gain** (`afe_gain_rw`, 46 dB less 3 dB a step): the same at that drive, all 16 steps.
+- Then 60 reads to confirm; below 95 % nothing is saved. `ready` is the shortest field-on time that
+  still read every time (the scanner waits 6 ms; ISO 14443-3 gives a tag 5).
+- **From weak to strong, never the other way.** Mapping d1 at strong drive pulled the whole board's
+  supply down (a power-on restart, 2026-12-25). For the same reason a reader that isn't calibrated
+  starts at `d_res` 11 and 34 dB (`TUNE_DEFAULT`), where all 16 squares read 37 or 38 of 38, and no
+  reader is driven at full power at start-up any more.
+- `trial <square> <reads> <d_res> <gain> <settle ms>` counts reads at one setting by hand (needs
+  `scan off`; it does go as strong as told).
+
+**Tile 1, 2026-12-25**, tile face down, tags on its underside (so through the board, 1.6 mm further
+from the coils than in play), the user's 16 black tags, two of them in printed pieces:
+
+| Squares | Levels that read (4 to 14 tried) | Chosen | Gain that read | Chosen |
+|---|---|---|---|---|
+| a1 c1 a2 b2 c2 b3 c3 d3 a4 b4 c4 d4 | 4-11 | 7 | 10-16 to 46 dB | 28 or 31 dB |
+| d1 | 9-11 | 10 | 10 to 28 dB | 19 dB |
+| b1 | 11-12 | 11 | 13 to 34 dB | 25 dB |
+| d2, a3 | 11 only | 11 | 13-16 to 46 dB | 31 dB |
+
+- Every square then read every poll: 16 squares, 139 or 140 polls each in 45 s, no error, no noise.
+  Before, b1 read 62 % (144 of 233): its own field swamped the receiver at the 46 dB start gain.
+- Every tag answered with the field on for only 1 ms, so the wait isn't what limits the scan (one
+  round of the board takes ~0.32 s).
+- At full drive a1's driver supply was already at the bottom of its range (2.62 V), so even the
+  healthy squares had little left there. Setting the supply by hand (`reg_s`) widened no window.
+- d2 and a3 work at a single level, and every other square stops one step weaker than 11: that is
+  the matching network again (rev B). **Calibrate again** with the tile face up and the real pieces.
+
 
 ## Checks with the web app, once the board works
 

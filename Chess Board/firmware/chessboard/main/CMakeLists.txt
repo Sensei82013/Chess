@@ -1,5 +1,5 @@
 idf_component_register(
-    SRCS "main.c" "app.c" "bus.c" "st25r100.c" "scanner.c" "audio.c" "store.c" "console.c" "net.c" "web.c" "dns.c" "voice.c" "health.c"
+    SRCS "main.c" "app.c" "bus.c" "st25r100.c" "scanner.c" "audio.c" "store.c" "console.c" "net.c" "web.c" "dns.c" "voice.c" "health.c" "calibrate.c"
     INCLUDE_DIRS "."
     EMBED_TXTFILES "web/index.html"
     EMBED_FILES "web/app.html.gz"

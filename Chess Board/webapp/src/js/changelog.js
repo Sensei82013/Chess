@@ -2,6 +2,10 @@
 (function () {
   const CB = globalThis.CB = globalThis.CB || {};
   CB.CHANGELOG = [
+    ['1.8.7', [
+      'Every square\'s reader now has its own settings, found and saved by the board. All 16 squares of Tile 1 read their piece every time.',
+      'The board starts up more gently: no reader starts at full power any more.',
+    ]],
     ['1.8.6', [
       'Your board now answers at http://chessboard.local, even after your router hands it a new address.',
       'Fixed: after a restart one square (d1 on Tile 1) could stop seeing its piece.',
