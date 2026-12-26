@@ -102,16 +102,29 @@ pad. Longest per group, mm:
 | Square | wire 1, 7 mm | wire 2, 4 mm |
 |---|---|---|
 | b1 | C1403 to C1404 | C1418 to C1422 |
-| a3 | C503 to C504 | C518 to C522 |
+| a3 | C503 to C504 | not needed (its strip is already joined) |
 | d1 | not needed | C1618 to C1622 |
 | d2 | not needed | C1218 to C1222 |
 
-Ground ends only. With them every ground path is 33 mm or less. No wire closes a ring round a coil:
+Ground ends only. With them every ground path is 35 mm or less (b1 with wire 1 alone: 144). No wire closes a ring round a coil:
 the ground bands meet only at the east edge (x 237 and up), and each wire stays inside one band.
 Then `calibrate <square>`.
 
-**The other tiles have the same cuts** (longest path, mm): E1-H4 f1 293, h1 131, h2 308; E5-H8 g8 292,
-e8 131; A5-D8 c8 292, a8 131. The current A1-D4 file still has all four. Fix them before ordering.
+**Every board, checked with `tools/ground_paths.py`** (longest path, mm):
+
+| Board | cut (over 100) | borderline (60 to 90) |
+|---|---|---|
+| A1-D4, ordered and current | a3 182, b1 293, d1 131, d2 308 | a4 86 |
+| E1-H4 | f1 293, h1 131, h2 308 | e4 86 |
+| E5-H8 | g8 292, e8 131 | g7 90, h5 86 |
+| A5-D8 | c8 292, a8 131 | c7 90, d5 86 |
+| Whole Board, both halves (joined for quotes) | the same squares | the same squares |
+| **2x2 test board, as ordered** | **b2 112** | none |
+
+**The 2x2 test board shows the same thing:** b2 is its only cut square (the others are at 36 or less),
+and b2 is the one that has reset with its field on since 2026-11-26. The other chips on the tiles
+(ESP32, regulators, amp, expander, decoder, buffer, gates) are fine (28 mm or less); five LEDs' capacitors
+are 60 to 77 mm away.
 
 ## d3
 
