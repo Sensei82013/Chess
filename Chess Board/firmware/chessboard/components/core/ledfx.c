@@ -5,6 +5,7 @@
 /* Colours (full scale; brightness and the current budget scale them down) */
 static const rgb_t C_PLACE  = { 90,  90,  90};   /* put a piece here */
 static const rgb_t C_WRONG  = {200,   0,   0};
+static const rgb_t C_NOW    = {200, 200, 200};   /* guided: the square to fill now */
 static const rgb_t C_SOURCE = {160, 160, 160};
 static const rgb_t C_TARGET = {  0, 200,  40};
 static const rgb_t C_TAKE   = {220,  70,   0};
@@ -56,6 +57,18 @@ void ledfx_render(const board_view_t *v, const uint8_t seen[64], uint32_t now,
     if (v->phase == GAME_SETUP) {
         /* every square still waiting for its piece glows, even on an empty board */
         (void)seen;
+        if (v->guide) {
+            /* one step at a time: its squares bright, the others faint */
+            FOR_EACH_SQUARE(v->missing, s) {
+                if (v->guide & (1ULL << s)) flow(f, s, C_NOW, now, 1200);
+                else solid(f, s, C_PLACE, 40);
+            }
+            FOR_EACH_SQUARE(v->wrong, s) {
+                if (v->guide & (1ULL << s)) breathe(f, s, C_WRONG, now, 1000);
+                else solid(f, s, C_WRONG, 25);
+            }
+            return;
+        }
         FOR_EACH_SQUARE(v->missing, s) breathe(f, s, C_PLACE, now, 2400);
         FOR_EACH_SQUARE(v->wrong, s) breathe(f, s, C_WRONG, now, 800);
         return;

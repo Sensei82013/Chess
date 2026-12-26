@@ -18,6 +18,27 @@
       }
     }
   });
+  test('every set-up instruction uses only clips the board can string together', () => {
+    const C = CB.Chess, T = CB.Lessons, clips = new Set(S.CLIP_WORDS);
+    // like voicepack.c: the longest clip first, at most 3 words; squares have clips of their own
+    const resolves = (text) => {
+      const w = text.toLowerCase().replace(/[^a-z0-9 ]/g, '').split(' ');
+      for (let i = 0; i < w.length;) {
+        const n = [3, 2, 1].find((k) => i + k <= w.length && (clips.has(w.slice(i, i + k).join(' ')) || (k === 1 && /^[a-h][1-8]$/.test(w[i]))));
+        if (!n) return false;
+        i += n;
+      }
+      return true;
+    };
+    for (const piece of 'KQRBNPkqrbnpx') for (const sq of [0, 37, 63]) {
+      for (const st of [{ piece, sq, from: null, off: true }, ...(piece === 'x' ? [] : [{ piece, sq, from: null }, { piece, sq, from: 12 }])]) {
+        ok(resolves(T.stepText(st)), `no clips for "${T.stepText(st)}"`);
+      }
+    }
+    eq(T.stepText({ piece: 'k', sq: C.sqIndex('a1'), from: null }), 'Black king to a1.');
+    eq(T.stepText({ piece: 'K', sq: C.sqIndex('a3'), from: C.sqIndex('e1') }), 'White king from e1 to a3.');
+    eq(T.stepText({ piece: 'x', sq: C.sqIndex('b2'), off: true }), 'Take the piece off b2.');
+  });
   test('bleeps: segments and display', () => {
     eq(S.segments('Oh [bleep:hell] no').length, 3);
     eq(S.display('Oh [bleep:hell] no', true), 'Oh h*** no');

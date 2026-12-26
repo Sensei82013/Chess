@@ -312,6 +312,207 @@
     check(ctx, 'after the setup');
   });
 
+  // asked for on 2026-12-25: "make sure LEDs and voice tells you where to set up pieces for
+  // tutoring ... and also to make sure it repeats instructions after 20 seconds"
+  test('UI: a lesson says and lights one piece at a time, repeats it, and starts when all are placed', async () => {
+    const ctx = await openApp();
+    const said = [], T = ctx.w.CB.Tutor._, t = ctx.A.table;
+    eq(T.REPEAT_MS, 20000, 'the instruction comes again after 20 seconds');
+    T.REPEAT_MS = 400; T.SETTLE_MS = 60;
+    const speak = ctx.A.speakLine;
+    ctx.A.speakLine = function (line, p) { said.push(line); return speak.call(this, line, p); };
+    press(ctx, /^Learn$/); await wait(50);
+    ctx.d.querySelector('.node').click();
+    await wait(80);
+    ok(t.setup && t.setup.guide, 'the puzzle is being set up');
+    // from the full board the lesson starts on: one instruction for all the spare pieces
+    const clear = 'Take the pieces off the red squares.';
+    for (let i = 0; i < 40 && said[said.length - 1] !== clear; i++) await wait(50);
+    eq(said[said.length - 1], clear, 'the spare pieces come off in one go');
+    for (let n; (n = t.setupStep()).all;) { t.phys[n.sq] = null; t.changed(); await wait(60); }
+    eq(said.filter((x) => x === clear).length, 1, 'not said again while pieces are coming off');
+    t.phys = new Array(64).fill(null); t.changed(); await wait(80);     // an empty board
+    const want = () => T.stepText(t.setupStep());
+    let first = want();
+    ok(/^(Black|White) king to [a-h][1-8]\.$/.test(first), 'kings first: ' + first);
+    for (let i = 0; i < 20 && said[said.length - 1] !== first; i++) await wait(50);
+    eq(said[said.length - 1], first, 'it is said');
+    ok(ctx.d.querySelector('#setup-step').textContent.includes(first), 'and shown');
+    ok(prompt(ctx).includes(first), 'under the board too');
+    const n = said.length;
+    await wait(1000);
+    ok(said.length >= n + 2 && said.slice(n).every((x) => x === first), 'repeated while nothing happens: ' + JSON.stringify(said.slice(n)));
+    // the step's square is brighter than one that comes later
+    const st = t.setupStep(), later = t.setup.target.findIndex((p, s) => p && !t.phys[s] && s !== st.sq);
+    let hi = 0, lo = 0;
+    for (let i = 0; i < 8; i++) { hi = Math.max(hi, glow(ctx, ctx.C.sqName(st.sq))); lo = Math.max(lo, glow(ctx, ctx.C.sqName(later))); await wait(60); }
+    ok(hi > lo * 2 && lo > 0, `the square to fill is the bright one (${hi.toFixed(2)} against ${lo.toFixed(2)})`);
+    // do what it says until everything is placed
+    T.REPEAT_MS = 20000;
+    let steps = 0;
+    while (t.setup && steps < 40) {
+      const text = want(), sq = ctx.C.sqName(t.setupStep().sq);
+      for (let i = 0; i < 40 && said[said.length - 1] !== text; i++) await wait(20);
+      eq(said[said.length - 1], text, 'step ' + (steps + 1) + ' is said');
+      click(ctx, sq); await wait(20); check(ctx, 'after ' + text); steps++;
+    }
+    ok(!t.setup && T.p.phase === 'play', 'then the puzzle starts');
+    eq(ctx.d.querySelector('#setup-step'), null, 'and the step is gone');
+    const m = said.length; T.REPEAT_MS = 100; await wait(400);
+    ok(!said.slice(m).some((x) => / to [a-h][1-8]\.$/.test(x) && /^(Black|White)/.test(x)), 'no more set-up instructions');
+    press(ctx, /^Leave$/); await wait(50);
+    ctx.noErrors('in the lesson');
+  });
+  test('UI: leaving a lesson stops the set-up voice', async () => {
+    const ctx = await openApp();
+    const said = [], T = ctx.w.CB.Tutor._;
+    T.REPEAT_MS = 100;
+    ctx.A.speakLine = (line) => { said.push(line); return Promise.resolve(); };
+    press(ctx, /^Learn$/); await wait(50);
+    ctx.d.querySelector('.node').click(); await wait(300);
+    ctx.A.table.phys = new Array(64).fill(null); ctx.A.table.changed(); await wait(300);
+    ok(said.length > 2, 'it was talking');
+    press(ctx, /^Leave$/); await wait(20);
+    const n = said.length; await wait(500);
+    eq(said.length, n, 'silence after leaving');
+    ctx.noErrors('after leaving');
+  });
+
+  // ---- a real board, played by hand ----
+  // Behaves like the firmware (game.c, console.c): waits for a position, follows legal moves,
+  // take-backs and the piece in the air. `put` is the hand: it sets what stands on the squares.
+  function fakeBoard(C, tiles = ['A1-D4', 'E1-H4', 'A5-D8', 'E5-H8']) {
+    const place = (pos) => C.toFEN(pos).split(' ')[0];
+    const b = { kind: 'real', name: 'CHESSBOARD', last: null, log: [], seen: new Array(64).fill(null), pos: C.parseFEN(C.START), past: [], phase: 0, guide: '', hint: [-1, -1] };
+    const same = (pos) => place(pos) === place(Object.assign({}, pos, { b: b.seen }));
+    b.put = (pieces) => {
+      b.seen = Array.isArray(pieces) ? pieces.slice() : b.seen.map((p, i) => (C.sqName(i) in pieces ? pieces[C.sqName(i)] : p));
+      if (same(b.pos)) { b.phase = 1; return; }
+      if (b.phase !== 1) return;
+      const m = C.legalMoves(b.pos).find((x) => same(C.play(b.pos, x)));
+      if (m) { b.past.push(b.pos); b.pos = C.play(b.pos, m); b.hint = [-1, -1]; } else if (b.past.length && same(b.past[b.past.length - 1])) b.pos = b.past.pop();
+    };
+    b.cmd = async (line) => {
+      await wait(5);
+      b.log.push(line);
+      const [c, ...a] = line.split(' ');
+      if (c === 'fen' || c === 'new') { b.pos = C.parseFEN(c === 'new' ? C.START : a.join(' ')); b.past = []; b.phase = 0; b.guide = ''; b.hint = [-1, -1]; b.put(b.seen); }
+      if (c === 'guide') { if (b.phase) return 'nothing is being set up'; b.guide = a.join(' '); }
+      if (c === 'hint') { if (b.phase !== 1) return 'use: hint'; const m = C.legalMoves(b.pos).find((x) => C.uci(x) === a[0]); if (m) b.hint = [m.from, m.to]; }
+      return '';
+    };
+    b.state = async () => {
+      await wait(5);
+      const diff = b.pos.b.map((p, i) => (p !== b.seen[i] ? i : -1)).filter((i) => i >= 0);
+      const lifted = b.phase === 1 && diff.length === 1 && !b.seen[diff[0]] && C.colorOf(b.pos.b[diff[0]]) === b.pos.turn ? diff[0] : -1;
+      const wrong = diff.filter((i) => b.seen[i]).reduce((v, i) => v | (1n << BigInt(i)), 0n).toString(16).padStart(16, '0');
+      return b.last = { fw: 'fake', app: '', ap: 'CHESSBOARD', phase: b.phase, fen: C.toFEN(b.pos), lifted, wrong, hint: b.hint, pieces: 32,
+        tiles: ['A1-D4', 'E1-H4', 'A5-D8', 'E5-H8'].map((name) => ({ name, present: tiles.includes(name) ? 1 : 0 })),
+        sq: b.seen.map((p) => ({ p: p || '', uid: p ? 'AA' : '' })) };
+    };
+    return b;
+  }
+  const until = async (what, fn, more = () => '') => { for (let i = 0; i < 120; i++) { if (fn()) return; await wait(50); } ok(false, 'waited 6 s for: ' + what + ' ' + more()); };
+  async function openWithBoard(tiles) {
+    const ctx = await openApp(), board = fakeBoard(ctx.C, tiles);
+    await board.state();                                   // as Link.detect does
+    ctx.A.link = board; ctx.A.followBoard();
+    ctx.close = () => { ctx.w.CB.Mirror.stop(); clearInterval(ctx.A.pollTimer); };
+    return { ctx, board };
+  }
+
+  // found by running a lesson on the real board, 2026-12-26: the app never followed the board's
+  // pieces outside the first set-up, because nothing started mirror.js
+  test('UI: a whole lesson puzzle on a real board: set up by the lights, a wrong move, back, the mate', async () => {
+    const { ctx, board } = await openWithBoard();
+    const { C, A } = ctx, T = ctx.w.CB.Tutor._, t = A.table, said = [];
+    T.SETTLE_MS = 100;
+    A.speakLine = (line) => { said.push(line); return Promise.resolve(); };
+    // pieces standing about: one of them is a king the puzzle needs, elsewhere
+    const { fen } = ctx.w.CB.Lessons.all()[0].puzzles[0], want = C.parseFEN(fen).b;
+    const free = want.map((p, i) => (p ? -1 : i)).filter((i) => i >= 0);
+    board.put({ [C.sqName(free[3])]: 'K', [C.sqName(free[9])]: 'n' });
+    press(ctx, /^Learn$/); await wait(600);
+    ctx.d.querySelector('.node').click();
+    await until('the board has the position', () => C.toFEN(board.pos).split(' ')[0] === fen.split(' ')[0]);
+    for (let i = 0; t.setup && i < 20; i++) {
+      if (!i) eq(t.setupStep().all, undefined, 'the first step goes by what is on the board, not the full set on the screen');
+      await until('the app shows the board', () => t.phys.every((p, s) => p === board.seen[s]));
+      const st = t.setupStep(), text = T.stepText(st);
+      await until('it says "' + text + '"', () => said.includes(text));
+      await until('the board lights the step', () => board.guide === (st.from == null ? '' : C.sqName(st.from) + ' ') + C.sqName(st.sq), () => JSON.stringify([st, board.guide, board.phase, board.log.slice(-6)]));
+      if (st.off) board.put({ [C.sqName(st.sq)]: null });
+      else { if (st.from != null) board.put({ [C.sqName(st.from)]: null }); board.put({ [C.sqName(st.sq)]: st.piece }); }
+      await wait(20);
+      await until('the step counts', () => !t.setup || T.stepText(t.setupStep()) !== text);
+    }
+    ok(said.some((x) => /^White king from /.test(x)), 'the king on the board is moved: ' + JSON.stringify(said));
+    await until('the puzzle starts on the board too', () => T.p.phase === 'play' && board.phase === 1 && C.toFEN(board.pos) === fen);
+    const L = ctx.w.CB.Lessons, bad = C.legalMoves(t.game.pos).find((m) => !m.capture && L.judge(t.game.pos, m, 1) === 'wrong');
+    const before = board.seen.slice();
+    board.put({ [C.sqName(bad.from)]: null });
+    await until('the lifted piece shows', () => t.held === bad.from);
+    board.put(C.play(board.pos, bad).b);
+    await until('the wrong move is seen', () => T.p.misses === 1);
+    await until('and taken back on the screen', () => T.p.phase === 'play' && t.game.history.length === 0);
+    board.put(before);
+    await wait(700);
+    eq([T.p.misses, T.p.phase], [1, 'play'], 'putting it back is not a move');
+    board.put(C.play(board.pos, ctx.w.CB.Engine.findMate(board.pos, 1)).b);
+    await until('the mate on the board solves it', () => T.p.phase === 'solved');
+    ctx.noErrors('in a lesson on a real board');
+    ctx.close();
+  });
+  test('UI: one tile plugged in: a lesson asks only for the pieces on that tile', async () => {
+    const { ctx, board } = await openWithBoard(['A1-D4']);
+    const { C, A } = ctx, t = A.table, T = ctx.w.CB.Tutor._;
+    press(ctx, /^Learn$/); await wait(50);
+    ctx.d.querySelector('.node').click();
+    await wait(1200);
+    const mine = C.parseFEN(ctx.w.CB.Lessons.all()[0].puzzles[0].fen).b.map((p, i) => (p && (i & 7) < 4 && i < 32 ? i : -1)).filter((i) => i >= 0);
+    if (mine.length) {
+      eq(t.setupMissing(), mine.length, 'only the squares of the tile that is there');
+      ok(/plugged in/.test(ctx.d.querySelector('#tutor-status').textContent), 'and it says so');
+      board.put(Object.fromEntries(mine.map((i) => [C.sqName(i), t.setup.target[i]])));
+    }
+    await until('the puzzle starts', () => T.p.phase === 'play');
+    ctx.noErrors('with one tile');
+    ctx.close();
+  });
+  test('UI: with a real board connected, pieces can still be moved by tapping the screen', async () => {
+    const { ctx, board } = await openWithBoard();
+    const { A } = ctx, t = A.table;
+    let wrongs = 0; t.on('wrong', () => { wrongs++; });
+    board.put({ a4: 'q', b2: 'k' });                       // tags lying about, no game on the board
+    press(ctx, /^Play$/); await wait(50);
+    A.startGame('face');
+    await wait(700);
+    click(ctx, 'e2'); await wait(1300);
+    eq(t.held, ctx.C.sqIndex('e2'), 'a piece lifted on the screen stays lifted');
+    click(ctx, 'e4'); await wait(700);
+    eq(t.game.history.length, 1, 'and the move counts');
+    eq(wrongs, 0, 'pieces lying about before the game are not wrong moves');
+    ctx.noErrors('tapping with a board connected');
+    ctx.close();
+  });
+  test('UI: Bot Lover on a real board: the bot opens, its move is lit once the pieces stand, both sides are followed', async () => {
+    const { ctx, board } = await openWithBoard();
+    const { A, C } = ctx, t = A.table;
+    A.startGame('bot', { brain: 'engine', level: 1, color: 'b' });
+    await until('the bot has moved', () => t.pending);
+    await wait(700);
+    eq(t.game.history.length, 1, 'its move waits to be made on the board');
+    board.put(C.parseFEN(C.START).b);
+    await until('the board lights it', () => board.hint[0] === t.pending.move.from && board.hint[1] === t.pending.move.to);
+    board.put(C.play(board.pos, t.pending.move).b);
+    await until('the bot\'s move is made', () => !t.pending);
+    const mine = C.legalMoves(board.pos).find((m) => m.piece === 'p');
+    board.put(C.play(board.pos, mine).b);
+    await until('my move on the board counts, and the bot answers', () => t.game.history.length === 3);
+    ctx.noErrors('in Bot Lover on a real board');
+    ctx.close();
+  });
+
   // found by hand in v1.7.5: in Settings the API key's eye sat in a 160 px tall box under the field
   test('UI: every eye button sits inside its field (Settings, Board tab)', async () => {
     const ctx = await openApp();

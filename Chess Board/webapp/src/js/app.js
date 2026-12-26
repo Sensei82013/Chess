@@ -69,7 +69,7 @@
       const params = new URLSearchParams(location.search);
       this.link = params.get('board') ? new CB.Link.RealLink(params.get('board').replace(/\/$/, '')) : await CB.Link.detect();
       this.updateConn();
-      if (this.link.kind === 'real') this.poll();
+      if (this.link.kind === 'real') this.followBoard();
       else setTimeout(() => this.view.ripple(), 500);   // the demo board powers on like the real one
       // ?demo skips the setup; an invite link (?ldr=CODE) goes straight to the game: a friend may have no board
       if (params.has('demo') || params.has('ldr')) { Store.data.onboarded = true; Store.data.tourDone = true; }
@@ -111,6 +111,7 @@
       this.speakLine(line, p);
       return line;
     },
+    // The promise resolves when the line has been spoken (about: a board can't tell)
     speakLine(line, p = this.persona()) {
       this.lastLine = { text: line, icon: p.icon, name: p.name };
       const box = $('#speaker-text');
@@ -120,10 +121,9 @@
       const L = this.link;
       if (Store.s.voice && Store.s.speaker !== 'device' && L && L.kind === 'real' && L.say && L.last && L.last.voicePack) {
         if (this.boardVoice !== p.id) { this.boardVoice = p.id; L.cmd('voice ' + p.id).catch(() => {}); }
-        L.say(p.id, line).then((said) => { if (!said) phone(); });
-        return;
+        return L.say(p.id, line).then((said) => (said ? new Promise((r) => setTimeout(r, 500 + 65 * line.length)) : phone()));
       }
-      phone();
+      return phone();
     },
 
     onMove(entry, by, before, comment) {
@@ -561,6 +561,8 @@
       if (line.startsWith('led sweep')) this.ledShow('walk', { local: true });
       if (line.startsWith('led ripple')) this.view.ripple();
     },
+    // A real board drives the app: its pieces, moves and lights (mirror.js)
+    followBoard() { this.poll(); CB.Mirror.start(this); },
     poll() {
       clearInterval(this.pollTimer);
       this.pollTimer = setInterval(async () => {

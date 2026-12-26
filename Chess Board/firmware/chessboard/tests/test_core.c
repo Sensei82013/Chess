@@ -551,6 +551,49 @@ static void test_setup_lights(void)
     CHECK(lit == 32 && !wrong);
 }
 
+/* A guided set-up: the step's square is bright, the others faint, and a new position forgets it */
+static void test_guide(void)
+{
+    static led_frame_t f;
+    game_t e;
+    game_init(&e);
+    position_t p;
+    CHECK(chess_from_fen(&p, "8/8/8/8/8/K7/7R/k7 w - - 0 1"));
+    game_setup(&e, &p);
+    uint8_t seen[64] = {0};
+    seen[sq("d4")] = p.sq[sq("a3")];                               /* the white king, two squares off */
+    game_update(&e, seen, 10);
+    CHECK(game_set_guide(&e, 1ULL << sq("a1")));
+    board_view_t v;
+    game_view(&e, &v);
+    int now = 0, later = 0, off = 0, red = 0;
+    for (uint32_t t = 0; t < 1200; t += 50) {
+        ledfx_render(&v, e.seen, t, 1, &f);
+        for (int k = 0; k < CORNERS_PER_SQUARE; k++) if (f.px[sq("a1")][k].g > now) now = f.px[sq("a1")][k].g;
+        if (f.px[sq("h2")][0].g > later) later = f.px[sq("h2")][0].g;
+        if (f.px[sq("d4")][0].r > red) red = f.px[sq("d4")][0].r;
+        off |= f.px[sq("e5")][0].r | f.px[sq("d4")][0].g;
+    }
+    CHECK(now > 150 && later > 0 && later < 30 && red > 0 && red < 30 && !off);
+    CHECK(game_set_guide(&e, (1ULL << sq("d4")) | (1ULL << sq("a3"))));  /* move it from d4 to a3 */
+    game_view(&e, &v);
+    ledfx_render(&v, e.seen, 500, 1, &f);
+    CHECK(f.px[sq("d4")][0].r > 100 && !f.px[sq("d4")][0].g);
+    CHECK(f.px[sq("a1")][0].g < 30);
+    CHECK(game_set_guide(&e, 0));                                  /* off: all alike again */
+    game_view(&e, &v);
+    ledfx_render(&v, e.seen, 1200, 1, &f);
+    CHECK(f.px[sq("a1")][0].g == f.px[sq("h2")][0].g && f.px[sq("a1")][0].g > 60);
+    game_set_guide(&e, 1ULL << sq("a1"));
+    game_setup(&e, &p);
+    game_view(&e, &v);
+    CHECK(!v.guide);
+    memcpy(seen, p.sq, 64);
+    game_update(&e, seen, 100);
+    CHECK(game_update(&e, seen, 100 + GAME_SETUP_SETTLE_MS).kind == EV_GAME_START);
+    CHECK(!game_set_guide(&e, 1));                                 /* only while setting up */
+}
+
 /* After a show: dark, then dim, then bright, then the breathing goes on unscaled */
 static void test_fade_in(void)
 {
@@ -804,6 +847,7 @@ int main(void)
     test_ripple();
     test_sweep();
     test_setup_lights();
+    test_guide();
     test_fade_in();
     test_dns();
     test_voice_norm();

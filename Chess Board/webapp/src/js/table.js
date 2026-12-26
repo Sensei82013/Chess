@@ -6,6 +6,7 @@
   const CB = globalThis.CB = globalThis.CB || {};
   const C = CB.Chess;
   const VAL = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 100 };
+  const SETUP_ORDER = 'kKqQrRbBnNpP';   // guided set-up: kings first, pawns last
 
   class Table {
     constructor() {
@@ -184,8 +185,9 @@
     setHint(move) { this.hint = move; this.changed(); }
 
     // ---- Set-up mode: the LEDs show where each piece goes ----
-    startSetup(target, onDone, { clear = true } = {}) {
-      this.setup = { target: target.slice(), onDone };
+    // guide: one piece at a time, see setupStep()
+    startSetup(target, onDone, { clear = true, guide = false } = {}) {
+      this.setup = { target: target.slice(), onDone, guide, goal: null };
       if (clear) this.phys = new Array(64).fill(null);
       this.held = null; this.pending = null; this.hint = null;
       this.changed();
@@ -199,6 +201,48 @@
       else if (have === want) return this.wrong(sq, 'setupDone');
       this.changed();
       this.checkSetup();
+    }
+    // Guided set-up: the one thing to do now, or null. { sq, piece, from, off }: put `piece`
+    // on `sq` (`from`: where that piece stands now, if it is on the board); with `off`, take
+    // the piece on `sq` off. It stays the same step until it is done, whatever else moves.
+    // { sq, off, all: [squares] }: several pieces the position doesn't use, all off in one go.
+    setupStep() {
+      const S = this.setup;
+      if (!S || !S.guide) return null;
+      const T = S.target, have = this.phys;
+      const spare = this.sparePieces();
+      S.clearing = spare.length >= (S.clearing ? 1 : 3);
+      if (S.clearing) { S.goal = null; return { sq: spare[0], piece: 'x', from: null, off: true, all: spare }; }
+      if (S.goal == null || have[S.goal] === T[S.goal]) S.goal = this.pickStep();
+      else if (have[S.goal]) {                                  // another piece was put there:
+        const home = this.openSquares(have[S.goal])[0];         // it goes where it belongs first
+        if (home != null) S.goal = home;
+      }
+      const g = S.goal;
+      if (g == null) return null;
+      if (have[g]) return { sq: g, piece: have[g], from: null, off: true };
+      const from = have.findIndex((p, s) => p === T[g] && p !== T[s]);
+      return { sq: g, piece: T[g], from: from < 0 ? null : from, off: false };
+    }
+    // Empty squares that want this piece
+    openSquares(piece) { return this.setup.target.reduce((a, p, s) => (p === piece && !this.phys[s] ? a.concat(s) : a), []); }
+    // Pieces this position has no place for
+    sparePieces() {
+      const T = this.setup.target, have = this.phys, room = {}, out = [];
+      T.forEach((p, s) => { if (p && have[s] !== p) room[p] = (room[p] || 0) + 1; });
+      have.forEach((p, s) => { if (p && p !== T[s]) { if (room[p]) room[p]--; else out.push(s); } });
+      return out;
+    }
+    pickStep() {
+      const T = this.setup.target, have = this.phys, open = {}, wrong = [];
+      for (let s = 0; s < 64; s++) {
+        if (T[s] && !have[s]) (open[T[s]] = open[T[s]] || []).push(s);
+        if (have[s] && have[s] !== T[s]) wrong.push(s);
+      }
+      const spare = this.sparePieces();
+      if (spare.length) return spare[0];                        // comes off first
+      for (const p of SETUP_ORDER) if (open[p]) return open[p][0];
+      return wrong.length ? wrong[0] : null;                    // two pieces in each other's place
     }
     setupMissing() { return this.setup ? this.setup.target.reduce((n, p, i) => n + (p !== this.phys[i] ? 1 : 0), 0) : 0; }
     fillSetup() { if (this.setup) { this.phys = this.setup.target.slice(); this.changed(); this.checkSetup(); } }
@@ -232,10 +276,11 @@
       const L = {}, now = Date.now();
       const set = (s, spec) => { L[s] = spec; };
       if (this.setup) {
+        const step = this.setupStep(), now1 = (s) => s === step.sq || s === step.from || (step.all && step.all.includes(s));
         this.setup.target.forEach((want, s) => {
           const have = this.phys[s];
-          if (want && !have) set(s, { color: 'place', effect: 'breathe', speed: 0.6, level: 0.8 });
-          else if (have && have !== want) set(s, { color: 'wrong', effect: 'breathe', speed: 0.45, level: 0.7 });   // take this one off
+          if (want && !have) set(s, step ? (now1(s) ? { color: 'place', effect: 'spin', speed: 1 } : { color: 'place', level: 0.15 }) : { color: 'place', effect: 'breathe', speed: 0.6, level: 0.8 });
+          else if (have && have !== want) set(s, step ? (now1(s) ? { color: 'wrong', effect: 'breathe', speed: 1 } : { color: 'wrong', level: 0.2 }) : { color: 'wrong', effect: 'breathe', speed: 0.45, level: 0.7 });   // take this one off
         });
       } else {
         const last = this.game.lastMove();
