@@ -69,7 +69,7 @@
       const params = new URLSearchParams(location.search);
       this.link = params.get('board') ? new CB.Link.RealLink(params.get('board').replace(/\/$/, '')) : await CB.Link.detect();
       this.updateConn();
-      if (this.link.kind === 'real') this.poll();
+      if (this.link.kind === 'real') this.followBoard();
       else setTimeout(() => this.view.ripple(), 500);   // the demo board powers on like the real one
       // ?demo skips the setup; an invite link (?ldr=CODE) goes straight to the game: a friend may have no board
       if (params.has('demo') || params.has('ldr')) { Store.data.onboarded = true; Store.data.tourDone = true; }
@@ -561,6 +561,8 @@
       if (line.startsWith('led sweep')) this.ledShow('walk', { local: true });
       if (line.startsWith('led ripple')) this.view.ripple();
     },
+    // A real board drives the app: its pieces, moves and lights (mirror.js)
+    followBoard() { this.poll(); CB.Mirror.start(this); },
     poll() {
       clearInterval(this.pollTimer);
       this.pollTimer = setInterval(async () => {

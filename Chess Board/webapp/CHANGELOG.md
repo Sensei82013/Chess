@@ -11,8 +11,9 @@ From the user: "make sure LEDs and voice tells you where to set up pieces for tu
 - **Pieces already on the board are used.** "White king from e1 to a3." lights both squares; a piece the puzzle has no place for comes off first ("Take the white queen off d4."), and three or more of them in one go ("Take the pieces off the red squares."), as when a lesson starts from a full board. A piece slid across the board isn't called out for the squares it passes.
 - The board: new `guide <square>... | 0x<mask> | off` command while a position is set up. Its own lights did not single a square out before. If the board restarts during a set-up, the app sends it the position and the step again.
 - The board's own speaker says the instructions once its voice pack has the words "white", "black", "take the", "piece" and "off" and that line; until then the phone or laptop says them.
-- **A board with fewer than four tiles can do lessons**: pieces on tiles that aren't plugged in count as placed, and the app says how many.
-- Tests: the order and wording of the steps, 200 random messes that all end set up, what the board is told and when, and a lesson clicked through in the built app.
+- **Fixed: the app never followed a real board's pieces** outside the first set-up. The code for it (`mirror.js`, written for v1.5.0) was never started, so lessons, the tutorial and games on a real board went by taps on the screen only. It runs now: the app shows what the readers see while setting up, follows moves, take-backs and the piece in the air, and has the board light the opponent's move once its pieces stand. Found by running a lesson on Tile 1. Moving pieces by tapping still works with a board connected.
+- **A board with fewer than four tiles can set up a lesson**: pieces on tiles that aren't plugged in count as placed, and the app says how many. The moves themselves then go by tapping the screen, because the board only starts following a game once all its pieces stand.
+- Tests: the order and wording of the steps, 200 random messes that all end set up, what the board is told and when, a lesson clicked through in the built app, and four runs against a simulated board that behaves like the firmware (a whole puzzle with a wrong move and its take-back, one tile only, tapping with a board connected, Bot Lover).
 
 ## v1.8.7 (2026-12-25)
 

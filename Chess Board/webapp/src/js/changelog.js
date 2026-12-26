@@ -6,7 +6,8 @@
       'Tutoring tells you where each piece goes, one at a time: the voice says "Black king to a1", and that square lights up brighter than the rest.',
       'It says it again after 20 seconds if nothing has moved. "Say it again" repeats it right away.',
       'A piece already on the board is moved to its new square, and pieces the puzzle does not use come off first.',
-      'You can do lessons with only some tiles plugged in: pieces on missing tiles count as placed.',
+      'Fixed: with a real board the app now follows the pieces you move on it, in lessons, the tutorial and games. Before, it only did so in the first set-up.',
+      'You can set up a lesson with only some tiles plugged in: pieces on missing tiles count as placed.',
     ]],
     ['1.8.7', [
       'Every square\'s reader now has its own settings, found and saved by the board. All 16 squares of Tile 1 read their piece every time.',

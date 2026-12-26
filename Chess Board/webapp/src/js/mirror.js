@@ -26,7 +26,7 @@
   const Mirror = {
     placement, boardPieces, maskSquares,
     start(app, ms = 500) {
-      this.app = app; this.link = app.link; this.lastFen = null; this.lastWrong = '';
+      this.app = app; this.link = app.link; this.lastFen = null; this.lastWrong = ''; this.lastHeld = null;
       if (!this.link || this.link.kind !== 'real') return;
       this.hook(app.table);
       clearInterval(this.timer);
@@ -40,9 +40,13 @@
       const newGame = t.newGame.bind(t), startSetup = t.startSetup.bind(t);
       t.newGame = (opts = {}) => { newGame(opts); this.send('fen ' + C.toFEN(t.game.pos)); };
       t.startSetup = (target, onDone, opts) => {
+        // "from what stands there" is what the readers see, not what the screen last showed
+        const now = opts && opts.clear === false && this.link && this.link.last ? this.pieces(this.link.last, target) : null;
+        if (now) t.phys = now.phys;
         this.quiet = true;                       // the position goes to the board before its first step
         startSetup(target, onDone, opts);
         this.quiet = false;
+        if (now && t.setup) t.setup.gone = now.gone;
         this.sendSetup(t);
       };
       t.on('change', () => this.guide(t));
@@ -83,16 +87,23 @@
       }
       return out;
     },
+    // What stands on the board during a set-up. A missing tile's pieces count as placed, so a
+    // board with fewer tiles can still set up; `gone` is how many those are
+    pieces(s, target) {
+      const pcs = boardPieces(s);
+      if (!pcs) return null;
+      const phys = pcs.map((p) => (p === '?' ? 'x' : p)), away = this.unplugged(s);
+      for (const i of away) phys[i] = target[i];
+      return { phys, gone: away.filter((i) => target[i]).length };
+    },
     async tick() {
       if (this.busy) return;
       this.busy = true;
       try {
         const s = await this.link.state();
-        this.app.online = true;
         this.apply(s);
-      } catch (e) { this.app.online = false; }
+      } catch (e) { /* one slow answer; App.poll says when the board is gone */ }
       this.busy = false;
-      if (this.app.updateConn) this.app.updateConn();
     },
 
     apply(s) {
@@ -101,17 +112,15 @@
       // set-up: the table's lights follow the pieces the readers see
       if (t.setup) {
         if (t.setup.own) return;   // the setup wizard reads the board itself
-        const pcs = boardPieces(s);
-        if (pcs) {
-          t.phys = pcs.map((p) => (p === '?' ? 'x' : p));
-          // a missing tile's pieces count as placed, so a board with fewer tiles can still set up
-          const gone = this.unplugged(s);
-          for (const i of gone) t.phys[i] = t.setup.target[i];
-          t.setup.gone = gone.length ? gone.filter((i) => t.setup.target[i]).length : 0;
+        const see = this.pieces(s, t.setup.target);
+        if (see) {
+          const news = see.gone !== t.setup.gone || see.phys.some((p, i) => p !== t.phys[i]);
+          t.phys = see.phys; t.setup.gone = see.gone;
           // the board forgot the position (it restarted): send it again
           if (s.fen.split(' ')[0] === placement(this.setupPos(t))) this.astray = 0;
           else if (t.setup.guide && (this.astray = (this.astray || 0) + 1) >= 4) this.sendSetup(t);
-          t.changed(); t.checkSetup();
+          if (news) t.changed();
+          t.checkSetup();
         }
         return;
       }
@@ -120,16 +129,25 @@
         this.lastFen = now;
         this.follow(t, now);
       }
-      // the piece in the air (the board knows which square went empty)
+      // the opponent's move glows on the board; it refuses one sent while it still waits for
+      // its pieces, so it's sent again once it plays
+      const last = t.pending && s.phase === 1 && Array.isArray(s.hint) ? t.game.history[t.game.history.length - 1] : null;
+      if (last && now === placement(last.before) && (s.hint[0] !== last.move.from || s.hint[1] !== last.move.to)) this.send('hint ' + C.uci(last.move));
+      // the piece in the air (the board knows which square went empty). Only when that
+      // changes: a piece lifted by a tap on the screen is none of the board's business
       const held = typeof s.lifted === 'number' && s.lifted >= 0 ? s.lifted : null;
-      if (held !== t.held && !t.over) {
+      const moved = held !== this.lastHeld;
+      this.lastHeld = held;
+      if (moved && held !== t.held && !t.over) {
         const p = held == null ? null : t.phys[held];
         if (held == null || (p && t.isUser(C.colorOf(p)) && C.colorOf(p) === t.game.turn) || (t.pending && t.pending.move.from === held)) {
           t.held = held; t.changed();
         }
       }
-      // a piece put where it can't go: the board flashes it red, and so does the app
-      if (s.wrong && s.wrong !== this.lastWrong) {
+      // a piece put where it can't go: the board flashes it red, and so does the app.
+      // While the board still waits for its pieces (phase 0) nothing is a wrong move
+      if (s.phase === 0) this.lastWrong = '';
+      else if (s.wrong && s.wrong !== this.lastWrong) {
         const was = new Set(maskSquares(this.lastWrong));
         this.lastWrong = s.wrong;
         for (const sq of maskSquares(s.wrong)) if (!was.has(sq)) t.wrong(sq, 'board');
