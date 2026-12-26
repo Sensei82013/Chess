@@ -28,11 +28,13 @@
 #define VP_MAX_ITEMS    64       /* clips and pauses in one utterance */
 #define VP_GAP_WORD_MS  30
 #define VP_GAP_SENTENCE_MS 260
+/* header flags: the speech has no tone tuning baked in, so the board's equaliser shapes it */
+#define VP_FLAG_FLAT   1
 
 typedef struct {
     const uint8_t *index;        /* the pack from its start up to data_off */
     size_t index_size;
-    uint16_t rate, voices;
+    uint16_t rate, voices, flags;
     uint32_t clips, strings_off, strings_size, data_off, data_size;
 } vpack_t;
 

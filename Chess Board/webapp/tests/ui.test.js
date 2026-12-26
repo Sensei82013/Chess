@@ -548,6 +548,83 @@
     ctx.noErrors('picking voices');
   });
 
+  // the sliders and test words of Settings, Board speaker
+  const speaker = async (ctx) => {
+    press(ctx, /^Settings$/, ctx.d.querySelector('#tabs'));
+    await until('the speaker section is filled', () => ctx.d.querySelector('#speaker-voice'));
+    return ctx.d.querySelector('#speaker-tune');
+  };
+  const slide = (ctx, box, label, value) => {
+    const i = box.querySelector(`input[aria-label="${label}"]`);
+    ok(i && !i.disabled, `the ${label} slider can be moved`);
+    i.value = value;
+    i.dispatchEvent(new ctx.w.Event('input', { bubbles: true }));
+    i.dispatchEvent(new ctx.w.Event('change', { bubbles: true }));
+  };
+
+  test('UI: board speaker on a real board: the sliders set it, the test words play on it', async () => {
+    const { ctx, board } = await openWithBoard();
+    const heard = [], state = board.state, sound = { volume: 80, eq: [400, 0, -2, 0, 4, 0, 7500], eqOn: 1, voicePack: 1 };
+    board.state = async () => (board.last = Object.assign(await state(), sound, { eq: sound.eq.slice() }));
+    board.say = async (voice, text) => { heard.push([voice, text]); return !/zzz/.test(text); };
+    let box = await speaker(ctx);
+    const sent = () => board.log.filter((l) => /^(eq|volume) /.test(l));
+    eq(box.querySelectorAll('input[type=range]').length, 8, 'volume and seven equaliser sliders');
+    slide(ctx, box, '3.9 kHz', 8); await wait(50);
+    slide(ctx, box, 'Volume', 55); await wait(50);
+    eq(sent(), ['eq 400 0 -2 0 8 0 7500', 'volume 55'], 'the board is told');
+    press(ctx, /^Compare with the one before$/, box); await wait(80);
+    eq(sent()[2], 'eq 400 0 -2 0 4 0 7500', 'compare goes back to the sound before');
+    eq(heard.length, 1, 'and plays it');
+    press(ctx, /^Bright$/, box); await wait(50);
+    eq(sent()[3], 'eq 400 0 -2 0 10 3 8000', 'a preset sets all seven');
+    eq(box.querySelector('input[aria-label="Treble cut"]').nextSibling.textContent, 'off', 'no treble cut reads as off');
+    // another voice, and words of one's own
+    const sel = box.querySelector('#speaker-voice'); sel.value = 'zen';
+    sel.dispatchEvent(new ctx.w.Event('change', { bubbles: true })); await wait(50);
+    const words = box.querySelector('#speaker-words'); words.value = 'Bishop to c6';
+    words.dispatchEvent(new ctx.w.Event('input', { bubbles: true }));
+    heard.length = 0;
+    press(ctx, /^Play on the board$/, box); await wait(50);
+    press(ctx, /^Castling$/, box); await wait(50);
+    eq(heard, [['zen', 'Bishop to c6'], ['zen', 'Castles kingside']], 'the chosen voice says them');
+    ok(!board.log.some((l) => /^voice /.test(l)), 'trying a voice leaves the board\'s own');
+    eq(ctx.w.CB.Store.s.persona, ctx.A.persona().id, 'and the game\'s');
+    ctx.noErrors('tuning the board speaker');
+    ctx.close();
+  });
+
+  test('UI: board speaker: an older firmware, or voices with their tone built in', async () => {
+    const { ctx, board } = await openWithBoard();
+    const state = board.state;
+    let extra = {};
+    board.state = async () => (board.last = Object.assign(await state(), extra));
+    board.say = async () => true;
+    let box = await speaker(ctx);
+    ok(/Update the board/.test(box.textContent), 'an old firmware asks for the update');
+    eq(box.querySelectorAll('input[type=range]').length, 0, 'and shows no sliders it cannot work');
+    ok(button(ctx, /^Play on the board$/, box), 'the voices can still be tried');
+    extra = { volume: 80, eq: [400, 0, -2, 0, 4, 0, 7500], eqOn: 0, voicePack: 1 };
+    ctx.A.render(); await until('it reads again', () => /tone built in/.test(ctx.d.querySelector('#speaker-tune').textContent));
+    box = ctx.d.querySelector('#speaker-tune');
+    ok(box.querySelector('input[aria-label="3.9 kHz"]').disabled, 'the equaliser is greyed out');
+    ok(!box.querySelector('input[aria-label="Volume"]').disabled, 'the volume still works');
+    ctx.noErrors('with an older board');
+    ctx.close();
+  });
+
+  test('UI: board speaker on the demo board: the settings stick, Play speaks here', async () => {
+    const ctx = await openApp(), said = [];
+    ctx.A.speakLine = (line, p) => { said.push([line, p.id]); return Promise.resolve(); };
+    const box = await speaker(ctx);
+    ok(/Demo board/.test(box.textContent), 'it says what a demo can do');
+    slide(ctx, box, 'Bass cut', 250); await wait(400);
+    eq(ctx.A.link.eq[0], 250, 'the demo board keeps it');
+    press(ctx, /^Play$/, box); await wait(50);
+    eq(said, [['Knight takes g4, check', ctx.A.persona().id]], 'spoken by this device');
+    ctx.noErrors('on the demo board');
+  });
+
   test('UI: after the light check the lights fade in from dark', async () => {
     const ctx = await openApp();
     await faceToFace(ctx);

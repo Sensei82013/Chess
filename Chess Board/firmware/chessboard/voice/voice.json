@@ -1,19 +1,19 @@
 {
  "rate": 16000,
- "bytes": 11969967,
+ "bytes": 12329824,
  "voices": {
-  "library": 142,
-  "zen": 169,
-  "grandma": 175,
-  "pbp": 167,
-  "hustler": 170,
-  "bongcloud": 168,
-  "holyhell": 153,
-  "speedrun": 154,
-  "stable": 149,
-  "opera": 153,
-  "nightowl": 147
+  "library": 148,
+  "zen": 175,
+  "grandma": 181,
+  "pbp": 173,
+  "hustler": 176,
+  "bongcloud": 174,
+  "holyhell": 159,
+  "speedrun": 160,
+  "stable": 155,
+  "opera": 159,
+  "nightowl": 153
  },
- "seconds": 1489.9,
- "adpcm_rel_error": 0.094
+ "seconds": 1534.7,
+ "adpcm_rel_error": 0.036
 }

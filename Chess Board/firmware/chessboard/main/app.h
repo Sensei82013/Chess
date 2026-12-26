@@ -7,6 +7,7 @@
 #include "game.h"
 #include "ledfx.h"
 #include "tracker.h"
+#include "eq.h"
 
 typedef struct {
     uint8_t volume;          /* 0..100 */
@@ -20,6 +21,7 @@ typedef enum { LEDS_GAME, LEDS_OFF, LEDS_FILL, LEDS_WALK } led_mode_t;
 
 typedef struct {
     settings_t settings;
+    eq_settings_t eq;        /* the speaker's equaliser */
     piece_table_t pieces;
     tracker_t tracker;
     game_t game;

@@ -1507,6 +1507,12 @@ same.
   outwards", to check the cable is in properly; `ledfx_ripple()`, mirrored on screen by
   `ripple.js`). Brightness "flows" round each square's 4 LEDs (spin speed = urgency),
   and never all on at once.
+- **Board speaker (v1.10.0; user, 2026-12-26: "add this to the board settings in the main app"):** Settings has a voice to
+  try, the board's volume, an equaliser (bass cut, five bands, treble cut, presets) and test words. The equaliser runs **on
+  the board** (`eq` command, saved in NVS) with peak and average-power limits; the voice pack is **flat** (no tone baked in,
+  levelled per voice). Default: the softer treble the user preferred in the listening test (bass cut 400 Hz, -2 dB at
+  900 Hz, +4 dB at 3.9 kHz, treble cut 7.5 kHz, no compression). All 11 voices only fit at 16 kHz, which sounds rougher
+  than the 48 kHz test did.
 - **Voice:** the board's speaker says a fixed vocabulary from clips in flash (piece
   names, squares, "Knight to", "takes", check, mate, and each persona's lines with no
   blanks to fill), so "Knight to g4" is stitched from clips; anything else (filled-in
@@ -1594,7 +1600,7 @@ same.
   captured stays on screen; UI regression tests in headless Chrome on every push), v1.7.5
   (bigger game-mode icons; `diag` wiring check in the firmware), v1.7.6 (`diag` MISO tests and
   a hold mode for a meter), v1.8.0 (Stockfish picks the moves, levels 9 and 10, Settings →
-  Chess engine), v1.8.1 (the readers answer: chip select timing; `diag <sq> timing`), v1.8.2 (troubled readers run at d_res 11; `iq`, `dres`), v1.8.3 (they stay at 11 while scanning), v1.8.4 (noise is not a reply: replies that aren't a tag's ATQA are noise, on every square; no ghost pieces; a lifted piece goes after 3 silent reads), v1.8.5 (the board records why it restarted and when it lost the home Wi-Fi; its own network stays usable while the router is away; `ota.ps1` finds the board over USB), v1.8.6 (`chessboard.local`; a reader at d_res 11 only goes weaker if the chip resets, after d1 started a session deaf at 12), v1.8.7 (`calibrate`: each reader finds and saves its own drive and gain; none starts at full drive), v1.9.0 (Tutoring says and lights where each piece goes, one at a time, again after 20 s).
+  Chess engine), v1.8.1 (the readers answer: chip select timing; `diag <sq> timing`), v1.8.2 (troubled readers run at d_res 11; `iq`, `dres`), v1.8.3 (they stay at 11 while scanning), v1.8.4 (noise is not a reply: replies that aren't a tag's ATQA are noise, on every square; no ghost pieces; a lifted piece goes after 3 silent reads), v1.8.5 (the board records why it restarted and when it lost the home Wi-Fi; its own network stays usable while the router is away; `ota.ps1` finds the board over USB), v1.8.6 (`chessboard.local`; a reader at d_res 11 only goes weaker if the chip resets, after d1 started a session deaf at 12), v1.8.7 (`calibrate`: each reader finds and saves its own drive and gain; none starts at full drive), v1.9.0 (Tutoring says and lights where each piece goes, one at a time, again after 20 s), v1.10.0 (Settings, Board speaker: try a voice, set volume and equaliser).
 - **Checks once the board works:** listed in `firmware/chessboard/README.md` ("Checks
   with the web app"), first of all **tile sensing**: unplug USB, take a tile out, plug
   in, and the setup must show that tile missing.
@@ -2289,3 +2295,4 @@ waiting on a decision or not started go into *Backlog*.
 - **2026-12-23:** Power-on ripple (user: an LED "Power On" sequence to check the USB cable is in properly, "a ripple of red LEDs emerging from the USB port outwards"): three red rings run out from J2's socket across all four tiles for 2.4 s at every power-up, within the LED budget; `led ripple` replays it. The app's board shows the same ripple. Web app v1.7.0.
 - **2026-12-23:** Kokoro natural voices (user: "try all"): in the app (download on demand, WebGPU) and on the board (a voice pack of 1,780 clips in the personalities' voices, 16 kHz ADPCM, played by the firmware's new voice module). The board's partition table changed (app slots 2 MB, voice storage 11.9 MB at 0x420000), so Tile 1 needs one USB flash. Web app v1.6.0.
 - **2026-12-22:** Web app v1.5 from the user's notes: no emoji (8-bit drawings only), flat pieces, board drawn from the edge cuts, no scrollbars, QR codes without background, "Connect your device", one network name **CHESSBOARD** (firmware too), automatic tile check, a tutorial about the board (not chess) with "Next step" and real-board set-ups, a colour pick in Bot Lover so the bot roots for its side, hidden unlockables (designers' list in `webapp/SECRETS.md`), and better voice choice; Kokoro-82M recommended for natural voices.
+- **2026-12-26:** **Board speaker settings in the app** (user: "add this to the board settings in the main app"): an equaliser in the board firmware, set from Settings with a voice picker, volume and test words; the voice pack is now flat. Web app v1.10.0. Old packs keep playing as before, with the equaliser off.

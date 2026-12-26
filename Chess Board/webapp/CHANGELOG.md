@@ -2,6 +2,14 @@
 
 Every push to main is a version. The app shows the same list under "What's new".
 
+## v1.10.0 (2026-12-26)
+
+From the user: "or build a quick app to tune, let me select the voice, change the equalizer settings + volume, and let me play test words on it", then "can you add this to the board settings in the main app please?"
+
+- **Settings, Board speaker.** Pick a voice to try, set the board's volume, and shape its sound: a bass cut, five bands (500 Hz to 6.2 kHz), a treble cut and three presets. Play moves or any voice's own lines on the board, compare with the sound before, or have every change play itself. The board keeps what you set.
+- **The equaliser runs on the board** (firmware: new `eq` command; `/api/state` reports `volume`, `eq` and `eqOn`), with a limit on peaks and average power that no setting gets past. It starts on the softer treble the user picked by ear.
+- **The voice pack is now flat:** it has no tone tuning built in, so the board's settings shape it. A board still holding an older pack says so and leaves the equaliser off. **Update both the firmware and the voice pack.**
+
 ## v1.9.0 (2026-12-26)
 
 From the user: "make sure LEDs and voice tells you where to set up pieces for tutoring, (like black king to a1, white king to a3 etc) and also to make sure it repeats instructions after 20 seconds."

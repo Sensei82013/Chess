@@ -68,6 +68,7 @@ static void load(void)
     voice = vpack_voice(&pack, voice_id);
     if (voice < 0) voice = 0;
     audio_set_rate(pack.rate);
+    audio_set_shaped(pack.flags & VP_FLAG_FLAT);
     ready = true;
     printf("voice: %u voices, %lu clips at %u Hz; speaking as %s\n", pack.voices, (unsigned long)pack.clips,
            pack.rate, vpack_voice_id(&pack, voice));
@@ -84,6 +85,7 @@ void voice_init(void)
 }
 
 bool voice_ready(void) { return ready; }
+bool voice_shapeable(void) { return ready && (pack.flags & VP_FLAG_FLAT); }
 
 const char *voice_get(void) { return ready ? vpack_voice_id(&pack, voice) : voice_id; }
 

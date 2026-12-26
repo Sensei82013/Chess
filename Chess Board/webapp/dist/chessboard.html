@@ -107,6 +107,11 @@ input[type=range] { width: 100%; accent-color: #fff; }
 .toggle { display: flex; gap: 10px; align-items: flex-start; margin: 8px 0; font-size: 13px; cursor: pointer; line-height: 1.4; }
 .toggle input { accent-color: #fff; margin-top: 3px; }
 .toggle.warn span { color: var(--danger); }
+/* the board speaker's sliders: name, track, value */
+.eq-row { display: grid; grid-template-columns: 82px 1fr 62px; align-items: center; gap: 10px; margin: 6px 0; font-size: 12px; }
+.eq-row span { color: var(--dim); }
+.eq-row b { text-align: right; font-weight: 500; }
+.eq-row input:disabled { opacity: .35; }
 
 .personas { display: flex; flex-direction: column; border: 1px solid var(--line); }
 .persona { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border-bottom: 1px solid var(--line); cursor: pointer; }
@@ -3059,6 +3064,7 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
     constructor() {
       this.kind = 'demo'; this.name = 'Demo board'; this.ssid = 'CHESSBOARD'; this.home = ''; this.ip = '';
       this.missing = new Set();   // demo: tiles to pretend are unplugged
+      this.volume = 80; this.eq = [400, 0, -2, 0, 4, 0, 7500];
       this.started = Date.now();
     }
     async state() {
@@ -3066,14 +3072,17 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
       return {
         fw: 'demo', uptime: up, ap: this.ssid, home: this.home, ip: this.ip,
         tiles: ['A1-D4', 'E1-H4', 'A5-D8', 'E5-H8'].map((name, i) => ({ name, present: !this.missing.has(name), ma: this.missing.has(name) ? 0 : 180 + i * 7 })),
+        volume: this.volume, eq: this.eq.slice(), eqOn: 1,
         readers: 64 - 16 * this.missing.size, scan: true, rounds: Math.floor(up * 6), buserr: 0, pieces: 32, phase: 'play', status: 'play',
       };
     }
     async cmd(line) {
-      const c = line.trim().split(/\s+/)[0];
-      const help = ['status', 'selftest', 'scan on|off', 'board', 'stats', 'learn', 'new', 'fen <fen>', 'hint <move>', 'led game|off|walk', 'bright 0..100', 'volume 0..100', 'beep <n>', 'wifi [<ssid> [pass]]'];
+      const [c, ...args] = line.trim().split(/\s+/);
+      const help = ['status', 'selftest', 'scan on|off', 'board', 'stats', 'learn', 'new', 'fen <fen>', 'hint <move>', 'led game|off|walk', 'bright 0..100', 'volume 0..100', 'eq [default|flat|7 numbers]', 'beep <n>', 'wifi [<ssid> [pass]]'];
       await new Promise((r) => setTimeout(r, 150));
       switch (c) {
+        case 'volume': if (args.length) this.volume = Math.max(0, Math.min(100, Math.round(+args[0]) || 0)); return `volume ${this.volume}`;
+        case 'eq': if (args.length === 7) this.eq = args.map(Number); return 'eq ' + this.eq.join(' ');
         case 'help': return help.map((x) => '  ' + x).join('\n');
         case 'status': return `demo board, firmware demo\ntiles: A1-D4 E1-H4 A5-D8 E5-H8 (all present)\nreaders working: 64 of 64\nown network: ${this.ssid}  home: ${this.home || '(none)'}`;
         case 'selftest': return 'all 64 readers answer (id 0x2A)';
@@ -3346,11 +3355,148 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
 })();
 </script>
 <script>
+/* js/speaker.js */
+/* Settings, Board speaker: pick a voice, shape its sound and hear it on the board.
+ * The equaliser runs on the board (its "eq" command), so the sliders work on the
+ * voices already there, and the board keeps what is set. */
+(function () {
+  const CB = globalThis.CB = globalThis.CB || {};
+  const { h, toast } = CB.UI;
+
+  const db = (v) => (v > 0 ? '+' : '') + v + ' dB';
+  const hz = (v) => v + ' Hz';
+  const band = (label) => ({ label, min: -12, max: 12, step: 1, show: db });
+  // in the order of the board's `eq` command
+  const CONTROLS = [
+    { label: 'Bass cut', min: 100, max: 800, step: 10, show: hz },
+    band('500 Hz'), band('900 Hz'), band('2 kHz'), band('3.9 kHz'), band('6.2 kHz'),
+    { label: 'Treble cut', min: 3000, max: 8000, step: 100, show: (v) => (v >= 8000 ? 'off' : hz(v)) },
+  ];
+  const PRESETS = [
+    ['Softer treble', [400, 0, -2, 0, 4, 0, 7500]],
+    ['Bright', [400, 0, -2, 0, 10, 3, 8000]],
+    ['Bass cut only', [400, 0, 0, 0, 0, 0, 8000]],
+  ];
+  // every voice pack has clips for these
+  const PHRASES = [
+    ['Check', 'Knight takes g4, check'],
+    ['Promotion', 'e pawn takes d8, promotes to queen, checkmate'],
+    ['Castling', 'Castles kingside'],
+    ['Mate', 'Queen to h4, checkmate. White wins.'],
+  ];
+
+  CB.Speaker = {
+    CONTROLS, PRESETS, PHRASES,
+    voice: null,          // the one being tried; the game's own until another is picked
+    text: PHRASES[0][1],
+    before: null,         // the sound before the last change, to compare
+    auto: false,
+    queue: Promise.resolve(),
+
+    settings(app) {
+      const box = h('div', { id: 'speaker-tune' });
+      // what was last read shows at once, so the page doesn't jump while the board answers
+      if (this.state && this.linked === app.link) this.draw(app, box);
+      else box.appendChild(h('p', { class: 'dim small' }, 'Reading the board…'));
+      this.read(app, box);
+      return box;
+    },
+
+    async read(app, box) {
+      const link = app.link;
+      await this.queue;
+      try { this.state = await link.state(); } catch (e) { box.textContent = 'No answer from the board: ' + e.message; return; }
+      if (this.linked !== link) { this.linked = link; this.before = null; }
+      this.draw(app, box);
+    },
+
+    // one command at a time, in the order they were made
+    send(app, line) {
+      this.queue = this.queue.then(() => app.link.cmd(line)).then(() => {}, (e) => toast('The board did not answer: ' + e.message));
+      return this.queue;
+    },
+
+    async play(app) {
+      const P = CB.Personas, p = P.byId[this.voice] || app.persona(), text = this.text.trim();
+      if (!text) return;
+      await this.queue;
+      if (app.link.kind !== 'real') { app.speakLine(text, p); return; }
+      if (!(await app.link.say(p.id, text))) toast('The board did not say that. It knows chess moves and each voice’s own lines.', 4000);
+    },
+
+    setEq(app, box, values) {
+      const s = this.state;
+      if (values.join() === s.eq.join()) return;
+      this.before = s.eq.slice();
+      s.eq = values.slice();
+      this.send(app, 'eq ' + s.eq.join(' '));
+      this.draw(app, box);
+      if (this.auto) this.play(app);
+    },
+
+    draw(app, box) {
+      const s = this.state, link = app.link, demo = link.kind !== 'real', tunable = Array.isArray(s.eq), live = tunable && !!s.eqOn;
+      const note = demo ? 'Demo board: Play speaks on this device, without the equaliser.'
+        : !tunable ? 'Update the board’s firmware (Board tab) to get the equaliser.'
+          : !s.voicePack ? 'The board has no voices yet: upload voice.bin in the Board tab.'
+            : !s.eqOn ? 'The voices on the board have their tone built in, so the equaliser is off. Upload a new voice.bin in the Board tab.'
+              : 'These change the board’s own speaker, and the board remembers them.';
+      box.innerHTML = '';
+      box.appendChild(h('p', { class: 'dim small note' }, note));
+
+      const slider = (label, value, c, onDone, off) => {
+        const out = h('b', {}, c.show(value));
+        const input = h('input', { type: 'range', min: c.min, max: c.max, step: c.step, value, 'aria-label': label, disabled: off,
+          oninput: (e) => { out.textContent = c.show(+e.target.value); }, onchange: (e) => onDone(+e.target.value) });
+        return h('label', { class: 'eq-row' }, h('span', {}, label), input, out);
+      };
+
+      if (s.volume != null) box.appendChild(slider('Volume', s.volume, { min: 0, max: 100, step: 5, show: String }, (v) => {
+        s.volume = v;
+        this.send(app, 'volume ' + v);
+        if (this.auto) this.play(app);
+      }));
+
+      const voices = app.visiblePersonas();
+      if (!voices.some((p) => p.id === this.voice)) this.voice = null;
+      const chosen = this.voice || app.persona().id;
+      box.appendChild(h('div', { class: 'field' }, h('label', {}, 'Voice to try'),
+        h('select', { id: 'speaker-voice', onchange: (e) => { this.voice = e.target.value; this.play(app); } },
+          voices.map((p) => h('option', { value: p.id, selected: p.id === chosen }, p.name)))));
+      const words = h('input', { type: 'text', id: 'speaker-words', value: this.text, maxlength: 200, oninput: (e) => { this.text = e.target.value; }, onkeydown: (e) => { if (e.key === 'Enter') this.play(app); } });
+      const say = (text) => { this.text = words.value = text; this.play(app); };
+      box.appendChild(h('div', { class: 'field' }, h('label', {}, 'Test words'), words,
+        h('div', { class: 'row wrap' },
+          h('button', { class: 'btn', onclick: () => this.play(app) }, demo ? 'Play' : 'Play on the board'),
+          PHRASES.map(([name, text]) => h('button', { class: 'btn tiny', onclick: () => say(text) }, name)),
+          h('button', { class: 'btn tiny', onclick: () => say(CB.Personas.line(this.voice || app.persona().id, 'start') || PHRASES[0][1]) }, 'Its own line'))));
+
+      if (!tunable) return;
+      box.appendChild(h('div', { class: 'field' }, h('label', {}, 'Equaliser'),
+        h('div', { class: 'seg' }, ...PRESETS.map(([name, values]) => h('button', { class: values.join() === s.eq.join() ? 'on' : '', disabled: !live, onclick: () => this.setEq(app, box, values) }, name)))));
+      CONTROLS.forEach((c, i) => box.appendChild(slider(c.label, s.eq[i], c, (v) => {
+        const values = s.eq.slice();
+        values[i] = v;
+        this.setEq(app, box, values);
+      }, !live)));
+      box.appendChild(h('div', { class: 'row wrap' },
+        h('button', { class: 'btn tiny', disabled: !live || !this.before, onclick: () => { this.setEq(app, box, this.before); if (!this.auto) this.play(app); } }, 'Compare with the one before')));
+      box.appendChild(h('label', { class: 'toggle' }, h('input', { type: 'checkbox', checked: this.auto, onchange: (e) => { this.auto = e.target.checked; } }), h('span', {}, 'Play after each change')));
+    },
+  };
+})();
+</script>
+<script>
 /* js/changelog.js */
 /* Shown under "What's new"; keep in step with CHANGELOG.md. Newest first. */
 (function () {
   const CB = globalThis.CB = globalThis.CB || {};
   CB.CHANGELOG = [
+    ['1.10.0', [
+      'Settings has a Board speaker section: try any voice, set the volume and shape the sound with the equaliser.',
+      'Play moves or a voice\u2019s own lines on the board to hear each change. The board remembers your setting.',
+      'It needs the new board firmware and voice pack.',
+    ]],
     ['1.9.0', [
       'Tutoring tells you where each piece goes, one at a time: the voice says "Black king to a1", and that square lights up brighter than the rest.',
       'It says it again after 20 seconds if nothing has moved. "Say it again" repeats it right away.',
@@ -5421,7 +5567,7 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
   const { h, $, toast, modal } = CB.UI;
   const Pix = CB.Pix, X = CB.Secrets;
   const C = CB.Chess, E = CB.Engine, S = CB.Speech, P = CB.Personas, Store = CB.Store;
-  const VERSION = '1.9.0';
+  const VERSION = '1.10.0';
 
   const MODES = [
     { id: 'bot', name: 'Bot Lover', color: 'bot', icon: 'bot', blurb: 'Play an AI. It tells you its moves with the lights and a voice: "Knight to g4."' },
@@ -6060,10 +6206,13 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
       wrap.appendChild(h('div', { class: 'field' }, h('label', {}, 'Who speaks'),
         h('div', { class: 'seg' }, ...[['board', 'The board'], ['device', 'This device']].map(([v, l]) => h('button', { class: (s.speaker || 'board') === v ? 'on' : '', onclick: () => { Store.set('speaker', v); redraw(); } }, l)))));
       wrap.appendChild(h('p', { class: 'dim small' }, 'The board says moves and the lines it knows in each personality’s voice (it always bleeps); anything else comes from this device.'));
-      wrap.appendChild(h('div', { class: 'field' }, h('label', {}, `Volume ${Math.round(s.volume * 100)}%`), h('input', { type: 'range', min: 0, max: 1, step: 0.05, value: s.volume, onchange: (e) => { Store.set('volume', +e.target.value); redraw(); } })));
+      wrap.appendChild(h('div', { class: 'field' }, h('label', {}, `Volume on this device ${Math.round(s.volume * 100)}%`), h('input', { type: 'range', min: 0, max: 1, step: 0.05, value: s.volume, onchange: (e) => { Store.set('volume', +e.target.value); redraw(); } })));
 
       wrap.appendChild(h('div', { class: 'panel-title' }, 'Board'));
       wrap.appendChild(h('div', { class: 'field' }, h('label', {}, `LED brightness ${Math.round(s.brightness * 100)}%`), h('input', { type: 'range', min: 0.1, max: 1, step: 0.05, value: s.brightness, oninput: (e) => { Store.set('brightness', +e.target.value); this.view.brightness = +e.target.value; } })));
+      wrap.appendChild(h('div', { class: 'panel-title small' }, 'Board speaker'));
+      wrap.appendChild(CB.Speaker.settings(this));
+      wrap.appendChild(h('div', { class: 'panel-title small' }, 'Screen and play'));
       wrap.appendChild(h('div', { class: 'field' }, h('label', {}, 'Pieces on screen'),
         h('div', { class: 'seg' }, ...[['pixel', '8-bit'], ['components', 'Components (the real parts, from above)']].concat(X.has('ghost') ? [['ghost', 'Ghost']] : []).map(([v, l]) => h('button', { class: s.pieceSet === v ? 'on' : '', onclick: () => { Store.set('pieceSet', v); this.view.pieceSet = v; this.view.drawPieces(); redraw(); } }, l)))));
       const shows = X.found().filter((x) => x.kind === 'show');

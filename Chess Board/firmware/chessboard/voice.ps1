@@ -7,7 +7,7 @@ param([string]$Board = "192.168.4.1", [string]$Pack = "")
 $ErrorActionPreference = "Stop"
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 if (-not $Pack) { $Pack = Join-Path $here "voice\voice.bin" }
-if (-not (Test-Path $Pack)) { Write-Error "no $Pack: run tools\voice\make_voice_pack.py first" }
+if (-not (Test-Path $Pack)) { Write-Error "no ${Pack}: run tools\voice\make_voice_pack.py first" }
 $size = (Get-Item $Pack).Length
 Write-Host "sending $([math]::Round($size / 1MB, 1)) MB to http://$Board/api/voice (about a minute) ..."
 try {

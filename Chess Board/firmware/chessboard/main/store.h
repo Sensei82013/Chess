@@ -6,6 +6,9 @@
 void store_init(void);
 void store_load(settings_t *settings, piece_table_t *pieces);   /* defaults if nothing saved */
 void store_save_settings(const settings_t *settings);
+/* The speaker's equaliser; the default if none is saved. */
+void store_load_eq(eq_settings_t *eq);
+void store_save_eq(const eq_settings_t *eq);
 void store_save_pieces(const piece_table_t *pieces);
 /* The readers' calibration: loads into readers[].home, TUNE_DEFAULT where there is none. */
 void store_load_tuning(void);
