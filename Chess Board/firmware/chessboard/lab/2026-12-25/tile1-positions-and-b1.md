@@ -47,7 +47,7 @@ What the board read; it matches the photo on 15 of 16. **b1 read nothing: rook 2
 
 In position 2 every square but b1 read 78 or 79 of 79 polls in 25 s (d1 missed one).
 
-## b1: not a setting; its antenna circuit looks open somewhere (meter check pending)
+## b1: not a setting
 
 - **Rook 2's tag on b1: 0 of 78 polls, silent.** The same tag read 100 % on d4. Knight 1 read 100 % on
   b1, and the user saw BP8 read there, so b1 hears some tags and not others.
@@ -69,8 +69,49 @@ In position 2 every square but b1 read 78 or 79 of 79 polls in 25 s (d1 missed o
   squares is off by a factor of 3.5 for b1 with no fault, and by 1.9 to 2.2 with the coil or a 2.2 ohm
   resistor open, or the 130 pF or 150 pF capacitors open. That says something is disconnected; it
   can't say which part.
-- **To check with a meter** (USB unplugged; compare with a1): `b1-probe-points.png`. For a3 the same
-  parts are AE501, R501, R502, C513 and C514.
+- **Meter check by the user (`b1-probe-points.png`): nothing is open.** On b1 and a3 the coils read
+  under 0.1 ohm, all four 2.2 ohm resistors 3.7 ohm (leads included) and the capacitors look soldered.
+  **a3 can't read rook 2 (BR2) either.**
+
+## Likely cause: the ground is cut in two under four readers
+
+Measured in the ordered board file (`Tile A1-D4.ordered-JLC.kicad_pcb`): the shortest way through
+ground copper (both layers, traces and vias) from each capacitor's ground end to the chip's ground
+pad. Longest per group, mm:
+
+| Square | antenna caps | VDD_DR | VDD_A, AGD | 3V3, VDD_D, VDD_AM | calibrated `d_res` |
+|---|---|---|---|---|---|
+| **b1** | **288** | **293** | **289** | **164** | 11 |
+| **a3** | **182** | **176** | **180** | **167** | 11 |
+| **d2** | 28 | 25 | 26 | **308** | 11 |
+| **d1** | 20 | 12 | 18 | **131** | 10 |
+| a4 | 28 | 24 | 26 | 86 | 7 |
+| the other 11 | 16 to 39 | 12 to 30 | 16 to 37 | 24 to 55 | 7 |
+
+- **The four squares that need a weaker drive are exactly the four with capacitors more than 100 mm
+  from the chip's ground.** The LED data, LED 5 V and link traces under those readers cut the ground
+  on both layers. DRC can't see it: the ground is still connected, the long way round.
+- It fits what they do: supply capacitors that far away can't steady the chip (it resets when the
+  field comes on), and on b1 and a3 one half of the antenna's capacitors has no close ground, so the
+  two halves aren't balanced. Adding that detour to the circuit model lowers its error from 3.5 to
+  2.5 times (b1) and 3.6 to 2.3 (a3); the healthy a1 fits best with none.
+- **Not proven until b1 reads rook 2 with the ground joined.**
+
+**Repair on this tile** (`b1-ground-wires.png`; the layout is the same on every square):
+
+| Square | wire 1, 7 mm | wire 2, 4 mm |
+|---|---|---|
+| b1 | C1403 to C1404 | C1418 to C1422 |
+| a3 | C503 to C504 | C518 to C522 |
+| d1 | not needed | C1618 to C1622 |
+| d2 | not needed | C1218 to C1222 |
+
+Ground ends only. With them every ground path is 33 mm or less. No wire closes a ring round a coil:
+the ground bands meet only at the east edge (x 237 and up), and each wire stays inside one band.
+Then `calibrate <square>`.
+
+**The other tiles have the same cuts** (longest path, mm): E1-H4 f1 293, h1 131, h2 308; E5-H8 g8 292,
+e8 131; A5-D8 c8 292, a8 131. The current A1-D4 file still has all four. Fix them before ordering.
 
 ## d3
 
