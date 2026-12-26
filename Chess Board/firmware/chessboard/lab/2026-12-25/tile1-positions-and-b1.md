@@ -102,11 +102,11 @@ pad. Longest per group, mm:
 | Square | wire 1, 7 mm | wire 2, 4 mm |
 |---|---|---|
 | b1 | C1403 to C1404 | C1418 to C1422 |
-| a3 | C503 to C504 | C518 to C522 |
+| a3 | C503 to C504 | not needed (its strip is already joined) |
 | d1 | not needed | C1618 to C1622 |
 | d2 | not needed | C1218 to C1222 |
 
-Ground ends only. With them every ground path is 33 mm or less. No wire closes a ring round a coil:
+Ground ends only. With them every ground path is 35 mm or less (b1 with wire 1 alone: 144). No wire closes a ring round a coil:
 the ground bands meet only at the east edge (x 237 and up), and each wire stays inside one band.
 Then `calibrate <square>`.
 
