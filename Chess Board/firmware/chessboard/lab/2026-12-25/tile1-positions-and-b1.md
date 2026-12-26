@@ -24,6 +24,18 @@ What the board read; it matches the photo on 15 of 16. **b1 read nothing: rook 2
 | **2** | BP8 | BP4 | BB2 | BP3 |
 | **1** | BP2 | **empty** (BR2) | BB1 | BP6 |
 
+## Position 3, after another shuffle (23:40, not yet compared with the board by the user)
+
+All 16 squares read, each a different piece. In 30 s every square read all of its 93 or 94 polls,
+except d1 (87 of 93).
+
+| | a | b | c | d |
+|---|---|---|---|---|
+| **4** | BN2 | BP8 | BP7 | BP5 |
+| **3** | BN1 | BR2 | BQ | BP1 |
+| **2** | BP3 | BP4 | BB1 | BP6 |
+| **1** | BP2 | BR1 | BK | BB2 |
+
 ## The tags
 
 | Piece | Tag ID | Position 1 | Position 2 |
