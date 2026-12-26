@@ -218,10 +218,11 @@ from the coils than in play), the user's 16 black tags, two of them in printed p
   round of the board takes ~0.32 s).
 - At full drive a1's driver supply was already at the bottom of its range (2.62 V), so even the
   healthy squares had little left there. Setting the supply by hand (`reg_s`) widened no window.
-- **b1 does not read every tag.** With rook 2's tag it is silent at every setting, though that tag
-  reads 100 % on d4. b1's and a3's antennas give 3 to 5 times a healthy square's signal: something in
-  that circuit looks disconnected (measurements and what to probe:
-  `lab/2026-12-25/tile1-positions-and-b1.md`).
+- **b1 and a3 do not read every tag**: rook 2's tag is silent on both, though it reads 100 % on d4.
+  The likely cause is the board, not a setting: under b1, a3, d1 and d2 (the four squares that need a
+  weaker drive) traces cut the ground in two, so capacitors reach the chip's ground only over 130 to
+  308 mm of copper. The repair is one or two short wires a square, not tried yet:
+  `lab/2026-12-25/tile1-positions-and-b1.md`.
 - d2 and a3 work at a single level, and every other square stops one step weaker than 11: that is
   the matching network again (rev B). **Calibrate again** with the tile face up and the real pieces.
 
