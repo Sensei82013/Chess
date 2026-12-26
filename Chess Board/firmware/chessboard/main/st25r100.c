@@ -28,7 +28,6 @@
 #define CMD_CLEAR_WU_CAL    0x76
 #define CMD_IQ_MEASURE      0x7A
 
-#define R_RX_ANALOG2  0x07      /* afe_gain_rw<7:4>, afe_gain_td<3:0> (gain for I/Q measurements) */
 #define R_I_ADC       0x2C
 #define R_Q_ADC       0x31
 
@@ -116,7 +115,9 @@ void st_wake(int sq)
 
 static void apply_settings(int sq)
 {
-    st_write(sq, R_DRIVER, readers[sq].dres);
+    /* These two survive power-down (the PD domain), but not a reset of the chip */
+    st_write(sq, R_DRIVER, readers[sq].tune.dres);
+    st_write(sq, R_RX_ANALOG2, (uint8_t)(readers[sq].tune.gain << 4 | 0x08));
     /* ISO14443A, 106 kbit/s (the default, written anyway) */
     st_write(sq, R_PROTOCOL, 0x01);
     st_write(sq, R_CORR5, (uint8_t)((st_read(sq, R_CORR5) & ~0x07) | DEC_F));
@@ -130,7 +131,7 @@ static void apply_settings(int sq)
 
 static bool settings_kept(int sq)
 {
-    return (st_read(sq, R_CORR5) & 0x07) == DEC_F && st_read(sq, R_DRIVER) == readers[sq].dres;
+    return (st_read(sq, R_CORR5) & 0x07) == DEC_F && st_read(sq, R_DRIVER) == readers[sq].tune.dres;
 }
 
 bool st_ready(int sq)
@@ -180,7 +181,7 @@ static bool init_once(int sq)
     if (!oscillator_started(sq)) return false;
 
     /* Adjust the driver regulator under load (DS14139 5.14.5) */
-    st_write(sq, R_DRIVER, r->dres);
+    st_write(sq, R_DRIVER, r->tune.dres);
     st_write(sq, R_OPERATION, OP_IDLE | OP_TX_EN);
     vTaskDelay(pdMS_TO_TICKS(2));
     command(sq, CMD_ADJUST_REGS);
@@ -195,7 +196,7 @@ static bool init_once(int sq)
 static bool alive_with_field(int sq)
 {
     return (st_read(sq, R_OPERATION) & OP_TX_EN) && (st_read(sq, R_DISPLAY1) & 0x20) &&
-           st_read(sq, R_DRIVER) == readers[sq].dres;
+           st_read(sq, R_DRIVER) == readers[sq].tune.dres;
 }
 
 /* True if the chip runs with its field on, isn't current-limiting and every
@@ -215,56 +216,83 @@ static bool clean_with_field(int sq)
     return alive_with_field(sq);
 }
 
-/* Where a troubled reader goes. On Tile 1 every tagged square read its tag at
- * d_res 11, and none of the troubled ones did anywhere below 10: at a stronger
- * drive the check above can pass while the receiver still can't hear the tag. */
-#define SAFE_DRES 11
-
-static uint8_t next_dres(uint8_t d)
-{
-    return d < SAFE_DRES ? SAFE_DRES : (uint8_t)(d + 1);
-}
-
 bool st_bring_up(int sq)
 {
     reader_t *r = &readers[sq];
     r->ok = false;
-    /* A reader whose supply dips with the field on (seen on test-board B2)
-     * resets itself, and one whose own field upsets its SPI reads (Tile 1's d1)
-     * loses reads: raise the driver resistance (straight to SAFE_DRES, then a
-     * step at a time) until it does neither. */
-    for (int tries = 0, resets = 0; r->dres < 15;) {
-        if (!init_once(sq)) break;
-        st_field(sq, true);
-        vTaskDelay(pdMS_TO_TICKS(6));
-        bool clean = clean_with_field(sq);
-        bool alive = clean || alive_with_field(sq);    /* still running with its field on */
-        st_field(sq, false);
-        if (clean) {
-            r->ok = true;
-            break;
-        }
-        r->brownouts++;
-        /* At SAFE_DRES and weaker, a step weaker costs the tag: d1 read half its
-         * polls at 12 on 2026-12-23, and none of 226 after a start-up on 2026-12-24
-         * where its check at 11 failed three times in a row (a lost read or the
-         * current limit; at the console it then passed 6 of 6 and read 20 of 20).
-         * So three tries, and if the chip never reset, it stays: it runs there
-         * while scanning anyway. Only a chip that resets goes weaker. */
-        if (r->dres >= SAFE_DRES) {
-            if (!alive) resets++;
-            if (++tries < 3) continue;
-            if (!resets) {
-                r->ok = true;
-                break;
+    /* A chip whose supply dips with its field on (test-board B2, Tile 1's b1 at
+     * strong drive) resets itself: only then go weaker. One that keeps running but
+     * lost a read or touched its current limit stays: a step weaker than needed
+     * costs the tag (d1 at 12 read none of 226 on 2026-12-24). */
+    for (r->tune = r->home; r->tune.dres < 15; r->tune.dres++) {
+        int resets = 0;
+        for (int tries = 0; tries < 3 && !r->ok; tries++) {
+            if (!init_once(sq)) {
+                r->tune = r->home;
+                st_sleep(sq);
+                return false;
             }
+            st_field(sq, true);
+            vTaskDelay(pdMS_TO_TICKS(6));
+            if (clean_with_field(sq)) r->ok = true;
+            else {
+                r->brownouts++;
+                resets += !alive_with_field(sq);
+            }
+            st_field(sq, false);
         }
-        tries = resets = 0;
-        r->dres = next_dres(r->dres);
+        if (!resets) r->ok = true;
+        if (r->ok) break;
     }
-    if (r->dres >= 15) r->dres = 0;               /* nothing helped: start over next time */
+    if (!r->ok) r->tune = r->home;                 /* nothing helped: start over next time */
     st_sleep(sq);
     return r->ok;
+}
+
+void st_trial(int sq, tune_t tune, int n, int settle_ms, trial_t *out)
+{
+    reader_t *r = &readers[sq], before = *r;        /* trials don't count as polls */
+    memset(out, 0, sizeof *out);
+    out->n = (uint16_t)n;
+    r->tune = tune;
+    bool up = init_once(sq);
+    out->regc = r->regc;
+    for (int i = 0; i < n; i++) {
+        if (!up) up = init_once(sq);
+        if (!up || out->dead >= 3) {                /* it won't run like this: don't insist */
+            out->dead = (uint16_t)(out->dead + n - i);
+            break;
+        }
+        st_wake(sq);
+        vTaskDelay(pdMS_TO_TICKS(2));
+        if (!st_ready(sq)) {
+            out->dead++;
+            up = false;
+            continue;
+        }
+        st_field(sq, true);
+        vTaskDelay(pdMS_TO_TICKS(settle_ms));
+        if (!alive_with_field(sq) && !alive_with_field(sq)) {
+            out->dead++;
+            up = false;
+            continue;
+        }
+        for (int k = 0; k < 8; k++) out->spi += (st_read(sq, R_IC_IDENTITY) >> 3) != 0x15;
+        out->limit += st_read(sq, R_DISPLAY1) >> 7;
+        tag_uid_t uid;
+        switch (st_poll_tag(sq, &uid)) {
+        case READ_TAG:   out->tag++;   break;
+        case READ_NONE:  out->none++;  break;
+        case READ_NOISE: out->noise++; break;
+        default:         out->error++; break;
+        }
+        st_field(sq, false);
+        st_sleep(sq);
+        vTaskDelay(1);
+    }
+    *r = before;
+    r->tune = tune;
+    st_sleep(sq);
 }
 
 /* Prints the I and Q of the reader's own field at every driver resistance
@@ -281,7 +309,7 @@ void st_iq_sweep(int sq)
     }
     uint8_t rx2 = st_read(sq, R_RX_ANALOG2);
     st_write(sq, R_RX_ANALOG2, (uint8_t)((rx2 & 0xF0) | 10));        /* -4 dB */
-    for (int d = 0; d <= 14; d++) {
+    for (int d = 14; d >= 0; d--) {           /* up to the first one that resets it */
         st_write(sq, R_DRIVER, (uint8_t)d);
         st_field(sq, true);
         vTaskDelay(pdMS_TO_TICKS(2));
@@ -295,10 +323,11 @@ void st_iq_sweep(int sq)
         st_field(sq, false);
         printf("d_res %2d  I %4d  Q %4d  |IQ| %3d%s%s%s\n", d, i, q, (int)lroundf(sqrtf((float)(i * i + q * q))),
                irq & I_DCT ? "" : "  no-dct", disp & 0x80 ? "  i_lim" : "", on ? "" : "  field-dropped");
+        if (!on) break;
         vTaskDelay(pdMS_TO_TICKS(1));
     }
     st_write(sq, R_RX_ANALOG2, rx2);
-    st_write(sq, R_DRIVER, r->dres);
+    st_write(sq, R_DRIVER, r->tune.dres);
     st_sleep(sq);
 }
 
@@ -307,7 +336,6 @@ bool st_field_survived(int sq)
     /* one lost read is not a reset: look again before turning the drive down */
     if (alive_with_field(sq) || alive_with_field(sq)) return true;
     readers[sq].brownouts++;
-    if (readers[sq].dres < SAFE_DRES) readers[sq].dres = SAFE_DRES;   /* bring-up decides past that */
     st_bring_up(sq);
     return false;
 }

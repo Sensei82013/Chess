@@ -3,6 +3,7 @@
 #include "esp_log.h"
 #include "nvs.h"
 #include "nvs_flash.h"
+#include "st25r100.h"
 
 static const char *TAG = "store";
 static const char *NS = "chess";
@@ -58,4 +59,27 @@ void store_save_settings(const settings_t *settings)
 void store_save_pieces(const piece_table_t *pieces)
 {
     put("pieces", pieces, sizeof *pieces);
+}
+
+/* One byte pair per square, level and gain; 0xFF = not calibrated. */
+void store_load_tuning(void)
+{
+    uint8_t t[SQUARE_COUNT][2];
+    bool have = get("tuning", t, sizeof t);
+    for (int s = 0; s < SQUARE_COUNT; s++) {
+        bool set = have && t[s][0] < 15 && t[s][1] < 16;
+        readers[s].home = set ? (tune_t){t[s][0], t[s][1]} : TUNE_DEFAULT;
+        readers[s].calibrated = set;
+        readers[s].tune = readers[s].home;
+    }
+}
+
+void store_save_tuning(void)
+{
+    uint8_t t[SQUARE_COUNT][2];
+    for (int s = 0; s < SQUARE_COUNT; s++) {
+        t[s][0] = readers[s].calibrated ? readers[s].home.dres : 0xFF;
+        t[s][1] = readers[s].calibrated ? readers[s].home.gain : 0xFF;
+    }
+    put("tuning", t, sizeof t);
 }

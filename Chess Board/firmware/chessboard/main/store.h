@@ -7,5 +7,8 @@ void store_init(void);
 void store_load(settings_t *settings, piece_table_t *pieces);   /* defaults if nothing saved */
 void store_save_settings(const settings_t *settings);
 void store_save_pieces(const piece_table_t *pieces);
+/* The readers' calibration: loads into readers[].home, TUNE_DEFAULT where there is none. */
+void store_load_tuning(void);
+void store_save_tuning(void);
 
 #endif

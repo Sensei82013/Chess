@@ -5,6 +5,7 @@
 #include "app.h"
 #include "audio.h"
 #include "bus.h"
+#include "calibrate.h"
 #include "esp_console.h"
 #include "esp_rom_sys.h"
 #include "esp_timer.h"
@@ -96,7 +97,7 @@ static int cmd_selftest(int argc, char **argv)
             square_name(sq, name);
             printf("  %s (Y%-2d) id %02X  %s  regc %u  d_res %u  brownouts %u\n", name, c, r->id,
                    r->ok ? "ok  " : (r->id == 0 || r->id == 0xFF) ? "NO ANSWER" : "FAILED",
-                   r->regc, r->dres, (unsigned)r->brownouts);
+                   r->regc, r->tune.dres, (unsigned)r->brownouts);
         }
     }
     return 0;
@@ -136,15 +137,16 @@ static int cmd_board(int argc, char **argv)
 
 static int cmd_stats(int argc, char **argv)
 {
-    printf("square  polls   tags errors  noise brownouts lost-settings d_res\n");
+    printf("square  polls   tags errors  noise brownouts lost-settings d_res gain\n");
     for (int s = 0; s < SQUARE_COUNT; s++) {
         if (!readers[s].polls) continue;
         char name[3];
         square_name(s, name);
-        printf("%s  %8u %6u %6u %6u %9u %13u %5u\n", name, (unsigned)readers[s].polls,
+        printf("%s  %8u %6u %6u %6u %9u %13u %5u %4u%s\n", name, (unsigned)readers[s].polls,
                (unsigned)readers[s].tags, (unsigned)readers[s].errors, (unsigned)readers[s].noise,
                (unsigned)readers[s].brownouts,
-               (unsigned)readers[s].resets, readers[s].dres);
+               (unsigned)readers[s].resets, readers[s].tune.dres, readers[s].tune.gain,
+               readers[s].calibrated ? "" : "  not calibrated");
     }
     return 0;
 }
@@ -278,13 +280,13 @@ static int cmd_dres(int argc, char **argv)
     if (argc == 3) {
         if (!scan_must_be_off() || !present_mask_has(sq)) return 1;
         int n = atoi(argv[2]);
-        readers[sq].dres = (uint8_t)(n < 0 ? 0 : n > 14 ? 14 : n);
-        bool ok = st_bring_up(sq);                  /* raises it again if the field upsets the chip */
+        readers[sq].home.dres = (uint8_t)(n < 0 ? 0 : n > 14 ? 14 : n);     /* until the next start */
+        bool ok = st_bring_up(sq);                  /* goes weaker if the field resets the chip */
         bus_deselect();
-        printf("%s: %s at d_res %d\n", argv[1], ok ? "ok" : "FAILED", readers[sq].dres);
+        printf("%s: %s at d_res %d\n", argv[1], ok ? "ok" : "FAILED", readers[sq].tune.dres);
         return ok ? 0 : 1;
     }
-    printf("%s: d_res %d\n", argv[1], readers[sq].dres);
+    printf("%s: d_res %d\n", argv[1], readers[sq].tune.dres);
     return 0;
 }
 
@@ -297,6 +299,67 @@ static int cmd_iq(int argc, char **argv)
     }
     if (!scan_must_be_off() || !present_mask_has(sq)) return 1;
     st_iq_sweep(sq);
+    bus_deselect();
+    return 0;
+}
+
+/* Without a square: every square that shows a tag. A square at a time over Wi-Fi
+ * keeps the web page answering. */
+static int cmd_calibrate(int argc, char **argv)
+{
+    if (argc == 3 && !strcmp(argv[1], "forget")) {
+        bool all = !strcmp(argv[2], "all");
+        int sq = all ? 0 : arg_square(argv[2]);
+        if (sq < 0) return 1;
+        for (int s = all ? 0 : sq; s < (all ? SQUARE_COUNT : sq + 1); s++) {
+            readers[s].calibrated = false;
+            readers[s].home = TUNE_DEFAULT;
+        }
+        store_save_tuning();
+        printf("forgotten; restart, or run selftest, to go back to the default\n");
+        return 0;
+    }
+    int only = argc == 2 ? arg_square(argv[1]) : -1;
+    if (argc > 2 || (argc == 2 && only < 0)) return 1;
+    if (only >= 0 && !present_mask_has(only)) return 1;
+    bool scanning = app.scanning;
+    app_set_scanning(false);
+    printf("square  drive (works)   gain (works)       ready    check\n");
+    for (int s = 0; s < SQUARE_COUNT; s++) {
+        if (only >= 0 ? s != only : !app.tracker.sq[s].occupied || !readers[s].ok) continue;
+        char name[3];
+        square_name(s, name);
+        calibration_t c;
+        if (!calibrate_square(s, &c)) {
+            printf("%s      no setting read the tag every time: left at %u\n", name, readers[s].home.dres);
+            continue;
+        }
+        readers[s].calibrated = true;
+        store_save_tuning();                        /* one at a time: a restart loses only this one */
+        printf("%s      %2u   (%2d-%2d)   %2d dB (%2d to %2d)   %d ms   %u of %u, supply %d.%02d V\n", name,
+               c.tune.dres, c.d_lo, c.d_hi, 46 - 3 * c.tune.gain, 46 - 3 * c.g_hi, 46 - 3 * c.g_lo,
+               c.ready_ms, c.check.tag, c.check.n, (262 + 8 * c.check.regc) / 100, (262 + 8 * c.check.regc) % 100);
+    }
+    bus_deselect();
+    app_set_scanning(scanning);
+    return 0;
+}
+
+static int cmd_trial(int argc, char **argv)
+{
+    int sq = argc == 6 ? arg_square(argv[1]) : -1;
+    if (sq < 0) {
+        printf("use: trial <square> <reads> <d_res 0..14> <gain 0..15> <settle ms>\n");
+        return 1;
+    }
+    if (!scan_must_be_off() || !present_mask_has(sq)) return 1;
+    tune_t tune = {(uint8_t)(atoi(argv[3]) & 15), (uint8_t)(atoi(argv[4]) & 15)};
+    trial_t t;
+    int n = atoi(argv[2]), ms = atoi(argv[5]);
+    st_trial(sq, tune, n < 1 ? 1 : n > 1000 ? 1000 : n, ms < 1 ? 1 : ms > 50 ? 50 : ms, &t);
+    printf("%u of %u read; none %u, noise %u, errors %u, dead %u, spi %u, limit %u, regc %u\n",
+           t.tag, t.n, t.none, t.noise, t.error, t.dead, t.spi, t.limit, t.regc);
+    st_bring_up(sq);
     bus_deselect();
     return 0;
 }
@@ -579,6 +642,8 @@ static int cmd_restarts(int argc, char **argv)
     X(fields,   "1..4: fields on at once") \
     X(iq,       "<sq>: I/Q of the reader's own field at each d_res") \
     X(dres,     "<sq> [0..14]: a reader's driver resistance (0 = full drive)") \
+    X(trial,    "<sq> <reads> <d_res> <gain> <settle ms>: count reads at one setting") \
+    X(calibrate, "[<sq>] | forget <sq>|all: find and save the settings that read the tag best") \
     X(learn,    "learn all 32 pieces from the starting position") \
     X(assign,   "<sq> <piece>: name the tag on a square") \
     X(forget,   "<sq>|all") \

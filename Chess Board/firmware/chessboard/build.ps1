@@ -12,9 +12,12 @@ if (-not (Test-Path (Join-Path $idf "export.ps1"))) { Write-Error "ESP-IDF not f
 
 # ESP-IDF cannot cope with the space in "Chess Board", so it is reached
 # through a junction, and the build output stays outside the project.
-$work = Join-Path $env:USERPROFILE "esp\chessboard"
+# A git worktree gets a junction and build folder of its own, named after it.
+$name = "chessboard"
+if ($here -match "\\worktrees\\([^\\]+)\\") { $name = "chessboard-" + $Matches[1] }
+$work = Join-Path $env:USERPROFILE "esp\$name"
 if (-not (Test-Path $work)) { New-Item -ItemType Junction -Path $work -Target $here | Out-Null }
-$build = Join-Path $env:USERPROFILE "esp\chessboard-build"
+$build = Join-Path $env:USERPROFILE "esp\$name-build"
 if ($Clean -and (Test-Path $build)) { Remove-Item -Recurse -Force $build }
 
 # The version label comes from git describe, read only when CMake configures: when it
