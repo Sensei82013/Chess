@@ -3492,6 +3492,10 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
 (function () {
   const CB = globalThis.CB = globalThis.CB || {};
   CB.CHANGELOG = [
+    ['1.11.0', [
+      'The board limits how hard its piece readers are driven, so boards made to charge self-moving pieces stay safe.',
+      'The Board tab\u2019s console has a new "limit" command that shows and sets it.',
+    ]],
     ['1.10.0', [
       'Settings has a Board speaker section: try any voice, set the volume and shape the sound with the equaliser.',
       'Play moves or a voice\u2019s own lines on the board to hear each change. The board remembers your setting.',
@@ -5567,7 +5571,7 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
   const { h, $, toast, modal } = CB.UI;
   const Pix = CB.Pix, X = CB.Secrets;
   const C = CB.Chess, E = CB.Engine, S = CB.Speech, P = CB.Personas, Store = CB.Store;
-  const VERSION = '1.10.0';
+  const VERSION = '1.11.0';
 
   const MODES = [
     { id: 'bot', name: 'Bot Lover', color: 'bot', icon: 'bot', blurb: 'Play an AI. It tells you its moves with the lights and a voice: "Knight to g4."' },

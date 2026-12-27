@@ -1,4 +1,5 @@
-"""Builds and runs the host tests of components/core.
+"""Builds and runs the host tests: components/core, and the reader driver
+(main/st25r100.c, calibrate.c) against simulated chips.
 
 Uses $CC, else gcc/clang on the PATH, else the Zig compiler from the
 `ziglang` Python package (pip install ziglang).
@@ -12,6 +13,7 @@ import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CORE = os.path.join(HERE, "..", "components", "core")
+MAIN = os.path.join(HERE, "..", "main")
 
 
 def compiler():
@@ -27,15 +29,24 @@ def compiler():
     return [sys.executable, "-m", "ziglang", "cc"]
 
 
+def run(tmp, name, sources, include=()):
+    exe = os.path.join(tmp, name + (".exe" if os.name == "nt" else ""))
+    cmd = compiler() + ["-std=gnu11", "-O2", "-Wall", "-Wextra", "-Werror",
+                        "-Wno-missing-field-initializers"]
+    for path in (os.path.join(CORE, "include"), *include):
+        cmd += ["-I", path]
+    subprocess.run(cmd + ["-o", exe] + sources + ["-lm"], check=True)
+    return subprocess.run([exe]).returncode
+
+
 def main():
-    sources = glob.glob(os.path.join(CORE, "*.c")) + [os.path.join(HERE, "test_core.c")]
+    core = glob.glob(os.path.join(CORE, "*.c"))
+    driver = [os.path.join(MAIN, f) for f in ("st25r100.c", "calibrate.c")]
     with tempfile.TemporaryDirectory() as tmp:
-        exe = os.path.join(tmp, "test_core.exe" if os.name == "nt" else "test_core")
-        cmd = compiler() + ["-std=gnu11", "-O2", "-Wall", "-Wextra", "-Werror",
-                            "-Wno-missing-field-initializers",
-                            "-I", os.path.join(CORE, "include"), "-o", exe] + sources + ["-lm"]
-        subprocess.run(cmd, check=True)
-        sys.exit(subprocess.run([exe]).returncode)
+        failed = run(tmp, "test_core", core + [os.path.join(HERE, "test_core.c")])
+        failed |= run(tmp, "test_reader", core + driver + [os.path.join(HERE, "test_reader.c")],
+                      [MAIN, os.path.join(HERE, "stubs")])
+    sys.exit(failed)
 
 
 if __name__ == "__main__":

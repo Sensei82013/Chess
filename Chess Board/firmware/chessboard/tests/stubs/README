@@ -1,0 +1,2 @@
+Just enough of ESP-IDF to build the reader driver on a computer. Time only passes
+when the driver waits; test_reader.c keeps the clock.

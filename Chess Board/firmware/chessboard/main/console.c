@@ -17,6 +17,7 @@
 #include "scanner.h"
 #include "st25r100.h"
 #include "store.h"
+#include "tuning.h"
 
 static int arg_square(const char *s)
 {
@@ -70,6 +71,9 @@ static int cmd_status(int argc, char **argv)
     printf("readers working: %d   scan: %s, round %u, %u field(s)   bus errors: %u\n",
            scanner_working_readers(), app.scanning ? "on" : "off", (unsigned)app.rounds,
            app.settings.fields, (unsigned)bus_error_count());
+    int limited = 0;
+    for (int s = 0; s < SQUARE_COUNT; s++) limited += readers[s].limit > 0;
+    printf("drive limit: on %d of %d squares ('limit' shows them)\n", limited, SQUARE_COUNT);
     printf("pieces known: %u   volume %u   LED brightness %u%%, budget %u mA/tile, danger %s\n",
            app.pieces.count, app.settings.volume, app.settings.brightness,
            app.settings.led_budget_ma, app.settings.show_danger ? "on" : "off");
@@ -270,6 +274,63 @@ static int cmd_poll(int argc, char **argv)
     return 0;
 }
 
+static void say_if_limited(int sq, int dres)
+{
+    if (dres < readers[sq].limit)
+        printf("d_res %d is stronger than this square's limit: using %u ('limit' changes it)\n",
+               dres, readers[sq].limit);
+}
+
+/* Readers with the charging capacitors must not be driven hard (DRIVE_LIMIT in
+ * st25r100.h). Takes effect at once and is kept. */
+static void set_limit(int from, int to, int only_tile, uint8_t limit)
+{
+    bool scanning = app.scanning;
+    app_set_scanning(false);
+    for (int s = from; s <= to; s++) {
+        int tile, code;
+        tile_map_locate(s, &tile, &code);
+        if ((only_tile >= 0 && tile != only_tile) || readers[s].limit == limit) continue;
+        readers[s].limit = limit;
+        if (bus_present() & (1 << tile)) st_bring_up(s);
+    }
+    bus_deselect();
+    store_save_limits();
+    app_set_scanning(scanning);
+}
+
+static int cmd_limit(int argc, char **argv)
+{
+    int n = -1;
+    char *end;
+    if (argc == 3) {
+        n = (int)strtol(argv[2], &end, 10);
+        if (end == argv[2] || *end) n = -1;
+    }
+    if (argc != 1 && (n < 0 || n > 14)) {
+        printf("use: limit [<square>|<tile, e.g. A1-D4>|all <0..14>]\n"
+               "     the strongest d_res allowed: %d for the charging capacitors (100p/47p), 0 = no limit\n", DRIVE_LIMIT);
+        return 1;
+    }
+    if (argc == 3) {
+        int tile = TILE_COUNT - 1;
+        while (tile >= 0 && strcmp(argv[1], TILE_MAP[tile].name)) tile--;
+        if (tile >= 0 || !strcmp(argv[1], "all")) set_limit(0, SQUARE_COUNT - 1, tile, (uint8_t)n);
+        else {
+            int sq = arg_square(argv[1]);
+            if (sq < 0) return 1;
+            set_limit(sq, sq, -1, (uint8_t)n);
+        }
+    }
+    for (int r = 7; r >= 0; r--) {
+        printf("%d ", r + 1);
+        for (int f = 0; f < 8; f++) printf(" %2u", readers[SQ(f, r)].limit);
+        printf("\n");
+    }
+    printf("    a  b  c  d  e  f  g  h     (the strongest d_res allowed, 0 = no limit)\n");
+    return 0;
+}
+
 static int cmd_dres(int argc, char **argv)
 {
     int sq = argc >= 2 ? arg_square(argv[1]) : -1;
@@ -280,7 +341,9 @@ static int cmd_dres(int argc, char **argv)
     if (argc == 3) {
         if (!scan_must_be_off() || !present_mask_has(sq)) return 1;
         int n = atoi(argv[2]);
-        readers[sq].home.dres = (uint8_t)(n < 0 ? 0 : n > 14 ? 14 : n);     /* until the next start */
+        n = n < 0 ? 0 : n > 14 ? 14 : n;
+        say_if_limited(sq, n);
+        readers[sq].home.dres = tuning_limited((uint8_t)n, readers[sq].limit);   /* until the next start */
         bool ok = st_bring_up(sq);                  /* goes weaker if the field resets the chip */
         bus_deselect();
         printf("%s: %s at d_res %d\n", argv[1], ok ? "ok" : "FAILED", readers[sq].tune.dres);
@@ -331,7 +394,7 @@ static int cmd_calibrate(int argc, char **argv)
         square_name(s, name);
         calibration_t c;
         if (!calibrate_square(s, &c)) {
-            printf("%s      no setting read the tag every time: left at %u\n", name, readers[s].home.dres);
+            printf("%s      no setting read the tag every time: left at %u\n", name, readers[s].tune.dres);
             continue;
         }
         readers[s].calibrated = true;
@@ -356,6 +419,7 @@ static int cmd_trial(int argc, char **argv)
     tune_t tune = {(uint8_t)(atoi(argv[3]) & 15), (uint8_t)(atoi(argv[4]) & 15)};
     trial_t t;
     int n = atoi(argv[2]), ms = atoi(argv[5]);
+    say_if_limited(sq, tune.dres);
     st_trial(sq, tune, n < 1 ? 1 : n > 1000 ? 1000 : n, ms < 1 ? 1 : ms > 50 ? 50 : ms, &t);
     printf("%u of %u read; none %u, noise %u, errors %u, dead %u, spi %u, limit %u, regc %u\n",
            t.tag, t.n, t.none, t.noise, t.error, t.dead, t.spi, t.limit, t.regc);
@@ -685,7 +749,8 @@ static int cmd_restarts(int argc, char **argv)
     X(field,    "<sq> on|off") \
     X(poll,     "<sq> [n]: read the tag n times") \
     X(fields,   "1..4: fields on at once") \
-    X(iq,       "<sq>: I/Q of the reader's own field at each d_res") \
+    X(iq,       "<sq>: I/Q of the reader's own field at each d_res allowed") \
+    X(limit,    "[<sq>|<tile>|all <0..14>]: the strongest d_res a reader may use, 0 = no limit") \
     X(dres,     "<sq> [0..14]: a reader's driver resistance (0 = full drive)") \
     X(trial,    "<sq> <reads> <d_res> <gain> <settle ms>: count reads at one setting") \
     X(calibrate, "[<sq>] | forget <sq>|all: find and save the settings that read the tag best") \

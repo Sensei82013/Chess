@@ -21,10 +21,11 @@ bool calibrate_square(int sq, calibration_t *out)
     bool level[LEVELS] = {0}, gain[GAINS] = {0}, seen = false;
     memset(out, 0, sizeof *out);
 
+    int strongest = readers[sq].limit > CAL_STRONGEST ? readers[sq].limit : CAL_STRONGEST;
     /* From the weakest drive up, stopping where it fails after having worked: a
      * troubled antenna driven harder resets its chip, or the whole board. One
      * retry, so a stray miss doesn't cut the window short. */
-    for (int d = LEVELS - 1; d >= CAL_STRONGEST; d--) {
+    for (int d = LEVELS - 1; d >= strongest; d--) {
         tune_t t = {.dres = (uint8_t)d, .gain = TUNE_DEFAULT.gain};
         level[d] = passes(sq, t, SETTLE_MS) || (seen && passes(sq, t, SETTLE_MS));
         if (seen && !level[d]) break;

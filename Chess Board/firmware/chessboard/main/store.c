@@ -92,3 +92,19 @@ void store_save_tuning(void)
     }
     put("tuning", t, sizeof t);
 }
+
+/* One byte per square. */
+void store_load_limits(void)
+{
+    uint8_t l[SQUARE_COUNT];
+    bool have = get("limits", l, sizeof l);
+    for (int s = 0; s < SQUARE_COUNT; s++)
+        readers[s].limit = have && l[s] < 15 ? l[s] : DRIVE_LIMIT;
+}
+
+void store_save_limits(void)
+{
+    uint8_t l[SQUARE_COUNT];
+    for (int s = 0; s < SQUARE_COUNT; s++) l[s] = readers[s].limit;
+    put("limits", l, sizeof l);
+}
