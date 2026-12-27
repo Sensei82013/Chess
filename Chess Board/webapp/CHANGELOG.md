@@ -2,6 +2,14 @@
 
 Every push to main is a version. The app shows the same list under "What's new".
 
+## v1.11.0 (2026-12-27)
+
+Asked for by the user through the board layout chat, before any board with the new charging capacitors is powered.
+
+- **The board limits how hard its piece readers are driven** (firmware). With the capacitors that charge the self-moving pieces, a reader at full power could draw more than its chip survives, so every square now stays at level 9 or weaker unless it is told otherwise. It covers calibration, saved calibrations and every test command.
+- **New console command `limit`** shows and sets it per square, per tile or for the whole board. Tile 1 has the old capacitors: run `limit A1-D4 0` once after the update to keep it as it was.
+- The app itself is unchanged.
+
 ## v1.10.0 (2026-12-26)
 
 From the user: "or build a quick app to tune, let me select the voice, change the equalizer settings + volume, and let me play test words on it", then "can you add this to the board settings in the main app please?"

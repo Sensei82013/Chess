@@ -197,9 +197,32 @@ built A1-D4 has R31 = 33 Ω (the files now say 220 Ω), so a bridge there can ki
    per tile.
 6. `volume 30`, `beep 4`. Raise the volume caps (`TONE_FULL_SCALE`, `SPEECH_FULL_SCALE`, `main/audio.c`)
    only after checking by ear and with the amp's supply current.
-7. `calibrate` with a tag on every square (next section).
+7. Check `limit` against the board's capacitors, then `calibrate` with a tag on every square (next
+   sections).
 8. With the full board: set up the pieces, `learn`, and play. `assign <square> <piece>`
    names a single tag (`p n b r q k` black, `P N B R Q K` white).
+
+## Drive limit (v1.11.0)
+
+**A reader with the charging capacitors (C5/C6 100p, C9/C10 47p) must never run stronger than
+`d_res` 9** (a lower number is stronger). Simulated, not measured (`tools/nfc_sim/piece_link.py`): on
+an empty square full drive draws about 160 mA, up to 280 mA if the coil's inductance is 10-15 %
+lower than modelled. The ST25R100's absolute maximum is 180 mA, and its own limiter only acts at
+250 mA. At `d_res` 9 it stays under 150 mA.
+
+The board can't see which capacitors it has, so **every square is limited to 9 until told otherwise**:
+
+- `limit` shows the limit of every square; `limit <square>|<tile>|all <0..14>` sets it, at once and
+  for good (NVS). 0 = no limit.
+- **Tile 1 as built has the old capacitors (47p, 10p): run `limit A1-D4 0` once**, after its first
+  update to v1.11.0. Until then its squares calibrated at 7 run at 9, which they also read at. A square
+  that gets the new capacitors goes back with `limit <square> 9` **before** it is powered with them.
+- The limit holds in `st_write()` (`main/st25r100.c`), which every register write goes through,
+  so it covers calibration, a saved calibration, `dres`, `trial`, `iq` and `reg`. The field only goes
+  on once the chip's driver register reads back within the limit: a chip that has just reset is at full drive.
+- A calibration stronger than the limit is kept, not used, and comes back if the limit goes.
+- `python tests/run.py` checks all this against simulated chips (`tests/test_reader.c`). **Not run on
+  a real board yet.**
 
 ## Calibration (v1.8.7)
 
@@ -211,7 +234,7 @@ meanwhile. `calibrate forget <square>|all` goes back to the default. `stats` sho
 
 - **Drive** (`d_res`, 0 = full, 14 = weakest): 8 reads at each level from the weakest up, with no
   bad SPI read and no current limit, stopping at the first level that fails after one worked and
-  never past 4. It takes the middle of the levels that work.
+  never past 4, or the square's drive limit. It takes the middle of the levels that work.
 - **Start gain** (`afe_gain_rw`, 46 dB less 3 dB a step): the same at that drive, all 16 steps.
 - Then 60 reads to confirm; below 95 % nothing is saved. `ready` is the shortest field-on time that
   still read every time (the scanner waits 6 ms; ISO 14443-3 gives a tag 5).
@@ -220,7 +243,7 @@ meanwhile. `calibrate forget <square>|all` goes back to the default. `stats` sho
   starts at `d_res` 11 and 34 dB (`TUNE_DEFAULT`), where all 16 squares read 37 or 38 of 38, and no
   reader is driven at full power at start-up any more.
 - `trial <square> <reads> <d_res> <gain> <settle ms>` counts reads at one setting by hand (needs
-  `scan off`; it does go as strong as told).
+  `scan off`; it goes as strong as told, up to the drive limit).
 
 **Tile 1, 2026-12-25**, tile face down, tags on its underside (so through the board, 1.6 mm further
 from the coils than in play), the user's 16 black tags, two of them in printed pieces:

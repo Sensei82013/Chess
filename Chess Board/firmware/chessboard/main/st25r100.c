@@ -12,6 +12,7 @@
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
+#include "tuning.h"
 
 #define OP_TX_EN  0x20
 #define OP_RX_EN  0x10
@@ -47,7 +48,8 @@
 
 enum { T_OK, T_NO_RESPONSE, T_RX_ERROR, T_COLLISION, T_FAIL };
 
-reader_t readers[SQUARE_COUNT];
+/* Limited before anything is loaded, so nothing saved means the safe setting. */
+reader_t readers[SQUARE_COUNT] = {[0 ... SQUARE_COUNT - 1] = {.limit = DRIVE_LIMIT}};
 
 static bool xfer(int sq, const uint8_t *tx, uint8_t *rx, int len)
 {
@@ -75,10 +77,43 @@ uint8_t st_read(int sq, uint8_t reg)
     return v;
 }
 
-void st_write(int sq, uint8_t reg, uint8_t value)
+static void write_reg(int sq, uint8_t reg, uint8_t value)
 {
     uint8_t tx[2] = {(uint8_t)(reg & 0x7F), value};
     xfer(sq, tx, NULL, 2);
+}
+
+/* True once the chip itself says its driver is within the limit. A chip that has just
+ * reset is at d_res 0, full drive, so one more write before giving up. Bits 4-7 always
+ * read 0: FF is a bus nobody drives, not d_res 15. */
+static bool driver_within_limit(int sq)
+{
+    const reader_t *r = &readers[sq];
+    for (int tries = 0;; tries++) {
+        uint8_t d = st_read(sq, R_DRIVER);
+        if (d <= 0x0F && d >= r->limit) return true;
+        if (tries == 2) return false;
+        write_reg(sq, R_DRIVER, tuning_limited(r->tune.dres, r->limit));
+    }
+}
+
+void st_write(int sq, uint8_t reg, uint8_t value)
+{
+    reg &= 0x7F;
+    if (readers[sq].limit) {
+        if (reg == R_DRIVER) value = tuning_limited(value & 0x0F, readers[sq].limit);
+        if (reg == R_OPERATION && (value & OP_TX_EN) && !driver_within_limit(sq)) value &= ~OP_TX_EN;
+    }
+    write_reg(sq, reg, value);
+}
+
+/* Where a reader starts: its home, or its limit if home is stronger. Home itself is
+ * kept, so taking the limit off brings a calibration back. */
+static tune_t start_setting(int sq)
+{
+    tune_t t = readers[sq].home;
+    t.dres = tuning_limited(t.dres, readers[sq].limit);
+    return t;
 }
 
 static void command(int sq, uint8_t cmd)
@@ -224,11 +259,11 @@ bool st_bring_up(int sq)
      * strong drive) resets itself: only then go weaker. One that keeps running but
      * lost a read or touched its current limit stays: a step weaker than needed
      * costs the tag (d1 at 12 read none of 226 on 2026-12-24). */
-    for (r->tune = r->home; r->tune.dres < 15; r->tune.dres++) {
+    for (r->tune = start_setting(sq); r->tune.dres < 15; r->tune.dres++) {
         int resets = 0;
         for (int tries = 0; tries < 3 && !r->ok; tries++) {
             if (!init_once(sq)) {
-                r->tune = r->home;
+                r->tune = start_setting(sq);
                 st_sleep(sq);
                 return false;
             }
@@ -244,7 +279,7 @@ bool st_bring_up(int sq)
         if (!resets) r->ok = true;
         if (r->ok) break;
     }
-    if (!r->ok) r->tune = r->home;                 /* nothing helped: start over next time */
+    if (!r->ok) r->tune = start_setting(sq);       /* nothing helped: start over next time */
     st_sleep(sq);
     return r->ok;
 }
@@ -254,6 +289,7 @@ void st_trial(int sq, tune_t tune, int n, int settle_ms, trial_t *out)
     reader_t *r = &readers[sq], before = *r;        /* trials don't count as polls */
     memset(out, 0, sizeof *out);
     out->n = (uint16_t)n;
+    tune.dres = tuning_limited(tune.dres, r->limit);
     r->tune = tune;
     bool up = init_once(sq);
     out->regc = r->regc;
@@ -295,8 +331,8 @@ void st_trial(int sq, tune_t tune, int n, int settle_ms, trial_t *out)
     st_sleep(sq);
 }
 
-/* Prints the I and Q of the reader's own field at every driver resistance
- * (DS14139 5.14.10), at the lowest measurement gain, so squares can be
+/* Prints the I and Q of the reader's own field at every driver resistance its limit
+ * allows (DS14139 5.14.10), at the lowest measurement gain, so squares can be
  * compared: a receiver swamped by its own field can't hear a tag. */
 void st_iq_sweep(int sq)
 {
@@ -309,7 +345,7 @@ void st_iq_sweep(int sq)
     }
     uint8_t rx2 = st_read(sq, R_RX_ANALOG2);
     st_write(sq, R_RX_ANALOG2, (uint8_t)((rx2 & 0xF0) | 10));        /* -4 dB */
-    for (int d = 14; d >= 0; d--) {           /* up to the first one that resets it */
+    for (int d = 14; d >= r->limit; d--) {    /* up to the first one that resets it */
         st_write(sq, R_DRIVER, (uint8_t)d);
         st_field(sq, true);
         vTaskDelay(pdMS_TO_TICKS(2));

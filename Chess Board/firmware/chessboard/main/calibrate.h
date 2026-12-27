@@ -3,7 +3,7 @@
 #define CALIBRATE_H
 #include "st25r100.h"
 
-#define CAL_STRONGEST 4          /* never drives harder than this: more only costs supply */
+#define CAL_STRONGEST 4          /* never drives harder than this (or the square's limit): more only costs supply */
 
 typedef struct {
     tune_t tune;                 /* the choice */

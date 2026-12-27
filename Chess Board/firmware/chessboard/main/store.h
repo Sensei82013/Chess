@@ -13,5 +13,8 @@ void store_save_pieces(const piece_table_t *pieces);
 /* The readers' calibration: loads into readers[].home, TUNE_DEFAULT where there is none. */
 void store_load_tuning(void);
 void store_save_tuning(void);
+/* The readers' drive limits: loads into readers[].limit, DRIVE_LIMIT where nothing is saved. */
+void store_load_limits(void);
+void store_save_limits(void);
 
 #endif

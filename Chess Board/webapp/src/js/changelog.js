@@ -2,6 +2,10 @@
 (function () {
   const CB = globalThis.CB = globalThis.CB || {};
   CB.CHANGELOG = [
+    ['1.11.0', [
+      'The board limits how hard its piece readers are driven, so boards made to charge self-moving pieces stay safe.',
+      'The Board tab\u2019s console has a new "limit" command that shows and sets it.',
+    ]],
     ['1.10.0', [
       'Settings has a Board speaker section: try any voice, set the volume and shape the sound with the equaliser.',
       'Play moves or a voice\u2019s own lines on the board to hear each change. The board remembers your setting.',

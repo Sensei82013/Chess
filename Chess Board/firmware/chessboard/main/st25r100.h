@@ -38,13 +38,22 @@ typedef struct {
  * d1 it pulled the whole board's supply down. */
 #define TUNE_DEFAULT ((tune_t){.dres = 11, .gain = 4})
 
+/* The strongest d_res a reader may run at unless its square is told otherwise
+ * (console: limit). With the charging capacitors (C5/C6 100p, C9/C10 47p) an empty
+ * square at full drive draws 160-280 mA in simulation; the chip's absolute maximum
+ * is 180 mA, and its own limiter only acts at 250 mA (DS14139 pages 14 and 68). The
+ * chip can't tell which capacitors it has, so a board that has said nothing is
+ * limited. Tile 1 as built (47p/10p) runs with no limit: `limit A1-D4 0`. */
+#define DRIVE_LIMIT 9
+
 typedef struct {
     bool ok;             /* answered, started, and survives its own field */
     uint8_t id;          /* IC identity register */
     uint8_t regc;        /* regulator setting after adjust */
     bool calibrated;     /* home was measured with a tag on the square, and is saved */
+    uint8_t limit;       /* never driven harder than this d_res; 0 = no limit */
     tune_t home;         /* where it starts: its calibration, or TUNE_DEFAULT */
-    tune_t tune;         /* where it runs now: home, or weaker if the chip reset there */
+    tune_t tune;         /* where it runs now: home, or weaker for the limit or a chip that reset */
     uint32_t polls, tags, errors, brownouts;
     uint32_t noise;                     /* answers no tag sends: not counted as errors */
     uint32_t resets;     /* woke from power-down with its settings gone */
@@ -53,6 +62,8 @@ typedef struct {
 extern reader_t readers[SQUARE_COUNT];
 
 uint8_t st_read(int sq, uint8_t reg);
+/* Keeps the square's drive limit, whoever writes: a stronger d_res becomes the limit,
+ * and the field only goes on once the driver register reads back within it. */
 void st_write(int sq, uint8_t reg, uint8_t value);
 
 /* Full start-up at its home setting: identity, defaults, oscillator, regulator
@@ -60,7 +71,8 @@ void st_write(int sq, uint8_t reg, uint8_t value);
  * powered down. */
 bool st_bring_up(int sq);
 /* n reads at one setting, each a full field-on, read, field-off cycle as the
- * scanner does it. Leaves the reader at that setting, powered down. */
+ * scanner does it. Leaves the reader at that setting, powered down. A drive beyond
+ * the square's limit is run at the limit. */
 typedef struct {
     uint16_t n, tag, none, noise, error;
     uint16_t dead;                      /* the chip reset or didn't start */
@@ -69,7 +81,7 @@ typedef struct {
     uint8_t regc;                       /* driver supply after adjust: 2.62 V + 80 mV each */
 } trial_t;
 void st_trial(int sq, tune_t tune, int n, int settle_ms, trial_t *out);
-void st_iq_sweep(int sq);              /* console: I/Q of the own field at each d_res */
+void st_iq_sweep(int sq);              /* console: I/Q of the own field at each d_res allowed */
 
 void st_wake(int sq);               /* start the oscillator (allow ~1 ms) */
 bool st_ready(int sq);              /* waits for the oscillator, checks the settings */
