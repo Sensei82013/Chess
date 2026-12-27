@@ -40,8 +40,9 @@ Since then I've learned to 3D print, make PCBAs and use other ways of making thi
   never all on at once.
 - **Firmware** ([firmware/chessboard](Chess%20Board/firmware/chessboard/README.md)): scans the
   readers, learns the 32 tags from the starting position, follows a game with full chess rules,
-  drives the LED hints and plays tones. Wi-Fi, the web app, remote play and an engine opponent are
-  planned.
+  drives the LED hints and speaks the moves. It runs its own Wi-Fi and serves the
+  [web app](Chess%20Board/webapp/README.md) at `chessboard.local`, with lessons and an offline bot.
+  It's running on Tile 1, the first master tile. Remote play is planned.
 
 ## The look
 
