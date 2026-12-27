@@ -139,26 +139,32 @@ Top and bottom of each tile, plus an angled view of the controller tile.
 [![KiCad 3D close-up of the A1-D4 front rims and LED slits](docs/renders/detail-front-rims-and-slits-preview.webp)](docs/renders/detail-front-rims-and-slits.webp)
 *Front rims and LED slits*
 
-## Where things stand (2026-12-21)
+## Where things stand (2026-12-27)
 
 | Part | State |
 |---|---|
-| 4 tiles | Routed, LEDs on all four, DRC clean. JLCPCB order files (Gerbers, BOM, CPL) in each `Tile <name>/fab/`. A first A1-D4 has been built and is waiting for bring-up; it still has R31 = 33 Ω, so unplug USB before lifting it |
+| 4 tiles | Routed, LEDs on all four, DRC clean. JLCPCB order files (Gerbers, BOM, CPL) in each `Tile <name>/fab/`. The first A1-D4 (Tile 1) is built and running; it still has R31 = 33 Ω, so unplug USB before lifting it. Before ordering more, the ground cut under some readers has to be fixed in the board files (open item 2) |
 | Link PCB | Routed, DRC clean, JLC files in `Link Post/jlcpcb/` |
-| NFC 2×2 test board | Built and reading tags. B2 resets with its field on (open item) |
+| NFC 2×2 test board | Built and reading tags. B2 resets with its field on (open item 3) |
 | Piece PCBAs | All six designed on 17 mm boards, DRC clean |
 | Piece bodies | Saber style modelled at three heights. Not printed yet; their PCB seat still needs resizing from 13 mm to the 17 mm boards |
 | Base | 4 corner prints with a solid floor, held together by magnets, plus a small link guide. Not printed and test-fitted yet |
-| Firmware | Builds, host tests pass. Not yet run on a tile |
+| Firmware | Builds, host tests pass. Running on Tile 1 since 2026-12-23: all 16 readers calibrated, Wi-Fi, the web app (v1.10.0) and the board's voice |
 
 **Open items** (from AGENTS.md *Active tasks*):
 
 1. NFC check on the tapered pawn: its metal starts lower than the brass ballast rule wants.
-2. B2 on the 2×2 test board resets with its field on: inspect its antenna path and decoupling.
-3. Find a stronger magnet-target part for the tiles (the FXL0420 is the stand-in).
-4. LEDs on the other three tiles: done, waiting for your OK to close.
-5. A1-D4 USB-C: glance at J2 in JLC's placement preview when ordering, then test USB on the first
+2. Ground cut in two under some readers: LED and link traces split the ground under a reader, so
+   its capacitors reach the chip's ground the long way round. Test two repair wires on Tile 1's b1,
+   and fix the board files on all four tiles before ordering any tile.
+3. B2 on the 2×2 test board resets with its field on: inspect its antenna path and decoupling.
+   Likely the same ground cut.
+4. Find a stronger magnet-target part for the tiles (the FXL0420 is the stand-in).
+5. LEDs on the other three tiles: done, waiting for your OK to close.
+6. A1-D4 USB-C: glance at J2 in JLC's placement preview when ordering, then test USB on the first
    board with the new connector.
+7. Web app: choose where the hosted setup page lives, how boards given away get an AI key, and how
+   long-distance games connect.
 
 ## Repo map
 
