@@ -66,6 +66,15 @@ Since then I've learned to 3D print, make PCBAs and use other ways of making thi
 
 ![Piece PCBA lineup](Chess%20Board/PCBs/product/_lineup/lineup.png)
 
+## Self-moving pieces (in development)
+
+The next version of the pieces drives itself: two tiny stepper motors and wheels hidden in each base,
+charged by the same coils that read the pieces, with no battery to replace. The first pawn is
+designed but not built yet.
+
+The drive layout follows **[MiniBot](https://github.com/DDeGonge/MiniBot)**, an open-source project by
+DDeGonge: see [Credits](#credits).
+
 ## The electronics
 
 The four tiles make up the 448 × 448 mm board. On the playing side, A5-D8 and E5-H8 sit above A1-D4 and E1-H4; the underside views are flipped left to right. These are KiCad renders, so they show the component models that exist, not a full assembly. Select an image for full resolution.
@@ -208,6 +217,16 @@ The four PCB tiles sit in a 3D-printed, carved-wood-style base. Details: [Chess 
 | ![O-rings on the centre posts](Chess%20Board/CAD/Board/preview-ring-slits-pcb.png) | ![Link guide](Chess%20Board/CAD/Board/preview-link-guide.png) |
 | **Magnet column under an extra target** | |
 | ![Magnet column](Chess%20Board/CAD/Board/preview-magnet-fixture.png) | |
+
+## Credits
+
+This project builds on other people's open work:
+
+- **[MiniBot](https://github.com/DDeGonge/MiniBot)** by DDeGonge (MIT licence, © 2025 DDeGonge): 34
+  small robots that play chess on an 8 × 8 board. The self-moving pieces take their drive layout from it: two
+  PM08-2 stepper motors back to back, with the wheels on the motor shafts. None of its code or design files
+  are copied here.
+- **[Roboto Mono](https://github.com/googlefonts/RobotoMono)** (SIL Open Font License): the lettering on the board.
 
 ## Say hi
 
