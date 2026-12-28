@@ -1,9 +1,8 @@
 # Chess
 
-A smart chessboard that knows where every piece is. The board is four black PCB tiles that butt
-together into one 448 mm board, with an NFC reader under every square, side-emitting LEDs round
-every square, a speaker and an ESP32-S3. The pieces are being rebuilt to drive themselves on two
-tiny motors, charged by the board. The end goal is a kit that ships to friends as a gift and sets up
+A smart chessboard that knows where every piece is. It is a 448 mm black PCB board with an NFC
+reader under every square, side-emitting LEDs round every square, a speaker and an ESP32-S3. The pieces
+are being rebuilt to drive themselves on two tiny motors, charged by the board. The end goal is a kit that ships to friends as a gift and sets up
 with no tools.
 
 ![The tiles in the base](Chess%20Board/CAD/Board/preview-iso.png)
@@ -11,9 +10,15 @@ with no tools.
 The full design record, with every decision and the reason for it, is
 [AGENTS.md](AGENTS.md). This page is the short version.
 
-**Jump to:** [Schematics](#schematics) · [Board renders](#the-electronics) ·
-[Self-moving pieces](#self-moving-pieces) · [Base](#the-base) · [Design criteria](#design-criteria) ·
-[Where things stand](#where-things-stand-2026-12-27) · [Repo map](#repo-map)
+| | What it is | State |
+|---|---|---|
+| **[Version 1: separate tiles](#version-1-separate-tiles)** | Four 224 mm tiles that snap together, packs small for the post | First tile built and running |
+| **[Version 2: whole board](#version-2-whole-board)** | The same board as one 448 mm PCB, no seams and no link contacts | Designed, not built |
+| **[The pieces](#the-pieces)** | Chess pieces that drive themselves, for either version | First pawn's parts ordered, not built |
+
+**Jump to:** [How it works](#how-it-works) · [Version 1: separate tiles](#version-1-separate-tiles) ·
+[Version 2: whole board](#version-2-whole-board) · [The pieces](#the-pieces) ·
+[Design criteria](#design-criteria) · [Where things stand](#where-things-stand-2026-12-28) · [Repo map](#repo-map)
 
 ## Where it started
 
@@ -25,20 +30,18 @@ Since then I've learned to 3D print, make PCBAs and use other ways of making thi
 
 ## How it works
 
-- **Four tiles, one board.** Each tile is a 224 mm square, 2-layer PCB holding a 4 × 4 quadrant of
-  50 mm squares (the smallest FIDE allows) plus a 24 mm label border. The tiles are named by their
-  squares: A1-D4, E1-H4, A5-D8 and E5-H8.
+Both versions work the same way, with the same app and firmware (the whole board still needs its own LED map in
+the firmware, for its extra LEDs).
+
+- **The board.** 64 squares of 50 mm (the smallest FIDE allows) plus a 24 mm label border, 448 × 448 mm
+  in all, on 2-layer black PCB.
 - **Piece tracking.** Every square has a reader coil in the copper and its own ST ST25R100 NFC
   reader chip on the back, 64 in all. Each piece carries an NFC tag in its base, and the tag's factory
-  ID tells the board which of the 32 pieces it is. On each tile a 74HC154 decoder and an MCP23S17
+  ID tells the board which of the 32 pieces it is. In each 4 × 4 quadrant a 74HC154 decoder and an MCP23S17
   expander pick the reader to talk to over one shared SPI bus.
-- **One brain.** The A1-D4 tile is the master: it carries the ESP32-S3-WROOM-1 module, the USB-C
-  power and data port, and a MAX98357A amplifier with a small speaker. The other three tiles have no
-  processor.
-- **Tool-free link.** The four tiles meet over a small link PCB at the board centre. Pogo pins on it
-  touch pads under each tile, and magnets in the printed post pull on a magnet-target inductor on
-  each tile, so the tiles drop in with no screws or cables.
-- **Light.** 63 addressable SK6812SIDE LEDs per tile sit on the back at the diagonal corners of the
+- **One brain.** The A1-D4 quadrant carries the ESP32-S3-WROOM-1 module, the USB-C power and data port,
+  and a MAX98357A amplifier with a small speaker.
+- **Light.** Addressable SK6812SIDE LEDs sit on the back at the diagonal corners of the
   squares and shine through dashed 0.5 mm plated slits along the octagon rims, so the glow looks
   diffused rather than like a dot. They show legal moves, pieces in danger, check and hints, and are
   never all on at once.
@@ -56,53 +59,36 @@ Since then I've learned to 3D print, make PCBAs and use other ways of making thi
   is [chessboard.svg](Chess%20Board/chessboard.svg).
 - **Base:** a 3D-printed, carved-wood-style plinth ([details below](#the-base)). The final base must be
   non-metal so it doesn't disturb the NFC coils.
-- **Pieces:** the first design put a real power component (capacitor, toroidal choke, MOSFET, chip,
-  Zener) on a 17 mm round PCB on top of a lightsaber-hilt body. It is **parked**, whole, with its
-  requirements, CAD and PCBs:
-  [the parked design](Chess%20Board/CAD/Concepts/Pieces%20-%20component%20style%20%28parked%29/README.md).
 
-![The parked component-style piece PCBAs](Chess%20Board/PCBs/concepts/Piece%20PCBAs%20-%20component%20style%20%28parked%29/_lineup/lineup.png)
+## Version 1: separate tiles
 
-## Self-moving pieces
+Four 224 mm tiles, each a 4 × 4 quadrant plus its share of the border, that drop into the base and join
+with no tools. It packs into a small, sturdy box, which is why it is the version meant to be posted to
+friends. The tiles are named by their squares: A1-D4, E1-H4, A5-D8 and E5-H8.
 
-The next pieces drive themselves: two tiny stepper motors and wheels hidden in each base, charged by
-the same coils that read them, with no battery to replace. The first pawn is designed and its parts are
-ordered; nothing is built or measured yet. Everything about it:
-[CAD/Pieces/Pawn](Chess%20Board/CAD/Pieces/Pawn/README.md), what to buy:
-[ORDER.md](Chess%20Board/CAD/Pieces/Pawn/ORDER.md), firmware:
-[firmware/piece](Chess%20Board/firmware/piece/README.md).
+- **One master.** A1-D4 has the ESP32, USB-C and speaker; the other three tiles have no processor.
+- **Tool-free link.** The tiles meet over a small link PCB at the board centre. Pogo pins on it touch pads
+  under each tile, and magnets in the printed post pull on a magnet-target inductor on each tile, so the
+  tiles drop in with no screws or cables.
+- **63 LEDs per tile.** The four corners at the very centre have none, because the link pads are there.
 
-| Cutaway | Exploded |
-|---|---|
-| ![Pawn cutaway](Chess%20Board/CAD/Pieces/Pawn/preview-cutaway.png) | ![Pawn exploded view](Chess%20Board/CAD/Pieces/Pawn/preview-exploded.png) |
-| **On the board** | **Underside** |
-| ![Pawn on the board](Chess%20Board/CAD/Pieces/Pawn/preview-on-board.png) | ![Pawn underside](Chess%20Board/CAD/Pieces/Pawn/preview-underside.png) |
+### Tile files
 
-The drive layout follows **[MiniBot](https://github.com/DDeGonge/MiniBot)**, an open-source project by
-DDeGonge: see [Credits](#credits).
+| Board | KiCad and order files | Schematic |
+|---|---|---|
+| A1-D4 (master) | [Tile A1-D4](Chess%20Board/PCBs/product/Tile%20A1-D4/) | [PDF](docs/schematics/tile-A1-D4.pdf) |
+| E1-H4 | [Tile E1-H4](Chess%20Board/PCBs/product/Tile%20E1-H4/) | [PDF](docs/schematics/tile-E1-H4.pdf) |
+| A5-D8 | [Tile A5-D8](Chess%20Board/PCBs/product/Tile%20A5-D8/) | [PDF](docs/schematics/tile-A5-D8.pdf) |
+| E5-H8 | [Tile E5-H8](Chess%20Board/PCBs/product/Tile%20E5-H8/) | [PDF](docs/schematics/tile-E5-H8.pdf) |
+| Link PCB (pogo pins at the centre) | [Link Post](Chess%20Board/PCBs/product/Link%20Post/) | [PDF](docs/schematics/link-post.pdf) |
 
-## Schematics
+JLCPCB order files (Gerbers, BOM, placement) are in each tile's `fab/` folder; the link PCB's are in
+`Link Post/jlcpcb/`.
 
-KiCad projects are in [`Chess Board/PCBs`](Chess%20Board/PCBs/); these PDFs are exports of them.
+### The four tiles together
 
-| Board | Schematic |
-|---|---|
-| Tile A1-D4 (master: ESP32, USB-C, speaker) | [PDF](docs/schematics/tile-A1-D4.pdf) |
-| Tile E1-H4 | [PDF](docs/schematics/tile-E1-H4.pdf) |
-| Tile A5-D8 | [PDF](docs/schematics/tile-A5-D8.pdf) |
-| Tile E5-H8 | [PDF](docs/schematics/tile-E5-H8.pdf) |
-| One-piece board (all four tiles joined) | [PDF](docs/schematics/whole-board.pdf) |
-| Link PCB (pogo pins at the centre) | [PDF](docs/schematics/link-post.pdf) |
-| Piece Drive (self-moving pawn) | [PDF](docs/schematics/piece-drive.pdf) |
-| Piece Coil (self-moving pawn) | [PDF](docs/schematics/piece-coil.pdf) |
-| NFC 2×2 test board | [PDF](docs/schematics/nfc-test-2x2.pdf) |
-
-JLCPCB order files (Gerbers, BOM, placement) are in each board's `fab/` folder
-(the link PCB's are in `Link Post/jlcpcb/`).
-
-## The electronics
-
-The four tiles make up the 448 × 448 mm board. On the playing side, A5-D8 and E5-H8 sit above A1-D4 and E1-H4; the underside views are flipped left to right. These are KiCad renders, so they show the component models that exist, not a full assembly. Select an image for full resolution.
+KiCad renders, so they show the component models that exist, not a full assembly. The underside views are
+flipped left to right. Select an image for full resolution.
 
 [![Playing side of the assembled four-tile chess PCB, with ranks and NFC coils](docs/renders/board-top-preview.webp)](docs/renders/board-top.webp)
 *Playing side, four tiles*
@@ -110,18 +96,10 @@ The four tiles make up the 448 × 448 mm board. On the playing side, A5-D8 and E
 [![Underside of the four-tile chess PCB, flipped left to right](docs/renders/board-bottom-preview.webp)](docs/renders/board-bottom.webp)
 *Underside, four tiles*
 
-### One-piece version
+### Each tile
 
-The same board joined in copper, with no pogo pads and LEDs at all four corners of every square.
-Not built or tested. See [tools/merge](Chess%20Board/tools/merge/README.md).
-
-[![One-piece board from the playing side](docs/renders/whole-board-top-preview.webp)](docs/renders/whole-board-top.webp)
-*One piece, playing side*
-
-[![One-piece board from underneath](docs/renders/whole-board-bottom-preview.webp)](docs/renders/whole-board-bottom.webp)
-*One piece, underside*
-
-### Individual tiles
+<details>
+<summary>Top and bottom of all four tiles</summary>
 
 Top and bottom of each tile, plus an angled view of the controller tile.
 
@@ -160,7 +138,12 @@ Top and bottom of each tile, plus an angled view of the controller tile.
 [![E1-H4 tile from underneath](docs/renders/tile-e1-h4-bottom-preview.webp)](docs/renders/tile-e1-h4-bottom.webp)
 *Underside*
 
-### Copper and silkscreen (Gerbers)
+</details>
+
+### Copper, silkscreen and close-ups
+
+<details>
+<summary>Gerber views and details</summary>
 
 Views of selected Gerber layers, not fabrication previews. These and the close-ups below date from
 21 December, before the latest silkscreen, speaker and ground-path changes.
@@ -174,8 +157,6 @@ Views of selected Gerber layers, not fabrication previews. These and the close-u
 [![Underside copper layers with cream back silkscreen](docs/renders/board-gerber-back-silkscreen-preview.webp)](docs/renders/board-gerber-back-silkscreen.webp)
 *Copper with back silkscreen*
 
-### A closer look
-
 [![Underside Gerber close-up of the USB-C connector and rank 04 border](docs/renders/detail-usb-c-and-rank-04-preview.webp)](docs/renders/detail-usb-c-and-rank-04.webp)
 *USB-C and the rank 04 border*
 
@@ -185,7 +166,9 @@ Views of selected Gerber layers, not fabrication previews. These and the close-u
 [![KiCad 3D close-up of the A1-D4 front rims and LED slits](docs/renders/detail-front-rims-and-slits-preview.webp)](docs/renders/detail-front-rims-and-slits.webp)
 *Front rims and LED slits*
 
-## The base
+</details>
+
+### The base
 
 The four PCB tiles sit in a 3D-printed, carved-wood-style base. Details: [Chess Board/CAD/Board](Chess%20Board/CAD/Board/README.md).
 
@@ -215,6 +198,82 @@ The four PCB tiles sit in a 3D-printed, carved-wood-style base. Details: [Chess 
 | **Magnet column under an extra target** | |
 | ![Magnet column](Chess%20Board/CAD/Board/preview-magnet-fixture.png) | |
 
+## Version 2: whole board
+
+The same board as one 448 × 448 mm PCB, with the four quadrants joined in copper. **Designed and checked in
+KiCad; not built or tested.**
+
+| | Separate tiles | Whole board |
+|---|---|---|
+| Joining | Pogo pins and magnets at the centre | Copper; no contacts to wear or slip |
+| LEDs | 63 per tile, none at the centre point | 64 per quadrant, all four corners of every square |
+| Playing surface | Fine seams between tiles | No seams or steps, which suits pieces that drive themselves |
+| Posting | Small box | Large flat box |
+| Risk when making it | One bad tile is one tile | One bad board is the whole board |
+| Order quote, 25 December 2026, before shipping and tariffs | $1,003 for 5 bare sets, 2 of them assembled | $895 for the same |
+
+The quote is from before the last copper links and LEDs were added to the whole board.
+
+It doesn't need the link PCB or the link guide. The [base](#the-base) was designed for the tiles and hasn't
+been changed for it.
+
+| Files | |
+|---|---|
+| KiCad and order files | [Whole Board](Chess%20Board/PCBs/concepts/Whole%20Board/) (order files in `fab/`) |
+| Schematic | [PDF](docs/schematics/whole-board.pdf) |
+| How it is made from the tiles | [tools/merge](Chess%20Board/tools/merge/README.md) |
+
+[![One-piece board from the playing side](docs/renders/whole-board-top-preview.webp)](docs/renders/whole-board-top.webp)
+*One piece, playing side*
+
+[![One-piece board from underneath](docs/renders/whole-board-bottom-preview.webp)](docs/renders/whole-board-bottom.webp)
+*One piece, underside*
+
+## The pieces
+
+Made to work on either version of the board.
+
+### Self-moving pieces
+
+The next pieces drive themselves: two tiny stepper motors and wheels hidden in each base, charged by
+the same coils that read them, with no battery to replace. The first pawn is designed and its parts are
+ordered; nothing is built or measured yet. Everything about it:
+[CAD/Pieces/Pawn](Chess%20Board/CAD/Pieces/Pawn/README.md), what to buy:
+[ORDER.md](Chess%20Board/CAD/Pieces/Pawn/ORDER.md), firmware:
+[firmware/piece](Chess%20Board/firmware/piece/README.md).
+
+| Cutaway | Exploded |
+|---|---|
+| ![Pawn cutaway](Chess%20Board/CAD/Pieces/Pawn/preview-cutaway.png) | ![Pawn exploded view](Chess%20Board/CAD/Pieces/Pawn/preview-exploded.png) |
+| **On the board** | **Underside** |
+| ![Pawn on the board](Chess%20Board/CAD/Pieces/Pawn/preview-on-board.png) | ![Pawn underside](Chess%20Board/CAD/Pieces/Pawn/preview-underside.png) |
+
+The drive layout follows **[MiniBot](https://github.com/DDeGonge/MiniBot)**, an open-source project by
+DDeGonge: see [Credits](#credits).
+
+#### The pawn's two boards
+
+| Piece Drive: motor drivers, processor, gyro | Piece Coil: charging and tag coils |
+|---|---|
+| ![Piece Drive from above](docs/renders/piece-drive-top.webp) | ![Piece Coil from above](docs/renders/piece-coil-top.webp) |
+| ![Piece Drive from below](docs/renders/piece-drive-bottom.webp) | ![Piece Coil from below](docs/renders/piece-coil-bottom.webp) |
+| [KiCad and order files](Chess%20Board/PCBs/product/Piece%20Drive/) · [schematic PDF](docs/schematics/piece-drive.pdf) | [KiCad and order files](Chess%20Board/PCBs/product/Piece%20Coil/) · [schematic PDF](docs/schematics/piece-coil.pdf) |
+
+### The earlier pieces (parked)
+
+The first design put a real power component (capacitor, toroidal choke, MOSFET, chip,
+Zener) on a 17 mm round PCB on top of a lightsaber-hilt body. It is **parked**, whole, with its
+requirements, CAD and PCBs:
+[the parked design](Chess%20Board/CAD/Concepts/Pieces%20-%20component%20style%20%28parked%29/README.md).
+
+![The parked component-style piece PCBAs](Chess%20Board/PCBs/concepts/Piece%20PCBAs%20-%20component%20style%20%28parked%29/_lineup/lineup.png)
+
+## Test board
+
+An NFC 2 × 2 board, four squares, came first to prove the readers. It is built and reads tags:
+[KiCad files](Chess%20Board/PCBs/test%20boards/NFC%20Test%202x2/) ·
+[schematic PDF](docs/schematics/nfc-test-2x2.pdf) · [firmware](Chess%20Board/firmware/nfc_test_2x2/README.md).
+
 ## Design criteria
 
 The rules the design follows. The reasons and history are in [AGENTS.md](AGENTS.md).
@@ -233,7 +292,7 @@ The rules the design follows. The reasons and history are in [AGENTS.md](AGENTS.
 |---|---|
 | Layout | Standard 8 × 8; a1 dark, h1 light |
 | Squares | 50 mm; playing area 400 × 400 mm |
-| Board | 448 × 448 mm: four 224 mm tiles, 24 mm border, 10 mm 45° chamfer on the four outer corners only |
+| Board | 448 × 448 mm, as four 224 mm tiles or one PCB; 24 mm border, 10 mm 45° chamfer on the four outer corners only |
 | Stack-up | 2 layers, 1.6 mm FR4, black solder mask, white silkscreen, lead-free HASL |
 | Mounting | 16 × M4 (4.5 mm plated, 9 mm pad), in line with the labels |
 | Silkscreen | White squares solid with a black inset line; black squares bare with a white inset line; two octagon rims (36 and 42 mm, 0.8 mm) in every square; nothing printed across a tile join |
@@ -277,12 +336,12 @@ The rules the design follows. The reasons and history are in [AGENTS.md](AGENTS.
 - Commentary personalities from silent to trash talk.
 - No emoji; simple 8-bit drawings.
 
-## Where things stand (2026-12-27)
+## Where things stand (2026-12-28)
 
 | Part | State |
 |---|---|
-| 4 tiles | Routed, LEDs on all four, DRC clean, order files in each `Tile <name>/fab/`. The first A1-D4 (Tile 1) is built and running; it has older values (R31 = 33 Ω, 47 pF / 10 pF). The later ground-path, silkscreen, via, speaker and capacitor changes have not been built |
-| One-piece board | Designed and DRC clean, not built |
+| Version 1: separate tiles | Routed, LEDs on all four, DRC clean, order files in each `Tile <name>/fab/`. The first A1-D4 (Tile 1) is built and running; it has older values (R31 = 33 Ω, 47 pF / 10 pF). The later ground-path, silkscreen, via, speaker and capacitor changes have not been built |
+| Version 2: whole board | Designed and DRC clean, not built |
 | Link PCB | Routed, DRC clean, JLC files in `Link Post/jlcpcb/` |
 | NFC 2×2 test board | Built and reading tags |
 | Self-moving pawn | Designed (CAD, two boards, firmware); parts ordered, nothing built or measured |
@@ -302,9 +361,9 @@ The rules the design follows. The reasons and history are in [AGENTS.md](AGENTS.
 
 | Folder | What's in it |
 |---|---|
-| `Chess Board/PCBs/product/` | The parts that get made: the 4 tiles, the link PCB and the pawn's two boards |
+| `Chess Board/PCBs/product/` | The 4 tiles and link PCB (version 1), and the pawn's two boards |
 | `Chess Board/PCBs/test boards/` | NFC 2×2 test board and the early piece test boards |
-| `Chess Board/PCBs/concepts/` | One-piece board, joined halves (quote only), previews, parked piece PCBAs |
+| `Chess Board/PCBs/concepts/` | The whole board (version 2), joined halves (quote only), previews, parked piece PCBAs |
 | `Chess Board/PCBs/lib/` | The project's KiCad library (symbols, footprints, STEP models) |
 | `Chess Board/CAD/` | Every non-PCB 3D model (base, pawn, parked concepts), mirrored in Fusion |
 | `Chess Board/firmware/` | Board firmware (ESP32-S3), piece firmware and the 2×2 test board firmware |

@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | Mouser list, TPU, felt, O-rings, screws | bought |
-| JLCPCB | 5 boards of each zip ordered. **To confirm: Piece Drive with assembly (BOM and CPL), Piece Coil 0.6 mm thick** |
+| JLCPCB | 5 boards of each zip ordered. Options checked by the user: Piece Drive assembled, Piece Coil 0.6 mm, latest zips |
 | Motors, eBay 366670923096 | bought |
 | Motors, Open Electronics | 128 requested, out of stock until 21 January 2027; can still be cancelled |
 | Motors, Vic-Tech | waiting for the quote |
