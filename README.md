@@ -1,15 +1,19 @@
 # Chess
 
 A smart chessboard that knows where every piece is. The board is four black PCB tiles that butt
-together into one 448 mm board, with an NFC reader under every square, 252 side-emitting LEDs, a
-speaker and an ESP32-S3. The pieces are made from power electronic components (capacitors,
-inductors, MOSFETs, chips, Zener diodes) on small round PCBs. The end goal is a kit that ships to
-friends as a gift and sets up with no tools.
+together into one 448 mm board, with an NFC reader under every square, side-emitting LEDs round
+every square, a speaker and an ESP32-S3. The pieces are being rebuilt to drive themselves on two
+tiny motors, charged by the board. The end goal is a kit that ships to friends as a gift and sets up
+with no tools.
 
 ![The tiles in the base](Chess%20Board/CAD/Board/preview-iso.png)
 
 The full design record, with every decision and the reason for it, is
 [AGENTS.md](AGENTS.md). This page is the short version.
+
+**Jump to:** [Schematics](#schematics) · [Board renders](#the-electronics) ·
+[Self-moving pieces](#self-moving-pieces) · [Base](#the-base) · [Design criteria](#design-criteria) ·
+[Where things stand](#where-things-stand-2026-12-27) · [Repo map](#repo-map)
 
 ## Where it started
 
@@ -25,9 +29,9 @@ Since then I've learned to 3D print, make PCBAs and use other ways of making thi
   50 mm squares (the smallest FIDE allows) plus a 24 mm label border. The tiles are named by their
   squares: A1-D4, E1-H4, A5-D8 and E5-H8.
 - **Piece tracking.** Every square has a reader coil in the copper and its own ST ST25R100 NFC
-  reader chip on the back, 64 in all. Each piece has a 22 mm on-metal NTAG213 sticker in its foot,
-  and the tag's factory ID tells the board which of the 32 pieces it is. On each tile a 74HC154
-  decoder and an MCP23S17 expander pick the reader to talk to over one shared SPI bus.
+  reader chip on the back, 64 in all. Each piece carries an NFC tag in its base, and the tag's factory
+  ID tells the board which of the 32 pieces it is. On each tile a 74HC154 decoder and an MCP23S17
+  expander pick the reader to talk to over one shared SPI bus.
 - **One brain.** The A1-D4 tile is the master: it carries the ESP32-S3-WROOM-1 module, the USB-C
   power and data port, and a MAX98357A amplifier with a small speaker. The other three tiles have no
   processor.
@@ -41,8 +45,8 @@ Since then I've learned to 3D print, make PCBAs and use other ways of making thi
 - **Firmware** ([firmware/chessboard](Chess%20Board/firmware/chessboard/README.md)): scans the
   readers, learns the 32 tags from the starting position, follows a game with full chess rules,
   drives the LED hints and speaks the moves. It runs its own Wi-Fi and serves the
-  [web app](Chess%20Board/webapp/README.md) at `chessboard.local`, with lessons and an offline bot.
-  It's running on Tile 1, the first master tile. Remote play is planned.
+  [web app](Chess%20Board/webapp/README.md) at `chessboard.local`, with lessons and a bot.
+  It's running on Tile 1, the first master tile. Remote play between two boards is planned.
 
 ## The look
 
@@ -50,30 +54,51 @@ Since then I've learned to 3D print, make PCBAs and use other ways of making thi
   silkscreen, Roboto Mono labels, zero-padded rank numbers (01 to 08), tick marks, corner brackets
   and a small coordinate label in every square. Silver lead-free HASL finish. The concept drawing
   is [chessboard.svg](Chess%20Board/chessboard.svg).
-- **Base:** a 3D-printed, carved-wood-style plinth (details below). The final base must be
+- **Base:** a 3D-printed, carved-wood-style plinth ([details below](#the-base)). The final base must be
   non-metal so it doesn't disturb the NFC coils.
-- **Pieces:** each one is a real power component on a 17 mm round PCB, sitting on a 3D-printed body
-  in a lightsaber-hilt style ([CAD/Pieces](Chess%20Board/CAD/Pieces/README.md)).
+- **Pieces:** the first design put a real power component (capacitor, toroidal choke, MOSFET, chip,
+  Zener) on a 17 mm round PCB on top of a lightsaber-hilt body. It is **parked**, whole, with its
+  requirements, CAD and PCBs:
+  [the parked design](Chess%20Board/CAD/Concepts/Pieces%20-%20component%20style%20%28parked%29/README.md).
 
-| Piece | Component |
+![The parked component-style piece PCBAs](Chess%20Board/PCBs/concepts/Piece%20PCBAs%20-%20component%20style%20%28parked%29/_lineup/lineup.png)
+
+## Self-moving pieces
+
+The next pieces drive themselves: two tiny stepper motors and wheels hidden in each base, charged by
+the same coils that read them, with no battery to replace. The first pawn is designed and its parts are
+ordered; nothing is built or measured yet. Everything about it:
+[CAD/Pieces/Pawn](Chess%20Board/CAD/Pieces/Pawn/README.md), what to buy:
+[ORDER.md](Chess%20Board/CAD/Pieces/Pawn/ORDER.md), firmware:
+[firmware/piece](Chess%20Board/firmware/piece/README.md).
+
+| Cutaway | Exploded |
 |---|---|
-| King | STM32G070RBT6 (LQFP-64) with a finned heatsink |
-| Queen | STM32G070RBT6 (LQFP-64) |
-| Bishop | IRFP260N MOSFET (TO-247) with a Würth WE-HTO heatsink |
-| Knight | Würth WE-FI toroidal choke (7447075 on the PCBA, 7447070 in the body design; see AGENTS.md) |
-| Rook | Rubycon 10,000 µF electrolytic capacitor |
-| Pawn | 1N5349B 5 W Zener diode, standing upright |
-
-![Piece PCBA lineup](Chess%20Board/PCBs/product/_lineup/lineup.png)
-
-## Self-moving pieces (in development)
-
-The next version of the pieces drives itself: two tiny stepper motors and wheels hidden in each base,
-charged by the same coils that read the pieces, with no battery to replace. The first pawn is
-designed but not built yet.
+| ![Pawn cutaway](Chess%20Board/CAD/Pieces/Pawn/preview-cutaway.png) | ![Pawn exploded view](Chess%20Board/CAD/Pieces/Pawn/preview-exploded.png) |
+| **On the board** | **Underside** |
+| ![Pawn on the board](Chess%20Board/CAD/Pieces/Pawn/preview-on-board.png) | ![Pawn underside](Chess%20Board/CAD/Pieces/Pawn/preview-underside.png) |
 
 The drive layout follows **[MiniBot](https://github.com/DDeGonge/MiniBot)**, an open-source project by
 DDeGonge: see [Credits](#credits).
+
+## Schematics
+
+KiCad projects are in [`Chess Board/PCBs`](Chess%20Board/PCBs/); these PDFs are exports of them.
+
+| Board | Schematic |
+|---|---|
+| Tile A1-D4 (master: ESP32, USB-C, speaker) | [PDF](docs/schematics/tile-A1-D4.pdf) |
+| Tile E1-H4 | [PDF](docs/schematics/tile-E1-H4.pdf) |
+| Tile A5-D8 | [PDF](docs/schematics/tile-A5-D8.pdf) |
+| Tile E5-H8 | [PDF](docs/schematics/tile-E5-H8.pdf) |
+| One-piece board (all four tiles joined) | [PDF](docs/schematics/whole-board.pdf) |
+| Link PCB (pogo pins at the centre) | [PDF](docs/schematics/link-post.pdf) |
+| Piece Drive (self-moving pawn) | [PDF](docs/schematics/piece-drive.pdf) |
+| Piece Coil (self-moving pawn) | [PDF](docs/schematics/piece-coil.pdf) |
+| NFC 2×2 test board | [PDF](docs/schematics/nfc-test-2x2.pdf) |
+
+JLCPCB order files (Gerbers, BOM, placement) are in each board's `fab/` folder
+(the link PCB's are in `Link Post/jlcpcb/`).
 
 ## The electronics
 
@@ -85,24 +110,22 @@ The four tiles make up the 448 × 448 mm board. On the playing side, A5-D8 and E
 [![Underside of the four-tile chess PCB, flipped left to right](docs/renders/board-bottom-preview.webp)](docs/renders/board-bottom.webp)
 *Underside, four tiles*
 
-## Copper and silkscreen (Gerbers)
+### One-piece version
 
-Views of selected Gerber layers, not fabrication previews. The order files themselves are in each `Chess Board/PCBs/product/Tile <name>/fab/` folder.
+The same board joined in copper, with no pogo pads and LEDs at all four corners of every square.
+Not built or tested. See [tools/merge](Chess%20Board/tools/merge/README.md).
 
-[![Front silkscreen and board outline without copper](docs/renders/board-gerber-front-silkscreen-preview.webp)](docs/renders/board-gerber-front-silkscreen.webp)
-*Front silkscreen*
+[![One-piece board from the playing side](docs/renders/whole-board-top-preview.webp)](docs/renders/whole-board-top.webp)
+*One piece, playing side*
 
-[![Assembled board copper layers, front in cyan and back in amber](docs/renders/board-gerber-copper-preview.webp)](docs/renders/board-gerber-copper.webp)
-*Front and back copper*
+[![One-piece board from underneath](docs/renders/whole-board-bottom-preview.webp)](docs/renders/whole-board-bottom.webp)
+*One piece, underside*
 
-[![Underside copper layers with cream back silkscreen](docs/renders/board-gerber-back-silkscreen-preview.webp)](docs/renders/board-gerber-back-silkscreen.webp)
-*Copper with back silkscreen*
-
-## Individual tiles
+### Individual tiles
 
 Top and bottom of each tile, plus an angled view of the controller tile.
 
-### A5-D8 (upper left)
+#### A5-D8 (upper left)
 
 [![A5-D8 tile from the playing side](docs/renders/tile-a5-d8-top-preview.webp)](docs/renders/tile-a5-d8-top.webp)
 *Playing side*
@@ -110,7 +133,7 @@ Top and bottom of each tile, plus an angled view of the controller tile.
 [![A5-D8 tile from underneath](docs/renders/tile-a5-d8-bottom-preview.webp)](docs/renders/tile-a5-d8-bottom.webp)
 *Underside*
 
-### E5-H8 (upper right)
+#### E5-H8 (upper right)
 
 [![E5-H8 tile from the playing side](docs/renders/tile-e5-h8-top-preview.webp)](docs/renders/tile-e5-h8-top.webp)
 *Playing side*
@@ -118,7 +141,7 @@ Top and bottom of each tile, plus an angled view of the controller tile.
 [![E5-H8 tile from underneath](docs/renders/tile-e5-h8-bottom-preview.webp)](docs/renders/tile-e5-h8-bottom.webp)
 *Underside*
 
-### A1-D4 (lower left, controller)
+#### A1-D4 (lower left, controller)
 
 [![A1-D4 tile from the playing side](docs/renders/tile-a1-d4-top-preview.webp)](docs/renders/tile-a1-d4-top.webp)
 *Playing side*
@@ -129,7 +152,7 @@ Top and bottom of each tile, plus an angled view of the controller tile.
 [![Angled KiCad 3D view of the A1-D4 controller tile](docs/renders/tile-a1-d4-angled-preview.webp)](docs/renders/tile-a1-d4-angled.webp)
 *Angled view*
 
-### E1-H4 (lower right)
+#### E1-H4 (lower right)
 
 [![E1-H4 tile from the playing side](docs/renders/tile-e1-h4-top-preview.webp)](docs/renders/tile-e1-h4-top.webp)
 *Playing side*
@@ -137,7 +160,21 @@ Top and bottom of each tile, plus an angled view of the controller tile.
 [![E1-H4 tile from underneath](docs/renders/tile-e1-h4-bottom-preview.webp)](docs/renders/tile-e1-h4-bottom.webp)
 *Underside*
 
-## A closer look
+### Copper and silkscreen (Gerbers)
+
+Views of selected Gerber layers, not fabrication previews. These and the close-ups below date from
+21 December, before the latest silkscreen, speaker and ground-path changes.
+
+[![Front silkscreen and board outline without copper](docs/renders/board-gerber-front-silkscreen-preview.webp)](docs/renders/board-gerber-front-silkscreen.webp)
+*Front silkscreen*
+
+[![Assembled board copper layers, front in cyan and back in amber](docs/renders/board-gerber-copper-preview.webp)](docs/renders/board-gerber-copper.webp)
+*Front and back copper*
+
+[![Underside copper layers with cream back silkscreen](docs/renders/board-gerber-back-silkscreen-preview.webp)](docs/renders/board-gerber-back-silkscreen.webp)
+*Copper with back silkscreen*
+
+### A closer look
 
 [![Underside Gerber close-up of the USB-C connector and rank 04 border](docs/renders/detail-usb-c-and-rank-04-preview.webp)](docs/renders/detail-usb-c-and-rank-04.webp)
 *USB-C and the rank 04 border*
@@ -147,46 +184,6 @@ Top and bottom of each tile, plus an angled view of the controller tile.
 
 [![KiCad 3D close-up of the A1-D4 front rims and LED slits](docs/renders/detail-front-rims-and-slits-preview.webp)](docs/renders/detail-front-rims-and-slits.webp)
 *Front rims and LED slits*
-
-## Where things stand (2026-12-27)
-
-| Part | State |
-|---|---|
-| 4 tiles | Routed, LEDs on all four, DRC clean. JLCPCB order files (Gerbers, BOM, CPL) in each `Tile <name>/fab/`. The first A1-D4 (Tile 1) is built and running; it still has R31 = 33 Ω, so unplug USB before lifting it. Before ordering more, the ground cut under some readers has to be fixed in the board files (open item 2) |
-| Link PCB | Routed, DRC clean, JLC files in `Link Post/jlcpcb/` |
-| NFC 2×2 test board | Built and reading tags. B2 resets with its field on (open item 3) |
-| Piece PCBAs | All six designed on 17 mm boards, DRC clean |
-| Piece bodies | Saber style modelled at three heights. Not printed yet; their PCB seat still needs resizing from 13 mm to the 17 mm boards |
-| Base | 4 corner prints with a solid floor, held together by magnets, plus a small link guide. Not printed and test-fitted yet |
-| Firmware | Builds, host tests pass. Running on Tile 1 since 2026-12-23: all 16 readers calibrated, Wi-Fi, the web app (v1.10.0) and the board's voice |
-
-**Open items** (from AGENTS.md *Active tasks*):
-
-1. NFC check on the tapered pawn: its metal starts lower than the brass ballast rule wants.
-2. Ground cut in two under some readers: LED and link traces split the ground under a reader, so
-   its capacitors reach the chip's ground the long way round. Test two repair wires on Tile 1's b1,
-   and fix the board files on all four tiles before ordering any tile.
-3. B2 on the 2×2 test board resets with its field on: inspect its antenna path and decoupling.
-   Likely the same ground cut.
-4. Find a stronger magnet-target part for the tiles (the FXL0420 is the stand-in).
-5. LEDs on the other three tiles: done, waiting for your OK to close.
-6. A1-D4 USB-C: glance at J2 in JLC's placement preview when ordering, then test USB on the first
-   board with the new connector.
-7. Web app: choose where the hosted setup page lives, how boards given away get an AI key, and how
-   long-distance games connect.
-
-## Repo map
-
-| Folder | What's in it |
-|---|---|
-| `Chess Board/PCBs/product/` | The parts that get made: the 4 tiles, the link PCB and the piece PCBAs |
-| `Chess Board/PCBs/test boards/` | NFC 2×2 test board and the early piece test boards |
-| `Chess Board/PCBs/concepts/` | Previews and trials, never sent to a fab |
-| `Chess Board/PCBs/lib/` | The project's KiCad library (symbols, footprints, STEP models) |
-| `Chess Board/CAD/` | Every non-PCB 3D model (base, pieces, concepts), mirrored in Fusion |
-| `Chess Board/firmware/` | ESP32-S3 product firmware and the 2×2 test board firmware |
-| `Chess Board/tools/` | The generators and scripts that build the boards, base, pieces and order files |
-| `Chess Board/datasheets/` | ST25R100 datasheet and NFC antenna notes |
 
 ## The base
 
@@ -218,6 +215,104 @@ The four PCB tiles sit in a 3D-printed, carved-wood-style base. Details: [Chess 
 | **Magnet column under an extra target** | |
 | ![Magnet column](Chess%20Board/CAD/Board/preview-magnet-fixture.png) | |
 
+## Design criteria
+
+The rules the design follows. The reasons and history are in [AGENTS.md](AGENTS.md).
+
+### What it has to be
+
+- A gift that travels: compact, nothing fragile loose, plug-and-play with **no tools** and nothing to
+  solder or configure.
+- **An affordable toy**, not a competitor to commercial smart boards. Keep cost low.
+- Black and white only, "Roboto techno".
+- The board always knows where each of the 32 pieces is, without spoiling the look.
+
+### Board
+
+| | |
+|---|---|
+| Layout | Standard 8 × 8; a1 dark, h1 light |
+| Squares | 50 mm; playing area 400 × 400 mm |
+| Board | 448 × 448 mm: four 224 mm tiles, 24 mm border, 10 mm 45° chamfer on the four outer corners only |
+| Stack-up | 2 layers, 1.6 mm FR4, black solder mask, white silkscreen, lead-free HASL |
+| Mounting | 16 × M4 (4.5 mm plated, 9 mm pad), in line with the labels |
+| Silkscreen | White squares solid with a black inset line; black squares bare with a white inset line; two octagon rims (36 and 42 mm, 0.8 mm) in every square; nothing printed across a tile join |
+
+### NFC and power
+
+- One reader per square: a 4-turn, 30 mm coil on the top copper, its parts on the bottom beside it.
+- **No ground pour or ground plane near a coil.** The pour is a comb: each row of coils has a slot
+  out to the tile's west edge, so no copper loop ever closes round a coil. A power net with
+  capacitors on both sides of a slot needs a ferrite bead where it crosses.
+- Every reader capacitor must reach its chip's ground over a short path (check with
+  `tools/ground_paths.py` after routing changes).
+- Matching capacitors C5/C6 100 pF and C9/C10 47 pF, chosen so the readers can charge the pieces.
+  With them **no reader may be driven harder than `d_res` 9** (the firmware's default limit).
+  Tile 1, built before this, has 47 pF and 10 pF.
+- LEDs: at most 0.5 A per tile including the readers, never all on at once.
+- Unplug USB before lifting or placing a tile.
+
+### Manufacturing
+
+- **No vias under pads** (ground vias under a chip's ground pad are fine).
+- Parts from JLCPCB's library only if JLC fits them; extra charge for a part under $5 is fine,
+  up to 20 % of the board price needs a yes, more than that the part is dropped.
+- Order settings: black mask, white silk, lead-free HASL, "Remove Mark", tented vias.
+- Printed parts: clearances about twice the usual, reliefs under everything soldered, remove as much
+  material as the structure allows. 6 × 3 mm magnets press into 5.9 mm holes.
+
+### Pieces
+
+- 31 mm across at most, so one can pass between two others.
+- Powered by a supercapacitor, not lithium: safe to post, harmless when flat. Charged by the board.
+- Board identifies it even when flat, through the tag.
+- Only felt, a soft ring and silicone tyres may ever touch the board.
+- One base for all 32; tops swap (nice to have).
+
+### App
+
+- Three modes besides two players on one board: **Long Distance Relationship** (play a friend's
+  board anywhere), **Bot Lover** (play an AI that tells you its moves with light and voice) and
+  **Tutoring** (short checkmate lessons).
+- Commentary personalities from silent to trash talk.
+- No emoji; simple 8-bit drawings.
+
+## Where things stand (2026-12-27)
+
+| Part | State |
+|---|---|
+| 4 tiles | Routed, LEDs on all four, DRC clean, order files in each `Tile <name>/fab/`. The first A1-D4 (Tile 1) is built and running; it has older values (R31 = 33 Ω, 47 pF / 10 pF). The later ground-path, silkscreen, via, speaker and capacitor changes have not been built |
+| One-piece board | Designed and DRC clean, not built |
+| Link PCB | Routed, DRC clean, JLC files in `Link Post/jlcpcb/` |
+| NFC 2×2 test board | Built and reading tags |
+| Self-moving pawn | Designed (CAD, two boards, firmware); parts ordered, nothing built or measured |
+| Base | 4 corner prints and a link guide designed; not printed and test-fitted yet |
+| Firmware | v1.11.0 on Tile 1: all 16 squares read; Wi-Fi, web app and voice |
+
+**Open items** (from AGENTS.md *Active tasks*):
+
+1. Find a stronger magnet-target part for the tiles.
+2. Charging test on Tile 1: change four capacitors on one square and charge a pawn there.
+3. Tile 1 bring-up, including retuning the antenna matching for the next revision.
+4. Web app: where the hosted setup page lives, how boards given away get an AI key, how
+   long-distance games connect.
+5. Pawn v1: build and test.
+
+## Repo map
+
+| Folder | What's in it |
+|---|---|
+| `Chess Board/PCBs/product/` | The parts that get made: the 4 tiles, the link PCB and the pawn's two boards |
+| `Chess Board/PCBs/test boards/` | NFC 2×2 test board and the early piece test boards |
+| `Chess Board/PCBs/concepts/` | One-piece board, joined halves (quote only), previews, parked piece PCBAs |
+| `Chess Board/PCBs/lib/` | The project's KiCad library (symbols, footprints, STEP models) |
+| `Chess Board/CAD/` | Every non-PCB 3D model (base, pawn, parked concepts), mirrored in Fusion |
+| `Chess Board/firmware/` | Board firmware (ESP32-S3), piece firmware and the 2×2 test board firmware |
+| `Chess Board/webapp/` | The web app the board serves |
+| `Chess Board/tools/` | The generators and scripts that build the boards, base, pieces and order files |
+| `Chess Board/datasheets/` | ST25R100 datasheet and NFC antenna notes |
+| `docs/` | Images, renders and schematic PDFs for this page |
+
 ## Credits
 
 This project builds on other people's open work:
@@ -230,4 +325,4 @@ This project builds on other people's open work:
 
 ## Say hi
 
-This board is my try at making the electronics the art itself: the black and white tiles are the circuit, and every piece is a real power component. If you make things where the engineering and the look are the same job, or you just have a thought about the pieces, I'd love to hear it. Leave a comment in [Issues](https://github.com/Sensei82013/Chess/issues) or find me on [LinkedIn](https://www.linkedin.com/in/tobi-spitz-58b64a1b7/).
+This board is my try at making the electronics the art itself: the black and white tiles are the circuit, and the pieces are being built to move on their own. If you make things where the engineering and the look are the same job, or you just have a thought about the pieces, I'd love to hear it. Leave a comment in [Issues](https://github.com/Sensei82013/Chess/issues) or find me on [LinkedIn](https://www.linkedin.com/in/tobi-spitz-58b64a1b7/).

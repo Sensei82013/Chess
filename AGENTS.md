@@ -1025,6 +1025,7 @@ Chess/
 ├── AGENTS.md                 ← this file
 ├── KICAD_SKILLS.md           ← pointer only: all KiCad know-how is in Projects/KiCad/ (README.md, KICAD_SKILLS.md, projects/Chess/NOTES.md); read it before KiCad work and write lessons back there
 ├── CLAUDE.md                 ← loads this file for Claude Code
+├── docs/                     ← pictures, renders and schematic PDFs for README.md
 └── Chess Board/
     ├── PCBs/
     │   ├── product/                       ← THE OFFICIAL PRODUCT (what gets manufactured)
@@ -1714,3 +1715,6 @@ waiting on a decision or not started go into *Backlog*.
   the LEDs on the other three tiles (signed off), the USB-C J2 check and the two-wire ground test on b1.
   The charging test moved up to second.
 - **2026-12-27:** **Tile 1 updated to v1.11.0** (user: "board should be available now ... merge and flash the latest on tile 1"), over Wi-Fi: the drive limit works on real readers and is remembered through a restart. Its limit is off (old capacitors), except d1 at 11, which reads better there than at its calibrated 10. All 16 squares read every poll.
+- **2026-12-27:** Pushed to GitHub `main` (user: "push and merge the latest schematics, CAD/renders and design
+  criteria to github readme, we'll clean it up later"): the main folder's hardware, CAD and design record,
+  fresh renders, schematic PDFs in `docs/schematics/` and a README with the design criteria.
