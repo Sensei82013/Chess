@@ -2016,7 +2016,7 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
     R: ['.oo.oooo.oo.', '.o#o####o#o.', '.o########o.', '..o######o..', '...o####o...', '...o####o...', '...o####o...', '...o####o...', '..o######o..', '.o########o.', '.oooooooooo.'],
     N: ['.....oo.....', '....o##oo...', '...o#####o..', '..o##o####o.', '.o########o.', 'o#####o###o.', '.oooo.o###o.', '.....o####o.', '....o####o..', '...o#####o..', '..o#######o.', '.o########o.', '.oooooooooo.'],
     B: ['.....oo.....', '....o##o....', '...o####o...', '...o##o#o...', '...o#o##o...', '...o####o...', '....o##o....', '...o####o...', '....o##o....', '...o####o...', '..o######o..', '.o########o.', '.oooooooooo.'],
-    Q: ['.o...oo...o.', 'o#o.o##o.o#o', 'o##o####o##o', '.o########o.', '..o######o..', '...o####o...', '...o####o...', '...o####o...', '..o######o..', '...o####o...', '..o######o..', '.o########o.', '.oooooooooo.'],
+    Q: ['.....oo.....', '..o.o##o.o..', '.o#oo##oo#o.', '.o########o.', '..o######o..', '..oooooooo..', '...o####o...', '....o##o....', '....o##o....', '...o####o...', '..o######o..', '.o########o.', '.oooooooooo.'],
     K: ['....oooo....', '...oo##oo...', '..o######o..', '...oo##oo...', '....o##o....', '..oo####oo..', '.o########o.', '.o########o.', '..o######o..', '...o####o...', '...o####o...', '..o######o..', '.o########o.', '.oooooooooo.'],
   };
 
@@ -3492,6 +3492,9 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
 (function () {
   const CB = globalThis.CB = globalThis.CB || {};
   CB.CHANGELOG = [
+    ['1.11.1', [
+      'The 8-bit queen wears an ordinary crown: a small ring of short points with a ball in the middle.',
+    ]],
     ['1.11.0', [
       'The board limits how hard its piece readers are driven, so boards made to charge self-moving pieces stay safe.',
       'The Board tab\u2019s console has a new "limit" command that shows and sets it.',
@@ -5571,7 +5574,7 @@ footer button { background: none; border: 0; color: var(--dim); cursor: pointer;
   const { h, $, toast, modal } = CB.UI;
   const Pix = CB.Pix, X = CB.Secrets;
   const C = CB.Chess, E = CB.Engine, S = CB.Speech, P = CB.Personas, Store = CB.Store;
-  const VERSION = '1.11.0';
+  const VERSION = '1.11.1';
 
   const MODES = [
     { id: 'bot', name: 'Bot Lover', color: 'bot', icon: 'bot', blurb: 'Play an AI. It tells you its moves with the lights and a voice: "Knight to g4."' },
