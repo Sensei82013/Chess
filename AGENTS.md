@@ -1267,8 +1267,8 @@ waiting on a decision or not started go into *Backlog*.
 
 4. **Web app** (2026-12-22): keep iterating in versions (see *Web app*). Open for the user: where the hosted setup page lives, the Claude API key for boards given away (proxy), the long-distance transport (Lichess Board API or a relay). Kokoro voices done in v1.6.0: on Tile 1, USB-flash the new partition table, upload `voice\voice.bin`, and listen.
 
-5. **Pawn v1** (2026-12-27): **parts ordered by the user** (status table in `CAD/Pieces/Pawn/ORDER.md`). To confirm: that JLC
-   assembles Piece Drive; keep or cancel the 128 Open Electronics motors once one eBay motor is tested. Then print, assemble, flash and test. Bench work waits as in task 2.
+5. **Pawn v1** (2026-12-27): **parts ordered by the user** (status table in `CAD/Pieces/Pawn/ORDER.md`). JLC order
+   options are settled (user, 2026-12-28: don't remind). To decide: keep or cancel the 128 Open Electronics motors once one eBay motor is tested. Then print, assemble, flash and test. Bench work waits as in task 2.
 
 ### Backlog
 
@@ -1721,3 +1721,5 @@ waiting on a decision or not started go into *Backlog*.
 - **2026-12-27:** Pushed to GitHub `main` (user: "push and merge the latest schematics, CAD/renders and design
   criteria to github readme, we'll clean it up later"): the main folder's hardware, CAD and design record,
   fresh renders, schematic PDFs in `docs/schematics/` and a README with the design criteria.
+- **2026-12-28:** GitHub README split into the two board versions, separate tiles and whole board, then the pieces (user).
+  Folders stay where they are, because the scripts and KiCad links depend on them.
