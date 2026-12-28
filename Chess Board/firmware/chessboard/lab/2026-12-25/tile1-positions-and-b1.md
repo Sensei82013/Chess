@@ -107,7 +107,8 @@ pad. Longest per group, mm:
   field comes on), and on b1 and a3 one half of the antenna's capacitors has no close ground, so the
   two halves aren't balanced. Adding that detour to the circuit model lowers its error from 3.5 to
   2.5 times (b1) and 3.6 to 2.3 (a3); the healthy a1 fits best with none.
-- **Not proven until b1 reads rook 2 with the ground joined.**
+- **Not proven until b1 reads rook 2 with the ground joined.** More evidence, and what it would cost
+  charging: `../2026-12-27/weak-squares.md`.
 
 **Repair on this tile** (`b1-ground-wires.png`; the layout is the same on every square):
 
