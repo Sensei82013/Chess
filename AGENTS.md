@@ -27,7 +27,9 @@ an agent should work. Don't log every small tweak, only changes to intent.
   butt together into one standard 8×8 board. (User, 2026-11-22: back to
   tiles after briefly choosing one 448 mm board on 2026-11-21, because tiles
   pack into a smaller, sturdier box for shipping, while assembly stays plug
-  and play.)
+  and play.) A **one-piece version** is kept beside it (user, 2026-12-26): the same
+  board joined in copper, with no link contacts and all four LEDs on every square.
+  See *One-piece board* under *Single 448 mm board*.
 - **End goal (user, 2026-11-22): package and ship the finished board to
   friends, as a gift, for them to play with.** So design for a kit that
   travels well and that someone who isn't the designer can set up:
@@ -37,6 +39,8 @@ an agent should work. Don't log every small tweak, only changes to intent.
     and nothing to solder or configure;
   - powered and connected simply (USB-C; Wi-Fi web app planned);
   - robust enough to survive the post and repeated setup.
+- **An affordable toy (user, 2026-12-26):** "Not trying to compete with chessnut and the others. Just need a
+  toy affordable for my friends and I". Keep cost low and choices realistic, so the board can be ordered soon.
 - **Phase 1 (now): looks only, no electronics.** White silkscreen on black,
   which the user described as "black tinted fiberglass". In practice that means
   black solder mask over standard FR4. Fully black-core FR4 is a special order
@@ -68,11 +72,12 @@ an agent should work. Don't log every small tweak, only changes to intent.
   version. More styles may follow.
   - Output folders are labelled by process, because the design changes when
     it's CNC-machined. The current one (carved-wood PLA) is in `CAD/Board/`.
-- **Pieces:** the chess pieces are made from **power electronic components**,
-  **purely for aesthetic purposes** (nothing is powered). Each piece is a
-  component on a small round PCB fixed to an SLA-printed body, and the
-  pieces move freely on the board. Most of these aesthetic choices are
-  **subject to change**. See *Pieces* under *Design decisions*.
+- **Pieces move themselves (user, 2026-12-26: "motors is the way. I'd like you to own this design"):** two small
+  motors and wheels inside every piece, discreet and quiet. The agent owns the design. See *Self-moving pieces*.
+  The earlier design (power electronic components on top of lightsaber-like bodies) is **parked**: "lets stash any
+  previous design limitations on the pieces, the aesthetic and design intentions can wait". Its full requirements,
+  CAD and PCBs: `Chess Board/CAD/Concepts/Pieces - component style (parked)/README.md`. **None of its rules bind the new pieces** (FIDE sizes, brass ballast,
+  metal middles, 12.7/17 mm PCBs).
 - **Piece tracking (next vision):** use **NFC readers, "or some form of
   wireless information transaction method"**, so the board knows where each
   individual piece (32 total) is **at all times**. It must stay
@@ -99,8 +104,9 @@ an agent should work. Don't log every small tweak, only changes to intent.
 | Tile size | **224 × 224 mm**, all four identical in size; assembled board is **448 × 448 mm**, the smallest that keeps FIDE squares and the border |
 | Corners | **10 mm 45° chamfer on the assembled board's 4 outer corners only** (1 per tile). Corners where tiles meet stay square so the tiles butt together with no gaps or notches |
 | Border notches (user, 2026-11-24; reshaped and centred 2026-11-28) | **7 cut-outs in the outer border, 45° walls, 44 mm wide at the edge and 5.3 mm deep** (the shape the user gave A1-D4's S notch), **centred between the labels** (user, 2026-11-28: "cut out to letter G distance should be the same as cutout to letter F distance"): N edge at x 124 and 324, E edge at y 124 and 324, S edge at x 124 and 324, W edge at y 124 (board mm), i.e. on the b/c and f/g file boundaries and the 7/6 and 3/2 rank boundaries, halfway between the mounting holes. Positions and sizes in `tools/board_notches.json` (border only, no square touched). **None on A1-D4's west edge** (ESP32, USB-C, speaker). A1-D4's S notch was moved by the user, who rerouted the bus round it; the other three tiles got the same bus rework by copying A1-D4 (see *Tiles finished*), so their N/S notches fit; the E/W notches clear all copper. The base is **not** changed yet (user: wait to see the PCB works first); its pocket and ledge still follow the plain 448 mm outline |
-| Tile files | 4 separate boards (their silkscreen differs): A5-D8 (NW), E5-H8 (NE), A1-D4 (SW), E1-H4 (SE). **A1-D4's folder keeps exactly two boards and one schematic set** (user, 2026-12-24): `Tile A1-D4.kicad_pcb` (the latest) and `Tile A1-D4.ordered-JLC.kicad_pcb` (the version ordered from JLCPCB, which the user's built tile matches: R31 = 33 Ω, GCT USB4216 J2), plus the root, `leds` and 16 `reader_*` sheets. Every `*.before-*` backup and KiCad's auto-backups go to `Projects/Chess-archive/Tile A1-D4 backups (cleaned 2026-12-24)/`, not into the tile folder |
+| Tile files | 4 separate boards (their silkscreen differs): A5-D8 (NW), E5-H8 (NE), A1-D4 (SW), E1-H4 (SE). **A1-D4's folder keeps exactly two boards and one schematic set** (user, 2026-12-24): `Tile A1-D4.kicad_pcb` (the latest) and `Tile A1-D4.ordered-JLC.kicad_pcb` (the version ordered from JLCPCB, which the user's built tile matches: R31 = 33 Ω, GCT USB4216 J2), plus the root, `leds` and 16 `reader_*` sheets. Every `*.before-*` backup and KiCad's auto-backups go to `Projects/Chess-archive/Tile A1-D4 backups (cleaned 2026-12-24)/`, not into the tile folder **No working pictures or caches either** (user, 2026-12-26: "clean up the A1-D4 folder from unnecessary files"): the folder holds only the two boards, the schematic sheets, the project and library tables, the STEP, the top and bottom renders and `fab/`. The LED 5 V, open-links, corner-slits and reader-check pictures mentioned below, and the old `Tile A1-D4.png`, are in `Projects/Chess-archive/Tile A1-D4 pictures and caches (cleaned 2026-12-26)/`; write new diagnostic pictures outside the tile folder. |
 | Stackup | 2 layers, 1.6 mm FR4, **black solder mask, white silkscreen**, **silver finish: lead-free HASL** (user, 2026-11-24: "gold to silver plating"; set as the stackup's copper finish on the 4 tiles and the overview so renders show silver pads, not gold; ENIG is not used) |
+| Vias (user, 2026-12-26) | **No vias under pads**: "no vias under pads - manufacturers have a hard time reflow soldering as the paste falls into the via when heated". **Main exception: ground vias under a chip's ground pad are fine** ("these are the main exception actually"). The rule is for future builds: on this project leave a via in a pad if moving it would lengthen traces much. Check with `KiCad/tools/via_pad_check.py <board> -v` |
 
 ### Silkscreen (front)
 
@@ -198,672 +204,37 @@ an agent should work. Don't log every small tweak, only changes to intent.
 | Finger opening (user, 2026-12-19) | "A tab on one of the bases (not all 4) such that a human can stick a finger through and lift a PCBA, once one is lifted the others are easy", "located considering a geometrical aesthetic": **one opening, centred on the NE corner's chamfer** (tile E5-H8, square h8), on the board's diagonal, through the rim and ledge, open at the top. 24 mm wide with 45° walls, its floor (Z 34.5, 17.5 mm under the tile) as wide as the PCB's chamfer; the corner's carved flute runs up into it. No bottom parts within ~35 mm. E5-H8 lifted by that corner also loses +5V before the ground next to it. `finger_opening()` in `tools/make_base.py` |
 | Link PCB finger slits (user, 2026-12-19: "finger slits on this one too, one on each side") | One under the link post PCB's north edge and one under its south edge: 14 mm wide, 5 mm in under the PCB, 45° floor. The west and east edges carry the hooks. The hooks' lips now slope 40° underneath (0.55 mm over the edge, was flat and 0.75), so a straight pull opens all 4; est. ~20 N, not tested. The gap between the neighbouring square posts is 15.5 mm, tight for a thick finger |
 | Sound slits (user, 2026-12-18) | "Cut holes in the side of the frame where theres already some ribbing ... to let sound out easier, don't make them obvious just slits like on the board": a **1.2 × 7.6 mm vertical slit with round ends at the bottom of every frieze flute**, 14 per panel, 112 in all, the same on all four sides. The wall is 17.5 mm thick there, so behind a 3 mm skin each slit opens into a hidden 4.5 mm wide channel (Z 25.5–36.3, 45° gable roof, no supports) to the inside; the 2 flutes in front of each pilaster reach their neighbours' channels through a gallery in the wall, so pilasters and inserts are untouched. `sound_slits()` in `tools/make_base.py` |
-| PCBA clearances (user, 2026-11-28) | Cut from each tile's exported STEP (`PCBs/product/Tile <name>/Tile <name>.step`, tile-local; **all four exported 2026-12-18**, with the LEDs, L2–L5 and the new USB-C, with `kicad-cli pcb export step --subst-models --user-origin 20x244mm`): every bottom-side part that reaches the ledge, a pilaster or a square post gets a pocket (bbox + 1.5 mm, 2 mm deeper: **clearances 2× over tolerance**, user: "super duper clear, no need to keep it tight"). A1-D4: the ESP32-S3 module and the U11 regulator and its caps (west ledge); U2 and the speaker need none. J2 and LS1 now have 3D models in the export, so `PCBA_EXTRA` is empty. **USB-C opening** 12.85 × 7.0 mm (r 1), a **snug fit** round the 12.35 × 6.5 mm max Type-C overmold (0.25 mm per side; user, 2026-11-28: the one exception to the 2× clearances), through the west wall at y 207.8, centred on J2's axis (Z 50.4); the user moved J2 so its mouth is flush with the board edge. Re-export the STEPs and rerun `run_make_base.ps1` whenever a tile's bottom side changes |
+| PCBA clearances (user, 2026-11-28) | Cut from each tile's exported STEP (`PCBs/product/Tile <name>/Tile <name>.step`, tile-local; **all four exported 2026-12-18**, with the LEDs, L2–L5 and the new USB-C, with `kicad-cli pcb export step --subst-models --user-origin 20x244mm`): every bottom-side part that reaches the ledge, a pilaster or a square post gets a pocket (bbox + 1.5 mm, 2 mm deeper: **clearances 2× over tolerance**, user: "super duper clear, no need to keep it tight"). A1-D4: the ESP32-S3 module and the U11 regulator and its caps (west ledge), and since 2026-12-26 the boxed speaker LS1 (GSPK351607BOX, 35 × 16 × 7 mm, starts 9.5 mm in from the west edge, so its pocket notches the ledge 1 mm; open air under its sound face; STEP re-exported for it); U2 needs none. J2 and LS1 now have 3D models in the export, so `PCBA_EXTRA` is empty. **USB-C opening** 12.85 × 7.0 mm (r 1), a **snug fit** round the 12.35 × 6.5 mm max Type-C overmold (0.25 mm per side; user, 2026-11-28: the one exception to the 2× clearances), through the west wall at y 207.8, centred on J2's axis (Z 50.4); the user moved J2 so its mouth is flush with the board edge. Re-export the STEPs and rerun `run_make_base.ps1` whenever a tile's bottom side changes |
 | Printed-part rules (user, 2026-11-28) | **Clearances generous, ~2× the usual tolerance**; **solder reliefs under every soldered part a printed part touches, and remove as much material as the structure allows** (open-bottom hollows with 45° roofs, deep pockets). The first FDM print of the post hooks worked with no supports. Magnet holes: Ø5.9 press fit in the base; the post's vertical pockets are Ø6.0 (5.9 was too tight) |
 | Magnets | DIYMAG 6 × 3 mm disc (Amazon B07KZQGWNN), **72 in all**: 16 in the frame seams and 32 in the floor seams (press fit, **user's rule: hole 0.1 mm under the stated diameter, no glue** → Ø5.9, 3.2 mm deep), 8 in the centre post and **16 in the magnet fixtures under L2–L5** (user, 2026-12-21: one solid Ø12 column per target, top face Z 49.8, **one** magnet in a Ø6.0 pocket 3.1 mm deep so a second can't fit; `mag_fixtures()` in `tools/make_base.py`). Vertical pockets are Ø6.0 (5.9 was too tight): glue those |
 
-### Pieces
+### Self-moving pieces (decided 2026-12-26; pawn v1 ready to order, nothing built or measured)
 
-Aesthetic only. The user calls every choice here an idea that is **subject to
-change**, so treat it as a direction, not a spec.
+User: "motors is the way. I'd like you to own this design. Make the pawn", then "priority is functionality of the pawn,
+then we can scale it down and make it pretty as needed" (2026-12-27). Everything about it:
+`Chess Board/CAD/Pieces/Pawn/README.md`; what to buy: `ORDER.md` beside it. CAD `tools/make_robot_pawn.py`, pictures
+`tools/render_robot_pawn.py`, boards `tools/piece/` (sizes shared through `piece_geom.py`), firmware `firmware/piece/`.
 
-| Piece | Component idea | White | Black |
-|---|---|---|---|
-| Rook | Big electrolytic capacitor: the **Rubycon 16PX10000MEFC16X31.5** (10,000 µF, 16 V, 16 × 31.5 mm) on the rook's PCBA since 2026-12-06 (see *Piece PCBAs*) | Golden or silver: bare can with the sleeve cut off by hand, or a sleeve in the lighter colour that matches the other white pieces | Not stated yet |
-| Knight | **Würth 7447070** (WE-FI, 100 µH, 6 A; user, 2026-12-01), designed for its **largest case** per the datasheet: OD 25 ± 2 → **27 mm**, **11.5 mm max** thick, 1.0 mm min standoff, 8.0 mm lead pitch, so **28 mm** above its PCB. **Kept (user, 2026-12-02): the knight is built for this maximum, 60 mm tall overall**. **Open (found 2026-12-21):** the knight's PCBA (2026-12-06, *Piece PCBAs*) carries the **7447075** (860 µH, 14 mm lead pitch, ~25 mm Ø × 16 mm), not the 7447070 the body is drawn for. Ask the user which part the knight is, then align the other | Orange | Red |
-| Bishop | **Infineon IRFP260N** (TO-247-3; user, 2026-12-01) with the **Würth WE-HTO 40902100191909** heatsink (user, 2026-12-01), a 19 × 19 × 9.7 mm U-channel turned **to face inwards**: its slotted flanges point back over the MOSFET body (16.65 mm between them round the 15.9 mm TO-247), plate on the tab, M3 hole near the top; top stays 25.3 mm above the PCB. The three candidates were shown side by side in `CAD/Concepts/Bishop heatsinks/` (`preview-heatsinks.png`, one STEP per option, `tools/make_bishop_heatsinks.py`): Würth WE-HTO 40902100191909 (19 × 19 × 9.7, M3 screw, keeps the MOSFET's 25.3 mm top), Würth WE-HTO 40901100243007 curved (29.8 × 24.6 × 7, M3 screw, needs the MOSFET 2.5 mm higher, top 27.8), Aavid/Boyd Max Clip M47098B011000G (24.9 × 19.4 × 31.5, clip; **no maker model exists**, so it's an approximate model from the datasheet). MOSFET model: KiCad's own `TO-247-3_Vertical.step` (no download). The TO-247's leads didn't fit the old 12.7 mm piece PCB (13.4 mm span on KiCad's pads); **settled 2026-12-06** by the 17 mm piece PCBs and the middle pad moved 4.9 mm out (see *Piece PCBAs*) | Not stated yet | Not stated yet |
-| Queen | IC such as an STM32, bare: the **STM32G070RBT6** (LQFP-64) since 2026-12-06 | Not stated yet | Not stated yet |
-| King | IC such as an STM32, with a heatsink: the **STM32G070RBT6** (LQFP-64) with a 9 × 9 finned heatsink since 2026-12-06 | Not stated yet | Not stated yet |
-| Pawn | **Standing axial Zener diode, the 1N5349B for both colours (user, 2026-12-06, reversing the same day's BZX85C-white / 1N5349B-black split)**: 5 W, black body, grey band; see *Piece PCBAs* | 1N5349B | 1N5349B |
-
-- **Construction:** component → mounted on a **small circular PCB** → fixed
-  to an **SLA-printed mount** that forms the body of the piece, with a
-  **brass ballast slug** low in the foot for weight (see *Brass ballast*
-  under *Piece NFC tag*). The pieces are free to move on the
-  board. Mount height isn't decided. A piece must fit within a 50 mm square.
-- **Piece PCB:** a **17 mm circle** (user, 2026-12-06: "increase the pcb
-  diameter such that all the pieces fit with their respective footprint";
-  this replaced the earlier 1/2 in, 12.7 mm limit). The component can
-  overhang it; its pads can't. 1.6 mm FR4, black mask, white silkscreen
-  (same stackup as the tiles). The piece test boards in
-  `PCBs/test boards/piece boards/` are still 12.7 mm, and the printed
-  bodies' PCB seat is still sized for 13 mm. See *Piece PCBAs*.
-- **Sourcing:** a DigiKey list called **"Chess"**, in the user's account:
-  <https://www.digikey.com/en/mylists/list/IDEVIURCVW>. Its job is to find
-  parts that suit the board by looking at product **images**, **specs and
-  filters**, and the **.stp (STEP) models**, which show size and appearance.
-  - Agents read the list through Claude in Chrome, which uses the user's
-    sign-in. A Cloudflare check appears briefly and clears on its own.
-  - Ask the user before downloading any STEP file.
-  - Save STEP files and any 3D modelling reference in
-    `Chess Board/PCBs/lib/inbox/`, named `<mfr part>.stp`.
-  - STEP links are on each part's DigiKey models page,
-    `digikey.com/en/models/<product id>`.
-    - Manufacturer-provided files link straight to the maker's site.
-    - Würth's server answers scripted downloads with a bot check, so download
-      Würth files through Chrome. Their working link format is
-      `we-online.de/katalog/download/<pn>%20(rev1).stp`.
-    - Some parts only have Ultra Librarian models. Downloading those means
-      clicking DigiKey's button, which agrees to DigiKey's model download
-      agreement. The user approved this on 2026-11-14 for the Eaton and
-      Rubycon parts; ask again for new parts.
-    - In Ultra Librarian, choose **STEP + KiCad v6+**. The zip holds the STEP
-      file, a `.kicad_sym` and a `footprints.pretty/` folder. If the viewer
-      stays grey, reload the page.
-    - For Würth parts the same chooser offers "KiCad by CADENAS" instead. It
-      downloads the whole series library (WE-FI: ~34 MB, all parts).
-      - Copy only the parts needed.
-      - Split symbols out of the series `.kicad_sym` with a parser that
-        respects S-expression nesting, not a line-based cut.
-  - Save KiCad symbols and footprints for piece parts in
-    the same inbox, `Chess Board/PCBs/lib/inbox/`:
-    - symbols as `<mfr part>.kicad_sym`
-    - footprints in `PCBs/lib/inbox/footprints.pretty/`
-    - Ultra Librarian writes `/` in some names as `&slash;`, which KiCad
-      rejects. Remove the `/` (e.g. `CAP_PK/PZ_…` → `CAP_PKPZ_…`).
-    - Board footprints stay in `PCBs/lib/ChessBoard.pretty`.
-    - Loading DigiKey pages quickly brings back the Cloudflare check. Wait a
-      few seconds between pages.
-### Piece bodies (started 2026-11-19)
-
-First pass, for the user to choose a direction. Generated by
-`tools/make_piece_bodies.py` (FreeCAD) + `tools/render_piece_bodies.py`, run
-with `tools/run_make_piece_bodies.ps1`; inputs in `tools/piece_bodies.json`.
-Output and details: `CAD/Pieces/README.md` (see *CAD files and Fusion*).
-
-- **3 styles** (user): `tech`, `classic-wood` ("wodden classy"),
-  `organic`. **3 heights** (user): short / standard / tall = FIDE −10% / 0 /
-  +10%, measured foot to top of the component.
-- **Black differs slightly from white** (user). tech: 16 fins instead of 8 and
-  a double scribed line. wood: a second collar bead and a plinth line.
-  organic: the twist turns the other way.
-- **3D printed** (user): designed for SLA, but kept at ≤45° overhangs so they
-  also print upright on FDM. Each body has a PCB seat, a lead well, an NFC
-  tag pocket under the foot, a ballast well and a vent. The ballast well is
-  now for a brass slug and must follow the *Brass ballast* rules (ferrite
-  tag, 2–3 mm plastic floor between tag pocket and slug); the generated
-  bodies haven't been checked against them yet.
-- **User picked `tech`** (2026-11-19) and asked for more texture and features,
-  keeping heights to the regulations. The other two styles are parked.
-  Tech now has engraved letter, number, brackets and traces on the foot,
-  plinth ticks, segmented fins, a QFP lead band and a pin-1 dot. Foot is
-  clamped to 40–50% of each piece's actual height (FIDE 6.3.3) at every
-  height config; height order and ±10% hold in all three.
-- **Style `saber`** (user, 2026-11-19): "less symmetric", "a few 45°
-  angles sprinkled in", no sharp edges ("I do not like the sharp edges"),
-  lightsabers as inspiration. Then: **no switches** (no activation box,
-  button or clamp lever), a **wider body** so it doesn't look skinny next to
-  the foot (now ~78% of the foot radius), and **a different hilt for every
-  piece** so the user can pick the best ones and iterate. Shared: FIDE foot
-  flange with letter/number, 45° cone into the body, every profile corner
-  filleted, black = mirror image + foot groove. Current structure (v3, after
-  the guidance below), bottom to top: FIDE foot with letter/number → 45° cone
-  (king/queen: stepped 45° pommel) → grip with vertical flutes or raised
-  ribs → 45° step out to a wide **shroud** → big **45° scoop** cut into the
-  shroud on one side → a smaller **inner cylinder** rising out of the shroud
-  (open slot between them) that holds the PCB. Per piece: king = 16 flutes,
-  **conical tip into a crown**; queen = 8 wide flutes, **conical tip into a
-  crown**; bishop = 12 flutes **all round** (user), deepest scoop; knight = **real rubber O-rings** in grooves round a **straight** brass grip (user; first raised rings in the body, then on 2026-11-21 separate O-rings),
-  front-right scoop; rook = **completely cylindrical** (user: no 45° cone,
-  step or scoop; straight fluted shroud off the foot, flat top, inner
-  cylinder; only ~21 mm tall); pawn = 6 flutes round the back, front-left
-  scoop. **Crowns (user, "a crown of sorts with the chip on top"; 2026-11-20: "make
-  it look like an actual crown", from a photo of an arched royal crown, "less
-  objects in the pattern", "more exaggerated arches", "use the negative
-  space"):** a real crown, symmetric (replaces the asymmetric points-and-lobes
-  rim). **Two printed parts:** the body ends in a plain circlet band round the
-  PCB; a separate **crown cap** (`<piece>-<colour>-crown.step`) is glued
-  onto the band **after the PCB is fitted**, because the arches close over the
-  top. The cap is a ring with a locating lip that drops inside the band, **two
-  thin arches crossing over the chip** (flaring out past the band and dipping
-  to the centre, open space between them; the user likes this "thin arches"
-  concept), 4 slim 45°-pointed fins on the ring between the arch feet, and a
-  finial. **No crosses** (user, 2026-11-21); fleurs were also dropped for a
-  **futuristic** look (the user offered a floral shape as an alternative).
-  King: needle spike with a halo ring on 4 spokes. Queen: orb with a tilted
-  Saturn-style ring. The chip (queen) or heatsink (king) sits
-  inside like the velvet cap; the queen's PCB stands on a post so the chip
-  shows above the ring. The crown is now the top of the piece, so the body is
-  shorter to keep the FIDE height (standard king body 70 mm, queen 71 mm).
-  Clears a 12 × 12 mm QFP or heatsink. The cap's arches dip downward and
-  need supports (SLA); it breaks the ≤45° FDM rule.  `tech` is kept for comparison.
-  **Crowns removed (user, 2026-11-24): "remove the crowns entirely, we'll need
-  to redesign completely".** The old crown caps are parked in
-  `CAD/Concepts/Crowns (old)/` (and in Fusion under the same folder, history
-  kept); the crown code stays in the generator behind `SABER_CROWNS = False`
-  for the redesign. **King and queen now have a slim top** (user: top "2x
-  smaller in diameter", "thinner at the top than bottom"): the grip tapers
-  from the pommel (concave, flutes on its wide lower part only) to a smooth
-  neck **half the old shroud's width** (~17 mm Ø; the 13 mm PCB seat keeps a
-  ≥ 1.6 mm wall), which runs straight up to the PCB seat as the printed top.
-  The printed top **overhangs the metal** (user, 2026-11-24: "a little wider
-  than the top of the metal ... like the inverse of the knight's top
-  chamfer"): a flat lip right at the seam, 1.5 mm proud of the neck, a 2 mm
-  band, then a 45° chamfer back in to the neck (`LIP_OUT`, `LIP_BAND`). The
-  seam corner is kept sharp so the 316L part is unchanged.
-  Heights are back to foot + body + PCB + component (FIDE). Side effects: the
-  316L middle is longer (standard king ~54 mm, ~117 g of steel; queen ~55 mm,
-  ~101 g), and king and queen bodies now look alike, so FIDE 6.2.3 (king top
-  clearly different from queen) rests on the components until the crowns
-  return.
-  **King: turned metal emitter** (user, 2026-12-06: "a brass piece that looks like the emitter of
-  Luke Skywalker's lightsaber in Return of the Jedi"; then, from a photo of the hilt, "less curvy and
-  more dramatic on the cylinder diameter differences"; `SABER_EMITTER`). The king's whole metal middle
-  (`K-Middle`, one turned part, no new part or setup) is now **straight cylinders with abrupt steps**,
-  no curved taper, bottom to top:
-  3 fins (Ø30.2, 4.5 mm thick, grooves 3.2 mm deep) on the pommel, a long narrow Ø16 stem, a Ø25 collar
-  disc (4.5 mm thick, same as the fins), a long Ø15 neck (8 mm), a 45° step out to a Ø24 cup, a step to
-  Ø27, a step to the Ø29 rim ring (one groove, chamfered rim; user, 2026-12-06: top diameters wider,
-  longer neck, thicker collar and fins). The printed top (`K-Top-<Colour>`) is only the inner
-  cylinder that holds the PCB: it plugs into the cup and stands 1.5 mm above the rim.
-  Same FIDE height; standard king metal 13.4–80.9 mm, ~179 g brass; plug wall 1.6 mm.
-  Brass on white, 316L on black. The queen keeps the slim top, so the tops differ (FIDE 6.2.3).
-  Picture: `CAD/Pieces/King/preview-emitter.png`.
-- **User's design guidance for `saber` (2026-11-19), keep applying it:**
-  - References: **Saberproject's Lightsaber Database** and **The Saber
-    Museum** (online), for how real hilts are built.
-  - **Avoid** stacks of many skinny O-ring-like grooves (like the first white
-    king).
-  - **More and bigger 45° angles**, like the chamfer on the first white
-    bishop: e.g. "a smaller diameter cylinder coming out of a larger diameter
-    one where the larger is like an emitter with a 45° cut".
-  - The user liked the **vertical ribbing/cutting** on the first white
-    knight (vertical flutes); use more of it.
-  - **Ribbing is only ever cut in, never raised** (user, 2026-11-19). The
-    knight's O-rings stand proud, but they are separate rubber O-rings
-    sitting in grooves, not part of the body (user, 2026-11-21).
-- **Curvy, waisted grips** (user, 2026-11-21: "curvy and dynamic in
-  width", thinner in the middle; **bishop and above only**, more drastic on
-  king and queen): the grip narrows smoothly to a waist and back, and its
-  flutes follow the curve. Waist as a share of the grip radius:
-  king 62 %, queen 66 %, bishop 84 %. **The knight's grip is a straight
-  cylinder** (user, 2026-11-21, white and black), so its O-rings are all
-  the same size. Rook and pawn stay straight too. The wall round the brass pocket stays ≥ ~2 mm
-  after the flute depth.
-- **Letter and number engraved under the foot, not on its side** (user,
-  2026-11-22: "engrave at the bottom wherever you see a flat face"). On the
-  recess ceiling where the floor disc sits (every piece; hidden once
-  assembled, so it works as an assembly mark) and on the flat ring under the
-  foot round the tag recess where it's at least 3.5 mm wide (king and
-  queen: visible when the piece is lifted). 0.3 mm deep, mirrored so it reads
-  right from below. The side of the foot is now plain.
-- **Clean CAD geometry** (user, 2026-11-22: chains of chamfers are
-  "taxing in the CAD softwares"). Round shapes are made with a **revolve**
-  and real **fillets** (true arcs, one toroidal face each), never many
-  short chamfers or straight segments approximating a curve. A waisted grip
-  is one spline in the revolve profile; the middle cup's bore steps are whole
-  millimetres; collinear profile points are dropped. Generator:
-  `round_profile` → `revolve_items` in `tools/make_piece_bodies.py`.
-- **Body designs swapped (user, 2026-11-30):** the **bishop** (MOSFET + heatsink) now
-  uses the **rook's** cylindrical body, the **knight** (inductor) the **bishop's** curvy
-  waisted body with the deep scoop, and the **rook** (capacitor) the **knight's** straight
-  O-ring body. Each piece keeps its own FIDE height, foot, letter and component ("don't
-  change the heights just yet"); only the body design moved. So the descriptions above
-  ("rook = completely cylindrical", "bishop = waisted, deepest scoop", "knight = O-rings")
-  now describe the designs, which sit on bishop, knight and rook respectively.
-  Generator: `SABER_DESIGN` in `tools/make_piece_bodies.py`.
-  **Older look on those three (user, 2026-11-30):** bishop, knight and rook are built
-  in the earlier lightsaber style (19–21 Nov): wide emitter shroud and full-width grip,
-  without the 24 Nov slim tops, tapers and taller printed bottoms (`SABER_OLD_LOOK`).
-  **The bishop's printed bottom covers more of its metal** (user, 2026-12-01: "make the brass base for the bishop shorter so more plastic is visible"): its bottom/middle seam rises by 35 % of the metal's length (`SABER_OLD_LOOK_RISE`), which also lifts the metal clear of the tag.
-  **Bishop sleeve (user, 2026-12-02):** the bishop's metal body is **thinner** (Ø22, was Ø26; its printed inner cylinder r 8 and plug r 8.8 to match), and its printed bottom stays Ø26 and **rises round the metal for half the metal's height as a sleeve** (0.2 mm clearance, 1.8 mm wall) with **10 window slits** (2.6 mm wide, rounded ends; user, 2026-12-02: taller, from 1 mm above the seam to 3.5 mm under the sleeve's top) that show the metal. For the taller slits the metal starts lower (printed bottom 15 % of the metal span, standard ~10 mm up) while the sleeve's top stays where half the metal was with the 35 % rise, like the rook's printed bottom surrounding its metal (`SABER_SLEEVE`, built in `finish_saber`). The metal slides down into the sleeve onto the D-key as before.
-  **The rook's body takes the knight's body height** (user: an "illegal" height for
-  now, `SABER_BODY_H_FROM`), so the rook is taller than FIDE allows (standard ~71 mm,
-  just over the bishop's 70) until heights are revisited; its foot stays sized for
-  its FIDE height.
-- **Saber is built in three sections** (user, 2026-11-21): printed top,
-  **316L stainless middle** (was brass until 2026-11-22), printed bottom.
-  See *Piece sections* below; it replaces
-  the hilt + core + hidden slug build of 2026-11-20.
-- Body height depends on **assumed** component heights (JSON). Update them
-  when parts are chosen.
-- **Fusion 360:** `tools/make_fusion_set.py` (FreeCAD Python, arg: height)
-  bundles a saber height set into one STEP assembly,
-  `CAD/Pieces/saber-set-<height>.step` (one named component per piece, its
-  sections inside). **Agents' edits must land in the same Fusion files**
-  (user, 2026-11-22), and **the Fusion project mirrors `CAD/`**: see *CAD
-  files and Fusion* under *Project layout*.
-
-#### Piece sections: top / middle / bottom (user, 2026-11-21)
-
-Every piece is made of **three sections**, so different agents (and the user)
-can work on one section at a time without touching the others. This applies to
-`saber` now; any new style should follow it.
-
-| Section | Material and colour | What it is (saber) |
-|---|---|---|
-| **Top** | 3D printed (SLA), **piece colour**: white on white pieces, black on black pieces | Everything above the ribbed grip: the 45° step out, the shroud/"emitter" with its scoop, the inner cylinder with the PCB seat and lead well; on K/Q the cone and crown band, plus the separate **crown cap** (also piece colour). The bolt head sits in the top, under the PCB |
-| **Middle** | **Trying (user, 2026-11-24): golden brass on the white pieces, 316L silver on the black.** Same geometry and the same `<L>-Middle` file for both; only the bar stock differs (uncoated brass, e.g. C360, against annealed 316L, bead-blasted or satin, no plating). Before: 316L on both colours (user, 2026-11-22: "white top, silver middle, white bottom") | **Only the ribbed grip**, like a lightsaber body that starts below the emitter: from the top of the pommel cone to the start of the 45° step. The rook has no grip, so its metal is the shroud (the top is its inner cylinder). **Turned parts only** (user, 2026-11-24: "remove any ribbing that's not circular around the pieces", so the middles can be machined simply): no vertical flutes or ribs on any piece; circular features (the waist, the K/Q taper, the knight's O-ring grooves) stay. The knight's O-rings are separate rubber parts |
-| **Bottom** | 3D printed (SLA), **piece colour** | The foot flange and the pommel cone; the letter and number are engraved **under** the foot (see below), not on its side. Holds the NFC tag stack in a recess underneath and the brass nut for the bolt |
-
-**Rules for every agent:**
-
-- **Piece heights don't change.** The sections split the existing height; the
-  metal middle is as tall as each piece's grip already is (user: "do not increase
-  piece height").
-- **The metal shows where the grip starts** (user: "brass shows later down",
-  said when it was brass); the pommel is not made taller to push it up.
-- **Interfaces are fixed contracts.** An agent may reshape the outside of its
-  section freely, but keep each interface as the generator defines it: the
-  seam height and the outer radius at the seam, the D-shaped key between
-  sections (it sets the orientation, so the foot's letter, the grip's flutes
-  and the scoop line up), and the bolt axis. Change an interface only with the
-  user's OK, and update this table and `CAD/Pieces/README.md`.
-- **One brass M4 screw holds all three:** from the top (head under the PCB),
-  through the top and the 316L middle, into a brass M4 nut held in a pocket in the
-  bottom section (inserted from below, before the tag discs). Where no
-  stocked screw is long enough, a brass M4 male-female standoff is screwed
-  into the nut first and the screw from the top goes into the standoff.
-- **Only stocked hardware** (user, 2026-11-21: "make sure these exist in
-  their noted length"). Checked on McMaster-Carr 2026-11-21: brass M4
-  screws are stocked only up to 25 mm (socket head 90349A: 6, 8, 10, 12, 14,
-  16, 20, 25 mm; pan head 90928A to 25 mm), and there are no metric brass
-  cheese heads. Also used: brass M4 nut 90690A044, brass M4 male-female
-  standoffs 93655A (6 mm hex, 5–31 mm), knight O-rings 2 mm Buna-N
-  (9262K182 / 9262K183). Part numbers per piece are in `bodies-info.json` (`hardware`).
-  Before changing a fastener, check that the length exists.
-- **The NFC rules still apply** (*Brass ballast*): nothing metal under the
-  tag except what's listed there; the 316L middle starts at the grip
-  (7–13 mm above the tag depending on the piece); no open metal tube near the
-  tag; the middle is solid or a closed-bottom cup. The rules were written for
-  brass and apply the same to 316L (see *316L middle* under *Brass ballast*).
-- **File names** (`CAD/Pieces/<Piece>/` at standard height, `<Piece>/Short/`
-  and `<Piece>/Tall/`), **named by the piece's letter** (user, 2026-11-22: K king,
-  Q queen, B bishop, N knight, R rook, P pawn): `<L>-Top-<Colour>`,
-  `<L>-Bottom-<Colour>` (e.g. `K-Top-Black`; `<L>-Crown-<Colour>` on K/Q
-  while crowns existed), and **one shared metal middle per piece,
-  `<L>-Middle`** (K-, Q-, B-, N-, R-, P-Middle; user, 2026-11-22, to cut
-  machining setups). The white and black middles were checked identical at
-  every height (the black mirror doesn't change them, and the D-keys are cut
-  after the mirror), so one part fits both colours.
-- **Built for saber (2026-11-21)** by `tools/make_piece_bodies.py`
-  (`finish_saber`, `bolt_plan`); details, per-piece sizes and assembly order
-  in `CAD/Pieces/README.md`, pictures in `CAD/Pieces/`
-  (`preview-sections.png`, `preview-exploded.png`, `preview-joint.png`).
-  The interfaces as built:
-  - **Seams:** bottom/middle at the top of the pommel cone; middle/top at the
-    start of the 45° step (rook: at the shroud's top face). Each piece's
-    heights are in `bodies-info.json` (`seam_bottom_middle_z`,
-    `seam_middle_top_z`).
-  - **Bottom key:** a D-shaped boss on the bottom, Ø12 with a flat 5.2 mm
-    from the axis, rising into the middle; 0.15 mm clearance. It holds the
-    M4 nut pocket.
-  - **Top key:** a D-shaped spigot under the top, 2.5 mm deep. Its radius is
-    sized per piece to the middle cup's bore, with the flat at the bore
-    radius. The rook's top instead plugs round into the middle.
-  - **316L middle:** a cup bored from the top in steps that never widen
-    going down, so it can be turned. Walls are 2 mm after the flutes, the
-    solid floor is at least 3 mm above the bottom key, and an M4 clearance
-    hole runs through.
-  - **Screw and nut:** M4 nut pocket from 3.6 to 9.0 mm, leaving room under
-    the nut for the screw tip. The screw is a brass M4 socket head (Ø7 × 4
-    head, Ø7.6 × 4.3 counterbore) from the top; on long pieces it goes into
-    a standoff (6 mm hex, through a Ø7.4 hole in the brass and the boss).
-    Where a socket head doesn't fit under the PCB (standard and tall rook),
-    a brass button head (97715A, Ø7.6 × 2.2) in a Ø8.2 × 2.5 counterbore.
-    Lengths per piece are in the README.
-  - **Knight O-rings:** **2 per knight** (user, 2026-11-22; was 2–4 by
-    height), **spaced so the three bands of metal (bottom plastic → ring,
-    ring → ring, ring → top plastic) are equal, measured groove edge to groove
-    edge** (user, 2026-11-24). **O-rings match the piece** (user, 2026-11-24):
-    white silicone on white knights (16.5 × 2 mm, 2 per knight; source found by the user, 2026-11-28), black Buna-N on black. The knight's metal
-    is a **straight cylinder** again (user, 2026-11-24), so both rings are one
-    size (16.5 × 2). 2 mm cross-section Buna-N, size picked per grip
-    from McMaster's stocked metric rings (standard and tall: 18 × 2,
-    9262K183; short: 17 × 2, 9262K182), in 2.6 mm wide grooves whose bottom
-    is 3 % over the ring's ID (so they hold themselves), ~0.85 mm deep,
-    at least 4 mm apart.
-  - **Standoffs stack:** where one standoff plus a 25 mm screw doesn't
-    reach (king and queen), two are stacked, male into female.
-  - **Tag stack:** recess Ø22.6 × 3.6 for the 22 mm tag, with a floor disc
-    and a cover disc Ø22.4.
-  - **Foot:** every saber foot is at least 24.6 mm, so it can hold the tag.
-  - **Short rook:** no room for the bolt, so its top is glued.
-
-### Piece NFC tag (planning started 2026-11-16; tag ordered 2026-11-21)
-
-The user asked whether each piece needs "a coil of similar size and a
-solid-state switch". It doesn't: each piece carries one **passive NFC tag**
-(a tiny chip plus its own antenna coil, no battery). The reader's field
-powers it, and the chip itself does the signalling (load modulation), so no
-switch or circuit is needed in the piece.
-
-| Item | Proposal |
+| Item | Decision (agent's unless marked) |
 |---|---|
-| Tag | **Ordered (user, 2026-11-21): Shop NFC "On-metal Round NFC Tags NTAG213 22mm"**, genuine NXP NTAG213, flexible on-metal sticker: <https://www.shopnfc.com/en/on-metal-nfc-tags/282-609-on-metal-round-nfc-tags-ntag213-22mm.html>. Off-the-shelf round **on-metal ("anti-metal") NFC sticker**: an ordinary tag with a thin ferrite sheet laminated on its back. Needed because of the brass ballast (see below). **One size for all 32 pieces** so every square is tuned for the same load |
-| Size | **22 mm** (the ordered tag), in all 32 pieces. It needs a pawn foot of about 24.5 mm or more (FIDE pawn base 20–25 mm, so still inside it). The piece bodies are still drawn for a 20 mm tag (`TAG_DIAM` in `tools/make_piece_bodies.py`, pawn foot in `tools/piece_bodies.json`): update both before printing |
-| Chip | NTAG213/215 (ISO 14443 Type A): cheap, everywhere, 7-byte unique ID, fast to read. Alternative: ICODE SLIX (ISO 15693), more range but slower. The ST25R100 reads both. Piece identity = the tag's factory ID, mapped in firmware |
-| Position | In a pocket at the **bottom of the foot**, under about 0.5 mm of SLA. **No felt** (user, 2026-11-19: looks better). Tag to reader coil ≈ skin + 1.6 mm board ≈ 2–2.5 mm |
-| Metal in the piece | The brass ballast sits just above the tag, behind its ferrite (rules below). The decorative parts on top (capacitor cans, heatsinks, toroid cores) are far enough up not to matter |
-| Weight | **Brass ballast slug** in the foot (user, 2026-11-19). See *Brass ballast* below |
-| Test | Try 2–3 tag types and sizes on the 2×2 test board (Step 6 of the test plan) before buying 32+, including the brass-slug test below |
+| Drive | Two PM08-2 steppers (Ø8 × 9.2 mm), wheels straight on their shafts, turning on the spot. Layout after [DDeGonge/MiniBot](https://github.com/DDeGonge/MiniBot) (MIT licence), which works on 50 mm squares. **Keep the credit in the GitHub README** (user, 2026-12-27: "make it known we are using another open source project"); no files or code of it are used. **Fallback if the steppers are too weak (user asked about brushless, 2026-12-27):** 6 mm brushed motors with 1:136 gears, side by side; same drive board, new chassis, wheels, coil board and firmware, and steering by gyro and square edges. Brushless rejected: each motor needs its own position sensor and 3-phase driver, and the motors cost more. Comparison: `CAD/Pieces/Pawn/README.md` |
+| Size | **31 mm across at most, for every piece**, so one can pass between two others that step aside. One identical base under all 32; only the top changes. Pawn v1: 53.5 mm tall, ~21 g |
+| Swappable tops (user, 2026-12-27) | **A "nice-to-have", not a requirement**: tops that swap "either by screws, snaps or some other non-permanent mechanism". The pawn already does it: two M2 screws from below |
+| Energy | **5 F supercapacitor, no lithium**: safe to post, no harm when flat. ~1 mAh (8 J) usable, about 4 moves of 100 mm (calculated) |
+| Charging (user, 2026-12-27: "lets roll with swappin capacitors on the board and charging there. assume this is POR for all my charging/capacity questions moving forward") | **POR: from the reader coils, no separate charger**, with C5/C6 = 100p and C9/C10 = 47p on every reader and drive d_res 9 or weaker. `tools/nfc_sim/piece_ferrite.py`, not measured: 28 mA into an empty piece, 20 near full: ~45 s per move, ~3 min from low, ~10 min from flat |
+| Weeks-long games (user, 2026-12-27) | The user and a friend "will play for weeks every morning before heading to work", pieces staying in place; charging mid-game is OK. So: leave the board plugged in and top up pieces where they stand. Unplugged overnight costs each piece about a minute |
+| Identity and commands | **Two coils on one bare 0.6 mm board** (`Piece Coil`): charging, and a separate tag coil with an NT3H2111 chip, read like a sticker even when the piece is empty (simulated). The board writes the whole path into the tag, the piece drives it and writes back the result. No Bluetooth. A phone can write "go 50 turn 90" as plain text. **Weakest point, better since 2026-12-27:** a charging piece answers with 44–80 mV against ~100 mV for a sticker (simulated with the ferrite, without the motors; was 9–33 mV until `Piece Drive` C1 went from 82p to **47p**, C1567). **Ferrite under the motors: one layer of Laird MHLL12060-200** (low loss at 13.56 MHz); not Würth 354004, which is lossy there |
+| Brain | STM32G031G8 on `Piece Drive` (28 mm, 4 layers, 1.0 mm, JLC Economic, green only), four DRV8837, 5 V boost. **No "CHESS PIECE ..." name on either board's silkscreen** (user, 2026-12-27) |
+| Position (user, 2026-12-27: "im suspicious the board lines will not be clear enough", and the LEDs may interfere; "what if we use a gyroscope instead? or add other hall effect sensors?") | **Motor steps + a gyro for heading + the light sensors on the black/white edges between squares, not on the thin lines**, with the board's LEDs dark along the route. The gyro (Silan SC7U22, C55110051; ST LSM6DS3TR-C has the same pins as fallback) has been on `Piece Drive` since 2026-12-27 and JLC fits it at the Economic rate; the firmware doesn't read it yet. No compass. A Hall sensor reading the base's own corner magnets is worth a test with a phone's magnetometer on the finished base. All options with numbers: `Chess Board/CAD/Pieces/Pawn/SENSORS.md` (calculated) |
+| Sourcing (user, 2026-12-27: "Biggest request rn is material sourcing. Motors from ebay is not ideal", wants "100+ reliably", and as many parts as possible fitted by JLC) | Motors straight from the factory: **Vic-Tech PM08-02** ($2–6.50, minimum 1, by quote); **second source: [Open Electronics](https://www.open-electronics.org/product/micro-stepper-motor-8-mm-diameter/)**, same published specs, €1.37 each from 15, back in stock 21 January 2027, no wires attached. **For the first test: [eBay 366670923096](https://www.ebay.com/itm/366670923096)** (user's find; US seller, 50 wired motors for $24.22 if the title is right; resistance not given, so measure it first). Steppers stay even though supply is harder (user, 2026-12-27: supply "shouldn't come at the cost of this critical design feature"); salvage from toys looked into, nothing suitable found. Supercapacitor: **Cornell Dubilier DGH505Q2R7**; backups KYOCERA AVX SCCS20B505SRB (legs listed 5.5 mm apart) and Eaton HV1020-2R7505-R (listed 22.3 mm tall, which the pawn is drawn for). The programming holes J3 stay empty: a header held in by hand, any brand, does every piece (soldered pins would hit the wheel below and the shell above). JLC fits all 43 chips and small parts; by hand only the supercapacitor (not in its library), the 2 LEDs and 2 light sensors that hang under the board, and the wires. **`ORDER.md` links the exact product page for every part bought outside JLC** (user, 2026-12-27): keep it that way |
+| Board protection (user: "worried about scratching traces"; 2026-12-27: "good to add felt or TPU under the pieces to ensure nothing scratches") | **Felt under the whole foot, a soft TPU ring round it and silicone tyres**: nothing else can touch the board at any tilt up to 45° (`touches()` in the render script checks it). **No black rubber** (it can mark the white silkscreen). Wipe grit off: that is what would scratch |
+| Cost | First five boards' worth ~$190–310 before shipping and tariffs (JLC assembly worked out from its price list, not quoted); estimate **~$15–17 a piece at 32** from today's prices with motors at $2–3 each, which the factory's quote must confirm |
+| Captured pieces | Park on the 24 mm border plus the base rim, once the printed rim is level with the tiles (base change, not a board change); no tall screw heads in the border then |
+| Rejected | Gantry under the board (posts, link post and magnets are in the way), coil-array board, robot arm (not discreet), lithium cells, Bluetooth chips (not needed once the tag carries the commands) |
 
-#### Brass ballast (user's choice, 2026-11-19; depends on the test board)
-
-The user wants the pieces **bottom-heavy** (FIDE 6.4.1: no tipping at 30°)
-with metal low in the foot. **Chosen: brass.** Tungsten-filled resin or
-putty is the **last resort only** (user: "soooo expensive").
-
-**Stack, from the board up:**
-
-```
-reader coil (PCB, bottom layer) → 1.6 mm FR4 → bare SLA skin (~0.5 mm, no felt)
-→ on-metal NFC tag (tag + ferrite sheet, ferrite side up)
-→ plastic floor, 2–3 mm (part of the SLA body)
-→ brass slug
-→ SLA upper body → 12.7 mm component PCB → power component
-```
-
-**Why brass and not aluminium:**
-
-- For the tag, **non-ferrous doesn't help.** At 13.56 MHz the problem is
-  electrical conductivity, not magnetism: the reader's field drives eddy
-  currents in any metal and they cancel the field. The field only gets about
-  20 µm into copper alloys or aluminium, so any slug acts as a full shield.
-  Aluminium (a very good conductor) and brass behave about the same for the
-  tag, so neither is better there.
-- **Weight:** brass is ~8.5 g/cm³ against aluminium's ~2.7 and SLA resin's
-  ~1.2. Aluminium barely beats the resin, so it brings the RF downside with
-  almost no weight gain. Example, pawn foot: a 20 × 8 mm slug is ~21 g in
-  brass, ~7 g in aluminium.
-- **Cost and availability:** brass rod is cheap and everywhere. It's easy to
-  cut and turn to length, and it doesn't rust.
-- Steel would be as dense, but it's also magnetic, which pulls the tuning
-  around more. Use brass.
-
-**Rules for using brass (all of them, every piece):**
-
-1. **Never put brass directly on a plain NFC sticker.** It will usually
-   stop the tag reading. The tag must be an **on-metal type with ferrite**
-   between it and the brass. Insulation alone (plastic, tape, felt) does
-   nothing, because the effect is magnetic, not electrical contact.
-2. **Keep a 2–3 mm plastic floor** between the tag (with its ferrite) and the
-   slug, moulded into the SLA body. It keeps the tuning steady and still puts
-   the brass only ~3–4 mm above the board. The exact gap is an estimate;
-   the test board decides it.
-3. **The slug is no wider than the tag/foot.** Brass hanging outside the
-   tag covers more of the reader coil and detunes it more, and could reach
-   toward the next square.
-4. **A solid disc or cylinder is fine. No closed rings.** A brass ring,
-   tube or hollow skirt around the tag's axis acts as a shorted turn. If a
-   ring or skirt is ever used, **cut a slit right through it.**
-5. **Same slug diameter and the same gap for all 32 pieces; only the
-   height changes.** Every piece is a different height and needs a
-   different amount of brass (user, 2026-11-19). That's fine for tuning,
-   because at 13.56 MHz the field gets only ~20 µm into brass: the tag and
-   the reader coil "see" only the **bottom face** of the slug (its size and
-   its distance), not how tall it is. So a 4 mm pawn slug and a 25 mm king
-   slug load the reader the same way if their bottoms match. Rules:
-   - **Bottom face:** same diameter (about the tag's, ~20–23 mm), flat, at
-     the same gap above the tag in every piece.
-   - **Weight per piece:** set only by the slug's height. Example at
-     Ø20 mm: ~2.1 g per mm of height (Ø23 mm: ~3.5 g/mm).
-   - **More brass than a tall slug can give** (wide king/queen feet): add a
-     wider brass ring or disc **at least ~10 mm above the tag**, where the
-     reader field has mostly died away. A ring must be slit (rule 4).
-   - **What else changes per piece:** the decorative component on top
-     (cans, heatsinks, ferrite) is 40–90 mm up, far enough away to ignore.
-   - **Reader tuning, belt and braces:** the matching network is fixed in
-     hardware, so design it for the loaded case (a piece on the square)
-     with Q low enough (the damping resistor) to tolerate empty squares and
-     small piece-to-piece spread. If the test shows spread, firmware can
-     measure each square's antenna amplitude/phase and set the driver output
-     per square. Never tune per piece type.
-   - **Check on the test board:** a short (pawn) and a tall (king) slug of
-     the same diameter should give the same resonance shift on the VNA. If
-     they don't, revisit this rule.
-6. **No other metal in the bottom ~10 mm** of the piece except the slug:
-   no metal screws, inserts or magnets near the tag. Fix the slug with
-   adhesive or a press fit in the SLA.
-7. Brass detunes the **reader coil** too, not only the tag. Expect a square
-   to tune differently with a piece on it than without. Measure that shift
-   on the VNA (test below) before fixing matching values for the tiles.
-
-**Joining the brass and the plastic** (user's question, 2026-11-20; the
-user then asked for it to be built into the saber bodies: see *Built (saber)*
-below). The user's ideas: screws; or one brass screw at the
-bottom for weight; or the plastic threaded at manufacture to screw into the
-brass, with the brass tapped at the top.
-
-- **No screw from underneath.** The bottom of the foot is taken: the tag
-  lies flat there under a closed 0.5 mm skin, with no felt to hide a screw
-  head (rule 6). A screw head there would also sit right on the tag with no
-  gap. All fasteners go in **from the top**.
-- **Fasteners are brass or nylon, never steel** (steel is magnetic and
-  detunes more). Above ~10 mm from the tag they don't matter much, but keep
-  to brass/nylon anyway for consistency.
-- **Heat-set inserts don't work in SLA.** SLA resin is a thermoset and
-  doesn't melt, so a hot insert just cracks or burns it. In SLA use printed
-  threads, tapped holes, or inserts glued in with epoxy. (Heat-set inserts
-  are fine in the FDM/PLA test prints.)
-- **Threads in SLA:** a tapped hole works from about M3; a printed thread
-  wants to be coarse and about M6 or bigger. Use a tough or rigid resin;
-  standard resin is brittle and can split at the thread. Don't use
-  anaerobic thread locker (Loctite 242 etc.), because it attacks and cracks
-  many plastics; use friction, a drop of CA glue, or a plastic-safe locker.
-- **The user's tapped-brass idea works** (option B): cut the slug from brass
-  rod, drill and tap its top, and give the SLA upper body a printed male
-  thread (≥ M8, coarse) that screws into it. Brass holds a thread well. The
-  downside is that every slug needs drilling and tapping, and the plastic
-  male thread is the weak point.
-
-**Superseded build (saber, 2026-11-20):** a hilt + round core plug with a
-hidden 3/8" hex brass slug and an M4 bolt. Replaced on 2026-11-21 by the three
-sections (*Piece sections*), where the brass is the visible grip. Kept as a
-lesson: a screw-on foot cup round the tag doesn't fit a pawn foot, so
-everything is joined from the top.
-
-**316L middle (user's choice, 2026-11-22; replaces brass for the middle
-section).** The user is looking at **Xometry**, which machines 316L. Agent's
-assessment, recorded for the NFC rules:
-
-- **Magnetism isn't the issue.** 316L is austenitic: annealed bar has a
-  relative permeability of about 1.003–1.05 (ferrite is in the hundreds).
-  Heavy cold work can make stainless slightly magnetic (much less in 316L than
-  in 304); a fridge magnet on the finished part should barely tug. Even then it
-  sits 7–13 mm above the tag, behind the tag's ferrite. The "steel" ruled out
-  under *Brass ballast* is carbon steel, which is strongly magnetic.
-- **At 13.56 MHz conductivity matters**, and 316L conducts about 10× worse
-  than brass: skin depth ~0.12 mm against ~0.035 mm. Both are a full shield at
-  2 mm walls, so the detuning is about the same; the lower conductivity means
-  ~3× more loss for the eddy currents it carries, which may lower the reader
-  coil's Q a little. Expected to be small at that height. **Test:** a 316L cup
-  next to the brass one in the 2×2 board's slug test (resonance shift and read
-  success).
-- **For it:** silver with no plating (bead-blast or satin: matte, fits FIDE),
-  so no ferromagnetic nickel layer and nothing to wear through; doesn't
-  tarnish. 8.0 g/cm³ against brass's 8.5, about 6 % lighter.
-- **Against:** harder to machine (gummy, work-hardens), so flutes, waisted
-  grips, bores and O-ring grooves cost more per part. Ask Xometry to quote both
-  metals on the same STEP files.
-- **Order spec:** annealed 316L bar, bead-blast or satin finish, no plating.
-- **Fasteners stay brass** (the stocked M4 screw, nut and standoffs).
-- **Geometry unchanged:** same 2 mm walls and closed-bottom cup. The generator
-  uses 8.0 g/cm³ for the middle (`STEEL_316L`); some info keys and notes still
-  say "brass" for the middle section.
-
-The brass-middle notes below are how the middle was designed; where they
-discuss the alloy or the finish, the 316L choice above replaces them.
-
-**Brass middle body** (user, 2026-11-21; built, see *Piece sections*).
-The user's goal for splitting the piece into top, middle and bottom was a
-**solid-looking brass middle with no 3D-printed cover**: "3D printed top, into
-brass body, and brass body into 3D printed bottom". Colours: "silver brass"
-(the user's wording; exact meaning for white vs black to confirm). Agent's
-rules so it keeps the NFC working:
-
-- **The printed bottom is the foot and pommel/cone**, so the brass starts
-  about 8–10 mm above the tag. Below that, the brass must be no wider than
-  the tag and the same on every piece (rules 3 and 5); above it, any width.
-  On the saber this is: printed pommel → **brass grip and shroud** → printed
-  emitter/crown. Pawn (16 mm grip) and knight (20 mm) already fit; king, queen,
-  bishop and rook need a taller printed bottom or a narrow brass neck.
-- **Hollow but closed at the bottom** (a cup, ~1.5–2 mm walls): solid brass is
-  far too heavy (solid king middle ~280 g, pawn ~70 g). Never an open tube
-  near the tag: it acts as a shorted turn over the reader coil (rule 4). A
-  closed cup behaves like a solid block to the field.
-- **Joining:** one M4 brass bolt from the top (under the PCB) through the
-  printed top and a bore in the brass, into a short brass hex nut or slug in
-  the foot, inserted from below before the tag discs (as now). Flats or keys
-  between the parts set the orientation, so the foot's letter, the scoop and
-  the crown line up.
-- **Finish:** the same alloy for both colours (e.g. C360 free-machining brass)
-  so weight and RF match; white = satin nickel/chrome plating or solid nickel
-  silver, black = black nickel, chemical brass-black or PVD. Light silver vs
-  black also meets FIDE's colour-blind rule; silver vs natural gold brass
-  might not. Nickel plating is slightly magnetic: include it in the
-  brass-slug test.
-- **Making:** CNC turning with milled flutes and scoops, 32 custom parts:
-  get quotes (JLCCNC, PCBWay, Xometry). Printing a set with the brass
-  section as a separate part first is a cheap way to judge the look.
-
-**The on-metal NFC stickers (ferrite-backed)** (agent research,
-2026-11-19; nothing bought yet):
-
-- **What they are:** an ordinary NFC inlay (chip + antenna) with a thin
-  **ferrite sheet laminated between the antenna and the adhesive**. The
-  ferrite carries the field behind the tag, so little of it reaches the
-  metal. Sold as "on-metal", "anti-metal" or "metal-mount" NFC stickers.
-  They're slightly thicker than plain stickers because of the ferrite.
-- **Which way up:** the **adhesive/ferrite side goes toward the brass** (up
-  in our foot) and the printed/antenna face toward the board (down). Upside
-  down, the ferrite sits between the tag and the reader and blocks it.
-- **What to buy:**
-  - **Chip: NTAG213.** We only use the factory UID, so its 144 bytes are
-    plenty. It's the cheapest and the most common on-metal option.
-    NTAG215 works too but costs more for nothing we need.
-  - **Ferrite thickness:** 0.10–0.20 mm versions exist. The thicker one
-    shields better; test both if cheap.
-  - **Size:** about 20 mm round, to fit the pawn foot (FIDE 20–25 mm).
-    Seen offered: 20 mm round from Chinese makers (e.g. JIA RFID, usually
-    bulk/custom); **23 mm round thin (0.10 ferrite) from GoToTags**, which
-    needs a foot of at least ~25 mm; 25/30 mm round from several sellers.
-    If no 20 mm part is easy to get, using 23 mm means the pawn foot goes to
-    the top of FIDE's 20–25 mm range. The same size goes in all 32 pieces.
-  - Not a match: plain NTAG stickers (no ferrite), and hard ABS/epoxy
-    "on-metal" disc tags (too thick for the foot).
-- **Read range:** sellers quote centimetres; we need only ~3–4 mm, so any
-  working on-metal tag should be enough. Confirm on the test board.
-- **Buying:** a small pack of 2–3 kinds (20 vs 23 mm, 0.10 vs 0.20
-  ferrite) for the test, plus plain NTAG213 stickers as the baseline. Buy 32+
-  only after the test. Agents don't order; give the user links.
-- Links found: GoToTags on-metal range
-  <https://store.gototags.com/nfc-tags/nfc-stickers/on-metal-nfc-stickers/>,
-  23 mm thin <https://store.gototags.com/thin-on-metal-nfc-sticker-ntag213-23-mm-circle-white/>,
-  JIA RFID anti-metal (20 mm option)
-  <https://jiarfidtag.com/nfc-passive-tag-sticker-anti-metal-rfid-tag>,
-  Avery Dennison Circus On-Metal inlay (ferrite, NTAG213)
-  <https://rfid.averydennison.com/en/home/product-finder/circus-on-metal.html>.
-
-**Bought (2026-11-20):** Dedoda "50 Pcs Anti-Metal NFC Stickers 25mm Round"
-(Amazon B0GWKNL4PL; specs from the product page the user saved):
-
-| Item | Spec | For us |
-|---|---|---|
-| Type | Anti-metal, "anti-metal isolation layer" (ferrite) | Right type for the brass ballast |
-| Chip | "NTAG215-compatible", 504 bytes user memory | Reads on the ST25R100 (Type A). "Compatible" may mean a clone chip: check on the test board that every tag has its own UID |
-| Size | **25 mm round** | **Too big for the pawn (foot 23 mm) and the rook (25 mm, no room for a pocket wall)** in `tools/piece_bodies.json` |
-| Thickness | Not stated | Measure with calipers; it sets the tag pocket depth |
-
-Agent's advice (not decided): use these 25 mm tags on the test board (they
-are on-metal, so the brass tests can run), and buy ~20 mm on-metal tags
-for the pieces, keeping one size in all 32. The alternative, a 25 mm tag in
-every piece, needs a pawn foot of ~27 mm: above FIDE's 20–25 mm pawn base at
-standard height and too wide for four pawns on one 50 mm square.
-
-**20 mm-class on-metal tags for the pieces** (agent research, 2026-11-20; nothing bought):
-
-- **Ordered by the user (2026-11-21): Shop NFC, "On-metal Round NFC Tags NTAG213 22mm"**, flexible on-metal sticker, genuine NXP NTAG213, about €0.75 each:
-  <https://www.shopnfc.com/en/on-metal-nfc-tags/282-609-on-metal-round-nfc-tags-ntag213-22mm.html>.
-  The saber pawn needs its foot widened to about 24.5 mm for it (see *Built (saber)*).
-- Smaller fallback: GoToTags On-Metal FPC NTAG213, 16 mm, 0.77 mm thick, orange, MOQ 10 at $0.68:
-  <https://store.gototags.com/on-metal-fpc-nfc-tag-ntag213-16-mm-circle>. Fits every foot easily; smaller antenna, so weaker coupling.
-- GoToTags 23 mm thin (0.41 mm, 0.10 ferrite) is too big for the 23 mm pawn foot.
-- **No transparent on-metal tag exists**: the ferrite layer is dark and opaque. The user asked for transparent "for aesthetic purposes"; the tag is hidden inside the foot under the SLA skin anyway, and only shows (as a dark disc) if the foot is printed in clear resin.
-
-**Fallback, last resort:** tungsten-filled resin or tungsten putty (about
-7–10 g/cm³, insulated particles, conducts very little). It could sit right
-at the tag with no ferrite, but it's expensive and also untested. Steel or
-lead shot set in epoxy is a cheaper non-continuous option to try first.
-
-**Test needed on the 2×2 board** (add to Step 6 of the test plan), on one
-square, measuring read success over the square and the coil's resonance
-shift on the VNA, piece on vs off:
-
-- plain NTAG sticker + brass slug (expected to fail; the baseline)
-- on-metal sticker + brass slug, 0 mm gap
-- on-metal sticker + brass slug, 3 mm plastic gap
-- on-metal sticker, no brass (reference)
-
-If the on-metal + 3 mm case reads every time and the resonance shift is
-small enough for one set of matching values, brass is confirmed.
-
-### Piece regulations (reference for the pieces work)
-
-From FIDE Handbook C.02, *Chess Equipment without Electronic Components*, in
-force from 1 March 2026
-(<https://handbook.fide.com/chapter/ChessEquipmentWithoutElectronicComponenets032026>).
-This is **reference, not a decision**. The pieces are aesthetic showpieces and
-the user hasn't said how strictly to follow it. Use it as the default sizing
-guide, and flag where a design departs from it. Clause numbers are FIDE's.
-
-**Heights and bases (6.3).** Height order must be King > Queen > Bishop >
-Knight > Rook > Pawn (6.3.1). Heights may vary ±10% as long as that order
-holds (6.3.2). Base diameter should be 40–50% of the piece's height (6.3.3).
-
-| Piece | Standard height | Allowed (±10%) | Base Ø (40–50% of standard height) |
-|---|---|---|---|
-| King | 95 mm | 85.5–104.5 mm | 38–47.5 mm |
-| Queen | 85 mm | 76.5–93.5 mm | 34–42.5 mm |
-| Bishop | 70 mm | 63–77 mm | 28–35 mm |
-| Knight | 60 mm | 54–66 mm | 24–30 mm |
-| Rook | 55 mm | 49.5–60.5 mm | 22–27.5 mm |
-| Pawn | 50 mm | 45–55 mm | 20–25 mm |
-
-The last two columns are worked out from FIDE's rules, not printed in the
-standard.
-
-**Fit with the board.**
-- "Four pawns must fit comfortably on a single square" (3.3.2). On our 50 mm
-  squares that caps a pawn at roughly 22–23 mm across.
-- Every piece, including whatever overhangs its base, must fit inside a 50 mm
-  square. The KEMET SHBC24W (~58 mm) already fails this.
-- US Chess is commonly quoted as a king base of about 78% of the square side
-  (≈39 mm on 50 mm squares). The rulebook wording is ambiguous, so treat this
-  as secondary to FIDE.
-
-**Look, colour and finish (6.1, 6.2).**
-- Staunton style in wood or plastic is the norm (6.1.1).
-- "White" pieces are white, cream or light; "black" pieces are dark (6.1.2).
-- The two sides must be "clearly distinguishable … even to colour-blind
-  individuals" (6.2.1). **Flag:** the current knight idea, orange (white) vs
-  red (black), may fail this. Red/orange is a classic colour-blind confusion.
-- Finish should be "non-reflective, matte, or opaque", not excessively shiny
-  (6.1.3). Bare aluminium cans and shiny copper winding break this; that's
-  acceptable for a showpiece, but note it.
-- Each piece must be recognisable from about 2 m (6.2.2).
-- The King's top must clearly differ from the Queen's (6.2.3). The STM32 bare
-  vs STM32 with heatsink idea fits this.
-- The Bishop's top must clearly differ from the Pawn's (6.2.4).
-
-**Handling (6.1.4, 6.4).**
-- Pieces must be "neither top-heavy nor awkward to move" (6.1.4).
-- They must not topple at about 30° tilt (6.4.1). A heavy component on top
-  of an SLA body means the weight belongs low, in the foot: a brass slug
-  behind an on-metal tag (see *Brass ballast*).
-- Weight should be comfortable; no number is given (6.4.2).
-- Felt or similar silent, non-slip material goes underneath (6.4.3).
-  **We depart from this:** no felt, because bare looks better (user,
-  2026-11-19). The bottom is smooth sanded SLA with a small fillet on the
-  outer edge so it doesn't drag on the silkscreen. If the test pieces
-  scratch the tiles or click, add a thin black PTFE/UHMW film disc or a
-  flush-inset pad (recessed 0.3–0.5 mm, invisible from the side). Keep the
-  tag hidden under the SLA skin, never stuck on the outside. Run the NFC
-  tests with the real bottom finish, not felt.
-
-**What counts in our design.**
-- **Height** is the whole piece: foot + body + 12.7 mm PCB + component.
-- **Base Ø** is the foot of the body, not the 12.7 mm PCB on top.
+**Board freeze (agent's verdict, 2026-12-26):** the boards' layout needs no change for moving pieces. Only the
+reader capacitor values change, and they are set at assembly: on the Whole Board and on all four tiles since
+2026-12-27 (see *Matching capacitors* under *Full board*). The one-piece board suits them best: it has no step.
 
 ### Piece tracking
 
@@ -873,8 +244,8 @@ standard.
 |---|---|
 | Method | **Per-square NFC**: knows the exact piece on every square |
 | Reader coils | PCB traces embedded in the board tiles, one per square |
-| Tags | One NFC tag in each piece's **foot** (not on the 12.7 mm PCB at the top). Each tag's unique ID identifies the piece, so all 32 are distinct |
-| Piece bodies | **SLA-printed**, with a **brass ballast slug** in the foot behind a ferrite-backed tag (user, 2026-11-19; was "no metal"). Rules under *Brass ballast* |
+| Tags | One NFC tag (chip and coil) at the **bottom** of each piece. Each tag's unique ID identifies the piece, so all 32 are distinct |
+| Piece bodies | 3D-printed, with motors, wheels and a coil; see *Self-moving pieces* |
 | Base / frame | **Non-metal**, "perhaps SLA as well" |
 | Copper | **No copper pours or ground planes near the coils** |
 | LEDs | 4 per square at the diagonal corners, outside both keep-outs (user, 2026-11-28); see *LEDs* |
@@ -957,7 +328,7 @@ unless a ferrite bead sits in the crossing. The slots don't split the ground int
   - The poll loop now checks for a brownout on every field-on and prints per-square stats every 5 s.
   - User: to be retuned on the full board and with the real pieces.
   - The VCP also takes console commands for live register tuning (README) |
-| Status (user, 2026-11-28) | The test board "works well enough": the readers find tags, so the detailed AD2 test plan is dropped for now and the amp-resistor check is closed. Come back to tuning (and R24) only if efficiency needs improving. B2's brown-out is still open (Active tasks) |
+| Status (user, 2026-11-28) | The test board "works well enough": the readers find tags, so the detailed AD2 test plan is dropped for now and the amp-resistor check is closed. Come back to tuning (and R24) only if efficiency needs improving. The B2 brown-out task is closed (user, 2026-12-27) |
 
 **Full board: readers on the four tiles** (user, 2026-11-21: copy the test
 board's components and A2's routing to all 64 squares; don't route the SPI
@@ -967,6 +338,7 @@ bus to the readers, don't route the tiles to each other).
 |---|---|
 | What's on each tile | 16 copies of **A2's hand layout** from the test board: coil (AE pads + spiral + bridge; the spiral is on **F.Cu** since 2026-11-28, see *Coils on top*), all 35 reader parts at A2's offsets, and A2's routing (its own nets plus GND and +3V3 stubs inside its area). Ground pours on F.Cu and B.Cu with A2's keep-outs: B.Cu octagon 3 mm clear, F.Cu octagon 6 mm clear (column A of the A/B test, **pending the VNA result**), each with a 1 mm **west** slot to the tile edge. No coil is ringed (checked) |
 | Coils on top (user, 2026-11-28: "move the coils to be on the top copper layer rather than the bottom one ... Just the coils, the components should stay at the bottom") | On all 64 squares the spiral is on **F.Cu** and the bridge that carries the inner end over the turns is on **B.Cu** (the other way round before); the outer lead drops through a via 0.7 mm outside the coil to its AE pad. The AE pads, the antenna network and the readers stay on the bottom. `tools/coils_to_top.py` (checks first that no other net's F.Cu copper is near a coil; there was none); DRC unchanged on all four tiles; backups `*.before-coilstop-20261128-085109.*`. **Effects:** the tag sits ~1.6 mm closer to the coil than on the 2×2 test board (stronger coupling, but also more detuning by a piece's metal), and the in-plane pour is now the F.Cu one at 6 mm (B.Cu pour 3 mm out, 1.6 mm below), so the matching values from the test board may shift; the coils now show faintly through the black mask on the dark squares (the white squares' silkscreen covers them). The keep-outs and slots are unchanged |
+| **Matching capacitors** (user, 2026-12-27) | C5/C6 **100p** (C1546) and C9/C10 **47p** (C1567) instead of 47p and 10p: the user's plan of record for charging the self-moving pieces. **On the Whole Board and all four tiles** (`tools/reader_caps.py`, value only, all 64 readers; tiles 2026-12-27, order files redone, boards from before in `Projects/Chess-archive/Tile backups/before-charging-caps-20261227/`). The joined halves (quote only) and **the built Tile 1 still have 47p and 10p**; `nfc_netlist.py` keeps the 2×2 test board's old values. **With the new values a reader must not run at full drive** (*Firmware*, rule 6). Simulated, not measured |
 | A1-D4 routed (user, 2026-11-27) and DRC-fixed (2026-11-28) | The user finished routing A1-D4. Fixed on 2026-11-28 (same backup): two missing F.Cu lane pieces (RD_RESET, MOSI at x ≈ 104, y 213–223); the MOSI via at (242.3, 223.6) left 0.45 mm beside its lane; USB-C J2's VBUS pad A9 left off its stub; two +3V3 breaks round U3/U4 (R5.2 to R4.2, and C11/U4 to C10/U3 by a B.Cu run at x 154.4); and **the ground split into 10 islands**: the new B.Cu +3V3 run at y ≈ 125.6 and the lanes at the east end cut the a3–d3 reader strip off the comb's spine. Rejoined with 7 stitching vias (where an island's pour overlaps the main pour on the other layer) and short GND traces through the a3 reader (C528.2), the ESP32 corner, round U3, the c3/d3 readers and from U6.2 (hops a link trace on F.Cu); none crosses a slot or enters an octagon. Removed dead leftovers: a via on I2S_LRCLK, two GND vias (one was U6's boxed-in stub), a 4 µm LINK_SCLK segment. **Result: 0 unconnected, no clearance errors, parity 0**; left are 55 `starved_thermal` (the reader pads known since the copy) and 42 silkscreen warnings |
 | SPI bus routed on A1-D4 (2026-11-22, user: "route all the SPI bus across all NFC tiles on only the A1-D4 PCBA") | SCLK, MOSI, MISO, RD_RESET, the 16 BSS chip selects, plus EXP_CS, RD_CS_N and TILE_EN_N (they run the same way between U5 and U3/U4, and the bundles would otherwise block them). **Top layer** (F.Cu, 0.15 mm tracks) in bundles: up each file boundary (a/b, b/c, c/d) and the east edge, joined by a run along the south border under the c/d mounting hole. Pitch 0.65 where vias sit (reader taps), 0.35 through the gaps between coils, with 45° fan-outs. Each reader taps in with 5 vias on a 5-lane B.Cu stub (the test board's pattern; B2 and B3 use fewer). U4's west-row chip selects leave on B.Cu through the b/c gap below U4 and go up to F.Cu in B2's room. **123 vias.** Nothing enters a coil octagon on either layer (closest ~0.08 mm outside); the bundles do cross the 1 mm pour slots, at right angles midway between coils, at 10 places (every reader's room is closed by slots and reader cells, and the keep-outs only block pour). Ground: the B.Cu pour stays the connected plane; DRC shows no new ground islands. New DRC items: 2 starved thermals (U5 GND pins 1 and 7, still connected). **U4's decoder outputs were reassigned** so the chip selects leave U4 in order (saves ~15 vias): see `DEC_REMAP` in `tools/tile_netlist.py` and *Firmware*. Generator: `tools/spi_route/` (`build_all.py` writes `route_all.json`, `apply_route.py` adds it to a board copy, `refill.py`); it was applied once to the user's board after a backup (`*.before-spi-20261122-183859.*`). The tile is the user's: don't rerun it on the real board. Then still unrouted on A1-D4 (the user has since routed it all, 2026-11-27): DEC_A0–A3, EXP_RST and +3V3 around U3/U4 (the bus fills the bottom layer there, so these need short top-layer jumpers or the space under the ICs), the +3V3 bus between readers, and the other root nets |
 | SPI bus copied to E1-H4, E5-H8, A5-D8 (2026-11-22, user: "copy/paste the routing from this A1-D4 tile to all the other 3") | The tiles are images of A1-D4: **E1-H4 = A1-D4 shifted 24 mm west, E5-H8 = A1-D4 turned 180°, A5-D8 = E1-H4 turned 180°**, so A1-D4's bus (1427 tracks, 123 vias) was copied with that transform (`tools/spi_route/copy_route.py`), chip-select nets renamed square by square. To match, the **U5 group (U5, C9, R6–R14, with the user's routing inside it) was moved to the same place as on A1-D4**, and on the turned tiles the U3/U4 group was turned 180°. Each tile's U4 outputs got its own `DEC_REMAP` (see *Firmware*). J3, L1 stay put (the link post is built from J3's pads). Consequence: on **E1-H4 and A5-D8 the U5 group is now on the far side of the tile from J3**, so the link lines run ~190 mm (unbuffered, on the shared link bus) before U5; on E5-H8 it is ~35 mm from J3, as on A1-D4 |
@@ -978,7 +350,7 @@ bus to the readers, don't route the tiles to each other).
   - **Ground (comb rules):** a long power trace along a band can cut it off its spine. E1-H4: LINK_SCLK/MISO/MOSI now stay on F.Cu through the north-east corner and drop to B.Cu only below y 57, so the north strip joins the spine on B.Cu again (J3's ground pads depend on it). **A5-D8 exception:** its south band (bottom halves of a5–d5) can only reach the spine through the south-east corner, which J3, U6, the link lines and the +5V fill; it is joined instead by **one ground bridge across the rank-5 slot at the far west (x 31, y 217–221.5 on its page)**. That is ring-free only because the band has no ground connection at its east end: **if that corner is ever reworked so the band reaches the spine there, remove the bridge first**, or the pours ring a5–d5. U6.2 on A5-D8 has its own via to the F.Cu ground.
   - The A5-D8 link corner (J3 → U6 → the lanes ending at x 222) is routed |
 | Orientation | South tiles (A1-D4, E1-H4): cells exactly as A2, readers south of their coils, rank 1's readers reach ~7 mm into the south border. **North tiles (A5-D8, E5-H8): every cell turned 180°**, because rank 5's readers would otherwise cross the tile join; their readers sit north of the coils and rank 8's reach into the north border |
-| Per tile root circuit (option B, placed 2026-11-22, not routed) | **No STM32s** (user, 2026-11-22). Every tile, all on the bottom: link pads **J3** (8 bare pads, two rows of 4 at 2.54 mm, rows 9.6 mm apart) with the magnet target **L1** (Bourns SRP4020TA-3R3M until 2026-12-06, now cjiang FXL0420-3R3-M; pad 1 GND, pad 2 open) **in the middle of the pads** (user, 2026-11-22), at the tile's inner corner (the board centre), pads 0.8 mm off both seams; bus buffer **U5** (74LVC125) with 33 Ω series resistors R6–R10 and pull-ups/downs R11–R14 in the 10 mm strip along the seam next to them; SPI expander **U3** (MCP23S17) + 4-to-16 decoder **U4** (74HC154) with C10, C11, R4, R5, R15 at the tile's centre junction (where the STM32 was); regulator U2 + C5–C8 kept. The old U1, C1–C4, D1, R3, J1 (STDC14) and the 6-pin USB-C J2 are gone (R1/R2 too, except on the master). **Master tile A1-D4 (agent's choice)** adds, in its west border: **ESP32-S3-WROOM-1-N16R8 U10** (footprint without the 12 under-module thermal vias, 0.2 mm drill, which JLC's standard process can't drill; the ground pad stays and joins the B.Cu pour; the module runs well under 1 W, user OK'd 2026-11-22) centred on the rank 3/2 boundary (y 100) with its antenna end at the board edge (13.4 mm from the nearest coil; its antenna keep-out zone hangs off the edge), 16-pin USB-C **J2** (**Hroparts TYPE-C-31-M-12**, LCSC **C165948**, JLC Extended, power + USB data; **shell legs in plated slots and two Ø0.6 pegs, so JLC places and solders it** (user, 2026-12-15: "add the through holes to the usbC such that we can have it be auto populated by jlcpcb"; reverses the 2026-11-22 "I don't want through holes if we don't need them", because J2 was the GCT USB4216-03-A, an all-SMD part not on LCSC that the user hand-soldered; no hole would have fixed it). Footprint `USB_C_Receptacle_HRO_TYPE-C-31-M-12` (`tools/make_usbc_hro_footprint.py`) drawn from the maker's recommended layout, read from LCSC's datasheet viewer 2026-12-15: 12 signal pads 1.14 long, **plated slots 0.6 × 1.4 (front) and 0.6 × 1.7 (rear)** at x ±4.325 (pads 1.0 wide, ring 0.2 mm, the far-side ring left under the mask because the legs only reach 1.0 mm below the body), pegs Ø0.6 NPTH; 3D model `TYPE-C-31-M-12.step` (`tools/make_usbc_hro_model.py`). Mouth kept flush with the west edge, so the pad row is **0.655 mm further east** than the GCT's; R1/R2 and the CC/GND/+5V/USB stubs were re-laid there on 2026-12-15 (see the Change log) at y 131 below the keep-out, mouth at the west edge, CC resistors R1/R2, **no buttons** (user, 2026-11-22) but a bare recovery pad pair JP1 (GPIO0 to GND), EN pull-up/RC R20 + C22, GPIO0 pull-up R21, ESP32 regulator **U11** + C20, C21, C23, C24 and the tile regulator U2 between the y 50 pilaster and the keep-out, series resistors R30–R33 on the ESP32's SPI pins; I2S amp **U12** (MAX98357A) + R24, C26, C27 and speaker **LS1** in the south-west corner, clear of the base ledge: **KELIKING KLJ-01304T-08R07W** (user, 2026-11-22; LCSC C18186315, JLC extended part), 13 × 13 × 4 mm, 8 Ω, 0.7 W rated / 1.0 W max, 87 dB; **reflowed by JLC** (datasheet: 260 °C peak for 10 s max, two reflows allowed); land pattern copied from JLC/EasyEDA's footprint for the part (four 2.0 × 2.5 mm pads, two of them unnumbered dummy leads); sound port on its top face, so it sounds down into the base; ~21 mm from the a1 coil's copper; **3D model** `KLJ-01304T-08R07W.step` (2026-11-28, user) drawn from the datasheet's appearance drawing by `tools/make_speaker_model.py` (13 × 13 × 4 mm, cross-divided sound port on top, leads in the corners, ⊕ beside LEAD+), on the library footprint and on A1-D4's LS1. Replaced the INGHAi GSPK1506025TN, which was hand-fitted (adhesive back, spring contacts) and had 18 in stock. Positions: `tools/update_tiles_link.py` |
+| Per tile root circuit (option B, placed 2026-11-22, not routed) | **No STM32s** (user, 2026-11-22). Every tile, all on the bottom: link pads **J3** (8 bare pads, two rows of 4 at 2.54 mm, rows 9.6 mm apart) with the magnet target **L1** (Bourns SRP4020TA-3R3M until 2026-12-06, now cjiang FXL0420-3R3-M; pad 1 GND, pad 2 open) **in the middle of the pads** (user, 2026-11-22), at the tile's inner corner (the board centre), pads 0.8 mm off both seams; bus buffer **U5** (74LVC125) with 33 Ω series resistors R6–R10 and pull-ups/downs R11–R14 in the 10 mm strip along the seam next to them; SPI expander **U3** (MCP23S17) + 4-to-16 decoder **U4** (74HC154) with C10, C11, R4, R5, R15 at the tile's centre junction (where the STM32 was); regulator U2 + C5–C8 kept. The old U1, C1–C4, D1, R3, J1 (STDC14) and the 6-pin USB-C J2 are gone (R1/R2 too, except on the master). **Master tile A1-D4 (agent's choice)** adds, in its west border: **ESP32-S3-WROOM-1-N16R8 U10** (footprint without the 12 under-module thermal vias, 0.2 mm drill, which JLC's standard process can't drill; the ground pad stays and joins the B.Cu pour; the module runs well under 1 W, user OK'd 2026-11-22) centred on the rank 3/2 boundary (y 100) with its antenna end at the board edge (13.4 mm from the nearest coil; its antenna keep-out zone hangs off the edge), 16-pin USB-C **J2** (**Hroparts TYPE-C-31-M-12**, LCSC **C165948**, JLC Extended, power + USB data; **shell legs in plated slots and two Ø0.6 pegs, so JLC places and solders it** (user, 2026-12-15: "add the through holes to the usbC such that we can have it be auto populated by jlcpcb"; reverses the 2026-11-22 "I don't want through holes if we don't need them", because J2 was the GCT USB4216-03-A, an all-SMD part not on LCSC that the user hand-soldered; no hole would have fixed it). Footprint `USB_C_Receptacle_HRO_TYPE-C-31-M-12` (`tools/make_usbc_hro_footprint.py`) drawn from the maker's recommended layout, read from LCSC's datasheet viewer 2026-12-15: 12 signal pads 1.14 long, **plated slots 0.6 × 1.4 (front) and 0.6 × 1.7 (rear)** at x ±4.325 (pads 1.0 wide, ring 0.2 mm, the far-side ring left under the mask because the legs only reach 1.0 mm below the body), pegs Ø0.6 NPTH; 3D model `TYPE-C-31-M-12.step` (`tools/make_usbc_hro_model.py`). Mouth kept flush with the west edge, so the pad row is **0.655 mm further east** than the GCT's; R1/R2 and the CC/GND/+5V/USB stubs were re-laid there on 2026-12-15 (see the Change log) at y 131 below the keep-out, mouth at the west edge, CC resistors R1/R2, **no buttons** (user, 2026-11-22) but a bare recovery pad pair JP1 (GPIO0 to GND), EN pull-up/RC R20 + C22, GPIO0 pull-up R21, ESP32 regulator **U11** + C20, C21, C23, C24 and the tile regulator U2 between the y 50 pilaster and the keep-out, series resistors R30–R33 on the ESP32's SPI pins; I2S amp **U12** (MAX98357A) + R24, C26, C27 and speaker **LS1** in the south-west corner, clear of the base ledge (**2026-12-25: replaced on the design by two wire pads for the boxed GSPK351607BOX, amp moved beside them; see *Speaker*; what follows is the part on the built Tile 1**): **KELIKING KLJ-01304T-08R07W** (user, 2026-11-22; LCSC C18186315, JLC extended part), 13 × 13 × 4 mm, 8 Ω, 0.7 W rated / 1.0 W max, 87 dB; **reflowed by JLC** (datasheet: 260 °C peak for 10 s max, two reflows allowed); land pattern copied from JLC/EasyEDA's footprint for the part (four 2.0 × 2.5 mm pads, two of them unnumbered dummy leads); sound port on its top face, so it sounds down into the base; ~21 mm from the a1 coil's copper; **3D model** `KLJ-01304T-08R07W.step` (2026-11-28, user) drawn from the datasheet's appearance drawing by `tools/make_speaker_model.py` (13 × 13 × 4 mm, cross-divided sound port on top, leads in the corners, ⊕ beside LEAD+), on the library footprint and on A1-D4's LS1. Replaced the INGHAi GSPK1506025TN, which was hand-fitted (adhesive back, spring contacts) and had 18 in stock. Positions: `tools/update_tiles_link.py` |
 | Bus and pin map (option B, 2026-11-22) | Pads J3 (2026-11-22, user: power, reset and ground nearest the magnet target, SPI farthest): inner pads 3 GND, 4 GND, 5 +5V, 6 LINK_RDCS; outer pads 1 LINK_SCLK, 2 LINK_MISO, 7 LINK_MOSI, 8 LINK_CS (odd pins one row, even the other; SCLK and MISO each sit beside a GND). Per tile: U5 buffers SCLK, MOSI and the reader chip select in (always on) and drives LINK_MISO out only when TILE_EN_N is low. U3 MCP23S17 at hardware address A1-D4 0, E1-H4 1, A5-D8 6, E5-H8 7 (2026-12-01; were 2 and 3 for A5-D8/E5-H8; firmware sets IOCON.HAEN), GPA0–3 = reader address, GPA4 = TILE_EN_N (pulled up: off at power-up). U4 output S(n−1) = BSS of reader n (row-major from the tile's NW square), so only one reader per tile can be selected. **Reader select fix (2026-11-22, user agreed):** U4's second enable E2 is **RD_CS_N**, the ESP32's reader chip select (LINK_RDCS, through U5), so a reader is selected only while TILE_EN_N and RD_CS_N are both low. Before this, a reader stayed selected while the ESP32 wrote the expander, and the ST25R100 (framed by BSS) took those bytes as part of its own transfer (after a register write it writes the next registers). Now the expander only holds the address and each reader transfer is framed by RD_CS_N like a normal SPI chip select. **Reader reset** (RD_RESET, active high per DS14139) moved off the link to U3 **GPB0**, with a 100 kΩ pull-down **R15** so the readers run at power-up while U3's pins are still inputs; R13 is now a pull-up on RDCS_IN (an unplugged tile selects nothing). Reader IRQs are not connected (polled over SPI; 16 dangling-label ERC warnings per tile, expected). ESP32: IO12 SCLK, IO11 MOSI, IO13 MISO, IO10 expander CS, IO9 reader chip select RD_CS_N (through R30–R33), IO4/5/6 I2S BCLK/LRCLK/DIN, IO7 amp enable (SD_MODE via R24: check its value against the MAX98357A datasheet), IO19/20 USB. **Volume: software only** (user, 2026-11-22): the ESP32 scales the audio, set from the web app; no potentiometer (the amp takes digital audio, so a pot has nothing to turn down). All in `tools/tile_netlist.py` (`root_parts`; the STM32 version is kept as `root_parts_v1`) |
 | Names | Reader n = 1..16, row-major from the tile's NW square: U101 … U1601, C101 … (as `nfc_netlist.reader_ref`). Local nets `/<square>/X` with real square names (`/E4/RFO1`); `IRQ_E4`, `BSS_E4`; tile-wide `GND`, `+3V3`, `+5V`, `SCLK`, `MOSI`, `MISO`, `RD_RESET` |
 | Schematics | Per tile: root `Tile <name>.kicad_sch` (the option B circuit above, 16 sheet boxes) + `reader_<SQ>.kicad_sch` per square (unchanged since 2026-11-21), written by `tools/make_tile_sch.py` (`--root-only`, `--tiles-dir` for a staging copy) in the test board's style (every pin labelled, no wires; **A1-D4's sheets were redrawn readable on 2026-12-24**, with wires, power symbols and compact blocks, same nets: see the change log and `KiCad/projects/Chess/NOTES.md` §5, so `make_tile_sch.py`/`sync_root_sheet.py`/`led_sch_board.py` must no longer run on A1-D4). Parts carry an `LCSC` field. PDFs: `Tile <name>-schematic.pdf` (A1-D4's was deleted 2026-12-24 at the user's word; export it again with `kicad-cli sch export pdf` when one is needed). **Every board footprint is linked to its symbol** (deterministic UUIDs from `tile_netlist.py`), so "Update PCB from Schematic" matches them. Checked 2026-11-22 on all four: ERC no errors (warnings: regulator `lib_symbol_mismatch`, 16 unused IRQ labels, tri-state pin pairings), **schematic parity 0** |
@@ -1051,7 +423,8 @@ so the whole board can be one PCB. No V-cut is needed.
 | First build, single board (agent's estimate; assembly not quoted) | Parts for 2 sets $350–490 (+ ~$15–20 per set for ESP32 + speaker, see below); fabrication $241 (or $304 at 2.0 mm); assembly fees **one design** $70–130; shipping ~$55–80; support posts $5–15. **About $720–960** without the ESP32/speaker, ~$750–1,000 with them |
 | Same estimate, 4 tiles + master tile | Parts $350–480; fabrication $122; assembly fees 4 designs $160–320; shipping ~$60–90; link mechanics and post PCB $20–30. **About $710–1,040** |
 | Verdict | The 2026-11-21 estimate said the same price either way. **Real JLC quotes (2026-12-25) make the whole board cheaper by about $140** (row below). The tiles stay the design; no change decided |
-| Quoted in full (2026-12-25, user: "try all configurations") | 5 bare PCBs, 2 assembled, black, lead-free HASL, Economic PCBA, bottom side, U10 hand-fitted. **4 tiles $1,003.22** (PCB $121.60 + PCBA $881.62; 9.75 kg), **2 halves 448 x 224 $999.00** ($170.00 + $829.00; 7.80 kg), **whole 448 x 448 $894.56** ($241.10 + $653.46; 6.40 kg). UPS Express Saver DDP to the US about $112 / $95 / $82 (interpolated from JLC's estimator, which takes only a country). Tariffs not included. The joined files (`PCBs/concepts/Whole Board`, `Half South`, `Half North`; `tools/merge/README.md`) are the tiles joined as they are: **quote-grade, not to be fabricated** |
+| Quoted in full (2026-12-25, user: "try all configurations") | 5 bare PCBs, 2 assembled, black, lead-free HASL, Economic PCBA, bottom side, U10 hand-fitted. **4 tiles $1,003.22** (PCB $121.60 + PCBA $881.62; 9.75 kg), **2 halves 448 x 224 $999.00** ($170.00 + $829.00; 7.80 kg), **whole 448 x 448 $894.56** ($241.10 + $653.46; 6.40 kg). UPS Express Saver DDP to the US about $112 / $95 / $82 (interpolated from JLC's estimator, which takes only a country). Tariffs not included. The joined files (`PCBs/concepts/Whole Board`, `Half South`, `Half North`; `tools/merge/README.md`) were quoted as the tiles joined as they are. **The halves are still quote-grade, not to be fabricated**; the Whole Board is now the one-piece design (next row) |
+| **One-piece board** (user, 2026-12-26: "have the whole board layout connect the traces between tile (no pogo pin fixture for this setup) - keep it on the individual tiles tho ... introduce the missing LEDs and slits") | `PCBs/concepts/Whole Board`, made from the joined files by `tools/merge/one_piece.py` and `one_piece_sch.py`. **Off:** link pads J3, centre magnet target L1, ESD array U6, +5V TVS D2 on all four tiles (no exposed contacts left; U13 stays on USB). **On:** the LEDs and slits at d4 NE, e4 NW, e5 SW, d5 SE (64 LEDs per tile chain; the name corners keep their usual two inner slits). Link nets straight across the centre; +5V one tree from A1-D4 round through A5-D8, E5-H8, E1-H4; **the four grounds meet at the centre only** (A5-D8 keeps its own west bridge). Checked: DRC 0 unconnected, parity 0, ERC as before, no ground loop round any coil (`coil_rings.py`), no via in a pad. **Not built or tested**; the tiles' open tests (ground fix, charging capacitors, antenna retune) apply to it too. The base's link post and link guide aren't needed for it, and the base is not changed. Since 2026-12-27 it carries the charging capacitor values (100p/47p) |
 | For one board | No inter-tile link at all (no spring pins, no centre post contacts, no shared UART across boards); no seams in the playing area, so the art can run across the old joins; one stiff piece; one design to maintain; one USB |
 | Against | **Reflow sag and bow:** JLC recommends ≤ 250 × 250 mm for stable SMT soldering, and IPC allows up to 0.75 % bow (≈ 3.4 mm over 448 mm), so consider 2.0 mm FR4 (+$63) and rely on the support posts. One bad board loses a whole set of parts. Bigger, heavier parcel. Reverses the original "4 equally sized PCBs" vision and means merging the four tile layouts (now the user's) into one new board |
 | Base | Unchanged outside (same 448 mm pocket, chamfers and 16 M4 holes). The inner support keeps plain posts for flatness; the seam magnets and centre contact post are no longer needed |
@@ -1075,6 +448,44 @@ checkmate, "checkmate in 3").
 - **Speed:** each read is limited by the RF exchange (~5–10 ms), which the reader chip does on its own, so one controller keeps several readers going at once; crosstalk limits how many may run together. Estimate: 64 squares in ~40–160 ms, 6–25 full scans per second.
 - **Fewer reader chips** (switching 2–4 coils per reader) is the only change that saves real money (~$80–110 per set), but it puts RF switches in the antenna path (high RF current, per-coil matching differences). Not for this build; revisit after the 2×2 test.
 - **Speaker: decided (user, 2026-11-21): on the PCB, no separate connectors** ("more plug n play the better"). An SMD or wire-lead micro speaker (~15–20 mm) on the bottom in a border corner, ≥ 15–20 mm from any coil, sounding into the base through a grille; I2S class-D amp (MAX98357A class). No through-hole parts (they show on the playing surface). The user's concern: the speaker's magnet near the coils; to be fine-tuned on the hardware. Agent's suggestion: hold a speaker next to a coil on the 2×2 board and look at the VNA before fixing its position. **Chosen (user, 2026-11-22): KELIKING KLJ-01304T-08R07W**, reflowable SMD (see *Per tile root circuit*).
+- **Better speech wanted (user, 2026-12-25):** the KLJ-01304T "is good for sounds but not talking". Look at phone-type
+  speakers; THT is OK, SMD preferred. Its datasheet curve is ~33 dB down at 300 Hz and ~17 dB down at 500 Hz and 4 kHz
+  against 1 kHz. **No replacement chosen.** The boxed speaker first recommended (Dragonstate HDK-402804ZA-BOX6,
+  C30587354: 40 x 28 x 7 mm sealed, 4 Ω 2 W, level from ~300 Hz) is on wires and wave-soldered (about +$3.60), which the
+  parts rule allows by price (*Order files*). **Not settled: whether JLC will fit it** (no JLC footprint; their pages say
+  they solder library wires on request and say nothing about speakers). Mocked up on a copy of A1-D4 for renders only
+  (2026-12-25): west border below the ESP32 with an SMD 1.25 mm socket; 6.9 mm deep, covers the back `224 x 224 MM`.
+  **The user finds that box too big** ("still does seem too big", 2026-12-25) and asked for smaller or in between. Mocked
+  up side by side: **middle** INGHAi GSPK351607BOX-8R1W-L100 (C46961947, 35 x 16 x 7 mm, F0 650 Hz, no response curve;
+  agent's pick) and **small** Dragonstate HDK-181308ZA-2C (C19725772, 26 x 19 x 9.2 mm; 450 Hz free air, 950 Hz in 1 cc;
+  its curve is the bare driver's). Both are on wires (wave soldered) and clear the base ledge (x >= 9.5 mm).
+  **User picked the middle one** ("big fan of the middle", 2026-12-25), with the socket's pins facing the speaker (mocked
+  up: socket at tile (17.5, 161.5), speaker centre (17.5, 188.5); not on the real board). **The stocked part ships with
+  100 mm bare wires and no plug** (datasheet note; the 1.25 mm plug in its drawing is a factory order), so a socket needs
+  a plug put on by hand; two solder pads would take the bare wires.
+  **Designed into A1-D4 (user, 2026-12-25: "2 solder pads is good", amp moved closer, old speaker depopulated):**
+  LS1 is now `Speaker_GSPK351607BOX_WirePads` (two pads at tile y 164.5, box outline on the silk, not in the BOM or
+  CPL), box centre (17.5, 188.5); the amp block U12, C26, C27, R24 moved to (17, 158), its supply now **5V_FB5** (the
+  LED rail there, already behind beads at both slot crossings, so no new crossing; FB3 carries the LEDs plus ~0.6 A
+  peak of its 1.3 A), I2S and AMP_SD run ~70 mm from the ESP32. The amp circuit is unchanged and suits it (8 ohm, 1 W
+  against the old 0.7 W), but **the voice pack's EQ is the old speaker's curve**: for the new one build with `--no-eq`
+  or a new curve. Tile 1 as built keeps the old speaker. Not ordered: nobody has confirmed JLC will solder the wires. No JLC speaker found that reflows and is clearly better for speech: the reflow-tagged low-
+  resonance ones are phone micro speakers on wire leads (C36499321) or spring contacts (C36499322). Open choices:
+  (a) **done and on Tile 1 (2026-12-25), but the user still finds it too "scratchy":** the voice pack is equalised for this speaker
+  (`firmware/chessboard/tools/voice/speaker_eq.py`: cut below 400 Hz, the 900 Hz bump eased, the 3.5–5 kHz hole lifted
+  ~10 dB, a compressor, spike rounding and a look-ahead limiter; this replaces the 300 Hz high-pass and soft limiter
+  named in *Firmware* rule 4). By calculation from the datasheet curve: +4 dB from 2 to 5.5 kHz at the same loudness
+  and the same 0.18 W average into the speaker. Another speaker needs its own curve, or `--no-eq`. Part of it is the
+  pack's compression (IMA ADPCM at 16 kHz: noise only ~20 dB under the voice; ~28 dB at 48 kHz): a one-voice 48 kHz
+  test pack on Tile 1 (2026-12-26) was "louder and clearer" for speech but "still sounds too scratchy" (user). Four-way
+  test (user, 2026-12-26): softer treble (+4 dB at 3.9 kHz, no compression) beat today's tuning, no tone tuning was
+  still slightly scratchy, and the 8 dB quieter one was cleanest but quiet, so tuning and level both matter.
+  **Tuning app** (user: "build a quick app to tune"): `firmware/chessboard/tools/voice/tune_app.py` (preview server
+  `voice-tuner`): pick a voice and words, set equaliser, compression and volume, play on the board. Each Play swaps the
+  board's voice pack until "Put normal voices back". "Save as favourite" writes `tools/voice/tuning.json`; the full
+  pack is not yet rebuilt from it. All 11 voices at 48 kHz quality would need another codec (firmware change);
+  (b) hand-fit that box bought from another distributor (under A1-D4 in the west border below the ESP32, tile x ~1.5–30,
+  y 165–205: notch the base ledge, check `iq a1`, volume ≤ 80 into 4 Ω).
 - **"Checkmate in 3":** check and checkmate detection are cheap on the ESP32. Mate-in-N search can run in the web app (Stockfish runs in a browser) or in a small engine on the ESP32-S3 for standalone play. Voice lines are clips in the ESP32's flash.
 - **USB-C** on the ESP32's native USB: power, wired PC link and programming. No ST-Link needed on the board.
 
@@ -1142,7 +553,7 @@ The user's LED idea (*Vision*). The user approved the plan and asked to start on
 | A1-D4 after the user's 23:01 save (2026-12-04, user: "how are we looking now?") | The user rerouted LD22 down to y 194.9 (a2/b2 ground back), added ground stitches round the centre (ESP32 corner back), joined every LED ground pocket, put the b3 SW → SE +5V's west half on B (0.15 mm, y 121.89) and re-added the c-file jog (x 159.1). The b3 run still cut the a3/b3 readers: its F part hopped up at (114.4, 121.89) and ran at y 122.2, right in the **neck under b3's coil-lead via** (/B3/AGD at 115.24, 121.15). The GND pour keeps **0.5 mm** from other copper with a **0.25 mm** minimum width, so that neck (via bottom + 0.5 to the LINK lanes at y 123.2 − 0.5) is only ~0.68 mm deep: any F run through it at 0.3 mm or more closes it. **Fixed and applied** (backup `*.before-neck-20261204-231525.*`): the B part now ends at a via at (110.6, 121.89), west of the neck, and the F part runs **0.15 mm at y 122.83** (0.22 mm above LINK_MISO) to (126.6, 122.83) → (127.3, 122.13) → (127.3, 121.3); one GND stitch via at (112.09, 121.54) for C617/C618; the dangling via (102.5, 110.4) and its stub from D604.2 removed. **Now: 0 clearance errors, parity 0, every GND piece on the main pour, +5V a tree, 56 of 63 LEDs fed; 2 unconnected = the 2 unfed islands** (`Tile A1-D4-missing.png`): (1) the centre six, D704, D1101, D1003, D1104, D1402, D1501, behind the B gap at y 115.2 (x 139.3 → 151.2), walled on B by the diagonal (144.6, 111.4)–(139.7, 116.3) and on F by the verticals at x 140 and 144.6; (2) d3 SE (D803), whose feed from d2 NE (C1242) would be a B vertical in the east spine. Still there: the user's 2 netless B tracks ((78.9, 178.1), 0.17 mm; (27.5, 144.1), 6.9 mm) |
 | Centre +5V (2026-12-05, user: "try the centre gap") | The centre six (D704, D1101, D1003, D1104, D1402, D1501) fed from b3 SE's via at (139.3, 115.2) without moving any copper: B 0.4 mm up-right to a via at (141.3, 113.2) (in the B pocket above the +3V3 diagonal (139.75, 116.35)–(144.75, 111.35)), a 45° F hop to a via at (143.0, 114.9) through the free F column between TILE_EN_N (x 140.13) and the GND trace (x 143.75), then B up-right parallel to the +3V3 diagonal to (145.7, 112.2) and east along y 112.2, 0.55 mm above U4's decoder vias, onto C744.1 (151.43, 112.69). Applied (backup `*.before-centre5v-20261205-084259.*`): 0 clearance errors, parity 0, ground whole, +5V a tree, **62 of 63 LEDs fed**. Left: **d3 SE (D803)** and the user's 2 netless B tracks |
 | d3 SE +5V, A1-D4 LED power done (2026-12-05, user: "try d3 SE") | D803 fed from d2 NE's +5V via (237.0, 128.15) on **F**, so the B spine and band 2's only B link to it (the window x 236–244, y 120–127 under the LINK vias) stay whole: B stub from C843.1 to a via at (236.2, 113.6), then F 0.3 mm down x 236.47, between the LINK vias (x 235–235.8; 0.22 mm) and LD45's F lane (x 236.94; 0.22 mm), and a jog west round LD45's via (236.94, 126.43) into the existing via. (The corridor route under d3's coil leads is closed by the user's GND bridge at y 121.77.) Applied (backup `*.before-d3se-20261205-085103.*`): **all 63 LEDs fed, 0 unconnected, 0 clearance errors, parity 0, every GND piece on the main pour, +5V a tree.** `Tile A1-D4-missing.png` deleted (nothing missing); `Tile A1-D4-led-5v.png` is current. The user's netless B chain (4 segments, (78.9, 178.1) to the west edge at (20.6, 144.1)) deleted at the user's word the same day (backup `*.before-netless-*`): **DRC 0 unconnected, only starved-thermal and silk notes left**. Left on A1-D4: the bead decision at the LED +5V slot crossings |
-| Ferrite beads at the LED +5V slot crossings (2026-12-05, user: "add beads yea, but keep their placement as geometrical as much as possible ... only on the bottom layer") | **8 beads FB1–FB8 on A1-D4**, Murata **BLM18KG601SN1D** (600 Ω at 100 MHz, 1.3 A, 0603, LCSC C85833, `ChessBoard:L_0603_1608Metric`), one at every LED +5V crossing of a slot line west of a coil, **on the bottom, each centred on its slot line at the run's x, pads along the run**: FB1 (97.3, 45), FB2 (146.12, 45), FB3 (46.8, 95), FB4 (197.6, 95), FB5 (46.8, 145), FB6 (147.8, 145), FB7 (90.5, 195), FB8 (197.6, 195). The crossing track was split onto the pads, so no new routing, except FB6: that crossing was on F, so it gets a via 2 mm each side of the bead. To make FB3 and FB5 sit alike (and FB3 clear the speaker's courtyard), both a-file west +5V runs are at x 46.8 (the user's y 95 run moved 0.2 mm east) and both data lanes LD60/LD58 at x 47.6 (LD58 moved 0.1 mm east). **Each fed run is its own net `5V_FB<n>`** (pad 1 on the feeding side): FB1 band 1 a/b junction; FB2 the gate (U7, C12) and band 1 east, which feeds FB4 (band 2 c/d junction); FB3 band 2 west and centre, which feeds FB5 (band 3 west), FB6 (the (144, 170) group); FB5 feeds FB7 (band 4), which feeds FB8 (band 3 c/d). 11 LEDs stay on +5V (band 0's seven along the north edge, a4 SW / a3 NW by U2, d4 SE / d3 NE at the east edge), 52 sit behind beads; band 3 east is behind four in series (~0.15 V drop at the 0.25 A LED budget). On `leds.kicad_sch`: the 52 LEDs' and caps' 5 V labels renamed, FB1–FB8 with PWR_FLAGs and a note in a row under the LEDs; on the root sheet only U7.5 and C12.1 relabelled `5V_FB2`. Applied (backup `*.before-beads-20261205-090845.*`, board and both sheets): **DRC 0 unconnected, 0 clearance errors, parity 0; ERC unchanged; ground whole; every 5 V net a tree; no LED 5 V run crosses a slot line west of a coil any more** (left: the main +5V at the west edge, task 5, and two east-edge crossings that enclose no coil). Firmware tile map unchanged. Picture `Tile A1-D4-led-5v.png` (beads yellow). Scripts `tools/led_route/fb_place.py`, `fb_nets.py`, `fb_sch.py`. `tile_netlist`'s `LED_BEADS`/`LED_5V` (the 2026-11-28 FB1–FB6 plan) are stale like `LED_WALK`: don't run `make_led_sch.py` on A1-D4 |
+| Ferrite beads at the LED +5V slot crossings (2026-12-05, user: "add beads yea, but keep their placement as geometrical as much as possible ... only on the bottom layer") | **8 beads FB1–FB8 on A1-D4**, Murata **BLM18KG601SN1D** (600 Ω at 100 MHz, 1.3 A, 0603, LCSC C85833, `ChessBoard:L_0603_1608Metric`), one at every LED +5V crossing of a slot line west of a coil, **on the bottom, each centred on its slot line at the run's x, pads along the run**: FB1 (97.3, 45), FB2 (146.12, 45), FB3 (46.8, 95), FB4 (197.6, 95), FB5 (46.8, 145), FB6 (147.8, 145), FB7 (90.5, 195), FB8 (197.6, 195). The crossing track was split onto the pads, so no new routing, except FB6: that crossing was on F, so it gets a via 2 mm each side of the bead. To make FB3 and FB5 sit alike (and FB3 clear the speaker's courtyard), both a-file west +5V runs are at x 46.8 (the user's y 95 run moved 0.2 mm east) and both data lanes LD60/LD58 at x 47.6 (LD58 moved 0.1 mm east). **Each fed run is its own net `5V_FB<n>`** (pad 1 on the feeding side): FB1 band 1 a/b junction; FB2 the gate (U7, C12) and band 1 east, which feeds FB4 (band 2 c/d junction); FB3 band 2 west and centre, which feeds FB5 (band 3 west), FB6 (the (144, 170) group); FB5 feeds FB7 (band 4), which feeds FB8 (band 3 c/d). 11 LEDs stay on +5V (band 0's seven along the north edge, a4 SW / a3 NW by U2, d4 SE / d3 NE at the east edge), 52 sit behind beads; band 3 east is behind four in series (~0.15 V drop at the 0.25 A LED budget). On `leds.kicad_sch`: the 52 LEDs' and caps' 5 V labels renamed, FB1–FB8 with PWR_FLAGs and a note in a row under the LEDs; on the root sheet only U7.5 and C12.1 relabelled `5V_FB2`. Applied (backup `*.before-beads-20261205-090845.*`, board and both sheets): **DRC 0 unconnected, 0 clearance errors, parity 0; ERC unchanged; ground whole; every 5 V net a tree; no LED 5 V run crosses a slot line west of a coil any more** (left: the main +5V at the west edge, and two east-edge crossings that enclose no coil). Firmware tile map unchanged. Picture `Tile A1-D4-led-5v.png` (beads yellow). Scripts `tools/led_route/fb_place.py`, `fb_nets.py`, `fb_sch.py`. `tile_netlist`'s `LED_BEADS`/`LED_5V` (the 2026-11-28 FB1–FB6 plan) are stale like `LED_WALK`: don't run `make_led_sch.py` on A1-D4 |
 | Copied to E1-H4, E5-H8, A5-D8 (2026-12-05, user: "finish the other tiles") | **LEDs, caps, slits, LED routing, beads and the gate on all three**, as images of A1-D4 (E1-H4 = A1-D4 shifted 24 mm west; E5-H8 = turned 180°, (264 − x, 264 − y); A5-D8 = (288 − x, 264 − y); on the turned tiles a corner k becomes (k + 1) % 4 + 1, NW↔SE, NE↔SW), from copies, applied with backups `*.before-leds-20261205-190037.*` (board and root sheet). Each tile has 63 LEDs, none at its own J3 corner: **E1-H4** e4 NW (D101/C141 left out; h4 NE's D402/C442 added, chain renumbered from LD43), **E5-H8** e5 SW (D1304), **A5-D8** d5 SE (D1603/C1643 left out; a5 SW's D1304/C1344 added, renumbered from LD43). Slits: E1-H4 446 (the NW J3 corner loses only 2), E5-H8 and A5-D8 442. Beads FB1–FB8 sit at the images of A1-D4's crossings; **E1-H4 adds FB9** at (22.8, 45) on e4's slot line: J3's +5V runs down x 22.8 through FB9 (net 5V_FB9) to e4 SW / e3 NW (D104, D501) and on to FB3. **E1-H4's own fixes:** its north +5V (J3 → U2, which ran on B at y 26.6 right through the band-0 LEDs) now drops to F at (37, 26.6), runs at y 24.356 under the link lanes to x 206.5 and on B at y 24.356 to the east +5V at x 228 (the B north strip above the LED lanes stays 3 mm wide where it meets the spine); band-0 pairs drop to it at x 77.2, 127.2, 177.2 as on A1-D4; h4 NE / h4 SE / h3 NE are fed from the east +5V by a B run at y 36.25 and F down x 216 (A1-D4's d4 SE feed); the +3V3 from U2 jogs north to y 125.55 round h2 NE's LED, cap and LD46 via (h2 NE's ground then needed a tie and a via at (209, 127.233)); U3's address strap put back to E1-H4's own (the sync had brought A1-D4's); LINK_MISO's last hop moved off R13's +3V3; 3 stitch vias. A1-D4 itself got a small re-lay of a few NW-corner LED stubs (LD02, LD32, LD33, LD58, LD59, LD62), two 5 V pieces and two GND vias during the copy (backup `Tile A1-D4.before-nwlanes-20261205-142457.kicad_pcb`). **Schematics:** the three root sheets regenerated with `make_tile_sch.py --root-only` (now with U7, U8, R16, R17, C12, C13 and U3.2 = LED_EN; `tile_netlist.LED_TILES` holds all four tiles and `LED_GATE_5V` is 5V_FB2 everywhere, A1-D4 included), and each `leds.kicad_sch` written **from the board** by `tools/led_route/led_sch_board.py` (parts, chain order and bead nets read off the pads; `tile_netlist.led_chain`/`LED_BEADS` don't describe these tiles). Front silk redrawn (`-SilkOnly`, 0.8 mm rims). **Result on the real tiles:** 0 clearance errors, schematic parity 0, ERC no errors, ground whole, every 5 V net a tree; E1-H4 0 unconnected. **One LED pair on each turned tile had no +5V after the copy**: E5-H8 e6 SW / e5 NW (D904, D1301, x 28.75, y 185–203) and A5-D8 a6 SW / a5 NW (x 52.75), the images of A1-D4's d4 SE / d3 NE, which J3's +5V fed from the east edge (these tiles' J3 is elsewhere). **Also found (2026-12-05): the copy left 5V_FB8 crossing the y 119 slot line with no bead** on both turned tiles (E5-H8 x 24.65, A5-D8 x 48.65): it is A1-D4's east-edge run at x 239.35, which encloses no coil there, but a 180° image puts the east strip on the west edge, west of every coil in the row. The check after the copy used A1-D4's slot rows, so it missed it: check each tile against its own rows (y 69/119/169/219 on the north tiles). **Both fixed** (2026-12-05: routed on copies while the user was away, then applied at the user's word, backups `*.before-pairfeed-20261205-205859.*` (board) and `leds.before-pairfeed-*` (sheet)): **FB9** on the y 119 crossing (the copper south of it, e7 SW / e6 NW's LEDs, becomes 5V_FB9); D904's DIN via moved straight behind its pad (u 24.70), which frees the strip; a **0.4 mm B run** from e6 NW's 5 V via (27.8, 150.4) down x 24.9, 0.8 mm outside the LED lane at x 25.7, with **FB10** on the y 169 slot line, then 45° onto the pair's via (5V_FB10). A5-D8 is the same 24 mm east. On both tiles: 0 clearance errors, 0 unconnected, parity 0, ERC no errors, ground whole, every 5 V net a tree, no LED 5 V slot crossing left, all 63 LEDs fed. The pair sits behind six beads (FB3, FB5, FB7, FB8, FB9, FB10), ~0.2 V drop at most. Scripts `tools/led_route/pairfeed.py` then `pairnets.py` (own process), refill, `led_sch_board.py --force`. `Tile <name>-led-5v.png` refreshed (all green). |
 | Next | **All four tiles' LEDs are fed (2026-12-05).** STEPs for the base pockets and the JLC order files, **once all four tiles are ready** (user, 2026-12-05). Finish: lead-free HASL (decided). **JLC order files written 2026-12-06** (see *Order files*); the STEP export is left |
 
@@ -1167,8 +578,15 @@ tile open):
   E5-H8 and A5-D8 716 (31 lines). Left out: the slits, coil pads, holes, link pads, JP1, and on A1-D4
   one part **the user hand-solders**: **U10, the ESP32-S3
   module** (user, 2026-12-06: "Hand-solder U10", because JLC places it only with Standard PCBA, which
-  raised the price a lot; buy it at Mouser 356-ESP32S3WRM1N16R8 or LCSC C2913202). JLC still pastes
+  raised the price a lot; buy it at Mouser 356-ESP32S3WRM1N16R8, not from LCSC: see *Parts rule*). JLC still pastes
   U10's pads, its big ground pad included, so the hand-soldering starts from tinned pads.
+- **Parts rule (user, 2026-12-25):** JLC-library parts only if JLC populates them; never buy library parts to fit by hand
+  ("too high of a shipping fee"). **What a part may add on top of the normal assembly fee** (wave or hand soldering, a
+  forced Standard PCBA, X-ray, fixtures): **under $5, fine** ("seems cheap enough"); **$5 or more, up to 20 % of the board
+  price, ask the user first** with the amount; **over 20 %, drop the part** without asking. Board price = that board's JLC
+  order total (bare boards, assembly and parts, before shipping and tariffs; agent's reading). Check
+  `jlcpcb.com/partdetail/C…` (KiCad skill §9). Checked 2026-12-25: every part in the four tiles' BOMs adds nothing; the
+  link post's pogo strips C55111298 add about $4.10 (fine); U10 needs Standard PCBA (stays hand-soldered, as decided).
 - **The CPL is in JLC's own terms** (user, 2026-12-06, from JLC's placement preview: "Can you edit it to
   match what JLC should do instead?"). KiCad's position export put the ICs 90° or 180° off, the side LEDs
   turned and 0.57 mm off their pads, and every bottom part at 45° (the LED caps) across its pads. JLC
@@ -1209,78 +627,29 @@ The pour on every tile is a comb: each row's slot line (coil centre height, from
 
 Fixes: a **ferrite bead** (high impedance at 13.56 MHz, e.g. ~600 Ω at 100 MHz, 0603, ≥ 1 A) in series at each crossing, or reroute the crossings into the east spine. For the main power nets above the user closed the task on 2026-12-05 (no beads or reroute planned). **The LED 5 V follows the rule** (2026-12-05, A1-D4): eight beads FB1–FB8, one per crossing, see *LEDs* → *Ferrite beads* (the six-bead plan of 2026-11-28 is superseded). On A1-D4 the east spine can't take a 5 V trunk (J3's link lines fill it on both layers from y 28 to 62).
 
-### Candidate parts: where everything is and where it stands
+### Ground under the readers (found 2026-12-25, fixed in the files 2026-12-26)
 
-*Last checked 2026-11-15.* **Since 2026-12-06 the chosen parts are on the
-piece PCBAs (see *Piece PCBAs*): rook 16PX10000MEFC16X31.5, knight 7447075;
-the table below is the early test-board survey.** Keep this section current: update it whenever a
-part is added, dropped, assigned to a piece, or its files or findings change.
+LED data, LED 5 V and link traces cut the pour under some readers on both layers: **DRC passed** (still
+connected) but capacitors sat 130-308 mm of copper from their chip's ground pad, so they did nothing at
+13.56 MHz. Found by the Board Firmware session with `tools/ground_paths.py` (their PR #30): on Tile 1 the
+squares over 100 mm (a3, b1, d1, d2) are exactly the four that need a weaker drive. **Not proven the cause.** The two-wire test on
+Tile 1's b1 is closed (user, 2026-12-27); no result is recorded.
 
-There are 6 candidate parts, all from the DigiKey "Chess" list. No
-quantities are set and none is assigned to a piece yet.
-
-**Where each part's files are** (`<part>` is the manufacturer part number,
-paths are under `Chess Board/PCBs/`):
-
-| What | Where |
-|---|---|
-| STEP model as downloaded (inbox) | `lib/inbox/<part>.stp` |
-| Vendor symbol (inbox) | `lib/inbox/<part>.kicad_sym` |
-| Vendor footprint (inbox) | `lib/inbox/footprints.pretty/<footprint>.kicad_mod` |
-| STEP model KiCad uses | `lib/ChessBoard.3dshapes/<part>.step` |
-| Symbol KiCad uses | `lib/ChessBoard.kicad_sym`, symbol named `<part>` |
-| Footprint KiCad uses | `lib/ChessBoard.pretty/<footprint>.kicad_mod` (names in the table below) |
-| Piece test board | `test boards/piece boards/<part>/<part>.kicad_pro` and `.kicad_pcb` |
-| 3D renders | `test boards/piece boards/<part>/<part>-iso.png` and `-top.png`; all six side by side in `test boards/piece boards/pieces-overview.png` |
-| 3D model position fixes | `tools/pieces.json`, keyed by `<part>` |
-| Generated status table | `test boards/piece boards/STATUS.md` |
-
-All 6 parts have every file above. The one exception is
-SHBC24W-2R1B0065V, which has no vendor symbol or footprint.
-
-**Status of each part:**
-
-| Part | Maker, DigiKey PN | What it is | Looks (placed size from the STEP model) | Footprint in `ChessBoard` | 3D model | Pads on the 12.7 mm disc |
-|---|---|---|---|---|---|---|
-| 16PX10000MEFC16X31.5 | Rubycon, 1189-1125-ND | Electrolytic capacitor, 10,000 µF, 16 V, radial. **Rook candidate** | Tall dark-red can, 16 mm Ø × 31.5 mm, top at ~33.5 mm | `CAP_PKPZ_16X31P5_RUB` (Ultra Librarian) | Correct as supplied | **Fit**: 7.5 mm lead pitch, 9.1 mm pad span |
-| 7447060 | Würth, 732-1430-ND | WE-FI toroidal line choke, 300 µH, 2 A | Toroid ~20 mm Ø × 11 mm thick, ~19 mm tall. STEP has no colours, so it renders plain white | `L_Wurth_WE-FI_7447060` (Würth library) | Fixed: rotated 90° about Z, lifted 9.72 mm | **Fit**: 9 mm pitch, 10.4 mm span |
-| 7447070 | Würth, 732-1425-ND | WE-FI toroidal line choke, 100 µH, 5 A | Red toroid with copper winding, ~22 mm Ø × 10 mm thick, ~22.5 mm tall | `L_Wurth_WE-FI_7447070` (Würth library) | Fixed: rotated 90° about Z, lifted 11.23 mm | **Fit**: 8 mm pitch, 10.0 mm span |
-| 7447075 | Würth, 732-1434-ND | WE-FI toroidal line choke, 860 µH, 3 A | Red toroid, dense winding, ~25 mm Ø × 16 mm thick, ~25 mm tall | `L_Wurth_WE-FI_7447075` (Würth library) | Fixed: rotated 90° about Z, lifted 12.37 mm | **Don't fit**: 14 mm pitch, needs ~16.6 mm |
-| CTX20-2-52LP-R | Eaton, 283-5113-ND | Inductor, 20 µH, 3.2 A | Squat black drum, ~12.5 mm Ø × 7.5 mm tall, about the size of the disc | `CTX20-2-52LP-R` (Ultra Librarian) | Correct as supplied | **Don't fit**: 11 mm pitch, needs ~13.6 mm |
-| SHBC24W-2R1B0065V | KEMET (now YAGEO), 399-19154-ND | Choke, 65 µH, 30 A | Orange toroid with KEMET logo, **~58 × 31 × 58 mm: wider than a 50 mm square** | Placeholder `SHBC24W-2R1B0065V_ModelOnly`: 3D model only, no pads (KEMET supplies no footprint) | Fixed: stood upright (−90° about X), lifted 28.8 mm | Unknown: no footprint |
-
-Notes:
-- **What "fit" means:** the copper stays at least 0.5 mm inside the disc
-  edge, which is KiCad's default rule and what DRC checks. The 3 parts that
-  fit pass DRC. The 2 that don't fail it with board-edge clearance errors,
-  as expected.
-- **Leads that don't fit:** such a part could still be a piece if its leads
-  are bent inward or the 1/2 in limit is relaxed. That's the user's call.
-- **The Würth parts** are the closest match to the ~1 in exposed-winding
-  knight idea. Their leads hang 14–25 mm below the board because the models
-  show them untrimmed.
-- **Vendor library names:** the vendor files point at their own libraries
-  (`Inductor_THT_Wurth:…`, `${WE_3DMODEL_DIR}`). The import step rewrites
-  both to the project library.
-- **Piece boards** are board-only: their schematics are empty.
-
-### Piece PCBAs (2026-12-06)
-
-User, 2026-12-06: "Use this capacitor and inductor's cad models. Also the IRF260N and stm components ... Make the PCBAs for each piece. Lets forget about the brass and 3D printed bodies for a sec ... include an smt inductor at the bottom for a magnet, same as used on the chess board". Then: "increase the pcb diameter such that all the pieces fit with their respective footprint" (the knight's bent-in leads looked wrong).
-
-- **Boards:** `PCBs/product/Piece <Name>/` (Rook, Knight, Bishop, Queen, King), each a **17 mm round board** (**reverses the 12.7 mm / 1/2 in limit** for the piece PCBs; the printed bodies' 13 mm PCB seat still has to be redone), 2-layer, black mask, white silk, HASL, board-only (no nets), component centred on top, **cjiang FXL0420-3R3-M magnet target (L2, `L_cjiang_FXL0420`) on the bottom**. 17 mm = the widest stock pad reach (knight 7.8 mm) + 0.5 mm copper-to-edge, with margin. DRC 0 violations on all five. Generator `tools/make_piece_pcbas.py` (KiCad Python; `--force`, `--no-render`, `--only=<Name>`), `tools/make_chip_heatsink.py` (king heatsink STEP). **Pitfall:** `BOX2I.Merge` on pad bounding boxes crashes KiCad on many pads and the process hangs on the Windows crash dialog; the script uses min/max.
-- **Parts, all with their stock footprints (nothing bent or narrowed):** Rook = Rubycon 16PX10000MEFC16X31.5. Knight = Wurth 7447075 (860 uH, 14 mm lead pitch). Bishop = IRFP260N (KiCad TO-247-3 pads, 5.45 mm pitch) with the WE-HTO 40902100191909 heatsink; its **middle pad is moved 4.9 mm out of the way (user, 2026-12-06: "have the middle pin out of the way so we put the inductor in the middle")**, so the magnet inductor is centred like the others (the middle lead is bent to reach it: custom model `PCBs/lib/ChessBoard.3dshapes/IRFP260N_WE-HTO_40902100191909_bent.step` from `tools/make_bishop_bent_lead.py` (FreeCAD): KiCad's straight middle lead cut away, replaced by a 1.2 x 0.6 mm ribbon leaving the body, angled ~51 degrees over the board, then straight down through the hole). Queen = STM32G070RBT6 in LQFP-64 10x10; King = the same with a 9x9 finned heatsink (a generated stand-in).
-- **Keying notch (user, 2026-12-06: "circular cutout on the pcbs so they face one direction only when placed on the piece bodies"):** one **R 1.0 mm half-round bite** in the rim of every piece PCB, at KiCad +y (the "south" edge in the top view), the same on all five (`NOTCH_R`, `outline()` in `make_piece_pcbas.py`). It sits clear of every pad (nearest 1 mm). The printed body's PCB seat needs a matching tab, still to do.
-- **Pawn candidates (user, 2026-12-06: "a big and colorful Zener diode ... ECG5278A ... and another example with the BZX85C ... stand up vertically like the picture"):** two boards, `Piece Pawn ECG5278A` and `Piece Pawn BZX85C`, same 17 mm disc, notch and bottom magnet inductor. No maker CAD found (NTE, SnapEDA, PCB-3D have none for the DO-5; none for the BZX85C either), so both are **hand-made approximate STEPs** (`tools/make_pawn_zeners.py`, FreeCAD; `ECG5278A.step`, `BZX85C_vertical.step`). **ECG5278A = NTE5278A**, 50 W 56 V zener in a **DO-5 stud case** (hex 17.5 mm across flats, ~32 mm tall with its flexible lead; steel and copper, not colourful; dimensions are the typical JEDEC outline, not read from the NTE datasheet), standing on its hex face on a Ø12 case pad, stud left off (it would land under the magnet inductor). **BZX85C56** = Vishay 1.3 W glass DO-41 (2.6 x 4.1 mm, red with white/black/blue bands), standing on lead 1 with lead 2 arched over into a hole 5.08 mm away (~9 mm tall). Footprints `DO-5_ECG5278A_Standing`, `DO-41_BZX85C_Standing`. The pawn component is **not chosen** between them.
-- **Pawn, glass and 5 W (user, 2026-12-06: "I like the small glass one", then a photo of a 1N5349B: "the same for something like this one ... ideally the biggest possible one that fits the PCB", and the glass one "with an orange and black glass (if they have it)"):** `Piece Pawn BZX85C` now has an **orange body with black bands** (the real part's body colour is not confirmed; Vishay's cathode band is black) and `Piece Pawn 1N5349B` is new: **1N5349B, 12 V 5 W**, onsemi case 017AA / DO-201AE (the 5 W family 1N5333B-1N5388B shares the body), black body with a grey cathode band, standing on lead 1 with lead 2 arched over into a hole **10.16 mm** away (pads Ø2.6, drill 1.5; the biggest pitch that keeps copper 0.5 mm inside the 17 mm edge with the body inside it), ~17 mm tall. Body 5.2 x 8.9 mm and 1.2 mm leads are approximate (the onsemi drawing wasn't readable). Models `1N5349B_vertical.step`, `BZX85C_vertical.step`; footprint `DO-201AE_1N5349B_Standing`. The ECG5278A board is kept but the user preferred the glass style.
-- **Pawns decided (user, 2026-12-06: "lets only use the 1N5349B for both pawns"; earlier the same day BZX85C white / 1N5349B black):** both pawns = `Piece Pawn 1N5349B`; the BZX85C and ECG5278A boards are dropped (left in place, unused). Lineup of all pieces: `PCBs/product/_lineup/lineup.png`. Renders `Piece <Name>-iso/-wide/-bottom.png`.
-
-### Piece test boards
-
-The user wants **one small PCB per candidate component**, "to move around to
-gauge size and aesthetic as much as we can". Each is a 12.7 mm round board
-with the part centred on it and its part number on the back silkscreen.
-They're generated by `tools/make_pieces.py` (see *How to work on it*).
+**Fixed on all four tiles** with `tools/ground_fix.py` (routes short GND traces, with vias, to cut-off
+capacitors; slot strips and coil octagons are walls) and `tools/ep_vias.py` (ground vias in or beside each
+reader chip's centre pad). Longest ground path per reader: **34 mm or less, except a3 (42 mm) and b3 (41 mm) on
+A1-D4**, both only the digital supply capacitors (antenna capacitors 27 mm or less everywhere, driver supply 33
+or less). a3 and b3 are walled in by bus and LED traces: shorter means moving those. Before the fix 17 of 64
+readers were over 60 mm (b1 was 293). **Why 42 is fine:** on Tile 1, squares with 46-85 mm paths read at normal
+drive (a4 85, c4 55); only those over 100 mm need a weaker one. A rough circuit model (scratch, not in the
+repo) agrees: 27 mm antenna paths change the reader's signal by about 2 %. No coil is ringed
+(`tools/ground_rings.py`; A5-D8's west bridge is still the only way across its slot), DRC and parity clean,
+order files redone, the three joined boards rebuilt from the tiles (speaker move included).
+**Rule: after any routing change near a reader or LED, run `ground_paths.py <board> --all`** (and
+`ground_fix.py` on a copy if needed), then DRC: the router can come out 0.02 mm too close to a via. No other
+chip had the fault; the Link Post has no chips. Not covered: capacitors whose power side (not ground) takes a
+long way round.
+**Boards ordered before 2026-12-26 (Tile 1) still have the fault.**
 
 ## Firmware
 
@@ -1397,9 +766,24 @@ Facts the hardware fixes:
    first) with every chip select high, clear LED_EN; latch = data low > 80 µs.
    Never run a reader transfer while LED_EN is set. Map chain index → square and
    corner from `tile_netlist.led_chain` (printed on each tile's LEDs sheet).
+   **One-piece board (2026-12-26):** 64 LEDs per tile: the extra one is 42nd in the
+   A1-D4 and E5-H8 chains and 63rd in E1-H4 and A5-D8, so `tile_map_gen.c` needs a
+   variant for it (not written).
    **Budget 0.5 A per tile including the readers** (≈ 0.25 A for LEDs; ~36 mA
    per LED at full white, ≤ 70 % grey level with all three colours on); power
    down idle readers.
+6. **Readers with the charging capacitors (C5/C6 100p, C9/C10 47p): never stronger than
+   d_res 9** (user, 2026-12-27; built in v1.11.0). Simulated (`tools/nfc_sim/piece_link.py`'s
+   model, not measured): at full drive an empty square draws ~160 mA with the coil as modelled
+   and up to ~280 mA if its inductance is 10-15 % lower; the ST25R100's absolute maximum is
+   **180 mA**, and its own limiter only acts at 250 mA. At d_res 9 it stays under 150 mA over
+   ±15 %, the receive pins stay under their 3 Vpp limit, and a piece still gets ~22 mA (26 at
+   full drive). The firmware can't see the capacitors, so **every square is limited to 9 unless
+   told otherwise** (console `limit`, saved per square; 0 = no limit). It holds in `st_write()`,
+   the one way to a reader's registers: keep it that way. **Tile 1 as built (47p/10p) has its
+   limit off (`limit A1-D4 0`, 2026-12-27), except d1, kept at 11; a square that gets the new
+   capacitors needs `limit <square> 9` before it is powered with them.** Tested on simulated chips and
+   run on Tile 1, which has the old capacitors.
 
 ## Web app (started 2026-12-22)
 
@@ -1628,16 +1012,17 @@ Chess/
     │   ├── product/                       ← THE OFFICIAL PRODUCT (what gets manufactured)
     │   │   ├── Tile <name>/               ←   the 4 reader tiles (+ renders, schematic PDF, fab/ = JLC order files)
     │   │   ├── Link Post/                 ←   centre-post PCB: pogo pins under the tiles' link pads (routed)
-    │   │   ├── Piece <Name>/              ←   the piece PCBAs, 17 mm round (King, Queen, Bishop, Knight, Rook, Pawn 1N5349B; Pawn BZX85C/ECG5278A unused)
-    │   │   ├── _lineup/                   ←   renders of every piece PCBA side by side (lineup.png)
+    │   │   ├── Piece Drive/, Piece Coil/  ←   the self-moving pieces' two boards (generated by tools/piece/; fab/ = JLC order files)
     │   │   └── _staging/                  ←   staged tile boards/root sheets waiting for apply_tiles_staging.ps1
     │   ├── test boards/
     │   │   ├── NFC Test 2x2/              ←   NFC test board: 4 squares, one reader coil each (ordered)
     │   │   └── piece boards/<mfr part>/   ←   one 12.7 mm round board per candidate part (+ STATUS.md, pieces-overview.png)
     │   ├── concepts/
     │   │   ├── Board Overview/            ←   assembled 448 mm overview (Chess Board.kicad_pro), PREVIEW ONLY, never fab; preview-overview.png
+    │   │   ├── Piece PCBAs - component style (parked)/  ← the old 17 mm piece boards and their line-up render
     │   │   ├── ESP32 fit/                 ←   scale drawing of where the ESP32 module fits
-    │   │   └── Whole Board/, Half South/, Half North/  ← the tiles joined for a JLC quote (tools/merge); QUOTE ONLY, never fab
+    │   │   ├── Whole Board/                   ←   the one-piece 448 mm version, joined in copper (tools/merge)
+    │   │   └── Half South/, Half North/       ←   the tiles joined for a JLC quote; QUOTE ONLY, never fab
     │   └── lib/                           ← PROJECT LIBRARY (the copies KiCad uses)
     │       ├── ChessBoard.pretty/         ←   footprints
     │       ├── ChessBoard.kicad_sym       ←   symbols
@@ -1647,20 +1032,21 @@ Chess/
     ├── fonts/                             ← Roboto Mono Regular + Medium (googlefonts/RobotoMono, OFL)
     ├── datasheets/                        ← PDFs for chosen ICs (ST25R100 datasheet, AN6065, X-NUCLEO-NFC09A1 brief)
     ├── CAD/                               ← EVERY NON-PCB 3D MODEL, mirrored in Fusion (see below)
-    │   ├── Pieces/                        ←   the official pieces (saber): <Piece>/ = standard height,
-    │   │   ├── King/ (+ Short/, Tall/)    ←     <Piece>/Short/, <Piece>/Tall/; Queen, Bishop, Knight, Rook, Pawn alike
-    │   │   └── saber-set-standard.step, floor-disc, tag-cover, README.md, bodies-info.json, preview-*.png
+    │   ├── Pieces/                        ←   the self-moving pieces, one folder each (Pawn/ so far: STEPs, README, ORDER.md = what to buy, SENSORS.md, previews)
     │   ├── Board/                         ←   the base (carved-wood PLA quadrants + assemblies, previews)
-    │   ├── Concepts/                      ←   Pieces - tech / classic-wood / organic (Short, Standard, Tall),
+    │   ├── Concepts/                      ←   Pieces - component style (parked) (README.md = all the old piece requirements),
+    │   │                                  ←     Pieces - tech / classic-wood / organic (Short, Standard, Tall),
     │   │                                  ←     Hub link (hub + inner support sketch), Base 9-piece split (old), Base 5-piece (old)
     │   ├── Test Parts/                    ←   fit and function test prints (empty so far)
     │   └── _sync/                         ←   Fusion sync request, state and log
     ├── firmware/
     │   ├── nfc_test_2x2/                  ← STM32G070 bring-up firmware for the 2×2 test board (tag → LED, UID on the VCP)
+    │   ├── piece/                         ← the self-moving pieces' firmware, STM32G031 (README, PC tests, piece_cmd.py)
     │   └── chessboard/                    ← THE PRODUCT FIRMWARE, ESP32-S3 (ESP-IDF; see *Firmware* and its README)
     ├── webapp/                            ← THE WEB APP (see *Web app*): src/, build.py → dist/chessboard.html, tests/, CHANGELOG.md
     ├── _build/                            ← rebuildable cache: preview meshes (STL) and render scratch, not CAD
     └── tools/                             ← generators, paths.py, per-part tweaks (pieces.json)
+        ├── piece/                         ←   the piece boards: schematic, layout, routing, checks, order files
         ├── merge/                         ←   joins the tiles into halves / one board, with their order files (README.md)
         ├── spi_route/                     ←   the SPI bus router used on A1-D4 (see KICAD_SKILLS.md)
         ├── led_route/                     ←   LED data-chain templates, router, ground-cluster and stitch tools (2026-12-02)
@@ -1673,7 +1059,7 @@ The inbox is a drop folder; never point KiCad at it. Every project has an
 into `PCBs/lib/` by a relative path. Footprints refer to their 3D model as
 `${KIPRJMOD}/../../lib/ChessBoard.3dshapes/<part>.step`, which works from any
 project two folders below `PCBs/` (`product/<x>`, `test boards/<x>`,
-`concepts/<x>`). The piece boards sit one level deeper and use
+`concepts/<x>`). The piece boards (test and parked) sit one level deeper and use
 `../../../lib` (`paths.lib_rel()` works it out; `make_pieces.py` uses it).
 Add new footprints, such as LEDs, to `PCBs/lib/`.
 
@@ -1684,8 +1070,8 @@ Add new footprints, such as LEDs, to `PCBs/lib/`.
 then by either name)
 (user, 2026-11-22: "make sure the projects folder matches the one on autodesk
 and gets updated the same"). Every `.step` in `CAD/` is a Fusion design in the
-same folder with the same name: `CAD/Pieces/King/Short/K-Top-White.step` is
-*Chess Board CAD > Pieces > King > Short > K-Top-White*. PNG, JSON and README
+same folder with the same name: `CAD/Pieces/Pawn/Pawn-Shell.step` is
+*Chess Board CAD > Pieces > Pawn > Pawn-Shell*. PNG, JSON and README
 files and `_sync/` stay local.
 
 - **STEP only, no STL in `CAD/`** (user, 2026-11-22: "I only need the .step /
@@ -1694,16 +1080,13 @@ files and `_sync/` stay local.
   `Chess Board/_build/` (`paths.BUILD`, `preview_dir`, `BOARD_PREVIEW`,
   `HUB_PREVIEW`, `RENDER_TMP`), which is a rebuildable cache, not CAD.
 
-- **Top folders (user):** `Pieces` (one subfolder per piece: King, Queen,
-  Bishop, Knight, Rook, Pawn; the standard height in it, Short/ and Tall/
-  below), `Board` (the base), `Concepts` (parked piece styles, the hub/link
+- **Top folders (user):** `Pieces` (one subfolder per piece), `Board` (the base), `Concepts` (parked piece styles, the hub/link
   sketch, the old 9-piece and 5-piece base splits), `Test Parts` (fit and function test
   prints).
 - **Put new CAD in the right folder** and give generators their folder through
   `tools/paths.py` (`CAD_PIECES`, `CAD_BOARD`, `CAD_CONCEPTS`, `CAD_TEST`,
-  `style_dir`, `piece_dir`, `preview_dir`). The product piece style
-  (`paths.PRODUCT_STYLE`, now `saber`) goes in `Pieces/`; any other style in
-  `Concepts/Pieces - <style>/`.
+  `CAD_SABER`, `style_dir`, `piece_dir`, `preview_dir`). The self-moving pieces go in `Pieces/`;
+  the parked styles are in `Concepts/Pieces - <style>/`.
 - **The sync:** the Fusion add-in **ChessPieceSync** (source
   `tools/fusion/ChessPieceSync/`, installed by `tools/install_fusion_sync.ps1`;
   Fusion loads it at start). `ChessPieceSync.py` is only a loader; the logic is
@@ -1758,6 +1141,11 @@ files and `_sync/` stay local.
   lookup at `Chess Board/fonts/`, so Roboto Mono doesn't need to be installed. All text is
   converted to outline shapes, so the boards and Gerbers look the same on
   any machine.
+- **Keep the silkscreen tidy** (user, 2026-12-25): after `run_make_boards.ps1 -SilkOnly` or moving parts, run
+  `tools/tidy_tiles_silk.py` (KiCad's Python): art trimmed off the slit openings, every shown reference clear of
+  pads and at least 0.8 mm from other text, or hidden; only silkscreen changes. It backs up into
+  `Projects/Chess-archive/` and skips a tile that is open in KiCad or has unsaved changes. Then rerun
+  `tools/fab_tiles.py`.
 - **Coordinates:** the script works in assembled-board millimetres: 448 mm
   square, playing area starting at 44 mm. Each tile is shifted onto its own
   KiCad page at a 20 mm offset.
@@ -1801,7 +1189,6 @@ files and `_sync/` stay local.
   the slow 3D renders. Then:
   - look at the new `-iso.png`
   - remake `PCBs/test boards/piece boards/pieces-overview.png`
-  - update *Candidate parts: where everything is and where it stands* above
 - **3D model alignment:** vendor STEP files often sit wrong, e.g. centred on
   the body, or lying on their side. Fix them per part in
   `tools/pieces.json` (`model_offset` in mm, `model_rotate` in degrees). Check
@@ -1843,41 +1230,28 @@ waiting on a decision or not started go into *Backlog*.
 
 ### Active tasks
 
-1. **NFC check on the tapered pawn** (2026-11-24): its metal starts ~6 mm up
-   and is 21.7 mm across at the bottom (just under the 22 mm tag), below the
-   ~8–10 mm the *Brass ballast* rule asks for. Bishop and knight are fine again
-   (bishop's metal now starts 12.9 mm up; knight is a Ø18.6 cylinder from
-   9.1 mm). Test the pawn on the 2×2 board, or raise its printed bottom too.
-2. **B2 on the 2×2 test board resets with its field on** (2026-11-26): inspect
-   B2's antenna path (RFO1/RFO2 → 270 nH → caps → coil) for a short, a solder
-   bridge or a wrong part, and its VDD_DR / +3V3 decoupling. Then check that B2
-   runs at `d_res` 0. (A2, A1 and B1 are confirmed: with 4 tags at once they read
-   every poll at full drive, and only B2 browns out.)
-
-3. **Magnet target part** (2026-11-28): find a stronger ferromagnetic part for the
+1. **Magnet target part** (2026-11-28): find a stronger ferromagnetic part for the
    tiles' L1 spot (and L2–L5, the same part since 2026-12-05), to the spec under
    *Centre post* → *Magnet target part* (the user is giving this to another agent).
    Meanwhile L1–L5 carry a same-size JLC part (fitted 2026-12-06): cjiang FXL0420-3R3-M,
    C167207, about the same pull as the Bourns part it replaced.
-4. **LEDs on the other three tiles** (2026-11-28; copied 2026-12-05, see *LEDs* →
-   *Copied to E1-H4, E5-H8, A5-D8*): all 63 LEDs fed on every tile (the last pair
-   on E5-H8 and A5-D8 applied 2026-12-05), DRC 0 unconnected and parity 0 on all
-   four. Finish decided: lead-free HASL. JLC order files written 2026-12-06
-   (`Tile <name>/fab/`). STEPs exported and the base rebuilt on them 2026-12-18.
 
-5. **USB-C J2 through-hole for JLC assembly** (user, 2026-12-15: "add the through holes to the usbC such that we can have it be auto populated by jlcpcb"):
-   **Done on A1-D4 on 2026-12-15**: J2 is now the Hroparts TYPE-C-31-M-12 (LCSC C165948, JLC Extended) with plated shell slots and
-   two pegs; it is in A1-D4's BOM and CPL (fitted by JLC at (24.966, -36.2), bottom, 90°; the fit puts its pads within 0.3 mm of ours),
-   and the schematic, footprint, 3D model and tools agree. (The STEP re-export and base rebuild were done 2026-12-18.) Left: (a) glance at JLC's placement
-   preview for J2 when ordering, and confirm the 0.6 mm pegs and 0.6 × 1.4 / 1.7 mm slots pass JLC's drill check; (b) the new USB
-   fan-out has not been plugged in: check on the first board that VBUS, CC and D+/D− still work and the shell sits flush.
-   **The A1-D4 the user has and will test soon has R31 = 33 Ω, not the 220 Ω now in the files** (2026-12-19): unplug USB before lifting a tile.
-6. **Tile 1 bring-up** (2026-12-21): J2 reflowed by the user (2026-12-23); the board joins the home Wi-Fi, serves the app and takes firmware over Wi-Fi (`ota.ps1`, which tries `http://chessboard.local/` (v1.8.6), then asks the board over USB: the router restarted on 2026-12-24 and moved it from .28 to .10). **Readers fixed 2026-12-23 (v1.8.1)**: the chip select now leads and trails the clock. **v1.8.2**: b1, d1, d2, d3, a3 and c4 (and d4 now and then) can't run at full drive, because their antennas draw far more current (`iq <square>`; b1's own field at d_res 10 is bigger than a1's at full drive); they now run at d_res 11, where all 8 of the user's tags read (v1.8.3: b1 and d2 93-98 %, d1 75-97 % but shown steadily, the rest 100 %). a3 decodes noise on ~16 % of polls with no tag, which made ghost pieces until v1.8.4 (on every square, replies that aren't a tag's ATQA now count as noise, and 8 unidentified answers in a row are needed). v1.8.4 ran on the board 2026-12-24: healthy squares 100 %, a3's junk all counted as noise and no ghost. v1.8.6: d1 had started a session at d_res 12 (three unclean checks at 11), deaf to its tag; it now stays at 11 unless the chip resets. b1 reads 70-98 % depending on the start. Left: see what `restarts` says after the next unexplained restart (the board restarted at 8:45 on 2026-12-24 with no record of why); time how fast d1 and a3 clear a lifted or tipped piece; test a3-d4 with tags; confirm the ripple and the voice by eye and ear. **Rev B: retune the readers' matching network** for the tile coils (measure them; the 2x2 board's demo values were never recomputed, and the sim predicted they resonate at ~17 MHz).
-7. **Web app** (2026-12-22): keep iterating in versions (see *Web app*). Open for the user: where the hosted setup page lives, the Claude API key for boards given away (proxy), the long-distance transport (Lichess Board API or a relay). Kokoro voices done in v1.6.0: on Tile 1, USB-flash the new partition table, upload `voice\voice.bin`, and listen.
+2. **Charging test on Tile 1** (2026-12-26): change four capacitors on one good square and charge a pawn there; steps in
+   `CAD/Pieces/Pawn/README.md`. Best done **before the big board's assembly order**. **Waits until the user is back at
+   an electronics kit** (2026-12-27: "Im far away from an electronics kit"), and needs the board on firmware v1.11.0 with
+   `limit <square> 9` set on that square before it is powered with the new capacitors (*Firmware* rule 6).
+   Then `calibrate <square>`. Don't pick b1, d1, d2 or a3: they need d_res 11 today.
+
+3. **Tile 1 bring-up** (2026-12-21): J2 reflowed by the user (2026-12-23); the board joins the home Wi-Fi, serves the app and takes firmware over Wi-Fi (`ota.ps1`, which tries `http://chessboard.local/` (v1.8.6), then asks the board over USB: the router restarted on 2026-12-24 and moved it from .28 to .10). **Readers fixed 2026-12-23 (v1.8.1)**: the chip select now leads and trails the clock. **v1.8.2**: b1, d1, d2, d3, a3 and c4 (and d4 now and then) can't run at full drive, because their antennas draw far more current (`iq <square>`; b1's own field at d_res 10 is bigger than a1's at full drive); they now run at d_res 11, where all 8 of the user's tags read (v1.8.3: b1 and d2 93-98 %, d1 75-97 % but shown steadily, the rest 100 %). a3 decodes noise on ~16 % of polls with no tag, which made ghost pieces until v1.8.4 (on every square, replies that aren't a tag's ATQA now count as noise, and 8 unidentified answers in a row are needed). v1.8.4 ran on the board 2026-12-24: healthy squares 100 %, a3's junk all counted as noise and no ghost. v1.8.6: d1 had started a session at d_res 12 (three unclean checks at 11), deaf to its tag; it now stays at 11 unless the chip resets. b1 reads 70-98 % depending on the start. Left: see what `restarts` says after the next unexplained restart (the board restarted at 8:45 on 2026-12-24 with no record of why); time how fast d1 and a3 clear a lifted or tipped piece; test a3-d4 with tags; confirm the ripple and the voice by eye and ear. **Rev B: retune the readers' matching network** for the tile coils (measure them; the 2x2 board's demo values were never recomputed, and the sim predicted they resonate at ~17 MHz). **v1.11.0 on the board since 2026-12-27**: drive limit off on its squares (old capacitors), except `limit d1 11`, because d1 missed about 1 poll in 8 after some starts at its calibrated 10 and none at 11; then all 16 squares read every one of ~100 polls each.
+
+4. **Web app** (2026-12-22): keep iterating in versions (see *Web app*). Open for the user: where the hosted setup page lives, the Claude API key for boards given away (proxy), the long-distance transport (Lichess Board API or a relay). Kokoro voices done in v1.6.0: on Tile 1, USB-flash the new partition table, upload `voice\voice.bin`, and listen.
+
+5. **Pawn v1** (2026-12-27): **parts ordered by the user** (status table in `CAD/Pieces/Pawn/ORDER.md`). To confirm: that JLC
+   assembles Piece Drive; keep or cancel the 128 Open Electronics motors once one eBay motor is tested. Then print, assemble, flash and test. Bench work waits as in task 2.
 
 ### Backlog
 
-- Tiles rev B: retune the readers' antenna matching network for the tile coils (b1, d1, d2, d3, a3, c4 on Tile 1 draw too much current at full drive; measure the coils, recompute with ST's tool); found 2026-12-23.
+- Retune the readers' antenna matching network for the tile coils, together with the charging test (active task) (b1, d1, d2, d3, a3, c4 on Tile 1 draw too much current at full drive; measure the coils, recompute with ST's tool); found 2026-12-23.
 - Tiles rev B: a 100k pull-down on each tile's MISO (U5 pin 12), which floats whenever no chip on the tile is selected (74LVC125 inputs must not float); found 2026-12-23.
 - Firmware (`firmware/chessboard/`): bring it up on the first tile (README steps);
   then Wi-Fi and the web app, remote play / engine opponent, voice clips, OTA.
@@ -1910,29 +1284,9 @@ waiting on a decision or not started go into *Backlog*.
   *Master tile and tool-free link*). No screws or holes inside the playing area.
 - Fab ordering: the order files are written, every BOM line with an LCSC number (2026-12-06,
   *Order files*); ordering is the user's.
-- Pieces:
-  - Choose a component for each piece type from the DigiKey list.
-  - Gauge size and looks from the piece test boards and their renders.
-  - Decide what to do about parts whose pads don't fit the 1/2 in disc
-    (7447075, CTX20-2-52LP-R).
-  - SHBC24W-2R1B0065V: no footprint (KEMET offers none), and it's wider than
-    a square. Draw a footprint from the datasheet only if it stays a
-    candidate.
-  - Fill in the colours not stated yet.
-  - Design the body/mount: first pass in `CAD/Pieces/` and `CAD/Concepts/` (3 styles × 3 heights); user to pick a direction.
-  - Saber in three sections (built 2026-11-21): print the tops and bottoms
-    and a plastic stand-in for the middle to test-fit; then get CNC quotes for
-    the 316L middles on Xometry (annealed bar, bead-blast or satin, no
-    plating; quote brass alongside to compare).
-    Open: the short rook is glued (no room for a bolt); the rook's brass is
-    0.6 mm at the flute bottoms; the pawn foot is 24.6 mm (above FIDE for the
-    short pawn).
-  - Brass ballast: run the brass-slug test on the 2×2 board, then set the
-    slug size and plastic gap, and check the body generator's ballast well
-    and tag pocket against the *Brass ballast* rules. Buy on-metal NFC
-    stickers (see *The on-metal NFC stickers*: NTAG213, ~20–23 mm, 2–3
-  kinds) and brass rod for the test.
-  - The piece boards are board-only for now. Their schematics are empty.
+- Self-moving pieces, after the pawn works: the other five tops on the same base; steering by the gyro and
+  the square edges in the piece's firmware; path planning, keeping the LEDs dark along a moving piece's route, and writing commands into and reading answers from the tags, in the board's firmware; the base rim level with the tiles for captured pieces.
+- The parked component-style pieces' open points are in `Chess Board/CAD/Concepts/Pieces - component style (parked)/README.md`.
 
 ## Change log
 
@@ -2261,7 +1615,8 @@ waiting on a decision or not started go into *Backlog*.
 - **2026-12-23:** **Tile 1's readers answer** (user, after metering the select path, the readers' supplies and the bus continuity: "is it possible the NFC tag is not getting read or is the chip literally not responding?", then "keep trying"): the chips were alive and wired, but the ESP32 started clocking before the chip select had passed U5 and U4. Every chip select now leads and trails the clock by 2 clocks; all 16 readers answer, a1 reads a tag, five squares still misbehave (b1, d1, d3 reset at full drive; a3, c4 fail every poll). Firmware sent over Wi-Fi for the first time. Web app v1.8.1.
 - **2026-12-24:** **No ghost pieces from reader noise** (user, via a side session: a3's LEDs turn on with nothing on it; and "we should be careful" a lifted or fallen piece isn't kept): then "add this fix for every tile, not just a3 - i.e, make sure noise is not a reply": on every square, a reply that isn't a well-formed ATQA counts as noise and can't add, keep or remove a piece; behind that, an empty square needs 8 unidentified answers in a row (was 2), and only a piece's own ID keeps it. Web app v1.8.4; on Tile 1 the same day the healthy squares still read every poll and a3 stayed dark.
 - **2026-12-24:** **Why the board dropped off Wi-Fi** (user: "root cause why that may be through the USB to laptop connection if you can"): the laptop's logs show the home router restarted at 8:17 (the laptop's old address was refused when it came back), so the board came back at a new address (.10, was .28) and was on Wi-Fi all along; the board also restarted at 8:45 with no record of why. v1.8.5: the board records why it started (`restarts`, `status`, `/api/state`) and its Wi-Fi drops (`wifi`), backs off its retries so CHESSBOARD stays usable while the router is away, and `ota.ps1` asks the board over USB for its address.
-- **2026-12-24:** **chessboard.local** (user: "Add chessboard.local", after I explained it needs Espressif's mdns component, a download): the board announces `http://chessboard.local/` and its web server on both networks; `ota.ps1` tries the name first; the set-up's last screen also shows the address for phones that can't open `.local`. Same version: d1 started deaf at level 12 after a restart (user: "d1 didn't read well after the reboot"), because three failed checks at 11 stepped it weaker though the chip never reset; now only a reset does. Web app v1.8.6.
+- **2026-12-24:** **chessboard.local** (user: "Add chessboard.local", after I explained it needs Espressif's mdns component, a download): the board announces `http://chessboard.local/` and its web server on both networks; `ota.ps1` tries the name first; the set-up's last screen also shows the address for phones that can't open `.local`. Same version: d1 started deaf at level 12 after a restart (user: "d1 didn't read well after the reboot"), because three failed checks at 11 stepped it weaker though the chip never reset; now only a reset does. Web app v1.8.6.
+
 - **2026-12-24:** **A1-D4's KiCad folder cleaned and its schematic made readable** (user: "clean up the kicad files ... only 2 PCB files and one schematic file for tile A1-D4, keep the latest version only as well as the version I'm playing with (the one that was ordered from JLCPCB)", then "make the schematic readable (wired connections, compact, no text on top of other text, labels adjacent to the component) ... add it to the kicad tools skill and make sure it functions exactly the same"). Folder: 56 `*.before-*` backups and KiCad's auto-backup folder (301 MB) moved to `Projects/Chess-archive/Tile A1-D4 backups (cleaned 2026-12-24)/`; the ordered version is now `Tile A1-D4.ordered-JLC.kicad_pcb` (was `before-usbc-th-20261215-182847`, the last board with R31 = 33 Ω and the GCT USB-C). KiCad's own autosave files stay while the PCB editor is open. Schematic: the 16 reader sheets, the LEDs sheet and the root sheet redrawn with wires, power symbols, short label stubs, compact blocks and notes beside their parts (`tools/sch_tidy_*.py` on the new `KiCad/tools/schedit.py`); **netlist identical (2185 pins, 754 parts, all fields), ERC the same 37 old warnings and no errors, parity 0 against the latest board, UUIDs unchanged**; old sheets and PDF archived next to the backups; `Tile A1-D4-schematic.pdf` regenerated. The method and its pitfalls are in `KiCad/KICAD_SKILLS.md` §5 *Readable schematics* and the five `kicad` SKILL.md copies. Also found: an earlier answer said the USB-C (J2) was left out of the JLC files on purpose; it is in the current A1-D4 BOM and CPL (Hroparts TYPE-C-31-M-12 since 2026-12-15, only U10 is hand-soldered), so the GCT DigiKey link given with it doesn't apply.
 - **2026-12-23:** **d1 sees its piece** (user, setting up pieces on Tile 1: "seems like d1 isn't working?"): six squares' antennas draw far more current than the rest (new `iq` command), and at strong drive d1 and b1 keep running but can't hear a tag; every tagged square reads at d_res 11, so a reader with any trouble at full drive now goes straight there. All 8 of the user's tags read. Rev B should retune the matching network. Web app v1.8.2.
 - **2026-12-23:** User asked whether a capacitor or resistor is missing round the expander, decoder and buffer (first used on Tile 1, never on the 2x2 board): checked against the ST25R100, MCP23S17, 74HC154 and 74LVC125A datasheets and the LCSC parts in the order, nothing is missing; the reader cells match the test board value for value. Found the tile's MISO pulled low by something static; the earlier "no reader drives MISO" claim from test 4 was withdrawn (the pull-up was on the far side of U5). `diag` got the MISO tests and `diag <sq> hold` for a meter. Rev B: add a 100k pull-down on the tile MISO (it floats whenever no chip is selected). Web app v1.7.6.
@@ -2273,3 +1628,65 @@ waiting on a decision or not started go into *Backlog*.
 - **2026-12-23:** Kokoro natural voices (user: "try all"): in the app (download on demand, WebGPU) and on the board (a voice pack of 1,780 clips in the personalities' voices, 16 kHz ADPCM, played by the firmware's new voice module). The board's partition table changed (app slots 2 MB, voice storage 11.9 MB at 0x420000), so Tile 1 needs one USB flash. Web app v1.6.0.
 - **2026-12-22:** Web app v1.5 from the user's notes: no emoji (8-bit drawings only), flat pieces, board drawn from the edge cuts, no scrollbars, QR codes without background, "Connect your device", one network name **CHESSBOARD** (firmware too), automatic tile check, a tutorial about the board (not chess) with "Next step" and real-board set-ups, a colour pick in Bot Lover so the bot roots for its side, hidden unlockables (designers' list in `webapp/SECRETS.md`), and better voice choice; Kokoro-82M recommended for natural voices.
 - **2026-12-25:** User asked whether the board could be two halves or one piece, and had all three configurations quoted at JLC (new `tools/merge/`, joined projects in `PCBs/concepts/`): whole board $894.56, halves $999.00, tiles $1,003.22 before shipping and tariffs. No design change decided; the tiles stay. The joined files were then tidied and committed (user: neat silkscreen before committing): one board ID, frame lines and ticks carried across the old seams, no label over pads or another label, DRC clean of silkscreen warnings (`tools/merge/tidy_silk.py`; a whole-board check also caught the ESP32 keep-out not moving with its tile, fixed). The product tiles are unchanged.
+- **2026-12-25:** **Silkscreen tidied on E1-H4, A5-D8 and E5-H8** (user: "Tidy the tiles"; the same pass as the joined
+  boards, now `tools/silk_tidy.py`): no silkscreen warnings left, only silkscreen changed (DRC 0 unconnected, parity 0);
+  R6, R8 and R11 lost their labels for lack of room. Renders and order files refreshed; the boards from before are in
+  `Projects/Chess-archive/Tile backups/`. A1-D4 followed once the user had saved its track edits (near the east edge)
+  and closed it: same pass, R31 and R32 unlabelled too; its order files now include those edits.
+- **2026-12-26:** Split ground under the readers fixed on all four tiles and the joined boards (user: before new boards are ordered); see *Ground under the readers*. Order files redone.
+- **2026-12-25:** New speaker designed into A1-D4 on two wire pads and the amp moved beside it (user); DRC, ERC and parity clean, order files redone.
+- **2026-12-25:** Better-sounding speaker looked into (user: the current one is "good for sounds but not talking"; THT OK,
+  SMD preferred). Recommended a sealed 40 × 28 mm, 4 Ω box speaker over phone-size ones; nothing changed on the
+  board yet.
+- **2026-12-25:** **Parts rule** (user: JLC-library parts only if JLC populates them with no added cost). Added to the
+  shared KiCad skill with a check helper (`jasm` in `KiCad/tools/jlc_search.js`). The boxed speaker recommendation
+  earlier the same day fails it and is withdrawn.
+- **2026-12-25:** Parts rule loosened (user): a part may add under $5 to a JLC order; $5 up to 20 % of the board price
+  needs the user's review; over 20 % is dropped. The boxed speaker was mocked up on a copy of A1-D4 (renders only).
+- **2026-12-25:** Voice pack tuned for the current speaker (user: "tune the current speaker"): equalised to the
+  datasheet curve, with a better ADPCM encoder so the brighter sound doesn't add hiss; the firmware is unchanged.
+  Built as `voice/voice.bin` (the old one kept as `voice-before-tuning.bin`), before/after page from
+  `tools/voice/preview_eq.py`. Sent to Tile 1 (fixing a parse error that had stopped `voice.ps1` from running): the
+  user heard it and it still sounds too scratchy. 2026-12-26: a 48 kHz, hustler-only test pack sent to Tile 1 to
+  see whether the compression is the cause. The user: louder and clearer, still too scratchy, and
+  "Eager to test the new speaker with better bass". Then a four-way
+  test (softer treble preferred, quieter cleanest) and, at the user's word, a tuning app (`tools/voice/tune_app.py`).
+- **2026-12-26:** Base fitted to A1-D4's new boxed speaker (asked via the Routing & layout session for the user): A1-D4's STEP re-exported with LS1, the base rebuilt; the speaker gets the usual 1.5 / 2 mm pocket where it meets the west ledge, with open air under its sound face.
+- **2026-12-26:** A1-D4's folder cleaned (user: "clean up the A1-D4 folder from unnecessary files"): five working pictures, KiCad's autosave settings and the footprint cache moved to `Projects/Chess-archive/`. The schematic and board still load, with 0 unconnected and 0 parity issues.
+- **2026-12-26:** **No vias under pads** (user rule, also in the shared KiCad skill): every via taken out of or off the SMD pads on the four tiles (A1-D4's R7 stepped 0.3 mm, a few short traces re-laid), reader grounds re-routed (45 mm worst), the three joined boards rebuilt from the tiles, order files redone. Tile 1 as built keeps its vias in pads.
+- **2026-12-26:** Via rule refined (user): ground vias under chip ground pads are allowed, and this project omits the rule where it would lengthen traces. Reader-chip ground vias put back (worst ground path 42 mm, was 45); vias moved off other pads stay moved.
+- **2026-12-26:** Self-moving pieces added to the vision as an exploration (user; leaning to wheels in the pieces). Options assessed under *Self-moving pieces*; nothing designed.
+- **2026-12-26:** **Pieces drive themselves on motors** (user: "motors is the way. I'd like you to own this design. Make the pawn"). The component-topped pieces are parked whole in `CAD/Concepts/Pieces - component style (parked)/` and `PCBs/concepts/Piece PCBAs - component style (parked)/`, with every requirement copied word for word into the first one's README, and their sections removed here. Pawn v0 modelled (31 mm, two steppers, supercapacitor, charged from the reader coils). Goal added: an affordable toy, not a competitor to Chessnut. The tile layout stays; the reader capacitor values wait for a charging test on Tile 1. The tapered-pawn NFC task is closed with the old design.
+- **2026-12-26:** **One-piece board** (user: join the tiles in copper on the whole-board files only, with no pogo
+  fixture there, and add the four missing LEDs and slits; the tiles keep their pads). See *One-piece board*.
+  Its order files were redone; the files from before are in `Projects/Chess-archive/Whole Board before one-piece ...`.
+- **2026-12-27:** The charging capacitor values (100p and 47p, the user's plan of record) put on all 64 readers of
+  the Whole Board. Simulation says they must not be run at full drive (*Firmware*, rule 6).
+- **2026-12-27:** **Pawn v1 ready to order** (user: charging from the board is POR, felt or TPU underneath, boards and
+  firmware next, swappable tops as a "nice-to-have", credit MiniBot on GitHub, order everything now because the user is
+  away from an electronics kit). Two boards laid out with JLC order files, CAD updated to them with felt and a TPU ring,
+  first firmware written (PC tests only), Bluetooth dropped for commands through the tag, order list written. The POR
+  capacitor values put on the four tiles as well.
+- **2026-12-27:** **Reader drive limit in the firmware** (user, through the Routing & layout chat: "Yes, send it"): with the charging capacitors no reader may run stronger than d_res 9, so every square is limited to that unless told otherwise (`limit`), whatever asks. Found on the way: the `field` test command could turn on a chip that had just reset, at full drive. Tested on simulated chips, not on a board; Tile 1 wasn't reachable. Web app v1.11.0.
+- **2026-12-27:** **Gyro added to the pieces' drive board, and proper sources for the parts** (user doubted the printed
+  lines and asked for gyro and Hall sensors to be evaluated; "Motors from ebay is not ideal"). Thin lines dropped as a
+  reference, square edges kept; Hall sensor on the base's magnets left as a test. Board re-routed (DRC 0 errors, 0
+  unconnected, parity 0) and its order files redone. Motors now from the factory, three brands of supercapacitor, cost
+  estimate corrected upwards.
+- **2026-12-27:** **Exact product links for everything bought outside JLC** (user: "Include specific links to specific
+  parts for all that needs orders outside of jlc pcb"), in the pawn's `ORDER.md`. Looking them up showed the ferrite
+  sheet chosen before is lossy at the reader's frequency, so it changed to a Laird one; with that sheet in the
+  simulation, the pawn's C1 went from 82 to 47 pF, which lifts its answer to the reader from 9–33 mV to 44–80 mV. Board, schematic and
+  order files updated (DRC 0 errors, 0 unconnected, parity 0). Nothing measured.
+- **2026-12-27:** **Motor choice checked** (user: "do we absolutely need stepper motors? what about brushless DC motors and use
+  gyroscope and LED and good code calibration instead?"). Steppers stay for the first pawns; small geared brushed motors are
+  the fallback, because the steppers' pull is uncertain (the maker's own pages say 1 or 5 gf·cm). Calculated only.
+- **2026-12-27:** **Steppers confirmed for the pieces** (user: "lets stick with steppers"). A second source found while waiting for
+  the factory's quote: Open Electronics, Italy. No toy found that uses this motor size.
+- **2026-12-27:** "CHESS PIECE DRIVE A" and "CHESS PIECE COIL A" removed from the piece boards' silkscreen (user); order files redone.
+- **2026-12-27:** Pawn v1 parts ordered by the user: boards, Mouser list, eBay motors, TPU, felt, O-rings, screws. Flashing will use
+  their ST-Link V2 with wires, no spring-pin clip.
+- **2026-12-27:** Active tasks trimmed by the user. Marked done and removed: B2 on the 2×2 test board,
+  the LEDs on the other three tiles (signed off), the USB-C J2 check and the two-wire ground test on b1.
+  The charging test moved up to second.
+- **2026-12-27:** **Tile 1 updated to v1.11.0** (user: "board should be available now ... merge and flash the latest on tile 1"), over Wi-Fi: the drive limit works on real readers and is remembered through a restart. Its limit is off (old capacitors), except d1 at 11, which reads better there than at its calibrated 10. All 16 squares read every poll.

@@ -30,7 +30,10 @@ net name `/<square>/ANT` (both the test board and the tiles use it).
 | Coupling | Coil-to-coil mutual inductance in free space plus through the pours |
 | Networks | Nodal analysis of the ST25R100 antenna path (values in `run_sim.py` `DEFAULTS`); during probe A every other coil keeps its network, as in the test plan |
 
-Not modelled (yet): a piece on the square (tag, ferrite, metal middle), the chip's
+Self-moving pieces have their own scripts: `piece_link.py` (charging and tag answer) and `piece_ferrite.py` (the same
+with the ferrite sheet; run it to compare sheets and tuning capacitors).
+
+Not modelled (yet) here: a piece on the square (tag, ferrite, metal middle), the chip's
 own pin impedance when unpowered (taken as open), component parasitics beyond a
 capacitor Q and the EMC inductor's DCR (`L_emc_dcr`, the fitted part is unknown).
 

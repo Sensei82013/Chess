@@ -17,7 +17,7 @@ root = sys.argv[1]
 height = sys.argv[2] if len(sys.argv) > 2 else "standard"
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import paths                                         # noqa: E402
-out = os.path.join(paths.CAD_PIECES, "saber-set-%s.step" % height)
+out = os.path.join(paths.CAD_SABER, "saber-set-%s.step" % height)
 ORDER = ["king", "queen", "bishop", "knight", "rook", "pawn"]
 LETTER = {"king": "K", "queen": "Q", "bishop": "B", "knight": "N", "rook": "R", "pawn": "P"}
 SECTIONS = [("top", "Top"), ("middle", "Middle (316L)"), ("bottom", "Bottom"), ("crown", "Crown")]

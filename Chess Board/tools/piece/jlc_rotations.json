@@ -1,0 +1,233 @@
+{
+ "C11702": {
+  "footprint": "R_0402_1005Metric",
+  "jlc_package": "R0402",
+  "alpha": 0,
+  "origin": [
+   0.0,
+   0.0
+  ],
+  "rms": 0.0772,
+  "pads_matched": 2
+ },
+ "C1525": {
+  "footprint": "C_0402_1005Metric",
+  "jlc_package": "C0402",
+  "alpha": 0,
+  "origin": [
+   0.0,
+   0.0
+  ],
+  "rms": 0.0599,
+  "pads_matched": 2
+ },
+ "C1555": {
+  "footprint": "C_0402_1005Metric",
+  "jlc_package": "C0402",
+  "alpha": 0,
+  "origin": [
+   0.0,
+   0.0
+  ],
+  "rms": 0.0599,
+  "pads_matched": 2
+ },
+ "C1567": {
+  "footprint": "C_0402_1005Metric",
+  "jlc_package": "C0402",
+  "alpha": 0,
+  "origin": [
+   0.0,
+   0.0
+  ],
+  "rms": 0.0599,
+  "pads_matched": 2
+ },
+ "C216610": {
+  "footprint": "SOT-23",
+  "jlc_package": "SOT-23-3_L2.9-W1.6-P1.90-LS2.8-BR",
+  "alpha": 180,
+  "origin": [
+   0.0,
+   -0.0
+  ],
+  "rms": 0.2975,
+  "pads_matched": 3
+ },
+ "C2286": {
+  "footprint": "LED_0603_1608Metric",
+  "jlc_package": "LED-SMD_L1.6-W0.8-R-RD",
+  "alpha": 0,
+  "origin": [
+   0.0,
+   0.0
+  ],
+  "rms": 0.0375,
+  "pads_matched": 2
+ },
+ "C23733": {
+  "footprint": "C_0402_1005Metric",
+  "jlc_package": "C0402",
+  "alpha": 0,
+  "origin": [
+   0.0,
+   0.0
+  ],
+  "rms": 0.0599,
+  "pads_matched": 2
+ },
+ "C25104": {
+  "footprint": "R_0402_1005Metric",
+  "jlc_package": "R0402",
+  "alpha": 0,
+  "origin": [
+   0.0,
+   0.0
+  ],
+  "rms": 0.0772,
+  "pads_matched": 2
+ },
+ "C25741": {
+  "footprint": "R_0402_1005Metric",
+  "jlc_package": "R0402",
+  "alpha": 0,
+  "origin": [
+   0.0,
+   0.0
+  ],
+  "rms": 0.0772,
+  "pads_matched": 2
+ },
+ "C25900": {
+  "footprint": "R_0402_1005Metric",
+  "jlc_package": "R0402",
+  "alpha": 0,
+  "origin": [
+   0.0,
+   0.0
+  ],
+  "rms": 0.0772,
+  "pads_matched": 2
+ },
+ "C27016": {
+  "footprint": "R_0402_1005Metric",
+  "jlc_package": "R0402",
+  "alpha": 0,
+  "origin": [
+   0.0,
+   0.0
+  ],
+  "rms": 0.0772,
+  "pads_matched": 2
+ },
+ "C39159": {
+  "footprint": "Texas_DSG0008A_WSON-8-1EP_2x2mm_P0.5mm_EP0.9x1.6mm",
+  "jlc_package": "WSON-8_L2.0-W2.0-P0.50-TL-EP",
+  "alpha": 0,
+  "origin": [
+   0.0,
+   -0.0
+  ],
+  "rms": 0.0,
+  "pads_matched": 9
+ },
+ "C432211": {
+  "footprint": "QFN-28_4x4mm_P0.5mm",
+  "jlc_package": "UFQFPN-28_L4.0-W4.0-P0.50-BL",
+  "alpha": 270,
+  "origin": [
+   0.0,
+   -0.0
+  ],
+  "rms": 0.0663,
+  "pads_matched": 28
+ },
+ "C47546": {
+  "footprint": "SOT-23",
+  "jlc_package": "SOT-23-3_L3.0-W1.7-P0.95-LS2.9-BR",
+  "alpha": 180,
+  "origin": [
+   0.0,
+   -0.0
+  ],
+  "rms": 0.1635,
+  "pads_matched": 3
+ },
+ "C48543207": {
+  "footprint": "SOT-363_SC-70-6",
+  "jlc_package": "SOT-363-6_L2.2-W1.3-P0.65-LS2.1-BR",
+  "alpha": 180,
+  "origin": [
+   0.0,
+   -0.0
+  ],
+  "rms": 0.0875,
+  "pads_matched": 6
+ },
+ "C55110051": {
+  "footprint": "LGA-14_3x2.5mm_P0.5mm_LayoutBorder3x4y",
+  "jlc_package": "LGA-14_L3.0-W2.5-P0.50-TL",
+  "alpha": 0,
+  "origin": [
+   0.0,
+   -0.0
+  ],
+  "rms": 0.0997,
+  "pads_matched": 14
+ },
+ "C59461": {
+  "footprint": "C_0603_1608Metric",
+  "jlc_package": "C0603",
+  "alpha": 0,
+  "origin": [
+   0.0,
+   0.0
+  ],
+  "rms": 0.075,
+  "pads_matched": 2
+ },
+ "C710403": {
+  "footprint": "XQFN-8_1.6x1.6mm_P0.5mm_SOT902",
+  "jlc_package": "XQFN-8_L1.6-W1.6-P0.50-BL_NT3H2111W0FHKH",
+  "alpha": 0,
+  "origin": [
+   0.0,
+   -0.0
+  ],
+  "rms": 0.0,
+  "pads_matched": 8
+ },
+ "C919459": {
+  "footprint": "SOT-563",
+  "jlc_package": "SOT-563_L1.6-W1.2-P0.50-LS1.6-BR",
+  "alpha": 180,
+  "origin": [
+   0.0,
+   -0.0
+  ],
+  "rms": 0.0375,
+  "pads_matched": 6
+ },
+ "C96446": {
+  "footprint": "C_0603_1608Metric",
+  "jlc_package": "C0603",
+  "alpha": 0,
+  "origin": [
+   0.0,
+   0.0
+  ],
+  "rms": 0.075,
+  "pads_matched": 2
+ },
+ "C98348": {
+  "footprint": "L_1008_2520Metric",
+  "jlc_package": "IND-SMD_L2.5-W2.0_WPN252012H",
+  "alpha": 0,
+  "origin": [
+   0.0,
+   0.0
+  ],
+  "rms": 0.125,
+  "pads_matched": 2
+ }
+}

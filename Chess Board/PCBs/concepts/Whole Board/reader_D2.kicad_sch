@@ -2167,7 +2167,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "10p"
+		(property "Value" "47p"
 			(at 180.34 67.31 0)
 			(effects
 				(font
@@ -2372,7 +2372,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "10p"
+		(property "Value" "47p"
 			(at 180.34 105.41 0)
 			(effects
 				(font
@@ -2440,7 +2440,7 @@
 				)
 			)
 		)
-		(property "Value" "47p"
+		(property "Value" "100p"
 			(at 156.21 59.23 90)
 			(effects
 				(font
@@ -2643,7 +2643,7 @@
 				)
 			)
 		)
-		(property "Value" "47p"
+		(property "Value" "100p"
 			(at 156.21 97.33 90)
 			(effects
 				(font

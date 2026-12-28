@@ -19,7 +19,7 @@ ROOT = sys.argv[1]
 ONLY = sys.argv[2].split(",") if len(sys.argv) > 2 else None
 sys.path.insert(0, HERE)
 import paths                           # noqa: E402
-OUT = paths.CAD_PIECES
+OUT = paths.CAD_SABER
 sys.argv = [sys.argv[0], OUT]          # render_base reads argv[1] when imported
 import render_base as rb               # noqa: E402
 import matplotlib.pyplot as plt        # noqa: E402

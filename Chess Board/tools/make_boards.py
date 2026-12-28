@@ -271,14 +271,15 @@ def tile_id_pieces(c, r, name):
     the notch, REV A between the join-side hole and the join, at the same s as TILE (gaps measured on
     the routed tiles, clear of every bottom pad, courtyard and via; bottom tracks may run under the
     text). The file-side pieces sit ID_ROW_V in from the edge, the rank-side ones ID_ROW. The master
-    tile's west edge holds the ESP32, USB-C and speaker, so there SQ 50 MM moves to the south edge and
+    tile's west edge holds the ESP32, USB-C and speaker, so there SQ 50 MM moves to the south edge,
+    224 x 224 MM to beside the amp's old spot (the speaker box covers the corner gap) and
     REV A sits below the ESP32.
     Returns (text, x, y, vertical) in global mm."""
     hor = [("CHESS BOARD", 35.0), (f"TILE {name}", 201.25)]
     ver = [(f"{TILE:.0f} x {TILE:.0f} MM", 35.0), (f"SQ {SQ:.0f} MM", 96.5), ("REV A", 201.25)]
     if name == "A1-D4":
         hor.append((f"SQ {SQ:.0f} MM", 124.0))       # centred between the two south holes, over the notch (user)
-        ver = [(f"{TILE:.0f} x {TILE:.0f} MM", 35.0), ("REV A", 89.4)]
+        ver = [(f"{TILE:.0f} x {TILE:.0f} MM", 154.0), ("REV A", 89.4)]     # the speaker box sits in the corner gap
     alx = (lambda s: s) if c == 0 else (lambda s: FULL - s)       # along x, from the outer corner
     aly = (lambda s: s) if r == 0 else (lambda s: FULL - s)       # along y
     row_y = ID_ROW if r == 0 else FULL - ID_ROW

@@ -9178,7 +9178,7 @@
 		(at 435.61 328.93 0)
 		(unit 1)
 		(exclude_from_sim no)
-		(in_bom yes)
+		(in_bom no)
 		(on_board yes)
 		(dnp no)
 		(uuid "b3ec4a1f-8c1c-5fa2-8302-a97425f266df")
@@ -9191,7 +9191,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "KLJ-01304T-08R07W"
+		(property "Value" "GSPK351607BOX-8R1W-L100"
 			(at 440.69 326.136 0)
 			(effects
 				(font
@@ -9200,7 +9200,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "ChessBoard:Speaker_KELIKING_KLJ-01304T_13x13mm"
+		(property "Footprint" "ChessBoard:Speaker_GSPK351607BOX_WirePads"
 			(at 435.61 328.93 0)
 			(effects
 				(font
@@ -9219,15 +9219,6 @@
 			)
 		)
 		(property "Description" ""
-			(at 435.61 328.93 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "LCSC" "C18186315"
 			(at 435.61 328.93 0)
 			(effects
 				(font
@@ -18716,70 +18707,16 @@
 			)
 		)
 	)
-	(symbol
-		(lib_id "power:+5V")
-		(at 394.97 321.31 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "0a20a20f-c89e-5a2e-8ef6-94b7f556f44f")
-		(property "Reference" "#PWRR60"
-			(at 394.97 321.31 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
+	(global_label "5V_FB5_A1D4"
+		(shape passive)
+		(at 394.97 321.31 90)
+		(effects
+			(font
+				(size 1.27 1.27)
 			)
+			(justify left)
 		)
-		(property "Value" "+5V"
-			(at 394.97 317.754 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 394.97 321.31 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" ""
-			(at 394.97 321.31 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"+5V\""
-			(at 394.97 321.31 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "8bc9a3f9-58e9-556b-8e19-50d22808e0ec")
-		)
-		(instances
-			(project "Half South"
-				(path "/7b36a902-84f2-5cfb-8e2a-3684232cc4ae/87a259e8-df9f-5012-baf0-c792842fe5c9"
-					(reference "#PWRR60")
-					(unit 1)
-				)
-			)
-		)
+		(uuid "8848b956-cd0f-5764-8ef4-2340052f14e8")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -18953,70 +18890,16 @@
 			)
 		)
 	)
-	(symbol
-		(lib_id "power:+5V")
-		(at 430.53 306.07 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "760b22a4-d21e-584b-91c1-ff9288dc9689")
-		(property "Reference" "#PWRR63"
-			(at 430.53 306.07 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
+	(global_label "5V_FB5_A1D4"
+		(shape passive)
+		(at 430.53 306.07 90)
+		(effects
+			(font
+				(size 1.27 1.27)
 			)
+			(justify left)
 		)
-		(property "Value" "+5V"
-			(at 430.53 302.514 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 430.53 306.07 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" ""
-			(at 430.53 306.07 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"+5V\""
-			(at 430.53 306.07 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "15280f26-26c4-595d-9d20-474643a7401b")
-		)
-		(instances
-			(project "Half South"
-				(path "/7b36a902-84f2-5cfb-8e2a-3684232cc4ae/87a259e8-df9f-5012-baf0-c792842fe5c9"
-					(reference "#PWRR63")
-					(unit 1)
-				)
-			)
-		)
+		(uuid "f4b50c0c-8f51-5691-8ac8-d831b9622464")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -19084,70 +18967,16 @@
 			)
 		)
 	)
-	(symbol
-		(lib_id "power:+5V")
-		(at 445.77 306.07 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "fa1485a6-5c91-5ad2-88c3-cf4b79a6a709")
-		(property "Reference" "#PWRR65"
-			(at 445.77 306.07 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
+	(global_label "5V_FB5_A1D4"
+		(shape passive)
+		(at 445.77 306.07 90)
+		(effects
+			(font
+				(size 1.27 1.27)
 			)
+			(justify left)
 		)
-		(property "Value" "+5V"
-			(at 445.77 302.514 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 445.77 306.07 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" ""
-			(at 445.77 306.07 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"+5V\""
-			(at 445.77 306.07 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "2a3ba33b-6ee0-582c-80ec-e12b72c2ce72")
-		)
-		(instances
-			(project "Half South"
-				(path "/7b36a902-84f2-5cfb-8e2a-3684232cc4ae/87a259e8-df9f-5012-baf0-c792842fe5c9"
-					(reference "#PWRR65")
-					(unit 1)
-				)
-			)
-		)
+		(uuid "f8905b3f-eba4-5e75-999c-7dc6de279e39")
 	)
 	(symbol
 		(lib_id "power:GND")

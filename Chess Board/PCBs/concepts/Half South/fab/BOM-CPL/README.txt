@@ -11,7 +11,7 @@ Assembly: bottom side only. The CPL is in JLC's own terms: each part's angle and
 JLC's footprint of that LCSC part (bottom side: counter-clockwise as seen from below), checked
 so that every part's pads land on ours. Glance at JLC's placement preview all the same.
 
-Parts placed by JLC: 1450 on 37 BOM lines.
+Parts placed by JLC: 1449 on 36 BOM lines.
 
 Not in the BOM/CPL (fitted by hand):
   U10: ESP32-S3-WROOM-1-N16R8 (JLC places it only with Standard PCBA: bought separately (Mouser 356-ESP32S3WRM1N16R8, LCSC C2913202) and hand-soldered; JLC still pastes its pads)

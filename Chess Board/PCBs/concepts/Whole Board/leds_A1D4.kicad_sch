@@ -18940,16 +18940,6 @@
 			)
 		)
 	)
-	(label "LD41"
-		(at 163.83 210.82 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "301a54ae-687b-52b4-a68f-f9c8879cd112")
-	)
 	(symbol
 		(lib_id "power:GND")
 		(at 189.23 198.12 0)
@@ -24951,17 +24941,6 @@
 	)
 	(wire
 		(pts
-			(xy 157.48 210.82)
-			(xy 170.18 210.82)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "47c188e0-6503-564c-a11c-3556cf3ea2ac")
-	)
-	(wire
-		(pts
 			(xy 157.48 242.57)
 			(xy 170.18 242.57)
 		)
@@ -26925,5 +26904,296 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "b6a80cd6-ec03-5195-a020-ee8230f53027")
+	)
+	(label "LD41"
+		(at 157.48 210.82 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "a14cfaca-c18d-545a-91a1-7a27fcdd0c1a")
+	)
+	(label "LD63"
+		(at 170.18 210.82 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "350c160d-e8fa-5558-9c70-2f3015f52dee")
+	)
+	(symbol
+		(lib_id "ChessBoard:SK6812SIDE-A")
+		(at 401.32 195.58 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "b1105f85-38bd-550b-bd59-f6ea33f00e68")
+		(property "Reference" "D402"
+			(at 403.86 186.69 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "SK6812SIDE-A"
+			(at 401.32 196.85 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Footprint" "ChessBoard:LED_SK6812SIDE-A"
+			(at 401.32 195.58 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 401.32 195.58 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" ""
+			(at 401.32 195.58 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C5378721"
+			(at 401.32 195.58 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "05c25073-f302-56a9-8227-7ed39de527c1")
+		)
+		(pin "2"
+			(uuid "53152390-3df6-53a0-804e-860d1074b981")
+		)
+		(pin "3"
+			(uuid "5dcdcb8d-b935-5550-a050-d385be0de5cf")
+		)
+		(pin "4"
+			(uuid "c7dcad0b-a3e8-50da-8f21-e3092333fa22")
+		)
+		(instances
+			(project "Whole Board"
+				(path "/05ddaa02-e68d-5b43-81e8-3506f360cde0/2842a608-337b-55c4-82c1-3bdbc8ada336/63d0145e-0bf3-5884-8f94-222204eccf7f"
+					(reference "D402")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:C")
+		(at 401.32 218.44 90)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "c990b35c-2272-5e60-9dff-77e4ce8ed6f9")
+		(property "Reference" "C442"
+			(at 401.32 213.84 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "100n"
+			(at 401.32 215.44 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "ChessBoard:C_0402_1005Metric"
+			(at 401.32 218.44 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 401.32 218.44 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" ""
+			(at 401.32 218.44 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C1525"
+			(at 401.32 218.44 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "285a3975-3b8f-56a9-9a42-eb3cba0c5826")
+		)
+		(pin "2"
+			(uuid "ed27fa95-b9de-5658-8f6c-b271e769e528")
+		)
+		(instances
+			(project "Whole Board"
+				(path "/05ddaa02-e68d-5b43-81e8-3506f360cde0/2842a608-337b-55c4-82c1-3bdbc8ada336/63d0145e-0bf3-5884-8f94-222204eccf7f"
+					(reference "C442")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "LD41"
+		(at 393.7 195.58 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "308f9f6a-ba4b-556c-b30f-75a77fd29242")
+	)
+	(global_label "+5V"
+		(shape passive)
+		(at 401.32 187.96 90)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "4f3ada5f-6cf8-57e6-b8ca-908d1b910fb1")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(label "LD63"
+		(at 408.94 195.58 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "f592d142-e36a-592d-b503-3e9324031857")
+	)
+	(global_label "GND"
+		(shape passive)
+		(at 401.32 203.2 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "8e39f76b-5f25-54ed-8265-54236187554d")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(global_label "+5V"
+		(shape passive)
+		(at 397.51 218.44 90)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "7c14849e-3525-5607-b7d9-f81ae4e8bbc5")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(global_label "GND"
+		(shape passive)
+		(at 405.13 218.44 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "c1516cd1-68f4-5f5c-890a-4f491383d8d4")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(text "D402, C442:\nboard-centre\ncorner, only on\nthe one-piece\nboard"
+		(exclude_from_sim no)
+		(at 393.7 180.34 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "59689e4e-5d30-5910-8677-c1d63c727735")
 	)
 )
