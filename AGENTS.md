@@ -632,8 +632,10 @@ Fixes: a **ferrite bead** (high impedance at 13.56 MHz, e.g. ~600 Ω at 100 MHz,
 LED data, LED 5 V and link traces cut the pour under some readers on both layers: **DRC passed** (still
 connected) but capacitors sat 130-308 mm of copper from their chip's ground pad, so they did nothing at
 13.56 MHz. Found by the Board Firmware session with `tools/ground_paths.py` (their PR #30): on Tile 1 the
-squares over 100 mm (a3, b1, d1, d2) are exactly the four that need a weaker drive. **Not proven the cause.** The two-wire test on
-Tile 1's b1 is closed (user, 2026-12-27); no result is recorded.
+squares over 100 mm (a3, b1, d1, d2) are exactly the four that need a weaker drive. **Very likely the cause, not proven** (2026-12-27):
+measured at d_res 10 and 9, only these four fail (b1, a3 fully; d2, d1 partly), the other 12 read 30 of 30. Left weak, they
+would charge a piece about 25-40 % slower or worse (calculated). Data: `firmware/chessboard/lab/2026-12-27/weak-squares.md`
+(on main). The two-wire test on Tile 1's b1 is closed (user, 2026-12-27); no result is recorded.
 
 **Fixed on all four tiles** with `tools/ground_fix.py` (routes short GND traces, with vias, to cut-off
 capacitors; slot strips and coil octagons are walls) and `tools/ep_vias.py` (ground vias in or beside each
@@ -647,8 +649,8 @@ repo) agrees: 27 mm antenna paths change the reader's signal by about 2 %. No co
 order files redone, the three joined boards rebuilt from the tiles (speaker move included).
 **Rule: after any routing change near a reader or LED, run `ground_paths.py <board> --all`** (and
 `ground_fix.py` on a copy if needed), then DRC: the router can come out 0.02 mm too close to a via. No other
-chip had the fault; the Link Post has no chips. Not covered: capacitors whose power side (not ground) takes a
-long way round.
+chip had the fault; the Link Post has no chips. The 3.3 V side was checked too
+(2026-12-27): within 5 mm of the chip on every reader of A1-D4 and the one-piece board.
 **Boards ordered before 2026-12-26 (Tile 1) still have the fault.**
 
 ## Firmware
@@ -1255,7 +1257,7 @@ waiting on a decision or not started go into *Backlog*.
    Meanwhile L1–L5 carry a same-size JLC part (fitted 2026-12-06): cjiang FXL0420-3R3-M,
    C167207, about the same pull as the Bourns part it replaced.
 
-2. **Charging test on Tile 1** (2026-12-26): change four capacitors on one good square and charge a pawn there; steps in
+2. **Charging test on Tile 1** (2026-12-26): change four capacitors on one good square (not b1, d1, d2 or a3) and charge a pawn there; steps in
    `CAD/Pieces/Pawn/README.md`. Best done **before the big board's assembly order**. **Waits until the user is back at
    an electronics kit** (2026-12-27: "Im far away from an electronics kit"), and needs the board on firmware v1.11.0 with
    `limit <square> 9` set on that square before it is powered with the new capacitors (*Firmware* rule 6).
