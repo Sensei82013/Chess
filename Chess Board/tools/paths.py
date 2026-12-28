@@ -7,10 +7,10 @@
         test boards/            NFC Test 2x2/, piece boards/<part>/
         concepts/               Board Overview/ (assembled preview, never fab), ESP32 fit/
       CAD/                      every non-PCB 3D model, laid out like the Fusion project
-        Pieces/                 the official pieces (saber): <Piece>/ = standard height,
-                                <Piece>/Short/, <Piece>/Tall/; set assembly, discs, previews
+        Pieces/                 the self-moving pieces (since 2026-12-26): Pawn/ ...
         Board/                  the base (carved-wood PLA quadrants + assemblies)
-        Concepts/               parked piece styles, the hub/link sketch, the old 9-piece base
+        Concepts/               parked piece styles (the component-topped "saber" set is in
+                                "Pieces - component style (parked)/"), hub sketch, old bases
         Test Parts/             fit and function test prints
         _sync/                  Fusion sync request/state/log (folders starting "_" never go to Fusion)
       _build/                   preview meshes and render scratch (not CAD, rebuilt by the scripts)
@@ -60,21 +60,24 @@ BUILD = os.path.join(CHESS, "_build")
 BOARD_PREVIEW = os.path.join(BUILD, "board")
 HUB_PREVIEW = os.path.join(BUILD, "hub")
 RENDER_TMP = os.path.join(BUILD, "render_tmp")
-PRODUCT_STYLE = "saber"                              # the piece style in CAD/Pieces
+# The component-topped pieces were parked on 2026-12-26 (user: the pieces move themselves now).
+PARKED = "component style (parked)"
+CAD_SABER = os.path.join(CAD_CONCEPTS, "Pieces - " + PARKED)          # was CAD/Pieces
+PIECE_PCBAS = os.path.join(CONCEPTS, "Piece PCBAs - " + PARKED)       # was PCBs/product/Piece <Name>
 
 
 def style_dir(style):
-    """Folder of a piece style: the product style in CAD/Pieces, the rest under Concepts."""
-    if style == PRODUCT_STYLE:
-        return CAD_PIECES
+    """Folder of a parked piece style, all under Concepts."""
+    if style == "saber":
+        return CAD_SABER
     return os.path.join(CAD_CONCEPTS, "Pieces - " + style)
 
 
 def piece_dir(style, cfg, piece):
-    """Where a piece's STEP/STL files go. Product: Pieces/<Piece>/ (standard height),
-    Pieces/<Piece>/Short|Tall/. Concept styles: <style dir>/Short|Standard|Tall/."""
-    if style == PRODUCT_STYLE:
-        d = os.path.join(CAD_PIECES, piece.capitalize())
+    """Where a parked piece's STEP files go. saber: <style dir>/<Piece>/ (standard height),
+    <Piece>/Short|Tall/. Other styles: <style dir>/Short|Standard|Tall/."""
+    if style == "saber":
+        d = os.path.join(CAD_SABER, piece.capitalize())
         return d if cfg == "standard" else os.path.join(d, cfg.capitalize())
     return os.path.join(style_dir(style), cfg.capitalize())
 

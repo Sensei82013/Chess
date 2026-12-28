@@ -128,13 +128,16 @@ def make(tile):
 
     no_lcsc = [(val, fp, len(refs)) for (val, fp, lcsc), refs in lines if not lcsc]
     edge = b.GetBoardEdgesBoundingBox()
+    vias = [t for t in b.GetTracks() if t.GetClass() == "PCB_VIA"]
+    holes = "/".join(f"{ToMM(d):g}" for d in sorted({v.GetDrillValue() for v in vias}))
+    pads = "/".join(f"{ToMM(w):g}" for w in sorted({v.GetWidth(pcbnew.F_Cu) for v in vias}))
     with open(os.path.join(bc, "README.txt"), "w", encoding="utf-8", newline="\r\n") as fh:
         fh.write(f"Tile {tile}: JLCPCB order files (written by tools/fab_tiles.py)\n\n"
                  f"Gerbers: ../{name}-gerbers.zip\n"
                  f"Board: {round(ToMM(edge.GetWidth()))} x {round(ToMM(edge.GetHeight()))} mm, 2 layers, FR4 1.6 mm, "
                  "black solder mask, white silkscreen, lead-free HASL, 1 oz copper.\n"
                  "Plated slots: 0.5 mm wide (the LED slits), in the PTH drill file.\n"
-                 "Vias: 0.3 mm hole / 0.6 mm pad, so \"Min via hole size\" 0.3 mm (the standard option). "
+                 f"Vias: {holes} mm hole / {pads} mm pad, so \"Min via hole size\" 0.3 mm (the standard option). "
                  "Via covering: Tented (not Plugged or filled: the 0.5 mm slits must stay open for the LED light).\n"
                  "Order number: choose \"Remove Mark\" (or specify a location), so JLC prints nothing on the art.\n"
                  "Assembly: bottom side only. The CPL is in JLC's own terms: each part's angle and centre are for\n"

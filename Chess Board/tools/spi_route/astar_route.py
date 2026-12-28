@@ -96,15 +96,14 @@ def octagons(layer):
             continue
         o = z.Outline().Outline(0)
         pts = [(TM(o.CPoint(k).x), TM(o.CPoint(k).y)) for k in range(o.PointCount())]
-        xs = [p[0] for p in pts]
-        # drop the slot's far end (the slot runs to the tile edge); the rest is the octagon
-        far = min(xs) if abs(min(xs) - 19.5) < 1.0 else (max(xs) if abs(max(xs) - 244.5) < 1.0 else None)
-        ys = [p[1] for p in pts]
-        if far is None:
-            far_y = min(ys) if abs(min(ys) - 19.5) < 1.0 else (max(ys) if abs(max(ys) - 244.5) < 1.0 else None)
-            pts = [p for p in pts if far_y is None or abs(p[1] - far_y) > 0.01]
-        else:
-            pts = [p for p in pts if abs(p[0] - far) > 0.01]
+        # drop the slot's far end (the slot runs to a tile edge): the end of a slot is the extreme side
+        # whose points are only ~1 mm apart, an octagon's own side is 15 mm or more
+        for axis in (0, 1):
+            for pick in (min, max):
+                far = pick(p[axis] for p in pts)
+                end = [p for p in pts if abs(p[axis] - far) < 0.01]
+                if len(end) >= 2 and max(p[1 - axis] for p in end) - min(p[1 - axis] for p in end) < 2.0:
+                    pts = [p for p in pts if abs(p[axis] - far) > 0.01]
         out.append(hull(pts))
     return out
 

@@ -106,9 +106,11 @@ not tight. The list is in `base-info.json` (`pcba_pockets`):
 - **ESP32-S3 module (U10):** a pocket 3.2 mm deep plus margin in the west
   ledge, at y 115–133.
 - **3.3 V regulator U11 (SOT-223) and its caps:** pockets in the west ledge at
-  y 186–195. The other regulator, **U2**, and the **speaker LS1** don't reach
-  the ledge or a pilaster, so they need nothing. The speaker hangs 4 mm and
-  sounds down into the open base.
+  y 186–195. The other regulator, **U2**, doesn't reach the ledge or a pilaster.
+- **Speaker LS1** (since 2026-12-26, the boxed GSPK351607BOX, 35 × 16 × 7 mm):
+  it starts 9.5 mm in from the west edge, so its pocket (x 8–27, y 14.5–54.8,
+  down to Z 42.9) notches the ledge by 1 mm. It sounds down into the open base:
+  nothing but the floor is under its face. `preview-speaker.png`.
 - **USB-C (J2):** the user moved J2 so its mouth is flush with the board edge.
   It gets a pocket under the receptacle, and an opening through the west wall,
   **12.85 × 7.0 mm, r 1**, centred at y 207.8 and on the receptacle's axis

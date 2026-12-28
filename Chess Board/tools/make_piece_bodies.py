@@ -44,7 +44,7 @@ ONLY = sys.argv[2].split(",") if len(sys.argv) > 2 else None      # optional sty
 CFG = json.load(open(os.path.join(ROOT, "tools", "piece_bodies.json")))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import paths                                  # noqa: E402
-OUT = paths.CAD_PIECES
+OUT = paths.CAD_SABER
 FONT_DIR = os.path.join(ROOT, "fonts") + os.sep
 FONT = "RobotoMono-Medium.ttf"
 

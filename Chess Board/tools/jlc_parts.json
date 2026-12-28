@@ -14,6 +14,7 @@
     {"value": "1u",   "footprint": "C_0603_1608Metric", "lcsc": "C15849",  "mpn": "Samsung CL10A105KB8NNNC", "desc": "1 uF 50 V X5R 0603", "type": "Basic", "stock": 14146484},
     {"value": "4.7u", "footprint": "C_0603_1608Metric", "lcsc": "C19666",  "mpn": "Samsung CL10A475KO8NNNC", "desc": "4.7 uF 16 V X5R 0603", "type": "Basic", "stock": 3556355},
     {"value": "100n", "footprint": "C_0402_1005Metric", "lcsc": "C1525",   "mpn": "Samsung CL05B104KO5NNNC", "desc": "100 nF 16 V X7R 0402", "type": "Basic", "stock": 44259611},
+    {"value": "100p", "footprint": "C_0402_1005Metric", "lcsc": "C1546",   "mpn": "FH 0402CG101J500NT", "desc": "100 pF 50 V C0G 5% 0402 (reader series match, for charging the pieces)", "type": "Basic", "stock": 3169764},
     {"value": "1u",   "footprint": "C_0402_1005Metric", "lcsc": "C52923",  "mpn": "Samsung CL05A105KA5NQNC", "desc": "1 uF 25 V X5R 0402", "type": "Basic", "stock": 9288693},
     {"value": "2.2u", "footprint": "C_0402_1005Metric", "lcsc": "C12530",  "mpn": "Samsung CL05A225MQ5NSNC", "desc": "2.2 uF 6.3 V X5R 0402 (3.3 V rails only)", "type": "Basic", "stock": 3348859},
     {"value": "10n",  "footprint": "C_0402_1005Metric", "lcsc": "C15195",  "mpn": "Samsung CL05B103KB5NNNC", "desc": "10 nF 50 V X7R 0402", "type": "Basic", "stock": 6848376},

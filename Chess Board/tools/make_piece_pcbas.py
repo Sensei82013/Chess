@@ -21,7 +21,7 @@ RENDER = "--no-render" not in sys.argv
 CLI = os.path.join(os.path.dirname(sys.executable), "kicad-cli.exe")
 LP = lib_paths(ROOT)
 KI = r"C:\Program Files\KiCad\9.0\share\kicad\footprints"
-MODEL = "${KIPRJMOD}/../../lib/ChessBoard.3dshapes/"        # product/Piece <Name>/ is two below PCBs/
+MODEL = "${KIPRJMOD}/../../../lib/ChessBoard.3dshapes/"        # three below PCBs/ (parked folder)
 DIA, R, C = 17.0, 8.5, (100.0, 100.0)
 CU_EDGE = 0.5
 
@@ -173,7 +173,7 @@ def outline(b):
 
 
 def build(name, letter, ref, lib, fpname, value, mag_rot):
-    pdir = os.path.join(paths.PRODUCT, "Piece " + name)
+    pdir = os.path.join(paths.PIECE_PCBAS, "Piece " + name)
     path = os.path.join(pdir, "Piece %s.kicad_pcb" % name)
     if os.path.exists(path) and not FORCE:
         print("  SKIP %s: exists (use --force)" % name)

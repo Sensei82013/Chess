@@ -9,6 +9,6 @@ Assembly: bottom side only. The CPL is in JLC's own terms: each part's angle and
 JLC's footprint of that LCSC part (bottom side: counter-clockwise as seen from below), checked
 so that every part's pads land on ours. Glance at JLC's placement preview all the same.
 
-Parts placed by JLC: 715 on 31 BOM lines.
+Parts placed by JLC: 715 on 32 BOM lines.
 
-LCSC numbers: 21 lines from tools/jlc_parts.json (looked up on JLC 2026-12-06: part, rating, stock), the rest from the boards' LCSC fields.
+LCSC numbers: 22 lines from tools/jlc_parts.json (looked up on JLC 2026-12-06: part, rating, stock), the rest from the boards' LCSC fields.
