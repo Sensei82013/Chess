@@ -2,6 +2,9 @@
 (function () {
   const CB = globalThis.CB = globalThis.CB || {};
   CB.CHANGELOG = [
+    ['1.11.1', [
+      'The 8-bit queen wears an ordinary crown: a small ring of short points with a ball in the middle.',
+    ]],
     ['1.11.0', [
       'The board limits how hard its piece readers are driven, so boards made to charge self-moving pieces stay safe.',
       'The Board tab\u2019s console has a new "limit" command that shows and sets it.',

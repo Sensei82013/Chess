@@ -2,6 +2,12 @@
 
 Every push to main is a version. The app shows the same list under "What's new".
 
+## v1.11.1 (2026-12-28)
+
+From the user: "not a fan of the queen's crown", "make it like a normal queen crown".
+
+- **The 8-bit queen has an ordinary crown:** a small flared ring of short points with a ball in the middle and a band under it, narrower than before, instead of tall spikes as wide as the square.
+
 ## v1.11.0 (2026-12-27)
 
 Asked for by the user through the board layout chat, before any board with the new charging capacitors is powered.
