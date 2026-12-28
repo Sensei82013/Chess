@@ -1715,6 +1715,7 @@ waiting on a decision or not started go into *Backlog*.
   the LEDs on the other three tiles (signed off), the USB-C J2 check and the two-wire ground test on b1.
   The charging test moved up to second.
 - **2026-12-27:** **Tile 1 updated to v1.11.0** (user: "board should be available now ... merge and flash the latest on tile 1"), over Wi-Fi: the drive limit works on real readers and is remembered through a restart. Its limit is off (old capacitors), except d1 at 11, which reads better there than at its calibrated 10. All 16 squares read every poll.
+- **2026-12-27:** **Weak squares checked again** (user: "are we suspecting and slightly confident this is fixed by the shorter grounding traces? if not we should deep dive"): on Tile 1 at d_res 10 and 9 only the four squares with cut ground fail (b1 and a3 fully, d2 and d1 partly), the other 12 read 30 of 30; the 3.3 V side is fine on every board. Very likely the cause, not proven until a repaired square is measured. Data and charging estimate: `firmware/chessboard/lab/2026-12-27/weak-squares.md`.
 - **2026-12-27:** Pushed to GitHub `main` (user: "push and merge the latest schematics, CAD/renders and design
   criteria to github readme, we'll clean it up later"): the main folder's hardware, CAD and design record,
   fresh renders, schematic PDFs in `docs/schematics/` and a README with the design criteria.
