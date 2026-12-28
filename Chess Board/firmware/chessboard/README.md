@@ -214,15 +214,19 @@ The board can't see which capacitors it has, so **every square is limited to 9 u
 
 - `limit` shows the limit of every square; `limit <square>|<tile>|all <0..14>` sets it, at once and
   for good (NVS). 0 = no limit.
-- **Tile 1 as built has the old capacitors (47p, 10p): run `limit A1-D4 0` once**, after its first
-  update to v1.11.0. Until then its squares calibrated at 7 run at 9, which they also read at. A square
-  that gets the new capacitors goes back with `limit <square> 9` **before** it is powered with them.
+- **Tile 1 as built has the old capacitors (47p, 10p): its limit is off** (`limit A1-D4 0`, set
+  2026-12-27). A square that gets the new capacitors goes back with `limit <square> 9` **before** it
+  is powered with them.
+- A limit can also hold a square at a level it starts well at. **d1 on Tile 1 has `limit d1 11`**: at its
+  calibrated 10 it missed about 1 poll in 8 after some starts, at 11 none (12 is too weak for its tag).
 - The limit holds in `st_write()` (`main/st25r100.c`), which every register write goes through,
   so it covers calibration, a saved calibration, `dres`, `trial`, `iq` and `reg`. The field only goes
   on once the chip's driver register reads back within the limit: a chip that has just reset is at full drive.
 - A calibration stronger than the limit is kept, not used, and comes back if the limit goes.
-- `python tests/run.py` checks all this against simulated chips (`tests/test_reader.c`). **Not run on
-  a real board yet.**
+- `python tests/run.py` checks all this against simulated chips (`tests/test_reader.c`). Run on
+  Tile 1 on 2026-12-27: a1 went from its calibrated 7 to 9 with the limit on and back with it off,
+  the limits survived a restart, and all 16 squares read every poll. **Not run with the charging
+  capacitors yet.**
 
 ## Calibration (v1.8.7)
 
