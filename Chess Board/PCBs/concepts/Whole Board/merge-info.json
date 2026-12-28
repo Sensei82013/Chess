@@ -1,0 +1,70 @@
+{
+ "config": "Whole Board",
+ "tiles": [
+  "A1-D4",
+  "E1-H4",
+  "A5-D8",
+  "E5-H8"
+ ],
+ "root_uuid": "05ddaa02-e68d-5b43-81e8-3506f360cde0",
+ "sheet_uuids": {
+  "A1-D4": "2842a608-337b-55c4-82c1-3bdbc8ada336",
+  "E1-H4": "854e942a-71c9-5913-9b4c-a0f57a4a6a4f",
+  "A5-D8": "3a633ce1-ed20-599c-9927-629374b68c04",
+  "E5-H8": "e9a5117c-8e72-5c85-af7a-438e58ca5b37"
+ },
+ "collide": [
+  "+3V3",
+  "5V_FB1",
+  "5V_FB10",
+  "5V_FB2",
+  "5V_FB3",
+  "5V_FB4",
+  "5V_FB5",
+  "5V_FB6",
+  "5V_FB7",
+  "5V_FB8",
+  "5V_FB9",
+  "DEC_A0",
+  "DEC_A1",
+  "DEC_A2",
+  "DEC_A3",
+  "EXP_CS",
+  "EXP_RST",
+  "LED_DIN",
+  "LED_DO",
+  "LED_EN",
+  "LED_GATE",
+  "MISO",
+  "MISO_OUT",
+  "MOSI",
+  "MOSI_IN",
+  "RDCS_IN",
+  "RD_CS_N",
+  "RD_RESET",
+  "SCLK",
+  "SCLK_IN",
+  "TILE_EN_N"
+ ],
+ "shared": [
+  "+5V",
+  "GND",
+  "LINK_CS",
+  "LINK_MISO",
+  "LINK_MOSI",
+  "LINK_RDCS",
+  "LINK_SCLK"
+ ],
+ "ref_offsets": {
+  "A1-D4": 0,
+  "E1-H4": 2000,
+  "A5-D8": 6000,
+  "E5-H8": 4000
+ },
+ "tags": {
+  "A1-D4": "A1D4",
+  "E1-H4": "E1H4",
+  "A5-D8": "A5D8",
+  "E5-H8": "E5H8"
+ }
+}

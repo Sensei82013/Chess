@@ -1,0 +1,183 @@
+(kicad_sch
+	(version 20250114)
+	(generator "merge_config")
+	(generator_version "9.0")
+	(uuid "05ddaa02-e68d-5b43-81e8-3506f360cde0")
+	(paper "A3")
+	(title_block
+		(title "Whole Board: Tile A1-D4 + Tile E1-H4 + Tile A5-D8 + Tile E5-H8")
+		(rev "A")
+		(company "Chess Board")
+		(comment 1 "The tiles' own sheets, joined as they are: tile nets carry the tile's box name or _<tag>; GND, +5V and LINK_* are shared (the link post's job on the real board).")
+	)
+	(lib_symbols)
+	(sheet
+		(at 30 40)
+		(size 50 20)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0.0)
+		)
+		(uuid "2842a608-337b-55c4-82c1-3bdbc8ada336")
+		(property "Sheetname" "A1D4"
+			(at 30 39.3 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "Tile A1-D4.kicad_sch"
+			(at 30 60.6 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "Whole Board"
+				(path "/05ddaa02-e68d-5b43-81e8-3506f360cde0"
+					(page "2")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 100 40)
+		(size 50 20)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0.0)
+		)
+		(uuid "854e942a-71c9-5913-9b4c-a0f57a4a6a4f")
+		(property "Sheetname" "E1H4"
+			(at 100 39.3 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "Tile E1-H4.kicad_sch"
+			(at 100 60.6 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "Whole Board"
+				(path "/05ddaa02-e68d-5b43-81e8-3506f360cde0"
+					(page "102")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 30 80)
+		(size 50 20)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0.0)
+		)
+		(uuid "3a633ce1-ed20-599c-9927-629374b68c04")
+		(property "Sheetname" "A5D8"
+			(at 30 79.3 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "Tile A5-D8.kicad_sch"
+			(at 30 100.6 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "Whole Board"
+				(path "/05ddaa02-e68d-5b43-81e8-3506f360cde0"
+					(page "202")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 100 80)
+		(size 50 20)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0.0)
+		)
+		(uuid "e9a5117c-8e72-5c85-af7a-438e58ca5b37")
+		(property "Sheetname" "E5H8"
+			(at 100 79.3 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "Tile E5-H8.kicad_sch"
+			(at 100 100.6 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "Whole Board"
+				(path "/05ddaa02-e68d-5b43-81e8-3506f360cde0"
+					(page "302")
+				)
+			)
+		)
+	)
+	(embedded_fonts no)
+)

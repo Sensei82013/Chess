@@ -9,15 +9,10 @@ printing. The coarse meshes the preview renders need live in `Chess Board/_build
 
 ```
 CAD/
-├── Pieces/          the official pieces (saber style)
-│   ├── King/        standard height: king-<colour>-top / -middle (316L) / -bottom / -crown
-│   │   ├── Short/   FIDE −10 %
-│   │   └── Tall/    FIDE +10 %
-│   ├── Queen/, Bishop/, Knight/, Rook/, Pawn/   (same layout)
-│   └── saber-set-standard.step (all 12 pieces in one assembly), floor-disc, tag-cover,
-│       README.md (sections, hardware, assembly), bodies-info.json, preview-*.png
+├── Pieces/          the self-moving pieces, one folder each (Pawn/ so far; see its README.md)
 ├── Board/           the base under the tiles (carved-wood, PLA test print): 4 quadrants + assemblies
 ├── Concepts/
+│   ├── Pieces - component style (parked)/   the first piece design, with all its requirements (README.md)
 │   ├── Pieces - tech/, Pieces - classic-wood/, Pieces - organic/   parked styles (Short, Standard, Tall)
 │   ├── Hub link/                    hub link + inner support sketch
 │   └── Base 9-piece split (old)/    the base before it was split into 4 quadrants
@@ -28,7 +23,8 @@ CAD/
 Everything here is generated: change the generator in `tools/` (folders come from
 `tools/paths.py`), not the files. Rebuilds:
 
-- pieces: `& "Chess Board\tools\run_make_piece_bodies.ps1"`
+- pawn: `tools/make_robot_pawn.py` (FreeCAD) then `tools/render_robot_pawn.py`
+- parked pieces: `& "Chess Board\tools\run_make_piece_bodies.ps1"`
 - base: `& "Chess Board\tools\run_make_base.ps1"`
 - hub sketch: `tools/make_hub_sketch.py` (FreeCAD) then `tools/render_hub_sketch.py`
 

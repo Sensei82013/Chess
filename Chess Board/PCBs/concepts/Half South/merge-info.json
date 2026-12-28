@@ -1,0 +1,62 @@
+{
+ "config": "Half South",
+ "tiles": [
+  "A1-D4",
+  "E1-H4"
+ ],
+ "root_uuid": "7b36a902-84f2-5cfb-8e2a-3684232cc4ae",
+ "sheet_uuids": {
+  "A1-D4": "87a259e8-df9f-5012-baf0-c792842fe5c9",
+  "E1-H4": "95dbdc34-246a-5b05-b6b0-77b53cc37ff6"
+ },
+ "collide": [
+  "+3V3",
+  "5V_FB1",
+  "5V_FB10",
+  "5V_FB2",
+  "5V_FB3",
+  "5V_FB4",
+  "5V_FB5",
+  "5V_FB6",
+  "5V_FB7",
+  "5V_FB8",
+  "5V_FB9",
+  "DEC_A0",
+  "DEC_A1",
+  "DEC_A2",
+  "DEC_A3",
+  "EXP_CS",
+  "EXP_RST",
+  "LED_DIN",
+  "LED_DO",
+  "LED_EN",
+  "LED_GATE",
+  "MISO",
+  "MISO_OUT",
+  "MOSI",
+  "MOSI_IN",
+  "RDCS_IN",
+  "RD_CS_N",
+  "RD_RESET",
+  "SCLK",
+  "SCLK_IN",
+  "TILE_EN_N"
+ ],
+ "shared": [
+  "+5V",
+  "GND",
+  "LINK_CS",
+  "LINK_MISO",
+  "LINK_MOSI",
+  "LINK_RDCS",
+  "LINK_SCLK"
+ ],
+ "ref_offsets": {
+  "A1-D4": 0,
+  "E1-H4": 2000
+ },
+ "tags": {
+  "A1-D4": "A1D4",
+  "E1-H4": "E1H4"
+ }
+}

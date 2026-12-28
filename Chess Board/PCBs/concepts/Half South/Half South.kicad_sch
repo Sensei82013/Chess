@@ -1,0 +1,99 @@
+(kicad_sch
+	(version 20250114)
+	(generator "merge_config")
+	(generator_version "9.0")
+	(uuid "7b36a902-84f2-5cfb-8e2a-3684232cc4ae")
+	(paper "A3")
+	(title_block
+		(title "Half South: Tile A1-D4 + Tile E1-H4")
+		(rev "A")
+		(company "Chess Board")
+		(comment 1 "The tiles' own sheets, joined as they are: tile nets carry the tile's box name or _<tag>; GND, +5V and LINK_* are shared (the link post's job on the real board).")
+	)
+	(lib_symbols)
+	(sheet
+		(at 30 40)
+		(size 50 20)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0.0)
+		)
+		(uuid "87a259e8-df9f-5012-baf0-c792842fe5c9")
+		(property "Sheetname" "A1D4"
+			(at 30 39.3 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "Tile A1-D4.kicad_sch"
+			(at 30 60.6 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "Half South"
+				(path "/7b36a902-84f2-5cfb-8e2a-3684232cc4ae"
+					(page "2")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 100 40)
+		(size 50 20)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0.0)
+		)
+		(uuid "95dbdc34-246a-5b05-b6b0-77b53cc37ff6")
+		(property "Sheetname" "E1H4"
+			(at 100 39.3 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "Tile E1-H4.kicad_sch"
+			(at 100 60.6 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "Half South"
+				(path "/7b36a902-84f2-5cfb-8e2a-3684232cc4ae"
+					(page "102")
+				)
+			)
+		)
+	)
+	(embedded_fonts no)
+)

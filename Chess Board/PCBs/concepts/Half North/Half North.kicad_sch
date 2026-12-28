@@ -1,0 +1,99 @@
+(kicad_sch
+	(version 20250114)
+	(generator "merge_config")
+	(generator_version "9.0")
+	(uuid "31a730c3-07fa-5de9-bff6-9f928b4047bf")
+	(paper "A3")
+	(title_block
+		(title "Half North: Tile A5-D8 + Tile E5-H8")
+		(rev "A")
+		(company "Chess Board")
+		(comment 1 "The tiles' own sheets, joined as they are: tile nets carry the tile's box name or _<tag>; GND, +5V and LINK_* are shared (the link post's job on the real board).")
+	)
+	(lib_symbols)
+	(sheet
+		(at 30 40)
+		(size 50 20)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0.0)
+		)
+		(uuid "8a737f7b-a184-5bff-9039-c2fe955c7754")
+		(property "Sheetname" "A5D8"
+			(at 30 39.3 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "Tile A5-D8.kicad_sch"
+			(at 30 60.6 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "Half North"
+				(path "/31a730c3-07fa-5de9-bff6-9f928b4047bf"
+					(page "2")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 100 40)
+		(size 50 20)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0.0)
+		)
+		(uuid "5870fed0-1b0d-53e7-8518-e121d19984b6")
+		(property "Sheetname" "E5H8"
+			(at 100 39.3 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "Tile E5-H8.kicad_sch"
+			(at 100 60.6 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "Half North"
+				(path "/31a730c3-07fa-5de9-bff6-9f928b4047bf"
+					(page "102")
+				)
+			)
+		)
+	)
+	(embedded_fonts no)
+)

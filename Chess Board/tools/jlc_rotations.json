@@ -87,6 +87,17 @@
   "rms": 0.0599,
   "pads_matched": 2
  },
+ "C1546": {
+  "footprint": "C_0402_1005Metric",
+  "jlc_package": "C0402",
+  "alpha": 0,
+  "origin": [
+   0.0,
+   -0.0
+  ],
+  "rms": 0.0599,
+  "pads_matched": 2
+ },
  "C1567": {
   "footprint": "C_0402_1005Metric",
   "jlc_package": "C0402",
