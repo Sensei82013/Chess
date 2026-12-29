@@ -39,6 +39,50 @@ Every Mouser, McMaster, Vic-Tech and Bambu Lab link was opened and checked. Mous
 Shipping was estimated at $25.68 for these alone, so **put them in the same order as the chessboard**. Tariffs are extra.
 In the placement preview, check the mark on D3 and pin 1 of U1–U9. **U9, the gyro, twice:** JLC has no drawing for it.
 
+### The boards for 2 to 5 chess sets, once a pawn works
+
+The goal is **at least 2 chessboards, at most 5** (user, 2026-12-28): 64 to 160 pieces. At that number **two panel files
+are cheapest: 16 Piece Drives on one, 16 Piece Coils on the other.** **The files are ready (2026-12-28); order
+them once a pawn works.** JLC's quote page, 2026-12-28, bare boards
+plus JLC's 35% US import charge; parts, soldering and shipping (about $26-30) come on top and are about the same each way:
+
+| | 2 sets | 5 sets |
+|---|---|---|
+| **Two panel files, 16-up, 5 or 10 panels of each** | 80 pieces: $43.30 + $16.80 = $60.10, **$81 with tariff** | 160 pieces: $56.60 + $28.40 = $85.00, **$115 with tariff** |
+| One mixed panel, 16 + 16 (with its extra $8.18 assembly fee) | 80 pieces: $76.22, $103 with tariff | 160 pieces: $97.82, $132 with tariff |
+| Single boards, in lots of 30 of each | 60 pieces: $84.40, $114 with tariff | 180 pieces: $253.20, $342 with tariff |
+
+
+| Upload | Piece Drive x16 | Piece Coil x16 |
+|---|---|---|
+| Folder | `PCBs/product/Piece Panels/fab/Piece-Drive-x16/` | `PCBs/product/Piece Panels/fab/Piece-Coil-x16/` |
+| Quantity | 5 panels for 2 sets, 10 for 5 | the same |
+| Size, delivery format | 144 x 144 mm, Panel by Customer, 4 columns, 4 rows | 152 x 152 mm, the same |
+| Board | 4 layers, 1.0 mm, green, lead-free HASL, tented | 2 layers, 0.6 mm, lead-free HASL, tented |
+| Assembly | Economic, top side, **all panels**, BOM and CPL from `BOM-CPL/` | none |
+
+- **If the test pawn needs a board change:** change the board, run `tools/piece/fab_piece.py`, then `tools/piece/panel_piece.py`.
+  The panels are copies, so never edit them by hand.
+- Snap the boards out by hand and file the bumps. On the coil board file gently: its copper is 0.28 mm from the edge.
+- JLC publishes no rules for the break-off tabs and none about 0.6 mm panels. If it queries the coil panel, 0.8 mm is not a drop-in: it
+  changes the pawn's height.
+- The mixed panel would also force the coil board to 4 layers and 1.0 mm, so its fit and tuning would have to be redone.
+- JLC assembles 2 or all 5 of a 5-panel order: 32 or 80 pieces.
+- Motors: 2 sets need 128, 5 sets need 320, before spares.
+
+### Shipping and US tariff at JLC
+
+- **JLC adds 35% for the US to bare and assembled boards alike**, on top of shipping ([its rates](https://jlcpcb.com/news/logistics-update-us-china-tariff),
+  since 17 March 2026). The shipping estimate on the quote page leaves it out. Check: about $77 of pawn boards x 35% = $27, plus $25.54
+  shipping, is about $52, which fits the user's "last piece order was >$50 in shipping".
+- **The label doesn't change that 35%.** JLC sets it by product type and doesn't refund the difference ([FAQ](https://jlcpcb.com/help/article/us-tariff-policy-faq),
+  22 December 2026). It may also replace a code that doesn't match the goods.
+- **Truthful label, and the lowest found:** HTS **9504.90.6000**, chess and other board games "and parts there of (including their
+  boards)": base duty free ([official schedule](https://hts.usitc.gov/search?query=9504.90.60)). Trackers list 12.5% extra from China, not confirmed
+  on an official page. Ordinary circuit boards pay that plus 25%. Description: "Printed circuit board assembly, part of an electronic chess game".
+- Only a real company account can choose to pay the duty itself (JLC's CPT shipping), which is where the code would count.
+  The carrier's own fees for that weren't looked up.
+
 ## 2. Motors: a normal shop has them, and ask the factory too
 
 **20 pieces of PM08-02**, a two-phase stepper: 8 mm across, 9.2 mm long, 0.8 mm shaft, 40 Ω. That is 10 for five pawns

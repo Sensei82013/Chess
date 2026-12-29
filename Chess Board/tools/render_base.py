@@ -204,6 +204,9 @@ if __name__ == "__main__":
         pr, cr = pb + list(t), cb + list(shade(t, (0.75, 0.88, 0.95)))
         render(os.path.join(D, "preview-post-oring.png"), 35, -60, pr, cr, center=(99, 99, 44), span=60)
         render(os.path.join(D, "preview-posts.png"), 40, -60, pr, cr, center=(124, 124, 30), span=200)
+        # the rim steps into the PCBs' border notches (h7/h6 notch on the east edge)
+        pb, cb = scene()
+        render(os.path.join(D, "preview-rim-notches.png"), 50, -120, pb, cb, center=(430, 330, 50), span=110)
         # the d4/e4/d5/e5 rings take a short cut through a slit, clear of the link post PCB
         pq, cq = pt + list(t), ct + list(shade(t, (0.75, 0.88, 0.95)))
         render(os.path.join(D, "preview-ring-slits.png"), 55, -60, pq, cq, center=(224, 224, 44), span=80)
