@@ -40,7 +40,8 @@ an agent should work. Don't log every small tweak, only changes to intent.
   - powered and connected simply (USB-C; Wi-Fi web app planned);
   - robust enough to survive the post and repeated setup.
 - **An affordable toy (user, 2026-12-26):** "Not trying to compete with chessnut and the others. Just need a
-  toy affordable for my friends and I". Keep cost low and choices realistic, so the board can be ordered soon.
+  toy affordable for my friends and I". **How many: at least 2 chessboards, at most 5** (user, 2026-12-28: "for my friends to play"),
+  so 64 to 160 pieces. Keep cost low and choices realistic, so the board can be ordered soon.
 - **Phase 1 (now): looks only, no electronics.** White silkscreen on black,
   which the user described as "black tinted fiberglass". In practice that means
   black solder mask over standard FR4. Fully black-core FR4 is a special order
@@ -103,7 +104,7 @@ an agent should work. Don't log every small tweak, only changes to intent.
 | Border | **24 mm** on the outer edges (was 44 mm, mostly empty) |
 | Tile size | **224 × 224 mm**, all four identical in size; assembled board is **448 × 448 mm**, the smallest that keeps FIDE squares and the border |
 | Corners | **10 mm 45° chamfer on the assembled board's 4 outer corners only** (1 per tile). Corners where tiles meet stay square so the tiles butt together with no gaps or notches |
-| Border notches (user, 2026-11-24; reshaped and centred 2026-11-28) | **7 cut-outs in the outer border, 45° walls, 44 mm wide at the edge and 5.3 mm deep** (the shape the user gave A1-D4's S notch), **centred between the labels** (user, 2026-11-28: "cut out to letter G distance should be the same as cutout to letter F distance"): N edge at x 124 and 324, E edge at y 124 and 324, S edge at x 124 and 324, W edge at y 124 (board mm), i.e. on the b/c and f/g file boundaries and the 7/6 and 3/2 rank boundaries, halfway between the mounting holes. Positions and sizes in `tools/board_notches.json` (border only, no square touched). **None on A1-D4's west edge** (ESP32, USB-C, speaker). A1-D4's S notch was moved by the user, who rerouted the bus round it; the other three tiles got the same bus rework by copying A1-D4 (see *Tiles finished*), so their N/S notches fit; the E/W notches clear all copper. The base is **not** changed yet (user: wait to see the PCB works first); its pocket and ledge still follow the plain 448 mm outline |
+| Border notches (user, 2026-11-24; reshaped and centred 2026-11-28) | **7 cut-outs in the outer border, 45° walls, 44 mm wide at the edge and 5.3 mm deep** (the shape the user gave A1-D4's S notch), **centred between the labels** (user, 2026-11-28: "cut out to letter G distance should be the same as cutout to letter F distance"): N edge at x 124 and 324, E edge at y 124 and 324, S edge at x 124 and 324, W edge at y 124 (board mm), i.e. on the b/c and f/g file boundaries and the 7/6 and 3/2 rank boundaries, halfway between the mounting holes. Positions and sizes in `tools/board_notches.json` (border only, no square touched). **None on A1-D4's west edge** (ESP32, USB-C, speaker). A1-D4's S notch was moved by the user, who rerouted the bus round it; the other three tiles got the same bus rework by copying A1-D4 (see *Tiles finished*), so their N/S notches fit; the E/W notches clear all copper. **The base rim follows them** (user, 2026-12-29: "make sure the board base cad rim matches the shape of the PCBs"): it steps into each notch 0.5 mm off the PCB, like the rest of the pocket wall, with the same 0.6 mm lead-in (`notch_fillers()` in `tools/make_base.py`, read from `board_notches.json`) |
 | Tile files | 4 separate boards (their silkscreen differs): A5-D8 (NW), E5-H8 (NE), A1-D4 (SW), E1-H4 (SE). **A1-D4's folder keeps exactly two boards and one schematic set** (user, 2026-12-24): `Tile A1-D4.kicad_pcb` (the latest) and `Tile A1-D4.ordered-JLC.kicad_pcb` (the version ordered from JLCPCB, which the user's built tile matches: R31 = 33 Ω, GCT USB4216 J2), plus the root, `leds` and 16 `reader_*` sheets. Every `*.before-*` backup and KiCad's auto-backups go to `Projects/Chess-archive/Tile A1-D4 backups (cleaned 2026-12-24)/`, not into the tile folder **No working pictures or caches either** (user, 2026-12-26: "clean up the A1-D4 folder from unnecessary files"): the folder holds only the two boards, the schematic sheets, the project and library tables, the STEP, the top and bottom renders and `fab/`. The LED 5 V, open-links, corner-slits and reader-check pictures mentioned below, and the old `Tile A1-D4.png`, are in `Projects/Chess-archive/Tile A1-D4 pictures and caches (cleaned 2026-12-26)/`; write new diagnostic pictures outside the tile folder. |
 | Stackup | 2 layers, 1.6 mm FR4, **black solder mask, white silkscreen**, **silver finish: lead-free HASL** (user, 2026-11-24: "gold to silver plating"; set as the stackup's copper finish on the 4 tiles and the overview so renders show silver pads, not gold; ENIG is not used) |
 | Vias (user, 2026-12-26) | **No vias under pads**: "no vias under pads - manufacturers have a hard time reflow soldering as the paste falls into the via when heated". **Main exception: ground vias under a chip's ground pad are fine** ("these are the main exception actually"). The rule is for future builds: on this project leave a via in a pad if moving it would lengthen traces much. Check with `KiCad/tools/via_pad_check.py <board> -v` |
@@ -1034,6 +1035,7 @@ Chess/
     │   │   ├── Tile <name>/               ←   the 4 reader tiles (+ renders, schematic PDF, fab/ = JLC order files)
     │   │   ├── Link Post/                 ←   centre-post PCB: pogo pins under the tiles' link pads (routed)
     │   │   ├── Piece Drive/, Piece Coil/  ←   the self-moving pieces' two boards (generated by tools/piece/; fab/ = JLC order files)
+    │   │   ├── Piece Panels/              ←   16 of each piece board per panel, for 2 to 5 sets (generated by tools/piece/panel_piece.py; never edit)
     │   │   └── _staging/                  ←   staged tile boards/root sheets waiting for apply_tiles_staging.ps1
     │   ├── test boards/
     │   │   ├── NFC Test 2x2/              ←   NFC test board: 4 squares, one reader coil each (ordered)
@@ -1269,6 +1271,8 @@ waiting on a decision or not started go into *Backlog*.
 
 5. **Pawn v1** (2026-12-27): **parts ordered by the user** (status table in `CAD/Pieces/Pawn/ORDER.md`). JLC order
    options are settled (user, 2026-12-28: don't remind). To decide: keep or cancel the 128 Open Electronics motors once one eBay motor is tested. Then print, assemble, flash and test. Bench work waits as in task 2.
+   **Once it works, remind the user to order the 16-up panels** for 2 to 5 sets (user, 2026-12-28: "good reminder for me not to
+   forget"); if a board changes first, rerun `fab_piece.py` and `panel_piece.py`.
 
 ### Backlog
 
@@ -1723,3 +1727,6 @@ waiting on a decision or not started go into *Backlog*.
   fresh renders, schematic PDFs in `docs/schematics/` and a README with the design criteria.
 - **2026-12-28:** GitHub README split into the two board versions, separate tiles and whole board, then the pieces (user).
   Folders stay where they are, because the scripts and KiCad links depend on them.
+- **2026-12-29:** Base rim made to follow the PCBs' 7 border notches (user): it steps into each one, 0.5 mm clear, as everywhere else round the board. The base was rebuilt; nothing printed.
+- **2026-12-28:** Goal set: at least 2 chessboards, at most 5 (user). Piece boards re-priced for that, with JLC's 35% US charge:
+  two 16-up panel files are cheapest and were made the same day at the user's word (`CAD/Pieces/Pawn/ORDER.md`). Every JLC order total in this file is before that 35%.

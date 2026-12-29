@@ -43,6 +43,12 @@ There's a `.step` for each piece, already upright on Z = 0 (open it in Bambu Stu
 no STL is kept, user 2026-11-22).
 `base-carved-wood-PLA-assembly(-with-pcb).step` is the assembled base, for checking fit.
 
+## Rim and the PCB notches
+
+The PCBs have 7 cut-outs in their border (45° walls, 44 mm wide at the edge, 5.3 mm deep;
+`tools/board_notches.json`). The rim steps into each one, 0.5 mm clear of the PCB like the rest of
+the pocket wall, with the same 0.6 mm lead-in at the top (user, 2026-12-29). `preview-rim-notches.png`.
+
 ## Joinery
 
 **Magnets only** (user, 2026-12-21: "remove the puzzle piece connections, make them stick by

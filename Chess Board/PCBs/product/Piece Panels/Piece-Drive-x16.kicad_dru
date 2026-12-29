@@ -1,0 +1,4 @@
+(version 1)
+(rule "Planes 1 mm from every board edge"
+	(condition "A.Type == 'Zone'")
+	(constraint edge_clearance (min 1mm)))

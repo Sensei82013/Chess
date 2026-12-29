@@ -7,7 +7,7 @@
         243.0,
         56.0
       ],
-      "volume_cm3": 1150.4,
+      "volume_cm3": 1152.1,
       "fits_P1P": true,
       "solids": 1,
       "valid": true
@@ -18,7 +18,7 @@
         243.0,
         56.0
       ],
-      "volume_cm3": 1153.4,
+      "volume_cm3": 1155.0,
       "fits_P1P": true,
       "solids": 1,
       "valid": true
@@ -29,7 +29,7 @@
         243.0,
         56.0
       ],
-      "volume_cm3": 1153.3,
+      "volume_cm3": 1154.1,
       "fits_P1P": true,
       "solids": 1,
       "valid": true
@@ -40,7 +40,7 @@
         243.0,
         56.0
       ],
-      "volume_cm3": 1141.6,
+      "volume_cm3": 1143.2,
       "fits_P1P": true,
       "solids": 1,
       "valid": true
@@ -5162,6 +5162,7 @@
     "height_under_tile": 17.5
   },
   "floor_mm": 8.0,
+  "rim_notch_fillers": 7,
   "magnet_fixtures": {
     "targets": 16,
     "magnets": 16,
@@ -5196,5 +5197,5 @@
     "insert_hole_d_mm": 5.75,
     "insert_hole_depth_mm": 9.5
   },
-  "total_volume_cm3": 4598.7
+  "total_volume_cm3": 4604.4
 }

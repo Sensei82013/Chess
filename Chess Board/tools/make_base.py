@@ -184,6 +184,33 @@ def pilasters():
     return out
 
 
+# ----------------------------------------------------------------- rim follows the notches
+# The PCBs have 7 cut-outs in their border (tools/board_notches.json: 45 deg walls, 44 mm wide
+# at the edge, 5.3 mm deep). The rim steps into each one, CLEAR (0.5 mm) off the PCB like the
+# rest of the pocket wall, with the same 0.6 mm lead-in at the top (user, 2026-12-29: "make sure
+# the board base cad rim matches the shape of the PCBs").
+NOTCHES = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "board_notches.json")))
+
+
+def notch_fillers():
+    out = []
+    for n in NOTCHES:
+        c, hw, d = n["centre"], n["width"] / 2, n["depth"]
+        ext = 3.0                                    # run back into the rim
+        uv = [(c - hw - ext, -ext), (c + hw + ext, -ext), (c + hw - d, d), (c - hw + d, d)]
+        to_xy = {"S": lambda u, v: (u, v), "N": lambda u, v: (u, FULL - v),
+                 "W": lambda u, v: (v, u), "E": lambda u, v: (FULL - v, u)}[n["edge"]]
+
+        def wire(off, z):
+            pts = [to_xy(u, v) for u, v in uv]
+            w = Part.makePolygon([V(x, y, z) for x, y in pts] + [V(pts[0][0], pts[0][1], z)])
+            return w.makeOffset2D(-off, 2)
+        body = Part.Face(wire(CLEAR, BOARD_Z)).extrude(V(0, 0, TOP_Z - 0.6 - BOARD_Z))
+        lead = Part.makeLoft([wire(CLEAR, TOP_Z - 0.6), wire(CLEAR + 0.6, TOP_Z)], True, True)
+        out.append(body.fuse(lead))
+    return out
+
+
 # ----------------------------------------------------------------- carving
 def tapered_cut(outline2d, d_face, depth, kind="poly"):
     """Sunken carving on the south face (outward = -Y), 45 deg bevelled walls.
@@ -661,7 +688,7 @@ def main():
     body = body.cut(cuts).removeSplitter()
     import link_post_fixture as F
     print("centre post ...", flush=True)
-    body = fuse_all([body, F.post()])              # after the cuts: pockets must not touch it
+    body = fuse_all([body, F.post()] + notch_fillers())   # after the cuts: pockets must not touch them
 
     pieces = {}
     for name, (x0, x1, y0, y1) in regions().items():
@@ -691,6 +718,7 @@ def main():
     info["finger_opening"] = {"piece": "quad_NE", "at": "h8 corner chamfer", "w": FINGER_W,
                               "z": FINGER_Z, "height_under_tile": BOARD_Z - FINGER_Z}
     info["floor_mm"] = FLOOR_H
+    info["rim_notch_fillers"] = len(NOTCHES)
     info["magnet_fixtures"] = {"targets": len(MAG_TARGETS), "magnets": len(MAG_TARGETS), "pocket_depth": FIX_POCKET_DEPTH,
                                "magnet_top_z": FIX_MAG_TOP, "pocket_d": FIX_POCKET_D}
     info["centre_post_rings"] = {"posts": ["d4", "e4", "d5", "e5"], "ring": "31 x 2 mm", "cut": RING_CUT}
